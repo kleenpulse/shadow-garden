@@ -40,7 +40,7 @@ export default function LanguagePicker() {
 				aria-expanded={open}
 				aria-haspopup="listbox"
 				onClick={() => setOpen((v) => !v)}
-				className="flex h-8 items-center gap-1.5 rounded-md bg-surface px-2 font-mono text-[11px] leading-none text-ink-dim transition-colors hover:text-accent focus-visible:text-accent focus-visible:outline-none"
+				className="flex h-8 items-center gap-1.5 rounded-md bg-surface px-2 text-[11px] leading-none text-ink-dim transition-colors hover:text-accent focus-visible:text-accent focus-visible:outline-none"
 			>
 				<span className="text-ink-mute">{active.badge}</span>
 				<span className="uppercase">{active.code}</span>
@@ -52,7 +52,7 @@ export default function LanguagePicker() {
 					aria-label={t("label")}
 					className="absolute end-0 top-full z-30 mt-1.5 w-56 rounded-lg border border-hairline bg-surface p-1.5 shadow-lg"
 				>
-					<p className="px-2 pb-1.5 pt-1 font-mono text-[10px] uppercase tracking-wide text-ink-mute">
+					<p className="px-2 pb-1.5 pt-1 text-[10px] uppercase tracking-wide text-ink-mute">
 						{t("label")}
 					</p>
 					<div className="grid grid-cols-2 gap-1">
@@ -72,7 +72,7 @@ export default function LanguagePicker() {
 										isActive ? "bg-panel text-accent" : "text-ink-dim"
 									}`}
 								>
-									<span className="grid size-6 shrink-0 place-items-center rounded bg-raised font-mono text-[9px] text-ink-mute">
+									<span className="grid size-6 shrink-0 place-items-center rounded bg-raised text-[9px] text-ink-mute">
 										{l.badge}
 									</span>
 									<span className="min-w-0 flex-1 truncate">

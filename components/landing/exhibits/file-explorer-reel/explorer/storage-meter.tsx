@@ -53,7 +53,7 @@ export function StorageMeter({
 					/>
 				</span>
 			) : null}
-			<span className="font-mono tabular-nums">{formatBytes(usage)}</span>
+			<span className="tabular-nums">{formatBytes(usage)}</span>
 		</div>
 	);
 }

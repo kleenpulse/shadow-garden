@@ -40,7 +40,7 @@ export default function TopBar() {
 				<span className="truncate flex-1 font-sans text-xs">
 					{t("searchPlaceholder")}
 				</span>
-				<kbd className="rounded bg-panel px-1.5 py-0.5 font-mono text-[10px] shrink-0 leading-none text-ink-mute">
+				<kbd className="rounded bg-panel font-sans px-1.5 py-0.5 text-[10px] shrink-0 leading-none text-ink-mute">
 					{isMac ? "⌘K" : "Ctrl K"}
 				</kbd>
 			</button>

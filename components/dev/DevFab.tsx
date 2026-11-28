@@ -55,7 +55,7 @@ export function DevFab() {
               key={a.label}
               type="button"
               onClick={a.run}
-              className="block w-full rounded-sm px-2.5 py-1.5 text-left font-mono text-xs text-ink-dim hover:bg-accent/15 hover:text-ink"
+              className="block w-full rounded-sm px-2.5 py-1.5 text-left text-xs text-ink-dim hover:bg-accent/15 hover:text-ink"
             >
               {a.label}
             </button>
@@ -68,7 +68,7 @@ export function DevFab() {
         aria-expanded={open}
         aria-label="Dev test controls"
         className={cn(
-          "grid size-10 place-items-center rounded-full border border-hairline bg-panel font-mono text-[10px] font-bold text-ink-dim shadow-md transition-colors select-none hover:border-accent hover:text-accent",
+          "grid size-10 place-items-center rounded-full border border-hairline bg-panel text-[10px] font-bold text-ink-dim shadow-md transition-colors select-none hover:border-accent hover:text-accent",
           open && "border-accent text-accent",
         )}
       >

@@ -294,7 +294,7 @@ function Meta({ label, value }: { label: string; value: string }) {
 			<dt className="shrink-0 font-display text-[10px] uppercase tracking-[0.15em] text-ink-mute">
 				{label}
 			</dt>
-			<dd className="min-w-0 truncate text-end font-mono text-ink-dim">{value}</dd>
+			<dd className="min-w-0 truncate text-end text-ink-dim">{value}</dd>
 		</div>
 	);
 }

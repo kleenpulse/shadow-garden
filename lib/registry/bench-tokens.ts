@@ -46,9 +46,7 @@ const STATIC_TOKENS: Readonly<Record<string, { value: string; use: RegExp }>> = 
     use: /(?<![\w-])[a-z-]+-amethyst(?![\w-])/,
   },
   "--font-display": {
-    // Space Mono is the intended face; the stack still reads as a mono display
-    // in a project that has not loaded it.
-    value: `"Space Mono", ui-monospace, "SFMono-Regular", monospace`,
+    value: `"Mozilla Text", ui-sans-serif, system-ui, sans-serif`,
     use: /(?<![\w-])font-display(?![\w-])/,
   },
 };

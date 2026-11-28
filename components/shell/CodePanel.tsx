@@ -14,7 +14,7 @@ export default async function CodePanel({ entry }: { entry: ComponentEntry }) {
   if (result.status === "pending") {
     return (
       <div className="flex min-h-[220px] items-center justify-center rounded-lg border border-dashed border-hairline bg-panel text-center">
-        <p className="max-w-sm px-6 font-mono text-xs text-ink-mute">
+        <p className="max-w-sm px-6 text-xs text-ink-mute">
           Source pending — drop {entry.variants[0]?.file ?? "the component file"} into the repo to
           render it here.
         </p>

@@ -76,7 +76,7 @@ export default function ControlsPanel({
 							type="button"
 							onClick={togglePaused}
 							aria-pressed={paused}
-							className="font-mono text-[11px] text-ink-mute transition-colors hover:text-accent"
+							className="text-[11px] text-ink-mute transition-colors hover:text-accent"
 						>
 							{paused ? t("play") : t("pause")}
 						</button>
@@ -84,7 +84,7 @@ export default function ControlsPanel({
 					<button
 						type="button"
 						onClick={onReset}
-						className="font-mono text-[11px] text-ink-mute transition-colors hover:text-accent"
+						className="text-[11px] text-ink-mute transition-colors hover:text-accent"
 					>
 						{t("reset")}
 					</button>

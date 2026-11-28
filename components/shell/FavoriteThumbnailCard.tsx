@@ -66,7 +66,7 @@ export default function FavoriteThumbnailCard({
                 : undefined
             }
           >
-            <span className="absolute bottom-2 start-3 font-mono text-[10px] uppercase tracking-widest text-ink-mute">
+            <span className="absolute bottom-2 start-3 text-[10px] uppercase tracking-widest text-ink-mute">
               {reduced ? "static" : "preview"}
             </span>
           </div>

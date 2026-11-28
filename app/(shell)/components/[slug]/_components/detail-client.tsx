@@ -46,7 +46,7 @@ export function ComponentHeader({ entry }: { entry: ComponentEntry }) {
 			</p>
 
 			{entry.attribution && (
-				<p className="mt-2 font-mono text-[11px] text-ink-mute">
+				<p className="mt-2 text-[11px] text-ink-mute">
 					{t("adaptedFrom")}{" "}
 					<a
 						href={entry.attribution.url}

@@ -42,7 +42,7 @@ export default function PreviewErrorFallback({
 	const body = inline ? (
 		<>
 			<TriangleAlert className="h-4 w-4 shrink-0 text-danger" aria-hidden />
-			<span className="truncate font-mono text-[11px] uppercase tracking-wider text-ink-dim">
+			<span className="truncate text-[11px] uppercase tracking-wider text-ink-dim">
 				{title}
 			</span>
 			{showRetry && (
@@ -73,7 +73,7 @@ export default function PreviewErrorFallback({
 				<button
 					type="button"
 					onClick={onRetry}
-					className="inline-flex items-center gap-1.5 rounded-md border border-hairline bg-surface px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-ink-dim transition-colors hover:border-danger/40 hover:bg-danger/10 hover:text-ink"
+					className="inline-flex items-center gap-1.5 rounded-md border border-hairline bg-surface px-3 py-1.5 text-[11px] uppercase tracking-wider text-ink-dim transition-colors hover:border-danger/40 hover:bg-danger/10 hover:text-ink"
 				>
 					<RotateCcw className="h-3.5 w-3.5" aria-hidden />
 					{t("retry")}

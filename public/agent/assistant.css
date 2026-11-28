@@ -219,12 +219,12 @@ body > dialog button { margin-right: 8px; }
    Bench skin. The runtime's own stylesheet uses bare .ns-* selectors, so every rule
    here is prefixed with #agent-app and wins without !important. Motion Garden's
    bench has no borders: surfaces separate by tone (surface < panel < raised), labels
-   are Space Mono uppercase, and the one accent is amethyst. Most runtime borders read
+   are Mozilla Text uppercase, and the one accent is amethyst. Most runtime borders read
    --ns-border, so making it transparent removes them; the rest are named below.
    ------------------------------------------------------------------------------ */
 #agent-app {
   --ns-border: transparent;
-  --mg-label: 400 10px/1.4 var(--font-display, ui-monospace, monospace);
+  --mg-label: 400 10px/1.4 var(--font-display, ui-sans-serif, sans-serif);
   font-family: var(--font-sans, system-ui), sans-serif;
 }
 
@@ -555,7 +555,7 @@ body > dialog button { margin-right: 8px; }
 #agent-app select[data-mg-enhanced] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 /* The Select's trigger is a button inside the runtime's settings, so the button rules
    above (and the runtime's .ns-settings-body button) reach it. Give it back the
-   bench Select's own look: a raised well with mono text, like the Controls panel. */
+   bench Select's own look: a raised well with body text, like the Controls panel. */
 #agent-app [data-mg-select-host] [role="combobox"] {
   width: 100%;
   margin-top: 4px;
@@ -564,7 +564,7 @@ body > dialog button { margin-right: 8px; }
   border-radius: 6px;
   background: var(--sg-raised);
   color: var(--sg-ink);
-  font: 12px/1.4 var(--font-mono, ui-monospace), monospace;
+  font: 12px/1.4 var(--font-sans, system-ui), sans-serif;
   letter-spacing: normal;
   text-transform: none;
 }

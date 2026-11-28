@@ -26,7 +26,7 @@ export default function VariableProximityPreview({
         falloff={values.falloff as Falloff}
         paused={paused || reducedMotion}
         className="max-w-md text-center text-3xl text-ink sm:text-4xl"
-        style={{ fontFamily: "var(--font-geist-sans), sans-serif" }}
+        style={{ fontFamily: "var(--font-mozilla-text), sans-serif" }}
       />
     </div>
   );

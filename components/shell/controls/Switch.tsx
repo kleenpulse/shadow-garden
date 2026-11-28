@@ -36,7 +36,7 @@ export default function Switch({
 				className,
 			)}
 		>
-			<label id={labelId} className="font-mono text-xs text-ink-dim">
+			<label id={labelId} className="text-xs text-ink-dim">
 				{label}
 			</label>
 			<button

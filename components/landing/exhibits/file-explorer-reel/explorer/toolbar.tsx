@@ -204,7 +204,7 @@ function SortMenu({
 							>
 								<span>{SORT_LABEL[key]}</span>
 								{sortBy === key ? (
-									<span className="flex items-center gap-1 font-mono text-[10px] text-ink-mute">
+									<span className="flex items-center gap-1 text-[10px] text-ink-mute">
 										{sortDir === "asc" ? "A→Z" : "Z→A"}
 										<Check className="h-3 w-3 text-accent" />
 									</span>

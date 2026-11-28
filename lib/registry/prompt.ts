@@ -232,7 +232,7 @@ function buildPrompt(
         ...(usesDisplayFont(tokens)
           ? [
               "",
-              "`font-display` expects Space Mono, and this CSS only names it. Load the font (with `next/font/google`, for example) or put my own display face first in the stack; until then it falls back to the system monospace.",
+              "`font-display` expects Mozilla Text, and this CSS only names it. Load the font (with `next/font/google`, for example) or put my own display face first in the stack; until then it falls back to the system sans-serif.",
             ]
           : []),
       ].join("\n"),

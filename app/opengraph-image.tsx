@@ -4,7 +4,7 @@ import { SITE_NAME, SITE_TAGLINE } from "@/lib/site";
 
 // The brand card. Shared by every route that doesn't ship its own.
 //
-// Deliberately on satori's bundled font rather than Space Mono: loading the real
+// Deliberately on satori's bundled font rather than Mozilla Text: loading the real
 // display face means fetching a .ttf at build time, which makes the build depend on
 // a network round-trip that can fail. The bench identity survives on colour, rule
 // weight and letter-spacing alone. If the font ever becomes worth it, read it off

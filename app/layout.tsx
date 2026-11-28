@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Figtree, Geist, Geist_Mono, Space_Mono } from "next/font/google";
+import { Figtree, Mozilla_Text } from "next/font/google";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { ThemeProvider } from "@/components/theme-provider";
 import { RouteProgress } from "@/components/providers/route-progress";
@@ -22,21 +22,9 @@ import {
 } from "@/lib/site";
 import "./globals.css";
 
-const geistSans = Geist({
-	variable: "--font-geist-sans",
+const mozillaText = Mozilla_Text({
+	variable: "--font-mozilla-text",
 	subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-	variable: "--font-geist-mono",
-	subsets: ["latin"],
-});
-
-// Display + control readouts share one mono voice — the instrument signature.
-const spaceMono = Space_Mono({
-	variable: "--font-space-mono",
-	subsets: ["latin"],
-	weight: ["400", "700"],
 });
 
 // 900: landing hero, page titles and the sidebar wordmark. 500: catalog card titles.
@@ -123,7 +111,7 @@ export default function RootLayout({
 			data-scroll-behavior="smooth"
 			// next-themes stamps the theme class before hydration — expected mismatch.
 			suppressHydrationWarning
-			className={`${geistSans.variable} ${geistMono.variable} ${spaceMono.variable} ${figtree.variable} h-full antialiased`}
+			className={`${mozillaText.variable} ${figtree.variable} h-full antialiased`}
 		>
 			<body className="min-h-full flex flex-col font-sans">
 				{/* Who the site is, on every route. Static data, so it lands in the

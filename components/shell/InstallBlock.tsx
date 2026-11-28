@@ -37,7 +37,7 @@ function onTabKeyDown<T extends string>(
 }
 
 function tabClass(active: boolean) {
-  return `rounded px-2.5 py-1 font-mono text-[11px] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent ${
+  return `rounded px-2.5 py-1 text-[11px] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent ${
     active ? "bg-raised text-accent" : "text-ink-mute hover:text-ink"
   }`;
 }
@@ -93,7 +93,7 @@ export default function InstallBlock({ entry }: { entry: ComponentEntry }) {
         <button
           type="button"
           onClick={copy}
-          className="rounded px-2 py-1 font-mono text-[11px] text-ink-dim transition-colors hover:text-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+          className="rounded px-2 py-1 text-[11px] text-ink-dim transition-colors hover:text-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
         >
           {copied ? t("copied") : t("copy")}
         </button>
@@ -102,17 +102,17 @@ export default function InstallBlock({ entry }: { entry: ComponentEntry }) {
         <code className="font-mono text-xs text-ink">{command}</code>
       </pre>
       {mode === "shadcn" ? (
-        <p className="bg-surface/40 px-4 py-3 font-mono text-[11px] text-ink-mute">
+        <p className="bg-surface/40 px-4 py-3 text-[11px] text-ink-mute">
           {t("shadcnNote")}
         </p>
       ) : entry.variants.length > 1 ? (
         <div className="bg-surface/40 px-4 py-3">
-          <p className="font-mono text-[11px] text-ink-mute">
+          <p className="text-[11px] text-ink-mute">
             {t("thenCopy", { count: entry.variants.length })}
           </p>
           <ul className="mt-1.5 space-y-0.5">
             {entry.variants.map((variant) => (
-              <li key={variant.file} className="font-mono text-[11px] text-ink-dim">
+              <li key={variant.file} className="text-[11px] text-ink-dim">
                 {variant.file}
               </li>
             ))}

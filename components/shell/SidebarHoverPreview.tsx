@@ -118,7 +118,7 @@ function PreviewCardBody({
 				<span className="truncate font-sans text-sm font-medium text-ink">
 					{entry.name}
 				</span>
-				<span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.18em] text-ink-mute">
+				<span className="shrink-0 text-[10px] uppercase tracking-[0.18em] text-ink-mute">
 					{copy(`pages.categories.${anchorFor(entry.category)}`, entry.category)}
 				</span>
 			</div>

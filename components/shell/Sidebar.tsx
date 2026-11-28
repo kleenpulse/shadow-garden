@@ -369,7 +369,7 @@ export default function Sidebar() {
 					<p
 						aria-live="polite"
 						data-catalog-count
-						className="mb-1.5 px-0.5 font-mono text-[10px] uppercase tracking-[0.18em] text-ink-mute"
+						className="mb-1.5 px-0.5 text-[10px] uppercase tracking-[0.18em] text-ink-mute"
 					>
 						{searching
 							? t("catalogCountFiltered", {
@@ -388,7 +388,7 @@ export default function Sidebar() {
 						onKeyDown={onSearchKeyDown}
 						placeholder={t("searchPlaceholder")}
 						aria-label={t("searchLabel")}
-						className="w-full rounded-md border border-transparent bg-surface px-3 py-1.5 font-mono text-xs text-ink placeholder:text-ink-mute outline-none focus-visible:border-accent"
+						className="w-full rounded-md border border-transparent bg-surface px-3 py-1.5 text-xs text-ink placeholder:text-ink-mute outline-none focus-visible:border-accent"
 					/>
 					{/* Pre-mount the active pill is drawn by CSS off html[data-catalog-filter]
 					    (see the pre-paint script), so `value` stays at the SSR default until
@@ -420,7 +420,7 @@ export default function Sidebar() {
 				>
 					{searching ? (
 						scored.length === 0 ? (
-							<p className="px-2.5 py-2 font-mono text-xs text-ink-mute">
+							<p className="px-2.5 py-2 text-xs text-ink-mute">
 								{t("noMatches")}
 							</p>
 						) : (

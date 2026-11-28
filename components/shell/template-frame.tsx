@@ -178,7 +178,7 @@ export default function TemplateFrame({
         })}
         {/* The real width being rendered, not the width that was asked for —
             a fixed viewport is clamped to the panel rather than scaled. */}
-        <span className="px-2 font-mono text-[10px] tabular-nums text-ink-mute">
+        <span className="px-2 text-[10px] tabular-nums text-ink-mute">
           {Math.round(frameWidth)}
         </span>
       </div>

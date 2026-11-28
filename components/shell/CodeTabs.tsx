@@ -33,7 +33,7 @@ export default function CodeTabs({
               role="tab"
               aria-selected={selected}
               onClick={() => setActive(index)}
-              className={`rounded px-2.5 py-1 font-mono text-[11px] transition-colors ${
+              className={`rounded px-2.5 py-1 text-[11px] transition-colors ${
                 selected ? "bg-raised text-accent" : "text-ink-mute hover:text-ink"
               }`}
             >

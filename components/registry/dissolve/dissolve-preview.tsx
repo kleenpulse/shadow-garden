@@ -90,16 +90,16 @@ export default function DissolvePreview({
 			// letterSpacing lands in different lib.dom versions — write it loosely.
 			const spaced = ctx as { letterSpacing?: string };
 
-			// Heading — Space Mono, uppercase, tracked.
+			const family = getComputedStyle(document.body).fontFamily;
 			ctx.textBaseline = "top";
 			ctx.fillStyle = pal.ink;
-			ctx.font = '700 13px "Space Mono", ui-monospace, monospace';
+			ctx.font = `700 13px ${family}`;
 			spaced.letterSpacing = "2.6px";
 			ctx.fillText("DISSOLVE", PAD_X, PAD_Y + 12);
 
 			// Body lines.
 			ctx.fillStyle = pal.inkDim;
-			ctx.font = '400 12px "Space Mono", ui-monospace, monospace';
+			ctx.font = `400 12px ${family}`;
 			spaced.letterSpacing = "0px";
 			let y = PAD_Y + 42;
 			for (const line of BODY_LINES) {

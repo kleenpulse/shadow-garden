@@ -315,7 +315,7 @@ export function IntroOverlay() {
 				aria-hidden
 				// font-size lives in globals.css (#sg-intro-word) — plain CSS, not
 				// arbitrary utilities, so it can't be lost to a JIT/HMR wedge.
-				className="relative font-sans font-bold whitespace-nowrap tracking-[0.02em]"
+				className="relative font-title font-black whitespace-nowrap tracking-[0.02em]"
 			>
 				{[...WORD].map((ch, i) => (
 					<span

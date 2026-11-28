@@ -12,7 +12,7 @@ The rules that keep the catalog consistent. Most of them exist because the bug t
 
 ## Design tokens — bench identity
 
-The shell is a dark graphite instrument bench with one Amethyst accent. Mono display and readouts (Space Mono), Geist body. The shell stays chromatically quiet; the live previews supply the color.
+The shell is a dark graphite instrument bench with one Amethyst accent. Figtree for headings and big text, Mozilla Text for body, labels and readouts. Code uses the system monospace. The shell stays chromatically quiet; the live previews supply the color.
 
 - Semantic roles are runtime `--sg-*` CSS variables on `:root` (light) / `.dark` (dark), re-exposed to utilities via `@theme inline`. The static graphite ramp `--color-bench-*` stays in `@theme`.
 - Style with the semantic utilities: `bg-surface` / `bg-panel` / `bg-raised`, `border-hairline`, `text-ink` / `-dim` / `-mute`, `text-accent`, `text-on-accent`.

@@ -141,7 +141,7 @@
   },
   "app/layout.tsx": {
     "local/no-comments": {
-      "count": 22
+      "count": 21
     }
   },
   "app/llms.txt/route.ts": {
@@ -1017,7 +1017,7 @@
   },
   "components/registry/dissolve/dissolve-preview.tsx": {
     "local/no-comments": {
-      "count": 9
+      "count": 8
     },
     "react-hooks/set-state-in-effect": {
       "count": 2
@@ -3279,17 +3279,6 @@
       "count": 71
     }
   },
-  "components/registry/vortex-bloom/vortex-bloom.tsx": {
-    "local/no-comments": {
-      "count": 67
-    },
-    "react-hooks/refs": {
-      "count": 1
-    },
-    "react-hooks/set-state-in-effect": {
-      "count": 2
-    }
-  },
   "components/registry/warp-run/warp-run-preview.tsx": {
     "local/no-comments": {
       "count": 8
@@ -3933,7 +3922,7 @@
   },
   "lib/registry/bench-tokens.ts": {
     "local/no-comments": {
-      "count": 41
+      "count": 39
     }
   },
   "lib/registry/cached.ts": {
