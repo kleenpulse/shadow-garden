@@ -24,7 +24,7 @@ export default function NumberControl({
   return (
     <div className={cn("space-y-1.5 transition-opacity", disabled && "opacity-40")}>
       <div className="flex items-baseline justify-between gap-3">
-        <label htmlFor={`ctl-${schema.name}`} className="font-mono text-xs text-ink-dim">
+        <label htmlFor={`ctl-${schema.name}`} className="text-xs text-ink-dim">
           {schema.name}
         </label>
         <output className="font-display text-xs tabular-nums text-accent">

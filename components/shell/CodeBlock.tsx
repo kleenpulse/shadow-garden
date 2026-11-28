@@ -123,11 +123,11 @@ export default function CodeBlock({
       className="overflow-clip rounded-lg bg-panel"
     >
       <div className="flex items-center justify-between bg-raised/30 px-4 py-2">
-        <span className="font-mono text-[11px] text-ink-mute">{filename ?? "source"}</span>
+        <span className="text-[11px] text-ink-mute">{filename ?? "source"}</span>
         <button
           type="button"
           onClick={copy}
-          className="font-mono text-[11px] text-ink-dim transition-colors hover:text-accent"
+          className="text-[11px] text-ink-dim transition-colors hover:text-accent"
         >
           {copied ? "copied" : "copy"}
         </button>
@@ -166,7 +166,7 @@ export default function CodeBlock({
                 onClick={toggle}
                 aria-expanded={expanded}
                 aria-controls={panelId}
-                className="flex items-center gap-1.5 rounded-full border border-bench-700 bg-bench-850 px-3 py-1.5 font-mono text-[11px] text-bench-100 transition-colors hover:border-amethyst hover:text-amethyst"
+                className="flex items-center gap-1.5 rounded-full border border-bench-700 bg-bench-850 px-3 py-1.5 text-[11px] text-bench-100 transition-colors hover:border-amethyst hover:text-amethyst"
               >
                 {collapsed ? `show all ${lineCount} lines` : "collapse"}
                 <ChevronDown

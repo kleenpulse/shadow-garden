@@ -213,7 +213,7 @@ export default function CookbookSectionNav({
 					</motion.span>
 				</AnimatePresence>
 
-				<span className="ms-auto shrink-0 pe-1 font-mono text-[10px] tabular-nums text-ink-mute">
+				<span className="ms-auto shrink-0 pe-1 text-[10px] tabular-nums text-ink-mute">
 					{position}/{total}
 				</span>
 			</motion.button>

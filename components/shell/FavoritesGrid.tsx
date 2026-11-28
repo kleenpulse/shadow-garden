@@ -48,7 +48,7 @@ export default function FavoritesGrid() {
         </p>
         <Link
           href="/components"
-          className="mt-5 rounded-md border border-hairline bg-panel px-4 py-2 font-mono text-xs text-ink-dim transition-colors hover:border-accent-muted hover:text-accent"
+          className="mt-5 rounded-md border border-hairline bg-panel px-4 py-2 text-xs text-ink-dim transition-colors hover:border-accent-muted hover:text-accent"
         >
           {t("browseComponents")}
         </Link>
@@ -58,7 +58,7 @@ export default function FavoritesGrid() {
 
   return (
     <div className="space-y-4">
-      <p className="font-mono text-xs text-ink-mute">
+      <p className="text-xs text-ink-mute">
         {t("savedCount", { count: entries.length })}
       </p>
       <ThumbnailSlotsProvider max={6}>

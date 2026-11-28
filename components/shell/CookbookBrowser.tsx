@@ -405,7 +405,7 @@ export default function CookbookBrowser({
 					/>
 					<p
 						aria-live="polite"
-						className="font-mono text-[8px] whitespace-nowrap sm:text-[10px] uppercase sm:tracking-[0.18em] text-ink-mute"
+						className="text-[8px] whitespace-nowrap sm:text-[10px] uppercase sm:tracking-[0.18em] text-ink-mute"
 					>
 						{/* Typed but uncommitted, so the grid still shows everything — say
 						    why, or the untouched count reads as a broken filter. */}
@@ -416,7 +416,7 @@ export default function CookbookBrowser({
 				</div>
 
 				{filtered.length === 0 && (
-					<p className="font-mono text-xs text-ink-mute">{t("noMatches")}</p>
+					<p className="text-xs text-ink-mute">{t("noMatches")}</p>
 				)}
 
 				<div className="space-y-8 md:space-y-12">

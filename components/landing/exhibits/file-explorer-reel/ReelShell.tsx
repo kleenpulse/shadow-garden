@@ -105,7 +105,7 @@ export default function ReelShell({
 
 			<div className="flex items-center justify-between gap-3 border-b border-hairline px-3 py-1.5">
 				<Breadcrumb path={state.currentPath} onNavigate={noop} />
-				<span className="shrink-0 font-mono text-[11px] text-ink-mute">
+				<span className="shrink-0 text-[11px] text-ink-mute">
 					{itemCount} item{itemCount === 1 ? "" : "s"}
 				</span>
 			</div>

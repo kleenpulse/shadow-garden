@@ -236,7 +236,7 @@ export default function CookbookFilter({
 				spellCheck={false}
 				inputMode="search"
 				enterKeyHint="go"
-				className="w-full rounded-r-md border border-transparent bg-surface py-2 ps-3 pe-8 font-mono text-xs text-ink outline-none placeholder:text-ink-mute focus-visible:border-accent"
+				className="w-full rounded-r-md border border-transparent bg-surface py-2 ps-3 pe-8 text-xs text-ink outline-none placeholder:text-ink-mute focus-visible:border-accent"
 			/>
 
 			{query.length > 0 && (
@@ -309,7 +309,7 @@ export default function CookbookFilter({
 									onPointerMove={() => setActive(i)}
 									onClick={() => commit(suggestion)}
 									className={cn(
-										"flex cursor-pointer select-none items-center gap-2 rounded-sm px-2.5 py-1.5 font-mono text-xs transition-colors",
+										"flex cursor-pointer select-none items-center gap-2 rounded-sm px-2.5 py-1.5 text-xs transition-colors",
 										isActive ? "bg-accent/15 text-ink" : "text-ink-dim",
 									)}
 								>

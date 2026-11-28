@@ -49,7 +49,7 @@ export function Breadcrumb({
 						type="button"
 						onClick={() => onNavigate(crumb.path)}
 						className={cn(
-							"max-w-[12ch] shrink-0 truncate rounded-sm px-1.5 py-1 font-mono transition-colors hover:text-accent",
+							"max-w-[12ch] shrink-0 truncate rounded-sm px-1.5 py-1 transition-colors hover:text-accent",
 							i === crumbs.length - 1 ? "text-ink" : "text-ink-dim",
 						)}
 						aria-current={i === crumbs.length - 1 ? "page" : undefined}

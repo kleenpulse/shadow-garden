@@ -35,9 +35,9 @@ export default function PropsTable({ entry }: { entry: ComponentEntry }) {
         <tbody>
           {entry.props.map((prop) => (
             <tr key={prop.name} className="align-top even:bg-surface/40">
-              <td className="whitespace-nowrap px-4 py-2.5 font-mono text-xs text-accent">{prop.name}</td>
-              <td className="px-4 py-2.5 font-mono text-xs text-ink-dim">{typeLabel(prop)}</td>
-              <td className="whitespace-nowrap px-4 py-2.5 font-mono text-xs text-ink-dim">
+              <td className="whitespace-nowrap px-4 py-2.5 text-xs text-accent">{prop.name}</td>
+              <td className="px-4 py-2.5 text-xs text-ink-dim">{typeLabel(prop)}</td>
+              <td className="whitespace-nowrap px-4 py-2.5 text-xs text-ink-dim">
                 {formatDefault(prop)}
               </td>
               <td className="px-4 py-2.5 font-sans text-xs text-ink-dim">

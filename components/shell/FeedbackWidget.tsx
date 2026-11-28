@@ -188,7 +188,7 @@ export default function FeedbackWidget({ className }: { className?: string }) {
             <button
               type="button"
               onClick={() => setStep("choose")}
-              className="-ms-1 inline-flex w-fit items-center gap-1 rounded px-1 py-0.5 font-mono text-[11px] uppercase tracking-wider text-ink-mute transition-colors hover:text-ink"
+              className="-ms-1 inline-flex w-fit items-center gap-1 rounded px-1 py-0.5 text-[11px] uppercase tracking-wider text-ink-mute transition-colors hover:text-ink"
             >
               <ChevronLeft className="size-3.5 rtl:-scale-x-100" />
               {t("back")}
@@ -215,7 +215,7 @@ export default function FeedbackWidget({ className }: { className?: string }) {
                 <span>{activeCopy.prompt}</span>
                 <span
                   className={cn(
-                    "font-mono tabular-nums",
+                    "tabular-nums",
                     over ? "text-danger" : "text-ink-mute",
                   )}
                 >

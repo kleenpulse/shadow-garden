@@ -165,7 +165,7 @@ export function shadcnItem(
 	}
 	if (usesDisplayFont(use)) {
 		docs.push(
-			"font-display expects Space Mono. Load it (with next/font/google, for example); until then it falls back to the system monospace.",
+			"font-display expects Mozilla Text. Load it (with next/font/google, for example); until then it falls back to the system sans-serif.",
 		);
 	}
 

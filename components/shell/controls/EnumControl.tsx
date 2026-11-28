@@ -24,7 +24,7 @@ export default function EnumControl({
   const label = schema.name;
   return (
     <div className={cn("space-y-1.5 transition-opacity", disabled && "opacity-40")}>
-      <label htmlFor={`ctl-${schema.name}`} className="font-mono text-xs text-ink-dim">
+      <label htmlFor={`ctl-${schema.name}`} className="text-xs text-ink-dim">
         {label}
       </label>
       <Select value={value} onValueChange={onChange} disabled={disabled}>

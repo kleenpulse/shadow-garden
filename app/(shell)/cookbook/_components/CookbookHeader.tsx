@@ -24,7 +24,7 @@ export default function CookbookHeader({
 			<p className="mt-3 max-w-xl font-sans text-xs md:text-sm text-ink-dim">
 				{t("intro")}
 			</p>
-			<p className="mt-4 font-mono text-[10px] uppercase tracking-[0.18em] text-ink-mute">
+			<p className="mt-4 text-[10px] uppercase tracking-[0.18em] text-ink-mute">
 				{t("coverage", { covered, total })}
 			</p>
 		</header>

@@ -508,7 +508,7 @@ export default function FileExplorer({
 
 			<div className="flex items-center justify-between gap-3 border-b border-hairline px-3 py-1.5">
 				<Breadcrumb path={state.currentPath} onNavigate={(path) => dispatch({ type: "NAVIGATE", path })} />
-				<span className="shrink-0 font-mono text-[11px] text-ink-mute">
+				<span className="shrink-0 text-[11px] text-ink-mute">
 					{displayed.length} item{displayed.length === 1 ? "" : "s"}
 				</span>
 			</div>
@@ -598,7 +598,7 @@ export default function FileExplorer({
 			<div className="flex items-center justify-between gap-3 border-t border-hairline px-3 py-1.5">
 				<StorageMeter estimate={estimate} backend={backend} />
 				{state.clipboard.length > 0 ? (
-					<span className="font-mono text-[11px] text-ink-mute">
+					<span className="text-[11px] text-ink-mute">
 						{state.clipboard.length} cut · paste into a folder
 					</span>
 				) : null}

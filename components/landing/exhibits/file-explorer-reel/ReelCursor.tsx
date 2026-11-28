@@ -66,7 +66,7 @@ export default function ReelCursor({ cursor }: { cursor: ReelTimeline["cursor"] 
 						className="absolute start-4 top-4 flex max-w-40 items-center gap-1.5 rounded-md border border-accent/50 bg-panel/95 px-2 py-1 shadow-lg backdrop-blur-sm"
 					>
 						<span className="h-2 w-2 shrink-0 rounded-[2px] bg-accent" />
-						<span className="truncate font-mono text-[10px] text-ink-dim">{ghost}</span>
+						<span className="truncate text-[10px] text-ink-dim">{ghost}</span>
 					</motion.span>
 				) : null}
 			</motion.div>

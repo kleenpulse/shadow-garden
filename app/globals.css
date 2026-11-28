@@ -36,13 +36,13 @@
 	   darkens under the light theme, which is unreadable on near-black. */
 	--color-amethyst: #a855f7;
 
-	/* Type roles: mono display+readouts (Space Mono), sans body (Geist), mono code (Geist Mono) */
-	--font-display:
-		var(--font-space-mono), ui-monospace, "SFMono-Regular", monospace;
-	--font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+	/* Type roles: two loaded faces. Mozilla Text for body, labels and readouts
+	   (font-sans, font-display); Figtree for headings (font-title). font-mono is a
+	   system-only stack for code, no web font. */
+	--font-display: var(--font-mozilla-text), ui-sans-serif, system-ui, sans-serif;
+	--font-sans: var(--font-mozilla-text), ui-sans-serif, system-ui, sans-serif;
 	--font-title: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
-	--font-mono:
-		var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
+	--font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
 	/* Fluid hero display: one clamp across the wide 0-639px base range — an
 	   unbreakable display word can't be served by fixed steps. Ceiling = text-8xl. */
@@ -358,7 +358,7 @@ html[data-sg-intro] {
 	overflow: hidden;
 	overflow: clip;
 }
-/* Wordmark scale: Geist bold uppercase "MOTIONGARDEN" spans ~8.5× font-size
+/* Wordmark scale: Figtree 900 uppercase "MOTIONGARDEN" spans ~8.5× font-size
    (measured) → ~83vw on desktop, ~90vw on phones. */
 #sg-intro-word {
 	font-size: clamp(2.25rem, 9.8vw, 8.5rem);

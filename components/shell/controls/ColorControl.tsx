@@ -44,7 +44,7 @@ export default function ColorControl({
       ref={ref}
     >
       <div className="flex items-center justify-between gap-3">
-        <label className="font-mono text-xs text-ink-dim">{label}</label>
+        <label className="text-xs text-ink-dim">{label}</label>
         <div className="flex items-center gap-2">
           <output className="font-display text-xs uppercase text-accent">{value}</output>
           <button
@@ -62,7 +62,7 @@ export default function ColorControl({
         <div className="bench-colorpicker relative z-10 pt-1">
           <HexColorPicker color={value} onChange={onChange} />
           <input
-            className="mt-2 w-full rounded-md border border-hairline bg-raised px-2 py-1 font-mono text-xs text-ink"
+            className="mt-2 w-full rounded-md border border-hairline bg-raised px-2 py-1 text-xs text-ink"
             value={value}
             onChange={(event) => onChange(event.target.value)}
             aria-label={t("hexValueAria", { name: label })}

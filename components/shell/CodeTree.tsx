@@ -104,7 +104,7 @@ function Row({
         onClick={() => (isDir ? onToggle(node.path) : onSelect(node))}
         aria-expanded={isDir ? open : undefined}
         aria-current={active ? "true" : undefined}
-        className={`flex w-full items-center gap-1 rounded px-1.5 py-1 text-left font-mono text-[11px] transition-colors ${
+        className={`flex w-full items-center gap-1 rounded px-1.5 py-1 text-left text-[11px] transition-colors ${
           active ? "bg-raised text-accent" : "text-ink-mute hover:text-ink"
         }`}
         style={{ paddingLeft: `${depth * 12 + 6}px` }}
@@ -174,7 +174,7 @@ export default function CodeTree({
         className="max-h-100 overflow-y-auto rounded-lg border border-hairline bg-panel p-1"
       >
         {prefix ? (
-          <p className="truncate px-1.5 pb-1 pt-0.5 font-mono text-[10px] text-ink-mute">
+          <p className="truncate px-1.5 pb-1 pt-0.5 text-[10px] text-ink-mute">
             {prefix}
           </p>
         ) : null}

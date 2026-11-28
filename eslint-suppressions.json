@@ -141,7 +141,7 @@
   },
   "app/layout.tsx": {
     "local/no-comments": {
-      "count": 22
+      "count": 21
     }
   },
   "app/llms.txt/route.ts": {
@@ -1017,7 +1017,7 @@
   },
   "components/registry/dissolve/dissolve-preview.tsx": {
     "local/no-comments": {
-      "count": 9
+      "count": 8
     },
     "react-hooks/set-state-in-effect": {
       "count": 2
@@ -3933,7 +3933,7 @@
   },
   "lib/registry/bench-tokens.ts": {
     "local/no-comments": {
-      "count": 41
+      "count": 39
     }
   },
   "lib/registry/cached.ts": {
