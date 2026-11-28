@@ -1763,29 +1763,6 @@
         "tint": "Accent that tints only the outer halo, photon ring, sky floor, and hero-star glow. The accretion disk keeps its physical blackbody color."
       }
     },
-    "vortex-bloom": {
-      "description": "A molten-gold-and-obsidian vortex funnel spiraling into a luminous SDF core, either lotus, gem, or flame, raymarched per-pixel in a WebGL2 shader, with a GPU dust field spiraling down the flow toward the throat, all under a draggable orbit and a real two-pass bloom.",
-      "props": {
-        "primary": "Molten-gold high tone — the color of the swirling streaks and the throat glints.",
-        "secondary": "Obsidian deep tone — the funnel's shadowed lanes and the void behind it.",
-        "accent": "Luminous core-emission tint. Drives the color of the convergence bloom and the dust as it reaches the core.",
-        "coreObject": "The centerpiece sitting at the vortex's convergence — a layered petal lotus, a faceted crystal, or an animated flame plume. Swapping it never moves the point the dust flows toward.",
-        "coreScale": "Scales the centerpiece — lotus, gem, or flame — up or down without moving the convergence the dust flows toward.",
-        "stemLength": "Length of the lotus stalk hanging into the flow beneath the flower. Lotus only; 0 removes it.",
-        "vortexIntensity": "Swirl speed, streak turbulence, and dust inflow speed. Higher winds the funnel tighter and faster.",
-        "glowIntensity": "Core emission and HDR bloom strength. Drives how hard the convergence and the dust bloom.",
-        "particleDensity": "Dust grains spiraling down the flow. Capped at 1200 to hold 60fps on a mid-range GPU.",
-        "particleSpeed": "How fast the dust grains stream down the flow toward the core, independent of the swirl speed.",
-        "smokeAmount": "Soft, low-frequency atmospheric haze drifting behind the ribbons. 0 leaves crisp streaks on obsidian; higher fills the frame with smoke.",
-        "cameraAutoRotate": "Continuously orbit the funnel. Drag to take 360° control; the orbit resumes around your current view a moment after you let go.",
-        "rotationSpeed": "Speed of the cinematic camera orbit.",
-        "fov": "Observer field of view. Wider exaggerates the whirlpool's depth; narrower flattens it.",
-        "verticalOffset": "Slides the whole vortex up or down in the frame without moving the camera — recenter the eye where you want it.",
-        "chromaticAberration": "Lens-edge color fringing, strongest toward the corners.",
-        "vignette": "Darkening toward the frame edges.",
-        "grain": "Animated fine film grain over the final image."
-      }
-    },
     "smoke-field": {
       "description": "A real-time GPU fluid you can stir. Semi-Lagrangian advection, a Jacobi pressure solve, and vorticity confinement run every frame across ping-ponged float buffers, injecting a dark amethyst plume that curls, billows, and bleeds through the frame wherever you drag.",
       "props": {
@@ -2706,7 +2683,7 @@
     },
     "react-drag-animations": {
       "title": "React Drag Animations",
-      "intro": "Forty-one components you move with a finger or a cursor, and that keep moving after you let go. Drag with momentum, rubber-banding at a boundary, reorderable lists, rigid bodies you can fling, cloth you can load until it tears, a knob you can spin through its detents. All of them bind pointer events instead of mouse events and set touch-action on the drag surface. That is the difference between a gesture that works on a phone and one that scrolls the page instead."
+      "intro": "Forty components you move with a finger or a cursor, and that keep moving after you let go. Drag with momentum, rubber-banding at a boundary, reorderable lists, rigid bodies you can fling, cloth you can load until it tears, a knob you can spin through its detents. All of them bind pointer events instead of mouse events and set touch-action on the drag surface. That is the difference between a gesture that works on a phone and one that scrolls the page instead."
     },
     "react-reveal-animations": {
       "title": "React Reveal Animations",
@@ -2718,7 +2695,7 @@
     },
     "react-blur-effects": {
       "title": "React Blur Effects",
-      "intro": "Sixteen components that use blur as a material, not a filter. Progressive edge gradients, depth-of-field falloff, frosted panels, a city built permanently out of focus behind wet glass, motion blur on a fast-moving element, focus pulls that sharpen as you approach. Blur is expensive to composite, so each of these keeps the blurred layer off the main paint path or bounds its radius. An unbounded full-page backdrop-filter is the fastest way to drop frames."
+      "intro": "Fifteen components that use blur as a material, not a filter. Progressive edge gradients, depth-of-field falloff, frosted panels, a city built permanently out of focus behind wet glass, motion blur on a fast-moving element, focus pulls that sharpen as you approach. Blur is expensive to composite, so each of these keeps the blurred layer off the main paint path or bounds its radius. An unbounded full-page backdrop-filter is the fastest way to drop frames."
     },
     "react-scroll-animations": {
       "title": "React Scroll Animations",
@@ -2742,7 +2719,7 @@
     },
     "react-webgl-backgrounds": {
       "title": "React WebGL Backgrounds",
-      "intro": "Forty-five components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Thirty-nine use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Six use Three.js, where the scene really does need a scene graph. All of them size to their container and halt the render loop when the tab is hidden."
+      "intro": "Forty-four components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Thirty-nine use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Six use Three.js, where the scene really does need a scene graph. All of them size to their container and halt the render loop when the tab is hidden."
     }
   },
   "collectionGroups": {

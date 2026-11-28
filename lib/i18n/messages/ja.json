@@ -1763,29 +1763,6 @@
         "tint": "外側のハロー、光子リング、スカイフロア、主要な星のグローのみを着色するアクセントカラー。降着円盤は物理的な黒体放射の色を保ちます。"
       }
     },
-    "vortex-bloom": {
-      "description": "溶けた金と黒曜石が織りなす渦状のファンネルが、輝く SDF コア(蓮・宝石・炎)へと螺旋を描いて収束していきます。WebGL2 シェーダーでピクセル単位にレイマーチされ、GPU 上のダストフィールドが流れに沿って喉元へと螺旋状に降りていきます。すべてドラッグ可能な軌道運動と、本物の2パスブルームのもとで表現されます。",
-      "props": {
-        "primary": "溶けた金色のハイトーン — 渦巻く筋と喉元のきらめきの色。",
-        "secondary": "黒曜石の暗いトーン — ファンネルの陰になった帯と、その背後の虚空の色。",
-        "accent": "輝くコアの発光色。収束部のブルームと、コアに到達するダストの色を決定します。",
-        "coreObject": "渦の収束点にある中心のオブジェクト — 重なる花弁の蓮、多面体のクリスタル、あるいはアニメーションする炎の柱。切り替えてもダストが流れ込む点は変わりません。",
-        "coreScale": "中心のオブジェクト(蓮・宝石・炎)の大きさを、収束点を動かすことなく拡大・縮小します。",
-        "stemLength": "花の下、流れの中に垂れる蓮の茎の長さ。蓮のときのみ有効。0 で非表示になります。",
-        "vortexIntensity": "渦の速度、筋の乱流、ダストの流入速度。高いほどファンネルはより速く、きつく巻きます。",
-        "glowIntensity": "コアの発光量と HDR ブルームの強さ。収束部とダストがどれだけ強く輝くかを決定します。",
-        "particleDensity": "流れに沿って螺旋状に降りていくダストの粒数。ミドルレンジのGPUで60fpsを維持するため、1200で上限が設定されています。",
-        "particleSpeed": "渦の速度とは独立して、ダストの粒がコアに向かって流れる速さ。",
-        "smokeAmount": "リボンの背後に漂う、柔らかく低周波な大気のもや。0 だと黒曜石の上にくっきりとした筋が残り、高いとフレーム全体が煙で満たされます。",
-        "cameraAutoRotate": "ファンネルの周りを継続的に軌道運動します。ドラッグすると360度自由に操作でき、離してからしばらくすると、その視点を中心に軌道運動が再開します。",
-        "rotationSpeed": "シネマティックなカメラの軌道運動の速度。",
-        "fov": "観測者の視野角。広いと渦の奥行きが誇張され、狭いと平坦になります。",
-        "verticalOffset": "カメラを動かさずに、フレーム内で渦全体を上下にスライドさせます — 視線の中心を好きな位置に再調整できます。",
-        "chromaticAberration": "レンズ端の色収差。四隅に向かうほど強くなります。",
-        "vignette": "フレームの端に向かうにつれての暗化。",
-        "grain": "最終的な画像にかかる、アニメーションする微細なフィルムグレイン。"
-      }
-    },
     "smoke-field": {
       "description": "かき混ぜられるリアルタイムのGPU流体シミュレーションです — セミラグランジュ移流、ヤコビ法による圧力解法、渦度閉じ込めが、ピンポン方式のフロートバッファ上で毎フレーム実行され、ドラッグした場所からくるくると渦を巻き、膨らみ、フレーム全体ににじみ広がる暗いアメジスト色の噴煙を生み出します。",
       "props": {
@@ -2706,7 +2683,7 @@
     },
     "react-drag-animations": {
       "title": "React ドラッグアニメーション",
-      "intro": "Thirty-two components you move with a finger or a cursor, and that keep moving after you let go. Drag with momentum, rubber-banding at a boundary, reorderable lists, rigid bodies you can fling, cloth you can load until it tears, a knob you can spin through its detents. All of them bind pointer events instead of mouse events and set touch-action on the drag surface. That is the difference between a gesture that works on a phone and one that scrolls the page instead."
+      "intro": "Forty components you move with a finger or a cursor, and that keep moving after you let go. Drag with momentum, rubber-banding at a boundary, reorderable lists, rigid bodies you can fling, cloth you can load until it tears, a knob you can spin through its detents. All of them bind pointer events instead of mouse events and set touch-action on the drag surface. That is the difference between a gesture that works on a phone and one that scrolls the page instead."
     },
     "react-reveal-animations": {
       "title": "React リビールアニメーション",

@@ -1763,29 +1763,6 @@
         "tint": "仅为外圈光晕、光子环、天空底色与主星辉光染色的强调色。吸积盘始终保留其物理黑体颜色。"
       }
     },
-    "vortex-bloom": {
-      "description": "一道熔金与黑曜石交织的漩涡通道，螺旋收束向一枚发光的 SDF 核心 — 莲花、宝石或火焰 — 在 WebGL2 着色器中逐像素光线步进渲染，一片 GPU 尘埃场沿气流螺旋落向喉口，整体置于一段可拖拽的轨道运镜与真实双通道泛光之下。",
-      "props": {
-        "primary": "熔金高光色调 — 旋绕光条与喉口闪光的颜色。",
-        "secondary": "黑曜石深色调 — 漩涡通道阴影区与背后虚空的颜色。",
-        "accent": "发光核心的染色。驱动汇聚点泛光以及尘埃抵达核心时的颜色。",
-        "coreObject": "位于漩涡汇聚点的中心物件 — 层叠花瓣的莲花、多面切割的水晶，或一段动态火焰羽流。切换它不会移动尘埃流向的那个汇聚点。",
-        "coreScale": "缩放中心物件 — 莲花、宝石或火焰 — 而不移动尘埃流向的汇聚点。",
-        "stemLength": "垂入花朵下方气流中的莲茎长度。仅对莲花有效；0 则移除莲茎。",
-        "vortexIntensity": "旋转速度、光条湍流与尘埃流入速度。数值越高，漩涡收得越紧、转得越快。",
-        "glowIntensity": "核心发光与 HDR 泛光强度。决定汇聚点与尘埃的泛光有多强烈。",
-        "particleDensity": "沿气流螺旋落下的尘埃颗粒数量。上限为 1200，以在中端 GPU 上维持 60fps。",
-        "particleSpeed": "尘埃颗粒沿气流流向核心的速度，与旋转速度相互独立。",
-        "smokeAmount": "在光带背后漂移的柔和低频大气雾霭。0 时黑曜石上呈现清晰的光条；数值越高，烟雾越会填满整个画面。",
-        "cameraAutoRotate": "持续环绕漩涡运镜。拖拽即可进行 360° 手动控制；松手片刻后轨道运镜会围绕你当前的视角恢复。",
-        "rotationSpeed": "电影感相机轨道运镜的速度。",
-        "fov": "观察者视野角度。越宽，越夸大漩涡的深度感；越窄则将其压平。",
-        "verticalOffset": "在不移动相机的情况下，将整个漩涡在画面中上下滑动 — 把视线重新定位到你想要的位置。",
-        "chromaticAberration": "镜头边缘的色差，在画面四角最为明显。",
-        "vignette": "画面边缘的暗角效果。",
-        "grain": "叠加在最终画面上的动态细腻胶片颗粒。"
-      }
-    },
     "smoke-field": {
       "description": "一片可用手搅动的实时 GPU 流体 — 半拉格朗日平流、雅可比压力求解与涡量约束每一帧都在乒乓浮点缓冲区上运行，随你拖拽注入一缕深紫水晶色的烟羽，在画面中卷曲、翻腾并渗染开来。",
       "props": {
@@ -2706,7 +2683,7 @@
     },
     "react-drag-animations": {
       "title": "React 拖拽动画",
-      "intro": "Thirty-two components you move with a finger or a cursor, and that keep moving after you let go. Drag with momentum, rubber-banding at a boundary, reorderable lists, rigid bodies you can fling, cloth you can load until it tears, a knob you can spin through its detents. All of them bind pointer events instead of mouse events and set touch-action on the drag surface. That is the difference between a gesture that works on a phone and one that scrolls the page instead."
+      "intro": "Forty components you move with a finger or a cursor, and that keep moving after you let go. Drag with momentum, rubber-banding at a boundary, reorderable lists, rigid bodies you can fling, cloth you can load until it tears, a knob you can spin through its detents. All of them bind pointer events instead of mouse events and set touch-action on the drag surface. That is the difference between a gesture that works on a phone and one that scrolls the page instead."
     },
     "react-reveal-animations": {
       "title": "React 揭示动画",

@@ -1763,29 +1763,6 @@
         "tint": "لون تمييز يلوّن فقط الهالة الخارجية والحلقة الفوتونية وأرضية السماء وتوهّج النجم البطل. يحافظ قرص التراكم على لونه الفيزيائي كجسم أسود."
       }
     },
-    "vortex-bloom": {
-      "description": "قمع دوّامة من الذهب المنصهر والسبج يلتفّ حلزونيًا نحو نواة SDF متوهّجة — لوتس، جوهرة، أو لهب — يُرسم بالمسح الشعاعي لكل بكسل في مظلل WebGL2، مع حقل غبار على المعالج الرسومي يلتف نزولًا نحو الحلق، كل ذلك ضمن مدار قابل للسحب وتوهّج حقيقي بتمريرين.",
-      "props": {
-        "primary": "درجة الذهب المنصهر العالية — لون الخيوط الدوّامة ولمعان الحلق.",
-        "secondary": "درجة السبج العميقة — ممرات القمع المظلّلة والفراغ خلفه.",
-        "accent": "درجة انبعاث النواة المتوهّجة. تقود لون توهّج التقارب والغبار عند وصوله للنواة.",
-        "coreObject": "القطعة المركزية الجالسة عند تقارب الدوامة — زهرة لوتس متعددة الطبقات، بلورة متعددة الأوجه، أو ريشة لهب متحركة. تبديلها لا يحرّك أبدًا النقطة التي يتدفق الغبار نحوها.",
-        "coreScale": "يقيّس القطعة المركزية — لوتس أو جوهرة أو لهب — كبرًا أو صغرًا دون تحريك التقارب الذي يتدفق الغبار نحوه.",
-        "stemLength": "طول ساق اللوتس المتدلي في التدفق أسفل الزهرة. للوتس فقط؛ 0 يزيله.",
-        "vortexIntensity": "سرعة الدوامة، اضطراب الخيوط، وسرعة تدفق الغبار الداخل. الأعلى يلفّ القمع بإحكام وسرعة أكبر.",
-        "glowIntensity": "انبعاث النواة وشدة التوهّج عالي المدى الديناميكي. تقود مدى قوة توهّج التقارب والغبار.",
-        "particleDensity": "حبيبات الغبار الملتفة نزولًا في التدفق. محدودة عند 1200 للحفاظ على 60 إطارًا في الثانية على معالج رسومي متوسط.",
-        "particleSpeed": "سرعة انسياب حبيبات الغبار نزولًا في التدفق نحو النواة، مستقلة عن سرعة الدوامة.",
-        "smokeAmount": "ضباب جوي ناعم منخفض التردد ينجرف خلف الأشرطة. 0 يترك خيوطًا حادة على السبج؛ الأعلى يملأ الإطار بالدخان.",
-        "cameraAutoRotate": "أدر القمع باستمرار. اسحب لأخذ تحكّم 360°؛ يستأنف المدار حول عرضك الحالي بعد لحظة من إفلاتك.",
-        "rotationSpeed": "سرعة مدار الكاميرا السينمائي.",
-        "fov": "مجال رؤية المراقب. الأوسع يبالغ في عمق الدوّامة؛ الأضيق يسطّحها.",
-        "verticalOffset": "ينزلق بالدوامة كاملة أعلى أو أسفل في الإطار دون تحريك الكاميرا — أعد توسيط العين حيث تريد.",
-        "chromaticAberration": "تهدّب لوني على حافة العدسة، أقوى نحو الزوايا.",
-        "vignette": "تعتيم نحو حواف الإطار.",
-        "grain": "حبيبات فيلم دقيقة متحركة فوق الصورة النهائية."
-      }
-    },
     "smoke-field": {
       "description": "سائل حقيقي على المعالج الرسومي بزمن حقيقي يمكنك تحريكه — أفكشن شبه لاغرانجي، حل ضغط جاكوبي، وحصر الدوّامية تعمل كل إطار عبر مخازن عائمة متبادلة، تحقن عمودًا أميثيستيًا داكنًا يلتف ويتصاعد وينزف عبر الإطار حيثما تسحب.",
       "props": {
@@ -2706,7 +2683,7 @@
     },
     "react-drag-animations": {
       "title": "حركات السحب لـ React",
-      "intro": "Thirty-two components you move with a finger or a cursor, and that keep moving after you let go. Drag with momentum, rubber-banding at a boundary, reorderable lists, rigid bodies you can fling, cloth you can load until it tears, a knob you can spin through its detents. All of them bind pointer events instead of mouse events and set touch-action on the drag surface. That is the difference between a gesture that works on a phone and one that scrolls the page instead."
+      "intro": "Forty components you move with a finger or a cursor, and that keep moving after you let go. Drag with momentum, rubber-banding at a boundary, reorderable lists, rigid bodies you can fling, cloth you can load until it tears, a knob you can spin through its detents. All of them bind pointer events instead of mouse events and set touch-action on the drag surface. That is the difference between a gesture that works on a phone and one that scrolls the page instead."
     },
     "react-reveal-animations": {
       "title": "حركات الكشف لـ React",
