@@ -4058,7 +4058,7 @@
   },
   "lib/site.ts": {
     "local/no-comments": {
-      "count": 5
+      "count": 2
     }
   },
   "lib/stats/track.ts": {
