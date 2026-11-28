@@ -20,6 +20,7 @@ export default function PreviewBoundary({
 	variant = "stage",
 	resetKeys,
 	showRetry = true,
+	onCrashChange,
 }: {
 	children: ReactNode;
 	slug?: string;
@@ -27,6 +28,7 @@ export default function PreviewBoundary({
 	variant?: "stage" | "inline" | "silent";
 	resetKeys?: unknown[];
 	showRetry?: boolean;
+	onCrashChange?: (crashed: boolean) => void;
 }) {
 	const name = label ?? slug;
 
@@ -46,13 +48,15 @@ export default function PreviewBoundary({
 	return (
 		<ErrorBoundary
 			resetKeys={resetKeys}
-			onError={(error, info) =>
+			onError={(error, info) => {
+				onCrashChange?.(true);
 				logError(
 					`Preview crashed: ${name ?? "unknown"}`,
 					error instanceof Error ? error : new Error(String(error)),
 					{ slug, componentStack: info.componentStack },
-				)
-			}
+				);
+			}}
+			onReset={() => onCrashChange?.(false)}
 			fallbackRender={renderFallback}
 		>
 			{children}

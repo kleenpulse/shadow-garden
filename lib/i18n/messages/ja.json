@@ -225,6 +225,19 @@
     "liveWorkspace": {
       "fullscreenAria": "プレビューをフルスクリーンで開く"
     },
+    "previewStats": {
+      "groupAria": "ライブフレーム統計",
+      "moveAria": "統計カードを移動します。矢印キーで動かし、Home キーで隅に戻します。",
+      "expand": "すべての統計を表示",
+      "collapse": "統計を減らして表示",
+      "note": "この数値は、ページが新しいフレームを描く頻度を示します。コンポーネント自身の描画回数ではありません。",
+      "reducedMotion": "視差効果を減らす設定がオン",
+      "state": {
+        "running": "実行中",
+        "paused": "一時停止中",
+        "idle": "画面外"
+      }
+    },
     "gotoTop": {
       "scrollToTop": "トップへ戻る"
     },

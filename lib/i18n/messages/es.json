@@ -225,6 +225,19 @@
     "liveWorkspace": {
       "fullscreenAria": "Abrir vista previa en pantalla completa"
     },
+    "previewStats": {
+      "groupAria": "Estadísticas de fotogramas en vivo",
+      "moveAria": "Mueve la tarjeta de estadísticas. Usa las flechas, o Inicio para volver a la esquina.",
+      "expand": "Ver todas las estadísticas",
+      "collapse": "Ver menos estadísticas",
+      "note": "Estos números muestran cada cuánto la página dibuja un fotograma nuevo. No cuentan los dibujos propios del componente.",
+      "reducedMotion": "el movimiento reducido está activado",
+      "state": {
+        "running": "En marcha",
+        "paused": "En pausa",
+        "idle": "Fuera de la pantalla"
+      }
+    },
     "gotoTop": {
       "scrollToTop": "Volver arriba"
     },

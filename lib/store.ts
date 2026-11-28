@@ -8,6 +8,11 @@ export type WorkspaceTab = "preview" | "code";
 // inside the New window (lib/registry/freshness).
 export type CatalogFilter = "all" | "new";
 
+export interface StatsOffset {
+  right: number;
+  bottom: number;
+}
+
 // Desktop sidebar resize band. Default matches the historical `w-72` (288px).
 // The pre-paint script in app/layout.tsx reads the same clamps — keep in sync.
 export const SIDEBAR_MIN = 220;
@@ -53,6 +58,11 @@ interface UIState {
   paused: boolean;
   setPaused: (paused: boolean) => void;
   togglePaused: () => void;
+
+  statsOffset: StatsOffset | null;
+  setStatsOffset: (offset: StatsOffset | null) => void;
+  statsCollapsed: boolean | null;
+  setStatsCollapsed: (collapsed: boolean) => void;
 }
 
 export const useUIStore = create<UIState>()(
@@ -84,6 +94,11 @@ export const useUIStore = create<UIState>()(
       paused: false,
       setPaused: (paused) => set({ paused }),
       togglePaused: () => set((state) => ({ paused: !state.paused })),
+
+      statsOffset: null,
+      setStatsOffset: (statsOffset) => set({ statsOffset }),
+      statsCollapsed: null,
+      setStatsCollapsed: (statsCollapsed) => set({ statsCollapsed }),
     }),
     {
       name: "sg-ui",
