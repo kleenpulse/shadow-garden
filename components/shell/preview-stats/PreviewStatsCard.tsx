@@ -59,6 +59,14 @@ function formatUptime(ms: number): string {
 	return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
 }
 
+function boxDigit(char: string): Node | string {
+	if (char < "0" || char > "9") return char;
+	const box = document.createElement("span");
+	box.className = "inline-block w-[1ch] text-center";
+	box.textContent = char;
+	return box;
+}
+
 function graphPaths(history: readonly number[]) {
 	const top = Math.max(1, ...history) * 1.15;
 	const step = GRAPH_W / (GRAPH_POINTS - 1);
@@ -120,7 +128,9 @@ export default function PreviewStatsCard({
 		cardRef.current
 			?.querySelectorAll<HTMLElement>(`[data-stat="${name}"]`)
 			.forEach((el) => {
-				if (el.textContent !== text) el.textContent = text;
+				if (el.textContent === text) return;
+				if (el.dataset.digits === undefined) el.textContent = text;
+				else el.replaceChildren(...Array.from(text, boxDigit));
 			});
 	}, []);
 
@@ -230,9 +240,9 @@ export default function PreviewStatsCard({
 		(stats: FrameStats) => {
 			lastStats.current = stats;
 			write("fps", stats.fps.toFixed(1));
-			write("ms", `${stats.ms.toFixed(1)}ms`);
-			write("min", `${stats.minMs.toFixed(1)}ms`);
-			write("max", `${stats.maxMs.toFixed(1)}ms`);
+			write("ms", stats.ms.toFixed(1));
+			write("min", stats.minMs.toFixed(1));
+			write("max", stats.maxMs.toFixed(1));
 			write("frames", stats.frames.toLocaleString("en-US"));
 			write("up", formatUptime(stats.elapsed));
 			const smooth = Math.round((1 - stats.jank) * 100);
@@ -474,19 +484,19 @@ export default function PreviewStatsCard({
 								Live frame graph
 							</p>
 							<p className="mt-1 flex items-baseline gap-1.5 tabular-nums">
-								<span data-stat="fps" className="text-2xl font-bold leading-none text-accent">
+								<span data-stat="fps" data-digits className="text-2xl font-bold leading-none text-accent">
 									--
 								</span>
 								<span>FPS</span>
 								<span className="text-ink-dim">
-									(<span data-stat="ms">--</span>)
+									(<span data-stat="ms" data-digits>--</span>ms)
 								</span>
 							</p>
 							{reducedMotion ? (
 								<p className="mt-2 tabular-nums text-ink-dim">
-									MIN <span data-stat="min" className="text-ink">--</span>
+									MIN <span data-stat="min" data-digits className="text-ink">--</span>ms
 									<span className="text-ink-mute"> · </span>
-									MAX <span data-stat="max" className="text-ink">--</span>
+									MAX <span data-stat="max" data-digits className="text-ink">--</span>ms
 								</p>
 							) : (
 								<div aria-hidden className="relative mt-2 h-14">
@@ -564,11 +574,11 @@ export default function PreviewStatsCard({
 					</>
 				)}
 				<Segment className="text-accent">
-					<span data-stat="fps">--</span>&nbsp;FPS
+					<span data-stat="fps" data-digits>--</span>&nbsp;FPS
 				</Segment>
 				<Divider />
 				<Segment className="text-ink-dim">
-					<span data-stat="ms">--</span>
+					<span data-stat="ms" data-digits>--</span>ms
 				</Segment>
 				<Divider />
 				<Segment>{state}</Segment>
