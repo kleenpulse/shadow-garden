@@ -1,0 +1,4249 @@
+{
+  "app/(fullscreen)/components/[slug]/full/page.tsx": {
+    "local/no-comments": {
+      "count": 13
+    }
+  },
+  "app/(shell)/ask/_components/AskView.tsx": {
+    "local/no-comments": {
+      "count": 13
+    }
+  },
+  "app/(shell)/collections/[slug]/_components/collection-detail-client.tsx": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "app/(shell)/collections/[slug]/page.tsx": {
+    "local/no-comments": {
+      "count": 9
+    }
+  },
+  "app/(shell)/collections/_components/collections-index-client.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "app/(shell)/collections/page.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "app/(shell)/components/[slug]/_components/detail-client.tsx": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "app/(shell)/components/[slug]/opengraph-image.tsx": {
+    "local/no-comments": {
+      "count": 23
+    }
+  },
+  "app/(shell)/components/[slug]/page.tsx": {
+    "local/no-comments": {
+      "count": 22
+    }
+  },
+  "app/(shell)/components/_components/catalog-client.tsx": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "app/(shell)/components/page.tsx": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "app/(shell)/cookbook/_components/CookbookHeader.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "app/(shell)/cookbook/page.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "app/(shell)/favorites/_components/FavoritesHeader.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "app/(shell)/favorites/page.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "app/(shell)/layout.tsx": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "app/_components/landing-sections.tsx": {
+    "local/no-comments": {
+      "count": 17
+    }
+  },
+  "app/_components/not-found-content.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "app/api/agent/component/[slug]/brief/route.ts": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "app/api/agent/component/[slug]/md/route.ts": {
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "app/api/agent/component/[slug]/route.ts": {
+    "local/no-comments": {
+      "count": 12
+    }
+  },
+  "app/api/agent/component/[slug]/source/route.ts": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "app/api/agent/llm/chat/completions/route.ts": {
+    "local/no-comments": {
+      "count": 16
+    }
+  },
+  "app/api/agent/llm/route.ts": {
+    "local/no-comments": {
+      "count": 10
+    }
+  },
+  "app/api/agent/search/route.ts": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "app/api/feedback/route.ts": {
+    "local/no-comments": {
+      "count": 22
+    }
+  },
+  "app/api/stats/route.ts": {
+    "local/no-comments": {
+      "count": 28
+    }
+  },
+  "app/error.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "app/layout.tsx": {
+    "local/no-comments": {
+      "count": 22
+    }
+  },
+  "app/llms.txt/route.ts": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "app/not-found.tsx": {
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "app/opengraph-image.tsx": {
+    "local/no-comments": {
+      "count": 11
+    }
+  },
+  "app/page.tsx": {
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "app/r/[name]/route.ts": {
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "app/r/registry.json/route.ts": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "app/robots.ts": {
+    "local/no-comments": {
+      "count": 11
+    }
+  },
+  "app/sitemap.ts": {
+    "local/no-comments": {
+      "count": 13
+    }
+  },
+  "app/templates/[slug]/page.tsx": {
+    "local/no-comments": {
+      "count": 18
+    }
+  },
+  "components/Wordmark.tsx": {
+    "local/no-comments": {
+      "count": 49
+    }
+  },
+  "components/agent/AgentPanel.tsx": {
+    "local/no-comments": {
+      "count": 38
+    }
+  },
+  "components/agent/RuntimeSelects.tsx": {
+    "local/no-comments": {
+      "count": 14
+    }
+  },
+  "components/dev/DevFab.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/icons/cook-book.tsx": {
+    "local/no-comments": {
+      "count": 53
+    }
+  },
+  "components/icons/github.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "components/intro/IntroOverlay.tsx": {
+    "local/no-comments": {
+      "count": 69
+    }
+  },
+  "components/intro/dust-gl.ts": {
+    "local/no-comments": {
+      "count": 31
+    }
+  },
+  "components/landing/CubeTraveler.tsx": {
+    "local/no-comments": {
+      "count": 48
+    }
+  },
+  "components/landing/ExhibitFrame.tsx": {
+    "local/no-comments": {
+      "count": 10
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/landing/HeroVariantGate.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/landing/LandingFooter.tsx": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "components/landing/LandingHeader.tsx": {
+    "local/no-comments": {
+      "count": 50
+    }
+  },
+  "components/landing/LandingHero.tsx": {
+    "local/no-comments": {
+      "count": 80
+    }
+  },
+  "components/landing/ManifestoMarquee.tsx": {
+    "local/no-comments": {
+      "count": 13
+    }
+  },
+  "components/landing/ModeToggle.tsx": {
+    "local/no-comments": {
+      "count": 9
+    }
+  },
+  "components/landing/PageBottomBlur.tsx": {
+    "local/no-comments": {
+      "count": 32
+    }
+  },
+  "components/landing/PresenceDeck.tsx": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "components/landing/ProSection.tsx": {
+    "local/no-comments": {
+      "count": 32
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/landing/Reveal.tsx": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "components/landing/ScrubReveal.tsx": {
+    "local/no-comments": {
+      "count": 10
+    }
+  },
+  "components/landing/SectionRail.tsx": {
+    "local/no-comments": {
+      "count": 51
+    }
+  },
+  "components/landing/SmoothAnchor.tsx": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "components/landing/SmoothScroll.tsx": {
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "components/landing/SpecimenPlate.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/landing/SpotlightList.tsx": {
+    "local/no-comments": {
+      "count": 17
+    }
+  },
+  "components/landing/SweepReveal.tsx": {
+    "local/no-comments": {
+      "count": 19
+    }
+  },
+  "components/landing/TuningProof.tsx": {
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "components/landing/data.ts": {
+    "local/no-comments": {
+      "count": 31
+    }
+  },
+  "components/landing/exhibits/AlphaExhibit.tsx": {
+    "local/no-comments": {
+      "count": 15
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/landing/exhibits/BetaExhibit.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "components/landing/exhibits/DeltaExhibit.tsx": {
+    "local/no-comments": {
+      "count": 20
+    }
+  },
+  "components/landing/exhibits/GammaExhibit.tsx": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "components/landing/exhibits/HeroExhibit.tsx": {
+    "local/no-comments": {
+      "count": 4
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/landing/exhibits/file-explorer-reel/ReelCursor.tsx": {
+    "local/no-comments": {
+      "count": 9
+    }
+  },
+  "components/landing/exhibits/file-explorer-reel/ReelPlacard.tsx": {
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "components/landing/exhibits/file-explorer-reel/ReelShell.tsx": {
+    "local/no-comments": {
+      "count": 15
+    }
+  },
+  "components/landing/exhibits/file-explorer-reel/explorer/auto-scroll.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/landing/exhibits/file-explorer-reel/explorer/breadcrumb.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "components/landing/exhibits/file-explorer-reel/explorer/context-menu.tsx": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "components/landing/exhibits/file-explorer-reel/explorer/detail-panel.tsx": {
+    "local/no-comments": {
+      "count": 14
+    }
+  },
+  "components/landing/exhibits/file-explorer-reel/explorer/empty-state.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/landing/exhibits/file-explorer-reel/explorer/file-explorer.tsx": {
+    "local/no-comments": {
+      "count": 27
+    }
+  },
+  "components/landing/exhibits/file-explorer-reel/explorer/file-grid.tsx": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "components/landing/exhibits/file-explorer-reel/explorer/file-list.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "components/landing/exhibits/file-explorer-reel/explorer/folder-tree.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/landing/exhibits/file-explorer-reel/explorer/inline-rename.tsx": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "components/landing/exhibits/file-explorer-reel/explorer/storage-meter.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/landing/exhibits/file-explorer-reel/explorer/store/idb-store.ts": {
+    "local/no-comments": {
+      "count": 22
+    }
+  },
+  "components/landing/exhibits/file-explorer-reel/explorer/store/index.ts": {
+    "local/no-comments": {
+      "count": 10
+    }
+  },
+  "components/landing/exhibits/file-explorer-reel/explorer/store/memory-store.ts": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "components/landing/exhibits/file-explorer-reel/explorer/store/opfs-store.ts": {
+    "local/no-comments": {
+      "count": 28
+    }
+  },
+  "components/landing/exhibits/file-explorer-reel/explorer/store/types.ts": {
+    "local/no-comments": {
+      "count": 41
+    }
+  },
+  "components/landing/exhibits/file-explorer-reel/explorer/thumbnail.tsx": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "components/landing/exhibits/file-explorer-reel/explorer/toolbar.tsx": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "components/landing/exhibits/file-explorer-reel/explorer/types.ts": {
+    "local/no-comments": {
+      "count": 38
+    }
+  },
+  "components/landing/exhibits/file-explorer-reel/explorer/undo-snackbar.tsx": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "components/landing/exhibits/file-explorer-reel/explorer/use-file-explorer.ts": {
+    "local/no-comments": {
+      "count": 16
+    }
+  },
+  "components/landing/exhibits/file-explorer-reel/explorer/use-file-store.ts": {
+    "local/no-comments": {
+      "count": 20
+    }
+  },
+  "components/landing/exhibits/file-explorer-reel/explorer/use-object-url.ts": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/landing/exhibits/file-explorer-reel/explorer/util.ts": {
+    "local/no-comments": {
+      "count": 10
+    }
+  },
+  "components/landing/exhibits/file-explorer-reel/index.tsx": {
+    "local/no-comments": {
+      "count": 27
+    }
+  },
+  "components/landing/exhibits/file-explorer-reel/script.ts": {
+    "local/no-comments": {
+      "count": 66
+    }
+  },
+  "components/landing/exhibits/file-explorer-reel/useReelTimeline.ts": {
+    "local/no-comments": {
+      "count": 46
+    }
+  },
+  "components/landing/marquee-velocity.tsx": {
+    "local/no-comments": {
+      "count": 30
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/landing/rubiks-cube.tsx": {
+    "local/no-comments": {
+      "count": 297
+    },
+    "react-hooks/immutability": {
+      "count": 7
+    },
+    "react-hooks/refs": {
+      "count": 2
+    }
+  },
+  "components/landing/traveler-route.ts": {
+    "local/no-comments": {
+      "count": 36
+    }
+  },
+  "components/landing/use-scrub-progress.ts": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "components/miscellaneous/goto-top.tsx": {
+    "local/no-comments": {
+      "count": 21
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/providers/presence-beacon.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/providers/route-progress.tsx": {
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "components/registry/_shared/cdn.ts": {
+    "local/no-comments": {
+      "count": 15
+    }
+  },
+  "components/registry/anaglyph/anaglyph.tsx": {
+    "local/no-comments": {
+      "count": 29
+    },
+    "react-hooks/refs": {
+      "count": 2
+    }
+  },
+  "components/registry/anima/anima.tsx": {
+    "local/no-comments": {
+      "count": 75
+    }
+  },
+  "components/registry/animated-hamburger/animated-hamburger-preview.tsx": {
+    "local/no-comments": {
+      "count": 2
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/registry/animated-hamburger/animated-hamburger.tsx": {
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "components/registry/animated-number/animated-number-preview.tsx": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "components/registry/animated-number/animated-number.tsx": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "components/registry/annotate/annotate-preview.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/registry/annotate/annotate.tsx": {
+    "local/no-comments": {
+      "count": 106
+    }
+  },
+  "components/registry/aperture/aperture-preview.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/registry/aperture/aperture.tsx": {
+    "local/no-comments": {
+      "count": 91
+    },
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "components/registry/aphelion/aphelion-app.tsx": {
+    "local/no-comments": {
+      "count": 10
+    }
+  },
+  "components/registry/aphelion/aphelion-preview.tsx": {
+    "local/no-comments": {
+      "count": 9
+    }
+  },
+  "components/registry/aphelion/gfx/gpu-context.ts": {
+    "local/no-comments": {
+      "count": 13
+    }
+  },
+  "components/registry/aphelion/gfx/hero-canvas.tsx": {
+    "local/no-comments": {
+      "count": 12
+    }
+  },
+  "components/registry/aphelion/gfx/hero-renderer.ts": {
+    "local/no-comments": {
+      "count": 17
+    }
+  },
+  "components/registry/aphelion/gfx/hero-shader.ts": {
+    "local/no-comments": {
+      "count": 18
+    }
+  },
+  "components/registry/aphelion/gfx/starfield-canvas.tsx": {
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "components/registry/aphelion/gfx/starfield-renderer.ts": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "components/registry/aphelion/gfx/starfield-shader.ts": {
+    "local/no-comments": {
+      "count": 10
+    }
+  },
+  "components/registry/aphelion/hooks/use-gsap.ts": {
+    "local/no-comments": {
+      "count": 17
+    },
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "components/registry/aphelion/hooks/use-still.tsx": {
+    "local/no-comments": {
+      "count": 15
+    }
+  },
+  "components/registry/aphelion/intro-animation.tsx": {
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "components/registry/aphelion/lib/constants.ts": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "components/registry/aphelion/lib/token-colors.ts": {
+    "local/no-comments": {
+      "count": 10
+    }
+  },
+  "components/registry/aphelion/lib/webgpu.ts": {
+    "local/no-comments": {
+      "count": 13
+    }
+  },
+  "components/registry/aphelion/miscellaneous/split-text.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/registry/aphelion/navbar.tsx": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "components/registry/aphelion/page.tsx": {
+    "local/no-comments": {
+      "count": 27
+    }
+  },
+  "components/registry/aphelion/sections/experiences-section.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/registry/aphelion/sections/footer-section.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/registry/aphelion/sections/hero-section.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/registry/aphelion/sections/sky-calendar-section.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/registry/aphelion/sub-sections/room-card.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/registry/approach/approach.tsx": {
+    "local/no-comments": {
+      "count": 86
+    }
+  },
+  "components/registry/approval-flow/approval-flow-preview.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/registry/approval-flow/approval-flow.tsx": {
+    "local/no-comments": {
+      "count": 112
+    },
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "components/registry/approval-flow/decided-rail.tsx": {
+    "local/no-comments": {
+      "count": 11
+    }
+  },
+  "components/registry/approval-flow/option-row.tsx": {
+    "local/no-comments": {
+      "count": 34
+    }
+  },
+  "components/registry/approval-flow/step-panel.tsx": {
+    "local/no-comments": {
+      "count": 90
+    }
+  },
+  "components/registry/approval-flow/types.ts": {
+    "local/no-comments": {
+      "count": 20
+    }
+  },
+  "components/registry/approval-flow/use-approval-flow.ts": {
+    "local/no-comments": {
+      "count": 10
+    }
+  },
+  "components/registry/ascii-engine/ascii-engine.tsx": {
+    "local/no-comments": {
+      "count": 64
+    },
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "components/registry/aurora/aurora.tsx": {
+    "local/no-comments": {
+      "count": 21
+    },
+    "react-hooks/refs": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/registry/barcode/barcode-preview.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "components/registry/barcode/barcode.tsx": {
+    "local/no-comments": {
+      "count": 10
+    }
+  },
+  "components/registry/black-hole/black-hole.tsx": {
+    "local/no-comments": {
+      "count": 71
+    },
+    "react-hooks/refs": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "components/registry/blueprint-card/blueprint-card-preview.tsx": {
+    "local/no-comments": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/registry/blueprint-card/blueprint-card.tsx": {
+    "local/no-comments": {
+      "count": 12
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/registry/border-glow/border-glow-preview.tsx": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "components/registry/border-glow/border-glow.tsx": {
+    "local/no-comments": {
+      "count": 31
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/registry/cathode/cathode.tsx": {
+    "local/no-comments": {
+      "count": 48
+    }
+  },
+  "components/registry/caustics/caustics.tsx": {
+    "local/no-comments": {
+      "count": 53
+    }
+  },
+  "components/registry/chladni/chladni.tsx": {
+    "local/no-comments": {
+      "count": 131
+    }
+  },
+  "components/registry/cinders/cinders.tsx": {
+    "local/no-comments": {
+      "count": 29
+    }
+  },
+  "components/registry/circuit/circuit.tsx": {
+    "local/no-comments": {
+      "count": 96
+    }
+  },
+  "components/registry/command-palette/command-palette-preview.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/registry/command-palette/command-palette.tsx": {
+    "local/no-comments": {
+      "count": 50
+    }
+  },
+  "components/registry/constellation/constellation-preview.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "components/registry/constellation/constellation.tsx": {
+    "local/no-comments": {
+      "count": 26
+    }
+  },
+  "components/registry/contour/contour.tsx": {
+    "local/no-comments": {
+      "count": 69
+    }
+  },
+  "components/registry/corner-letters/corner-letters.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/registry/crossing/crossing-preview.tsx": {
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "components/registry/crossing/crossing.tsx": {
+    "local/no-comments": {
+      "count": 77
+    }
+  },
+  "components/registry/data-grid/body-rows.tsx": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "components/registry/data-grid/data-grid-preview-data.ts": {
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "components/registry/data-grid/data-grid-preview.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/registry/data-grid/data-grid.tsx": {
+    "local/no-comments": {
+      "count": 61
+    }
+  },
+  "components/registry/data-grid/header-row.tsx": {
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "components/registry/data-grid/skeleton-rows.tsx": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "components/registry/data-grid/types.ts": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "components/registry/data-grid/use-columns.ts": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "components/registry/data-grid/use-virtual-rows.ts": {
+    "local/no-comments": {
+      "count": 14
+    }
+  },
+  "components/registry/data-grid/util.ts": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "components/registry/depth-stage/depth-stage-preview.tsx": {
+    "local/no-comments": {
+      "count": 19
+    }
+  },
+  "components/registry/depth-stage/depth-stage.tsx": {
+    "local/no-comments": {
+      "count": 63
+    }
+  },
+  "components/registry/dial/dial.tsx": {
+    "local/no-comments": {
+      "count": 57
+    }
+  },
+  "components/registry/diff-review/diff-review-preview.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/registry/diff-review/diff-review.tsx": {
+    "local/no-comments": {
+      "count": 91
+    },
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "components/registry/dismiss/dismiss-preview.tsx": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "components/registry/dismiss/dismiss.tsx": {
+    "local/no-comments": {
+      "count": 60
+    }
+  },
+  "components/registry/dissolve/dissolve-preview.tsx": {
+    "local/no-comments": {
+      "count": 9
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "components/registry/dissolve/dissolve.tsx": {
+    "local/no-comments": {
+      "count": 26
+    },
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "components/registry/dither/dither.tsx": {
+    "local/no-comments": {
+      "count": 49
+    }
+  },
+  "components/registry/dot-field/dot-field.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/registry/eclipse-flare/eclipse-flare-preview.tsx": {
+    "local/no-comments": {
+      "count": 16
+    }
+  },
+  "components/registry/eclipse-flare/eclipse-flare.tsx": {
+    "local/no-comments": {
+      "count": 51
+    }
+  },
+  "components/registry/elastic/elastic-preview.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/registry/elastic/elastic.tsx": {
+    "local/no-comments": {
+      "count": 65
+    }
+  },
+  "components/registry/ember-oak/ember-app.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/registry/ember-oak/ember-oak-preview.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/registry/ember-oak/gfx/field-canvas.tsx": {
+    "local/no-comments": {
+      "count": 30
+    }
+  },
+  "components/registry/ember-oak/gfx/field-renderer.ts": {
+    "local/no-comments": {
+      "count": 21
+    }
+  },
+  "components/registry/ember-oak/gfx/field-shader.ts": {
+    "local/no-comments": {
+      "count": 15
+    }
+  },
+  "components/registry/ember-oak/hooks/use-gsap.ts": {
+    "local/no-comments": {
+      "count": 18
+    },
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "components/registry/ember-oak/hooks/use-media-query.ts": {
+    "local/no-comments": {
+      "count": 9
+    }
+  },
+  "components/registry/ember-oak/hooks/use-still.tsx": {
+    "local/no-comments": {
+      "count": 23
+    }
+  },
+  "components/registry/ember-oak/miscellaneous/ornament.tsx": {
+    "local/no-comments": {
+      "count": 19
+    }
+  },
+  "components/registry/ember-oak/page.tsx": {
+    "local/no-comments": {
+      "count": 29
+    }
+  },
+  "components/registry/ember-oak/sections/about-section.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "components/registry/ember-oak/sections/art-section.tsx": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "components/registry/ember-oak/sections/hero-section.tsx": {
+    "local/no-comments": {
+      "count": 9
+    }
+  },
+  "components/registry/ember-oak/sections/menu-section.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/registry/ferrofluid/ferrofluid.tsx": {
+    "local/no-comments": {
+      "count": 40
+    },
+    "react-hooks/refs": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/registry/file-explorer/auto-scroll.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/registry/file-explorer/breadcrumb.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "components/registry/file-explorer/context-menu.tsx": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "components/registry/file-explorer/detail-panel.tsx": {
+    "local/no-comments": {
+      "count": 14
+    }
+  },
+  "components/registry/file-explorer/empty-state.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/registry/file-explorer/file-explorer-preview.tsx": {
+    "local/no-comments": {
+      "count": 13
+    }
+  },
+  "components/registry/file-explorer/file-explorer.tsx": {
+    "local/no-comments": {
+      "count": 27
+    }
+  },
+  "components/registry/file-explorer/file-grid.tsx": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "components/registry/file-explorer/file-list.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "components/registry/file-explorer/folder-tree.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/registry/file-explorer/inline-rename.tsx": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "components/registry/file-explorer/storage-meter.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/registry/file-explorer/store/idb-store.ts": {
+    "local/no-comments": {
+      "count": 22
+    }
+  },
+  "components/registry/file-explorer/store/index.ts": {
+    "local/no-comments": {
+      "count": 10
+    }
+  },
+  "components/registry/file-explorer/store/memory-store.ts": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "components/registry/file-explorer/store/opfs-store.ts": {
+    "local/no-comments": {
+      "count": 28
+    }
+  },
+  "components/registry/file-explorer/store/types.ts": {
+    "local/no-comments": {
+      "count": 41
+    }
+  },
+  "components/registry/file-explorer/thumbnail.tsx": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "components/registry/file-explorer/toolbar.tsx": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "components/registry/file-explorer/types.ts": {
+    "local/no-comments": {
+      "count": 38
+    }
+  },
+  "components/registry/file-explorer/undo-snackbar.tsx": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "components/registry/file-explorer/use-file-explorer.ts": {
+    "local/no-comments": {
+      "count": 16
+    }
+  },
+  "components/registry/file-explorer/use-file-store.ts": {
+    "local/no-comments": {
+      "count": 20
+    }
+  },
+  "components/registry/file-explorer/use-object-url.ts": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/registry/file-explorer/util.ts": {
+    "local/no-comments": {
+      "count": 10
+    }
+  },
+  "components/registry/flip-card/flip-card.tsx": {
+    "local/no-comments": {
+      "count": 20
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/registry/flipdot/flipdot-preview.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "components/registry/flipdot/flipdot.tsx": {
+    "local/no-comments": {
+      "count": 139
+    }
+  },
+  "components/registry/flock-field/flock-field-preview.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "components/registry/flock-field/flock-field.tsx": {
+    "local/no-comments": {
+      "count": 41
+    },
+    "prefer-const": {
+      "count": 3
+    },
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "components/registry/focus-grid/focus-grid-preview.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "components/registry/focus-grid/focus-grid.tsx": {
+    "local/no-comments": {
+      "count": 29
+    }
+  },
+  "components/registry/grainient/grainient.tsx": {
+    "local/no-comments": {
+      "count": 22
+    },
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "components/registry/grid-horizon/grid-horizon-preview.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/registry/grid-horizon/grid-horizon.tsx": {
+    "local/no-comments": {
+      "count": 31
+    }
+  },
+  "components/registry/grow-dialog/grow-dialog-preview.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "components/registry/grow-dialog/grow-dialog.tsx": {
+    "local/no-comments": {
+      "count": 25
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/registry/hanami/hanami-preview.tsx": {
+    "local/no-comments": {
+      "count": 18
+    }
+  },
+  "components/registry/hanami/hanami.tsx": {
+    "local/no-comments": {
+      "count": 158
+    },
+    "react-hooks/immutability": {
+      "count": 6
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "components/registry/hold/hold-preview.tsx": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "components/registry/hold/hold.tsx": {
+    "local/no-comments": {
+      "count": 43
+    },
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "components/registry/holofoil/holofoil.tsx": {
+    "local/no-comments": {
+      "count": 54
+    }
+  },
+  "components/registry/horizon-aurora/horizon-aurora.tsx": {
+    "local/no-comments": {
+      "count": 16
+    },
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "components/registry/hover-list/hover-list.tsx": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "components/registry/imago/header.tsx": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "components/registry/imago/hooks/use-gsap.ts": {
+    "local/no-comments": {
+      "count": 18
+    },
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "components/registry/imago/hooks/use-still.tsx": {
+    "local/no-comments": {
+      "count": 23
+    }
+  },
+  "components/registry/imago/hooks/use-window-height.ts": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "components/registry/imago/imago-app.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/registry/imago/imago-preview.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/registry/imago/lib/constants.ts": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "components/registry/imago/loader.tsx": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "components/registry/imago/miscellaneous/goto-top.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/registry/imago/model/attractors-particle.tsx": {
+    "local/no-comments": {
+      "count": 30
+    }
+  },
+  "components/registry/imago/model/effects/ascii-effect.tsx": {
+    "local/no-comments": {
+      "count": 7
+    },
+    "react-hooks/immutability": {
+      "count": 2
+    }
+  },
+  "components/registry/imago/model/gltf.ts": {
+    "local/no-comments": {
+      "count": 13
+    },
+    "react-hooks/refs": {
+      "count": 2
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/registry/imago/model/imago-model.tsx": {
+    "local/no-comments": {
+      "count": 36
+    }
+  },
+  "components/registry/imago/model/scene.tsx": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "components/registry/imago/page.tsx": {
+    "local/no-comments": {
+      "count": 20
+    }
+  },
+  "components/registry/imago/sections/about-section.tsx": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "components/registry/imago/sections/corner-letters.tsx": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "components/registry/imago/sections/footer.tsx": {
+    "local/no-comments": {
+      "count": 12
+    }
+  },
+  "components/registry/imago/sections/hero-section.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/registry/imago/sections/portfolio-section.tsx": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "components/registry/imago/sections/spotlight.tsx": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "components/registry/imago/sections/team-section.tsx": {
+    "local/no-comments": {
+      "count": 15
+    }
+  },
+  "components/registry/imago/ui/styled-card.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "components/registry/infinite-canvas/infinite-canvas-preview.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/registry/infinite-canvas/infinite-canvas.tsx": {
+    "local/no-comments": {
+      "count": 32
+    },
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "components/registry/inlay/inlay-preview.tsx": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "components/registry/inlay/inlay.tsx": {
+    "local/no-comments": {
+      "count": 43
+    }
+  },
+  "components/registry/inline-edit/inline-edit-preview.tsx": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "components/registry/inline-edit/inline-edit.tsx": {
+    "local/no-comments": {
+      "count": 75
+    }
+  },
+  "components/registry/inscribe/inscribe.tsx": {
+    "local/no-comments": {
+      "count": 35
+    },
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "components/registry/intro-animation/dust-gl.ts": {
+    "local/no-comments": {
+      "count": 45
+    }
+  },
+  "components/registry/intro-animation/intro-animation-preview.tsx": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "components/registry/intro-animation/intro-animation.tsx": {
+    "local/no-comments": {
+      "count": 81
+    }
+  },
+  "components/registry/jinlong/hooks/use-gsap.ts": {
+    "local/no-comments": {
+      "count": 18
+    },
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "components/registry/jinlong/hooks/use-still.tsx": {
+    "local/no-comments": {
+      "count": 23
+    }
+  },
+  "components/registry/jinlong/hooks/util-hooks/use-in-view.ts": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "components/registry/jinlong/hooks/util-hooks/use-window-height.ts": {
+    "local/no-comments": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/registry/jinlong/jinlong-app.tsx": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "components/registry/jinlong/jinlong-preview.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/registry/jinlong/lib/constants.ts": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "components/registry/jinlong/lib/scroll.ts": {
+    "local/no-comments": {
+      "count": 10
+    }
+  },
+  "components/registry/jinlong/miscellaneous/goto-top.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "components/registry/jinlong/miscellaneous/music-player.tsx": {
+    "local/no-comments": {
+      "count": 34
+    }
+  },
+  "components/registry/jinlong/miscellaneous/optimized-svg.tsx": {
+    "react-hooks/purity": {
+      "count": 2
+    }
+  },
+  "components/registry/jinlong/miscellaneous/smooth-cursor.tsx": {
+    "local/no-comments": {
+      "count": 4
+    },
+    "prefer-const": {
+      "count": 3
+    }
+  },
+  "components/registry/jinlong/miscellaneous/type-reveal.tsx": {
+    "local/no-comments": {
+      "count": 16
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/registry/jinlong/navigation/navbar.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/registry/jinlong/page.tsx": {
+    "local/no-comments": {
+      "count": 26
+    }
+  },
+  "components/registry/jinlong/sections/about-section.tsx": {
+    "local/no-comments": {
+      "count": 10
+    }
+  },
+  "components/registry/jinlong/sections/footer-section.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/registry/jinlong/sections/hero.tsx": {
+    "@typescript-eslint/ban-ts-comment": {
+      "count": 1
+    },
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "components/registry/jinlong/sections/how-to-buy-section.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/registry/jinlong/ui/button.tsx": {
+    "local/no-comments": {
+      "count": 17
+    }
+  },
+  "components/registry/kanban/kanban-preview.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/registry/kanban/kanban.tsx": {
+    "local/no-comments": {
+      "count": 125
+    }
+  },
+  "components/registry/keycast/keycast.tsx": {
+    "local/no-comments": {
+      "count": 34
+    },
+    "react-hooks/refs": {
+      "count": 2
+    }
+  },
+  "components/registry/kinetic/kinetic-preview.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/registry/kinetic/kinetic.tsx": {
+    "local/no-comments": {
+      "count": 57
+    }
+  },
+  "components/registry/kusanagi/kusanagi-preview.tsx": {
+    "local/no-comments": {
+      "count": 14
+    }
+  },
+  "components/registry/kusanagi/kusanagi.tsx": {
+    "local/no-comments": {
+      "count": 219
+    }
+  },
+  "components/registry/ledger/ledger-preview.tsx": {
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "components/registry/ledger/ledger.tsx": {
+    "local/no-comments": {
+      "count": 88
+    },
+    "react-hooks/refs": {
+      "count": 2
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 3
+    }
+  },
+  "components/registry/lens/lens-preview.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "components/registry/lens/lens.tsx": {
+    "local/no-comments": {
+      "count": 187
+    }
+  },
+  "components/registry/letters-pull/letters-pull-preview.tsx": {
+    "local/no-comments": {
+      "count": 3
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/registry/letters-pull/letters-pull.tsx": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "components/registry/lever/lever.tsx": {
+    "local/no-comments": {
+      "count": 54
+    }
+  },
+  "components/registry/light-rays/light-rays.tsx": {
+    "local/no-comments": {
+      "count": 47
+    }
+  },
+  "components/registry/liquid-chrome/liquid-chrome-preview.tsx": {
+    "local/no-comments": {
+      "count": 15
+    }
+  },
+  "components/registry/liquid-chrome/liquid-chrome.tsx": {
+    "local/no-comments": {
+      "count": 63
+    }
+  },
+  "components/registry/lissajous/lissajous.tsx": {
+    "local/no-comments": {
+      "count": 46
+    },
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "components/registry/live-activity/activities.tsx": {
+    "local/no-comments": {
+      "count": 71
+    }
+  },
+  "components/registry/live-activity/live-activity-preview.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "components/registry/live-activity/live-activity.tsx": {
+    "local/no-comments": {
+      "count": 36
+    }
+  },
+  "components/registry/long-shadow/long-shadow.tsx": {
+    "local/no-comments": {
+      "count": 23
+    },
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "components/registry/lumen/lumen-preview.tsx": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "components/registry/lumen/lumen.tsx": {
+    "local/no-comments": {
+      "count": 25
+    }
+  },
+  "components/registry/magnetic-button/magnetic-button.tsx": {
+    "local/no-comments": {
+      "count": 26
+    }
+  },
+  "components/registry/magnetic-dock/magnetic-dock-preview.tsx": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "components/registry/magnetic-dock/magnetic-dock.tsx": {
+    "local/no-comments": {
+      "count": 63
+    }
+  },
+  "components/registry/marbling/marbling.tsx": {
+    "local/no-comments": {
+      "count": 124
+    }
+  },
+  "components/registry/marquee-text/auto-mask-horizontal.tsx": {
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "components/registry/marquee-text/marquee-text-preview.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "components/registry/marquee-text/marquee-text.tsx": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "components/registry/marquee-velocity/marquee-velocity-preview.tsx": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "components/registry/marquee-velocity/marquee-velocity.tsx": {
+    "local/no-comments": {
+      "count": 30
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/registry/mask-blur/mask-blur-preview.tsx": {
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "components/registry/mask-blur/mask-blur.tsx": {
+    "local/no-comments": {
+      "count": 14
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/registry/masonry/masonry-preview.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/registry/masonry/masonry.tsx": {
+    "local/no-comments": {
+      "count": 101
+    },
+    "react-hooks/immutability": {
+      "count": 1
+    }
+  },
+  "components/registry/metallic-text/metallic-text-preview.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "components/registry/metallic-text/metallic-text.tsx": {
+    "local/no-comments": {
+      "count": 53
+    }
+  },
+  "components/registry/mirage/mirage-preview.tsx": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "components/registry/mirage/mirage.tsx": {
+    "local/no-comments": {
+      "count": 69
+    }
+  },
+  "components/registry/moire/moire.tsx": {
+    "local/no-comments": {
+      "count": 37
+    }
+  },
+  "components/registry/molten/molten-preview.tsx": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "components/registry/molten/molten.tsx": {
+    "local/no-comments": {
+      "count": 79
+    }
+  },
+  "components/registry/monolith/monolith-preview.tsx": {
+    "local/no-comments": {
+      "count": 9
+    }
+  },
+  "components/registry/monolith/monolith.tsx": {
+    "local/no-comments": {
+      "count": 110
+    }
+  },
+  "components/registry/morph-dialog/morph-dialog-preview.tsx": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "components/registry/morph-dialog/morph-dialog.tsx": {
+    "local/no-comments": {
+      "count": 27
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/registry/morphing-text/morphing-text-preview.tsx": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "components/registry/morphing-text/morphing-text.tsx": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "components/registry/mycelium/mycelium.tsx": {
+    "local/no-comments": {
+      "count": 118
+    }
+  },
+  "components/registry/neon/neon.tsx": {
+    "local/no-comments": {
+      "count": 78
+    }
+  },
+  "components/registry/noctis/gfx/field-canvas.tsx": {
+    "local/no-comments": {
+      "count": 30
+    }
+  },
+  "components/registry/noctis/gfx/field-renderer.ts": {
+    "local/no-comments": {
+      "count": 21
+    }
+  },
+  "components/registry/noctis/gfx/field-shader.ts": {
+    "local/no-comments": {
+      "count": 15
+    }
+  },
+  "components/registry/noctis/hooks/use-gsap.ts": {
+    "local/no-comments": {
+      "count": 18
+    },
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "components/registry/noctis/hooks/use-still.tsx": {
+    "local/no-comments": {
+      "count": 23
+    }
+  },
+  "components/registry/noctis/hooks/use-window-scroll.ts": {
+    "local/no-comments": {
+      "count": 9
+    }
+  },
+  "components/registry/noctis/miscellaneous/animated-title.tsx": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "components/registry/noctis/navbar.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/registry/noctis/noctis-app.tsx": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "components/registry/noctis/noctis-preview.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/registry/noctis/page.tsx": {
+    "local/no-comments": {
+      "count": 27
+    }
+  },
+  "components/registry/noctis/sections/contact-section.tsx": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "components/registry/noctis/sections/hero-section.tsx": {
+    "local/no-comments": {
+      "count": 15
+    }
+  },
+  "components/registry/obscura/gfx/gallery-canvas.tsx": {
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "components/registry/obscura/gfx/gallery-renderer.ts": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/registry/obscura/gfx/gallery-shader.ts": {
+    "local/no-comments": {
+      "count": 9
+    }
+  },
+  "components/registry/obscura/gfx/gpu-context.ts": {
+    "local/no-comments": {
+      "count": 13
+    }
+  },
+  "components/registry/obscura/gfx/hero-canvas.tsx": {
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "components/registry/obscura/gfx/hero-renderer.ts": {
+    "local/no-comments": {
+      "count": 15
+    }
+  },
+  "components/registry/obscura/gfx/hero-shader.ts": {
+    "local/no-comments": {
+      "count": 9
+    }
+  },
+  "components/registry/obscura/gfx/load-texture.ts": {
+    "local/no-comments": {
+      "count": 17
+    }
+  },
+  "components/registry/obscura/hooks/use-gsap.ts": {
+    "local/no-comments": {
+      "count": 17
+    },
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "components/registry/obscura/hooks/use-still.tsx": {
+    "local/no-comments": {
+      "count": 15
+    }
+  },
+  "components/registry/obscura/intro-animation.tsx": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "components/registry/obscura/lib/constants.ts": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "components/registry/obscura/lib/token-colors.ts": {
+    "local/no-comments": {
+      "count": 10
+    }
+  },
+  "components/registry/obscura/lib/webgpu.ts": {
+    "local/no-comments": {
+      "count": 13
+    }
+  },
+  "components/registry/obscura/miscellaneous/split-text.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/registry/obscura/navbar.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/registry/obscura/obscura-app.tsx": {
+    "local/no-comments": {
+      "count": 10
+    }
+  },
+  "components/registry/obscura/obscura-preview.tsx": {
+    "local/no-comments": {
+      "count": 9
+    }
+  },
+  "components/registry/obscura/page.tsx": {
+    "local/no-comments": {
+      "count": 30
+    }
+  },
+  "components/registry/obscura/sections/footer-section.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "components/registry/obscura/sections/hero-section.tsx": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "components/registry/obscura/sections/services-section.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "components/registry/obscura/sections/studio-section.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/registry/obscura/sections/work-section.tsx": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "components/registry/obscura/sub-sections/work-item.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/registry/parallax-rail/parallax-rail-preview.tsx": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "components/registry/parallax-rail/parallax-rail.tsx": {
+    "local/no-comments": {
+      "count": 24
+    }
+  },
+  "components/registry/passcode/passcode-preview.tsx": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "components/registry/passcode/passcode.tsx": {
+    "local/no-comments": {
+      "count": 60
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/registry/patchbay/patchbay.tsx": {
+    "local/no-comments": {
+      "count": 41
+    },
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "components/registry/pathfinder/pathfinder-engine.ts": {
+    "local/no-comments": {
+      "count": 45
+    }
+  },
+  "components/registry/pathfinder/pathfinder.tsx": {
+    "local/no-comments": {
+      "count": 87
+    }
+  },
+  "components/registry/penumbra/penumbra-preview.tsx": {
+    "local/no-comments": {
+      "count": 11
+    }
+  },
+  "components/registry/penumbra/penumbra.tsx": {
+    "local/no-comments": {
+      "count": 126
+    }
+  },
+  "components/registry/physics-engine/physics-engine-preview.tsx": {
+    "local/no-comments": {
+      "count": 4
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/registry/physics-engine/physics-engine.tsx": {
+    "local/no-comments": {
+      "count": 169
+    }
+  },
+  "components/registry/pixel-transition/pixel-transition.tsx": {
+    "local/no-comments": {
+      "count": 6
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/registry/plus-grid/plus-grid.tsx": {
+    "local/no-comments": {
+      "count": 50
+    },
+    "react-hooks/refs": {
+      "count": 2
+    }
+  },
+  "components/registry/preloader/preloader-preview.tsx": {
+    "local/no-comments": {
+      "count": 3
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/registry/preloader/preloader.tsx": {
+    "local/no-comments": {
+      "count": 9
+    },
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "components/registry/previews.ts": {
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "components/registry/prism/prism.tsx": {
+    "local/no-comments": {
+      "count": 17
+    },
+    "react-hooks/refs": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/registry/quicksilver/quicksilver.tsx": {
+    "local/no-comments": {
+      "count": 74
+    }
+  },
+  "components/registry/radial-menu/radial-menu-preview.tsx": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "components/registry/radial-menu/radial-menu.tsx": {
+    "local/no-comments": {
+      "count": 60
+    }
+  },
+  "components/registry/rainglass/rainglass.tsx": {
+    "local/no-comments": {
+      "count": 40
+    }
+  },
+  "components/registry/redact/redact-preview.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "components/registry/redact/redact.tsx": {
+    "local/no-comments": {
+      "count": 52
+    },
+    "react-hooks/immutability": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/registry/reel/reel-preview.tsx": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "components/registry/reel/reel.tsx": {
+    "local/no-comments": {
+      "count": 37
+    }
+  },
+  "components/registry/reflow/reflow-preview.tsx": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "components/registry/reflow/reflow.tsx": {
+    "local/no-comments": {
+      "count": 68
+    }
+  },
+  "components/registry/refract/refract.tsx": {
+    "local/no-comments": {
+      "count": 20
+    },
+    "react-hooks/refs": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/registry/reorder/reorder-preview.tsx": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "components/registry/reorder/reorder.tsx": {
+    "local/no-comments": {
+      "count": 55
+    }
+  },
+  "components/registry/rewind/rewind-preview.tsx": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "components/registry/rewind/rewind.tsx": {
+    "local/no-comments": {
+      "count": 54
+    }
+  },
+  "components/registry/ribbons/ribbons.tsx": {
+    "local/no-comments": {
+      "count": 13
+    },
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "components/registry/rift/rift-preview.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/registry/rift/rift.tsx": {
+    "local/no-comments": {
+      "count": 30
+    }
+  },
+  "components/registry/rime/rime.tsx": {
+    "local/no-comments": {
+      "count": 99
+    }
+  },
+  "components/registry/ripple-field/ripple-field.tsx": {
+    "local/no-comments": {
+      "count": 80
+    },
+    "prefer-const": {
+      "count": 1
+    },
+    "react-hooks/refs": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "components/registry/rotunda/rotunda-preview.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/registry/rotunda/rotunda.tsx": {
+    "local/no-comments": {
+      "count": 78
+    }
+  },
+  "components/registry/rubiks-cube/rubiks-cube.tsx": {
+    "local/no-comments": {
+      "count": 189
+    },
+    "react-hooks/immutability": {
+      "count": 4
+    },
+    "react-hooks/refs": {
+      "count": 2
+    }
+  },
+  "components/registry/sakura-tree/sakura-tree.tsx": {
+    "local/no-comments": {
+      "count": 124
+    },
+    "react-hooks/immutability": {
+      "count": 6
+    }
+  },
+  "components/registry/scramble-text/scramble-text.tsx": {
+    "local/no-comments": {
+      "count": 15
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/registry/scratch/scratch-preview.tsx": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "components/registry/scratch/scratch.tsx": {
+    "local/no-comments": {
+      "count": 90
+    }
+  },
+  "components/registry/segmented/segmented-preview.tsx": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "components/registry/segmented/segmented.tsx": {
+    "local/no-comments": {
+      "count": 40
+    }
+  },
+  "components/registry/shadow-cursor/shadow-cursor.tsx": {
+    "local/no-comments": {
+      "count": 20
+    },
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "components/registry/shadowflame/shadowflame.tsx": {
+    "local/no-comments": {
+      "count": 46
+    },
+    "prefer-const": {
+      "count": 1
+    },
+    "react-hooks/refs": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/registry/shard-orbit/shard-orbit-preview.tsx": {
+    "local/no-comments": {
+      "count": 15
+    }
+  },
+  "components/registry/shard-orbit/shard-orbit.tsx": {
+    "local/no-comments": {
+      "count": 108
+    }
+  },
+  "components/registry/sheet/sheet-preview.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/registry/sheet/sheet.tsx": {
+    "local/no-comments": {
+      "count": 68
+    }
+  },
+  "components/registry/side-rays/side-rays.tsx": {
+    "local/no-comments": {
+      "count": 12
+    }
+  },
+  "components/registry/sigil/sigil-preview.tsx": {
+    "local/no-comments": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/registry/sigil/sigil.tsx": {
+    "local/no-comments": {
+      "count": 28
+    }
+  },
+  "components/registry/signal/hooks/use-gsap.ts": {
+    "local/no-comments": {
+      "count": 18
+    },
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "components/registry/signal/hooks/use-still.tsx": {
+    "local/no-comments": {
+      "count": 23
+    }
+  },
+  "components/registry/signal/hooks/util-hooks/use-in-view.ts": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "components/registry/signal/hooks/util-hooks/use-window-height.ts": {
+    "local/no-comments": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/registry/signal/lib/scroll.ts": {
+    "local/no-comments": {
+      "count": 10
+    }
+  },
+  "components/registry/signal/miscellaneous/container-scroll-animation.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "components/registry/signal/miscellaneous/goto-top.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "components/registry/signal/miscellaneous/smooth-cursor.tsx": {
+    "local/no-comments": {
+      "count": 4
+    },
+    "prefer-const": {
+      "count": 3
+    }
+  },
+  "components/registry/signal/navigations/mobile-navbar.tsx": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "components/registry/signal/navigations/nav-bar.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/registry/signal/page.tsx": {
+    "local/no-comments": {
+      "count": 19
+    }
+  },
+  "components/registry/signal/sections/hero.tsx": {
+    "local/no-comments": {
+      "count": 3
+    },
+    "react-hooks/refs": {
+      "count": 2
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/registry/signal/sections/integration.tsx": {
+    "local/no-comments": {
+      "count": 3
+    },
+    "react-hooks/refs": {
+      "count": 3
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/registry/signal/signal-app.tsx": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "components/registry/signal/signal-preview.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/registry/silvergrass/silvergrass-preview.tsx": {
+    "local/no-comments": {
+      "count": 17
+    }
+  },
+  "components/registry/silvergrass/silvergrass.tsx": {
+    "local/no-comments": {
+      "count": 193
+    }
+  },
+  "components/registry/sky-lanterns/sky-lanterns-preview.tsx": {
+    "local/no-comments": {
+      "count": 10
+    }
+  },
+  "components/registry/sky-lanterns/sky-lanterns.tsx": {
+    "local/no-comments": {
+      "count": 186
+    }
+  },
+  "components/registry/smoke-field/smoke-field.tsx": {
+    "local/no-comments": {
+      "count": 67
+    },
+    "prefer-const": {
+      "count": 2
+    },
+    "react-hooks/refs": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "components/registry/specter/specter.tsx": {
+    "local/no-comments": {
+      "count": 16
+    },
+    "react-hooks/use-memo": {
+      "count": 1
+    }
+  },
+  "components/registry/split-flap/split-flap-preview.tsx": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "components/registry/split-flap/split-flap.tsx": {
+    "local/no-comments": {
+      "count": 66
+    },
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "components/registry/spotlight-shell/spotlight-shell.tsx": {
+    "local/no-comments": {
+      "count": 10
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/registry/stagger-menu/stagger-menu-preview.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "components/registry/stagger-menu/stagger-menu.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/registry/starfield/starfield-preview.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "components/registry/starfield/starfield.tsx": {
+    "local/no-comments": {
+      "count": 24
+    },
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "components/registry/stipple/stipple.tsx": {
+    "local/no-comments": {
+      "count": 32
+    }
+  },
+  "components/registry/strands/strands-preview.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "components/registry/strands/strands.tsx": {
+    "local/no-comments": {
+      "count": 22
+    },
+    "react-hooks/refs": {
+      "count": 2
+    }
+  },
+  "components/registry/stream/stream.tsx": {
+    "local/no-comments": {
+      "count": 16
+    },
+    "react-hooks/refs": {
+      "count": 2
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/registry/stretch-type/stretch-type-preview.tsx": {
+    "local/no-comments": {
+      "count": 9
+    }
+  },
+  "components/registry/stretch-type/stretch-type.tsx": {
+    "local/no-comments": {
+      "count": 54
+    }
+  },
+  "components/registry/submerge/submerge-preview.tsx": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "components/registry/submerge/submerge.tsx": {
+    "local/no-comments": {
+      "count": 163
+    }
+  },
+  "components/registry/swarm/swarm.tsx": {
+    "local/no-comments": {
+      "count": 112
+    }
+  },
+  "components/registry/swipe-actions/swipe-actions-preview.tsx": {
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "components/registry/swipe-actions/swipe-actions.tsx": {
+    "local/no-comments": {
+      "count": 116
+    }
+  },
+  "components/registry/tear/tear.tsx": {
+    "local/no-comments": {
+      "count": 55
+    },
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "components/registry/telemetry/telemetry-preview.tsx": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "components/registry/telemetry/telemetry.tsx": {
+    "local/no-comments": {
+      "count": 70
+    }
+  },
+  "components/registry/teletype/teletype-preview.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/registry/teletype/teletype.tsx": {
+    "local/no-comments": {
+      "count": 63
+    },
+    "react-hooks/refs": {
+      "count": 2
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 3
+    }
+  },
+  "components/registry/template-roots.ts": {
+    "local/no-comments": {
+      "count": 10
+    }
+  },
+  "components/registry/tether/tether-preview.tsx": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "components/registry/tether/tether.tsx": {
+    "local/no-comments": {
+      "count": 62
+    }
+  },
+  "components/registry/tidal/tidal-preview.tsx": {
+    "local/no-comments": {
+      "count": 14
+    }
+  },
+  "components/registry/tidal/tidal.tsx": {
+    "local/no-comments": {
+      "count": 51
+    }
+  },
+  "components/registry/tilt/tilt-preview.tsx": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "components/registry/tilt/tilt.tsx": {
+    "local/no-comments": {
+      "count": 28
+    }
+  },
+  "components/registry/timeline-scrubber/markers.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "components/registry/timeline-scrubber/playhead.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "components/registry/timeline-scrubber/ruler.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/registry/timeline-scrubber/timeline-scrubber-preview.tsx": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "components/registry/timeline-scrubber/timeline-scrubber.tsx": {
+    "local/no-comments": {
+      "count": 60
+    }
+  },
+  "components/registry/timeline-scrubber/transport.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "components/registry/timeline-scrubber/types.ts": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "components/registry/timeline-scrubber/use-timeline.ts": {
+    "local/no-comments": {
+      "count": 25
+    }
+  },
+  "components/registry/timeline-scrubber/util.ts": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "components/registry/torchlight/torchlight.tsx": {
+    "local/no-comments": {
+      "count": 20
+    }
+  },
+  "components/registry/treemap/treemap-layout.ts": {
+    "local/no-comments": {
+      "count": 18
+    }
+  },
+  "components/registry/treemap/treemap-preview.tsx": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "components/registry/treemap/treemap.tsx": {
+    "local/no-comments": {
+      "count": 72
+    }
+  },
+  "components/registry/turing/turing.tsx": {
+    "local/no-comments": {
+      "count": 55
+    }
+  },
+  "components/registry/umbral-orrery/umbral-orrery.tsx": {
+    "local/no-comments": {
+      "count": 78
+    }
+  },
+  "components/registry/unfold/unfold-preview.tsx": {
+    "local/no-comments": {
+      "count": 14
+    }
+  },
+  "components/registry/unfold/unfold.tsx": {
+    "local/no-comments": {
+      "count": 63
+    }
+  },
+  "components/registry/variable-proximity/variable-proximity.tsx": {
+    "local/no-comments": {
+      "count": 15
+    },
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "components/registry/vellum/cards/project-card-back.tsx": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "components/registry/vellum/hooks/use-gsap.ts": {
+    "local/no-comments": {
+      "count": 18
+    },
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "components/registry/vellum/hooks/use-is-dark.ts": {
+    "local/no-comments": {
+      "count": 15
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/registry/vellum/hooks/use-still.tsx": {
+    "local/no-comments": {
+      "count": 23
+    }
+  },
+  "components/registry/vellum/intro-animation.tsx": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "components/registry/vellum/lib/constants.ts": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/registry/vellum/miscellaneous/ascii-plate.tsx": {
+    "local/no-comments": {
+      "count": 12
+    }
+  },
+  "components/registry/vellum/miscellaneous/barcode-pattern.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/registry/vellum/miscellaneous/brand-mark.tsx": {
+    "local/no-comments": {
+      "count": 26
+    }
+  },
+  "components/registry/vellum/miscellaneous/goto-top.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "components/registry/vellum/miscellaneous/interactive-world-map.tsx": {
+    "local/no-comments": {
+      "count": 29
+    }
+  },
+  "components/registry/vellum/miscellaneous/marquee-text.tsx": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "components/registry/vellum/miscellaneous/site-lines.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "components/registry/vellum/miscellaneous/site-mask.tsx": {
+    "local/no-comments": {
+      "count": 11
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/registry/vellum/navbar.tsx": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "components/registry/vellum/page.tsx": {
+    "local/no-comments": {
+      "count": 22
+    }
+  },
+  "components/registry/vellum/sections/footer-section.tsx": {
+    "local/no-comments": {
+      "count": 9
+    }
+  },
+  "components/registry/vellum/sections/hero-section.tsx": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "components/registry/vellum/sections/models-section.tsx": {
+    "local/no-comments": {
+      "count": 10
+    }
+  },
+  "components/registry/vellum/sections/process-section.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "components/registry/vellum/sections/projects-section.tsx": {
+    "local/no-comments": {
+      "count": 10
+    }
+  },
+  "components/registry/vellum/sections/stats-section.tsx": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "components/registry/vellum/sections/tagline-section.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/registry/vellum/sections/venues-section.tsx": {
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "components/registry/vellum/sub-sections/particle-canvas.tsx": {
+    "local/no-comments": {
+      "count": 40
+    }
+  },
+  "components/registry/vellum/sub-sections/plus-grid-canvas.tsx": {
+    "local/no-comments": {
+      "count": 30
+    }
+  },
+  "components/registry/vellum/sub-sections/process-content.tsx": {
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "components/registry/vellum/sub-sections/project-section-header.tsx": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "components/registry/vellum/sub-sections/scroll-velocity.tsx": {
+    "react-hooks/static-components": {
+      "count": 1
+    }
+  },
+  "components/registry/vellum/vellum-app.tsx": {
+    "local/no-comments": {
+      "count": 14
+    }
+  },
+  "components/registry/vellum/vellum-preview.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/registry/visualizer/drilldown.tsx": {
+    "local/no-comments": {
+      "count": 17
+    }
+  },
+  "components/registry/visualizer/fixtures.ts": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "components/registry/visualizer/format.ts": {
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "components/registry/visualizer/hooks.ts": {
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "components/registry/visualizer/layout.ts": {
+    "local/no-comments": {
+      "count": 62
+    }
+  },
+  "components/registry/visualizer/list.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "components/registry/visualizer/motion.ts": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "components/registry/visualizer/rail.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/registry/visualizer/scene.tsx": {
+    "local/no-comments": {
+      "count": 26
+    },
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "components/registry/visualizer/segmented.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "components/registry/visualizer/types.ts": {
+    "local/no-comments": {
+      "count": 15
+    }
+  },
+  "components/registry/visualizer/visualizer-preview.tsx": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "components/registry/visualizer/visualizer.tsx": {
+    "local/no-comments": {
+      "count": 32
+    },
+    "react-hooks/preserve-manual-memoization": {
+      "count": 6
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/registry/visualizer/vocab.tsx": {
+    "local/no-comments": {
+      "count": 21
+    }
+  },
+  "components/registry/voltline/card/contact-card.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "components/registry/voltline/hooks/use-gsap.ts": {
+    "local/no-comments": {
+      "count": 18
+    },
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "components/registry/voltline/hooks/use-in-view.ts": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "components/registry/voltline/hooks/use-still.tsx": {
+    "local/no-comments": {
+      "count": 23
+    }
+  },
+  "components/registry/voltline/hooks/use-window-height.ts": {
+    "local/no-comments": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/registry/voltline/lib/constants.ts": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "components/registry/voltline/lib/voltline-context.tsx": {
+    "local/no-comments": {
+      "count": 8
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "components/registry/voltline/lib/waitlist.ts": {
+    "local/no-comments": {
+      "count": 20
+    }
+  },
+  "components/registry/voltline/miscellaneous/lenis-provider.tsx": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "components/registry/voltline/navigation/goto-top.tsx": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "components/registry/voltline/navigation/mobile-navbar.tsx": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "components/registry/voltline/page.tsx": {
+    "local/no-comments": {
+      "count": 20
+    }
+  },
+  "components/registry/voltline/sections/contact-section.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/registry/voltline/shared/hero-buttons.tsx": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "components/registry/voltline/ui/button.tsx": {
+    "local/no-comments": {
+      "count": 17
+    }
+  },
+  "components/registry/voltline/voltline-app.tsx": {
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "components/registry/voltline/voltline-preview.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/registry/voronoi-shatter/voronoi-shatter.tsx": {
+    "local/no-comments": {
+      "count": 71
+    }
+  },
+  "components/registry/vortex-bloom/vortex-bloom.tsx": {
+    "local/no-comments": {
+      "count": 67
+    },
+    "react-hooks/refs": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "components/registry/warp-run/warp-run-preview.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/registry/warp-run/warp-run.tsx": {
+    "local/no-comments": {
+      "count": 54
+    }
+  },
+  "components/registry/waves/waves.tsx": {
+    "local/no-comments": {
+      "count": 26
+    },
+    "react-hooks/refs": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "components/registry/weave/weave.tsx": {
+    "local/no-comments": {
+      "count": 75
+    }
+  },
+  "components/registry/word-reveal/word-reveal-preview.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/registry/word-reveal/word-reveal.tsx": {
+    "local/no-comments": {
+      "count": 9
+    }
+  },
+  "components/registry/world-map-ascii/world-map-ascii.tsx": {
+    "local/no-comments": {
+      "count": 15
+    }
+  },
+  "components/seo/JsonLd.tsx": {
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "components/shell/AppearsIn.tsx": {
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "components/shell/AppearsInList.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/shell/BreadcrumbNav.tsx": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "components/shell/Breadcrumbs.tsx": {
+    "local/no-comments": {
+      "count": 14
+    }
+  },
+  "components/shell/CatalogCard.tsx": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "components/shell/CodeBlock.tsx": {
+    "local/no-comments": {
+      "count": 35
+    }
+  },
+  "components/shell/CodePanel.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/shell/CodeTabs.tsx": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "components/shell/CodeTree.tsx": {
+    "local/no-comments": {
+      "count": 14
+    }
+  },
+  "components/shell/CollectionMembers.tsx": {
+    "local/no-comments": {
+      "count": 10
+    }
+  },
+  "components/shell/CollectionMembersList.tsx": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "components/shell/CommandMenu.tsx": {
+    "local/no-comments": {
+      "count": 25
+    }
+  },
+  "components/shell/ControlsPanel.tsx": {
+    "local/no-comments": {
+      "count": 16
+    }
+  },
+  "components/shell/CookbookBrowser.tsx": {
+    "local/no-comments": {
+      "count": 121
+    }
+  },
+  "components/shell/CookbookFilter.tsx": {
+    "local/no-comments": {
+      "count": 43
+    }
+  },
+  "components/shell/CookbookFlame.tsx": {
+    "local/no-comments": {
+      "count": 66
+    }
+  },
+  "components/shell/CookbookFlameControls.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/shell/CookbookSectionNav.tsx": {
+    "local/no-comments": {
+      "count": 34
+    }
+  },
+  "components/shell/CopyPromptButton.tsx": {
+    "local/no-comments": {
+      "count": 31
+    }
+  },
+  "components/shell/DemonstratedTerms.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/shell/DemonstratedTermsList.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/shell/FavoriteButton.tsx": {
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "components/shell/FavoriteThumbnailCard.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/shell/FavoritesGrid.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/shell/FavoritesSubtitle.tsx": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "components/shell/FeedbackWidget.tsx": {
+    "local/no-comments": {
+      "count": 19
+    }
+  },
+  "components/shell/FullscreenStage.tsx": {
+    "local/no-comments": {
+      "count": 10
+    }
+  },
+  "components/shell/GlowCard.tsx": {
+    "local/no-comments": {
+      "count": 10
+    }
+  },
+  "components/shell/InstallBlock.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/shell/InstallSection.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "components/shell/LanguagePicker.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/shell/LiveWorkspace.tsx": {
+    "local/no-comments": {
+      "count": 28
+    }
+  },
+  "components/shell/MobileBar.tsx": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "components/shell/NewBadge.tsx": {
+    "local/no-comments": {
+      "count": 17
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/shell/PillTabs.tsx": {
+    "local/no-comments": {
+      "count": 19
+    }
+  },
+  "components/shell/PlaceholderPreview.tsx": {
+    "local/no-comments": {
+      "count": 3
+    },
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "components/shell/PreviewBoundary.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/shell/PreviewErrorFallback.tsx": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "components/shell/PromptButton.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/shell/PropsSection.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "components/shell/PropsTable.tsx": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "components/shell/RelatedComponents.tsx": {
+    "local/no-comments": {
+      "count": 9
+    }
+  },
+  "components/shell/RelatedComponentsList.tsx": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "components/shell/RenameAnnouncement.tsx": {
+    "local/no-comments": {
+      "count": 22
+    }
+  },
+  "components/shell/Sidebar.tsx": {
+    "local/no-comments": {
+      "count": 73
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 3
+    }
+  },
+  "components/shell/SidebarHoverPreview.tsx": {
+    "local/no-comments": {
+      "count": 20
+    }
+  },
+  "components/shell/SiteFooter.tsx": {
+    "local/no-comments": {
+      "count": 11
+    }
+  },
+  "components/shell/SoundControl.tsx": {
+    "local/no-comments": {
+      "count": 5
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/shell/SoundToggle.tsx": {
+    "local/no-comments": {
+      "count": 9
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/shell/SparkleBurst.tsx": {
+    "local/no-comments": {
+      "count": 16
+    }
+  },
+  "components/shell/ThemeToggle.tsx": {
+    "local/no-comments": {
+      "count": 7
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/shell/ToasterBench.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/shell/TopBar.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/shell/VolumeControl.tsx": {
+    "local/no-comments": {
+      "count": 17
+    }
+  },
+  "components/shell/WorkspaceSkeleton.tsx": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "components/shell/WorkspaceTabs.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/shell/chrome-glow.ts": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "components/shell/controls/BooleanControl.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "components/shell/controls/NumberControl.tsx": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "components/shell/controls/Switch.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "components/shell/grow-dialog.tsx": {
+    "local/no-comments": {
+      "count": 26
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/shell/masonry.tsx": {
+    "local/no-comments": {
+      "count": 101
+    },
+    "react-hooks/immutability": {
+      "count": 1
+    }
+  },
+  "components/shell/template-frame.tsx": {
+    "local/no-comments": {
+      "count": 41
+    }
+  },
+  "components/shell/thumbnail-slots.tsx": {
+    "local/no-comments": {
+      "count": 9
+    }
+  },
+  "components/shell/token-bridge.tsx": {
+    "local/no-comments": {
+      "count": 14
+    }
+  },
+  "components/shell/use-resizable.ts": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "components/shell/workspace-layout.ts": {
+    "local/no-comments": {
+      "count": 14
+    }
+  },
+  "components/theme-provider.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "drizzle.config.ts": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "hooks/use-scramble.ts": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "hooks/use-scroll-spy.ts": {
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "lib/agent/assistant-host.ts": {
+    "local/no-comments": {
+      "count": 42
+    }
+  },
+  "lib/agent/bench-bridge.ts": {
+    "local/no-comments": {
+      "count": 15
+    }
+  },
+  "lib/agent/component-docs.ts": {
+    "local/no-comments": {
+      "count": 24
+    }
+  },
+  "lib/agent/controls.ts": {
+    "local/no-comments": {
+      "count": 12
+    }
+  },
+  "lib/agent/describe.ts": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "lib/agent/files.ts": {
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "lib/agent/free-plan.ts": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "lib/agent/free-tier-server.ts": {
+    "local/no-comments": {
+      "count": 15
+    }
+  },
+  "lib/agent/free-tier.ts": {
+    "local/no-comments": {
+      "count": 47
+    }
+  },
+  "lib/agent/search.ts": {
+    "local/no-comments": {
+      "count": 10
+    }
+  },
+  "lib/agent/static-route.ts": {
+    "local/no-comments": {
+      "count": 10
+    }
+  },
+  "lib/announcement.ts": {
+    "local/no-comments": {
+      "count": 13
+    }
+  },
+  "lib/audio-store.ts": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "lib/audio/engine.ts": {
+    "local/no-comments": {
+      "count": 32
+    }
+  },
+  "lib/audio/manifest.ts": {
+    "local/no-comments": {
+      "count": 10
+    }
+  },
+  "lib/audio/procedural.ts": {
+    "local/no-comments": {
+      "count": 13
+    }
+  },
+  "lib/audio/reverb.ts": {
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "lib/audio/sampler.ts": {
+    "local/no-comments": {
+      "count": 17
+    }
+  },
+  "lib/audio/scales.ts": {
+    "local/no-comments": {
+      "count": 10
+    }
+  },
+  "lib/cache-life.ts": {
+    "local/no-comments": {
+      "count": 14
+    }
+  },
+  "lib/capabilities.ts": {
+    "local/no-comments": {
+      "count": 19
+    }
+  },
+  "lib/catalog-filter-script.ts": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "lib/collections.ts": {
+    "local/no-comments": {
+      "count": 31
+    }
+  },
+  "lib/command-groups.ts": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "lib/cookbook-flame-store.ts": {
+    "local/no-comments": {
+      "count": 9
+    }
+  },
+  "lib/cookbook-search.ts": {
+    "local/no-comments": {
+      "count": 65
+    }
+  },
+  "lib/cookbook.ts": {
+    "local/no-comments": {
+      "count": 14
+    }
+  },
+  "lib/db/index.ts": {
+    "local/no-comments": {
+      "count": 11
+    }
+  },
+  "lib/db/schema.ts": {
+    "local/no-comments": {
+      "count": 58
+    }
+  },
+  "lib/display-name.ts": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "lib/env.ts": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "lib/favorites-store.ts": {
+    "local/no-comments": {
+      "count": 16
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "lib/favorites/reconcile.ts": {
+    "local/no-comments": {
+      "count": 18
+    }
+  },
+  "lib/feedback/context.ts": {
+    "local/no-comments": {
+      "count": 11
+    }
+  },
+  "lib/feedback/submit.ts": {
+    "local/no-comments": {
+      "count": 20
+    }
+  },
+  "lib/fuzzy.ts": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "lib/hero-variant.ts": {
+    "local/no-comments": {
+      "count": 14
+    }
+  },
+  "lib/i18n/config.ts": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "lib/i18n/data-copy.ts": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "lib/i18n/messages/index.ts": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "lib/i18n/provider.tsx": {
+    "local/no-comments": {
+      "count": 3
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "lib/log-error.ts": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "lib/registry/bench-tokens.ts": {
+    "local/no-comments": {
+      "count": 41
+    }
+  },
+  "lib/registry/cached.ts": {
+    "local/no-comments": {
+      "count": 17
+    }
+  },
+  "lib/registry/categories/backgrounds.ts": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "lib/registry/categories/hero-templates.ts": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "lib/registry/categories/landing-pages.ts": {
+    "local/no-comments": {
+      "count": 28
+    }
+  },
+  "lib/registry/categories/micro-interactions.ts": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "lib/registry/categories/power-user-systems.ts": {
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "lib/registry/categories/text-animations.ts": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "lib/registry/freshness.ts": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "lib/registry/index.ts": {
+    "local/no-comments": {
+      "count": 18
+    }
+  },
+  "lib/registry/install.ts": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "lib/registry/kinds.ts": {
+    "local/no-comments": {
+      "count": 19
+    }
+  },
+  "lib/registry/prompt.ts": {
+    "local/no-comments": {
+      "count": 19
+    }
+  },
+  "lib/registry/roles.ts": {
+    "local/no-comments": {
+      "count": 13
+    }
+  },
+  "lib/registry/shadcn.ts": {
+    "local/no-comments": {
+      "count": 24
+    }
+  },
+  "lib/registry/source.ts": {
+    "local/no-comments": {
+      "count": 35
+    }
+  },
+  "lib/registry/strip-comments.ts": {
+    "local/no-comments": {
+      "count": 35
+    }
+  },
+  "lib/registry/strip-css-comments.ts": {
+    "local/no-comments": {
+      "count": 14
+    }
+  },
+  "lib/registry/template-tokens.ts": {
+    "local/no-comments": {
+      "count": 17
+    }
+  },
+  "lib/registry/types.ts": {
+    "local/no-comments": {
+      "count": 26
+    }
+  },
+  "lib/registry/useTunedProps.ts": {
+    "local/no-comments": {
+      "count": 18
+    }
+  },
+  "lib/schema.ts": {
+    "local/no-comments": {
+      "count": 13
+    }
+  },
+  "lib/scramble.ts": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "lib/seo.ts": {
+    "local/no-comments": {
+      "count": 14
+    }
+  },
+  "lib/shiki.ts": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "lib/site.ts": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "lib/stats/track.ts": {
+    "local/no-comments": {
+      "count": 11
+    }
+  },
+  "lib/store.ts": {
+    "local/no-comments": {
+      "count": 19
+    }
+  },
+  "lib/supabase/client.ts": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "lib/templates/frame-channel.ts": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "lib/templates/tokens.ts": {
+    "local/no-comments": {
+      "count": 16
+    }
+  },
+  "lib/theme-transition.ts": {
+    "local/no-comments": {
+      "count": 19
+    }
+  },
+  "lib/utils.ts": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "mdx-components.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "next.config.ts": {
+    "local/no-comments": {
+      "count": 28
+    }
+  },
+  "public/agent/bridge/bridge-actions.js": {
+    "local/no-comments": {
+      "count": 10
+    }
+  },
+  "public/agent/chat-log.js": {
+    "local/no-comments": {
+      "count": 104
+    }
+  },
+  "public/agent/garden-data.js": {
+    "local/no-comments": {
+      "count": 19
+    }
+  },
+  "public/agent/site-actions.js": {
+    "local/no-comments": {
+      "count": 9
+    }
+  },
+  "public/agent/site.js": {
+    "local/no-comments": {
+      "count": 82
+    }
+  },
+  "scripts/agent/check-agent.ts": {
+    "local/no-comments": {
+      "count": 69
+    }
+  },
+  "scripts/agent/gen-runtime-context.ts": {
+    "local/no-comments": {
+      "count": 18
+    }
+  },
+  "scripts/check-registry.ts": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "scripts/check-static-pages.ts": {
+    "local/no-comments": {
+      "count": 29
+    }
+  },
+  "scripts/gen-readme.ts": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "scripts/i18n/gen-catalog.ts": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "scripts/ph-conserve.ts": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "scripts/registry/check-strip.ts": {
+    "local/no-comments": {
+      "count": 20
+    }
+  },
+  "scripts/registry/check.ts": {
+    "local/no-comments": {
+      "count": 28
+    }
+  },
+  "scripts/registry/context.ts": {
+    "local/no-comments": {
+      "count": 39
+    }
+  },
+  "scripts/registry/filter-region.ts": {
+    "local/no-comments": {
+      "count": 20
+    }
+  },
+  "scripts/registry/imports.ts": {
+    "local/no-comments": {
+      "count": 21
+    }
+  },
+  "scripts/registry/loop-usage.ts": {
+    "local/no-comments": {
+      "count": 10
+    }
+  },
+  "scripts/registry/read-keys.ts": {
+    "local/no-comments": {
+      "count": 14
+    }
+  },
+  "scripts/registry/rules.ts": {
+    "local/no-comments": {
+      "count": 96
+    }
+  },
+  "scripts/registry/selftest.ts": {
+    "local/no-comments": {
+      "count": 42
+    }
+  },
+  "scripts/registry/source-defaults.ts": {
+    "local/no-comments": {
+      "count": 21
+    }
+  },
+  "scripts/registry/template-audit.ts": {
+    "local/no-comments": {
+      "count": 22
+    }
+  },
+  "scripts/registry/token-audit.ts": {
+    "local/no-comments": {
+      "count": 30
+    }
+  },
+  "scripts/verify-loop.mjs": {
+    "local/no-comments": {
+      "count": 68
+    }
+  },
+  "scripts/vibe/score.ts": {
+    "local/no-comments": {
+      "count": 14
+    }
+  },
+  "scripts/vibe/setup.ts": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "scripts/vibe/shared.ts": {
+    "local/no-comments": {
+      "count": 11
+    }
+  }
+}
