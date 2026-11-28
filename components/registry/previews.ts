@@ -39,7 +39,6 @@ export const previews: Record<string, ComponentType<PreviewProps>> = {
   "world-map-ascii": dynamic(() => import("./world-map-ascii/world-map-ascii-preview"), { ssr: false }),
   "physics-engine": dynamic(() => import("./physics-engine/physics-engine-preview"), { ssr: false }),
   "black-hole": dynamic(() => import("./black-hole/black-hole-preview"), { ssr: false }),
-  "vortex-bloom": dynamic(() => import("./vortex-bloom/vortex-bloom-preview"), { ssr: false }),
   aurora: dynamic(() => import("./aurora/aurora-preview"), { ssr: false }),
   starfield: dynamic(() => import("./starfield/starfield-preview"), { ssr: false }),
   "scramble-text": dynamic(() => import("./scramble-text/scramble-text-preview"), { ssr: false }),

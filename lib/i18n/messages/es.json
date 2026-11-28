@@ -1763,29 +1763,6 @@
         "tint": "Acento que tiñe solo el halo exterior, el anillo de fotones, el fondo del cielo y el resplandor de la estrella principal. El disco de acreción conserva su color físico de cuerpo negro."
       }
     },
-    "vortex-bloom": {
-      "description": "Un embudo de vórtice de oro fundido y obsidiana que gira en espiral hacia un núcleo SDF luminoso (loto, gema o llama), trazado por marcha de rayos píxel a píxel en un shader WebGL2, con un campo de polvo en GPU en espiral hacia la garganta, todo bajo una órbita arrastrable y un resplandor real de dos pasadas.",
-      "props": {
-        "primary": "Tono alto de oro fundido: el color de las vetas arremolinadas y los destellos de la garganta.",
-        "secondary": "Tono profundo de obsidiana: los carriles sombreados del embudo y el vacío detrás de él.",
-        "accent": "Tinte de emisión luminosa del núcleo. Determina el color del resplandor de convergencia y del polvo al alcanzar el núcleo.",
-        "coreObject": "La pieza central en la convergencia del vórtice: un loto de pétalos superpuestos, un cristal facetado, o una columna de llama animada. Cambiarla nunca mueve el punto hacia el que fluye el polvo.",
-        "coreScale": "Escala la pieza central (loto, gema o llama) hacia arriba o abajo sin mover la convergencia hacia la que fluye el polvo.",
-        "stemLength": "Longitud del tallo del loto que cuelga en el flujo bajo la flor. Solo para loto; 0 lo elimina.",
-        "vortexIntensity": "Velocidad del remolino, turbulencia de las vetas y velocidad de entrada del polvo. Más alto enrosca el embudo más apretado y rápido.",
-        "glowIntensity": "Emisión del núcleo e intensidad del resplandor HDR. Determina cuánto brillan la convergencia y el polvo.",
-        "particleDensity": "Granos de polvo en espiral por el flujo. Limitado a 1200 para mantener 60fps en una GPU de gama media.",
-        "particleSpeed": "Con qué rapidez fluyen los granos de polvo por el flujo hacia el núcleo, independientemente de la velocidad del remolino.",
-        "smokeAmount": "Neblina atmosférica suave y de baja frecuencia que se desplaza detrás de las cintas. 0 deja vetas nítidas sobre obsidiana; más alto llena el cuadro de humo.",
-        "cameraAutoRotate": "Órbita continua alrededor del embudo. Arrastra para tomar control de 360°; la órbita se reanuda alrededor de tu vista actual un momento después de soltar.",
-        "rotationSpeed": "Velocidad de la órbita cinematográfica de la cámara.",
-        "fov": "Campo de visión del observador. Más amplio exagera la profundidad del remolino; más estrecho la aplana.",
-        "verticalOffset": "Desliza todo el vórtice hacia arriba o abajo en el cuadro sin mover la cámara: recentra la vista donde quieras.",
-        "chromaticAberration": "Franjeado de color en el borde del lente, más intenso hacia las esquinas.",
-        "vignette": "Oscurecimiento hacia los bordes del cuadro.",
-        "grain": "Grano fílmico fino y animado sobre la imagen final."
-      }
-    },
     "smoke-field": {
       "description": "Un fluido en GPU en tiempo real que puedes agitar: advección semilagrangiana, una resolución de presión de Jacobi y confinamiento de vorticidad se ejecutan en cada cuadro sobre búferes de punto flotante en ping-pong, inyectando una columna amatista oscura que se enrosca, se hincha y se filtra por el cuadro dondequiera que arrastres.",
       "props": {
@@ -2706,7 +2683,7 @@
     },
     "react-drag-animations": {
       "title": "Animaciones de Arrastre en React",
-      "intro": "Thirty-two components you move with a finger or a cursor, and that keep moving after you let go. Drag with momentum, rubber-banding at a boundary, reorderable lists, rigid bodies you can fling, cloth you can load until it tears, a knob you can spin through its detents. All of them bind pointer events instead of mouse events and set touch-action on the drag surface. That is the difference between a gesture that works on a phone and one that scrolls the page instead."
+      "intro": "Forty components you move with a finger or a cursor, and that keep moving after you let go. Drag with momentum, rubber-banding at a boundary, reorderable lists, rigid bodies you can fling, cloth you can load until it tears, a knob you can spin through its detents. All of them bind pointer events instead of mouse events and set touch-action on the drag surface. That is the difference between a gesture that works on a phone and one that scrolls the page instead."
     },
     "react-reveal-animations": {
       "title": "Animaciones de Revelación en React",

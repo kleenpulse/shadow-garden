@@ -1763,29 +1763,6 @@
         "tint": "Accent qui ne teinte que le halo extérieur, l’anneau de photons, le fond du ciel et la lueur de l’étoile principale. Le disque d’accrétion conserve sa couleur physique de corps noir."
       }
     },
-    "vortex-bloom": {
-      "description": "Un entonnoir tourbillonnant d’or en fusion et d’obsidienne, spiralant vers un cœur SDF lumineux — lotus, gemme ou flamme — raymarché pixel par pixel dans un shader WebGL2, avec un champ de poussière GPU spiralant le long du flux vers le col, le tout sous une orbite déplaçable à la souris et un véritable bloom en deux passes.",
-      "props": {
-        "primary": "Ton clair or en fusion — la couleur des traînées tourbillonnantes et des reflets du col.",
-        "secondary": "Ton sombre obsidienne — les bandes ombrées de l’entonnoir et le vide derrière lui.",
-        "accent": "Teinte de l’émission lumineuse du cœur. Pilote la couleur du bloom de convergence et de la poussière lorsqu’elle atteint le cœur.",
-        "coreObject": "L’objet central situé au point de convergence du vortex — un lotus à pétales superposés, un cristal facetté, ou un panache de flamme animé. Le changer ne déplace jamais le point vers lequel la poussière converge.",
-        "coreScale": "Met à l’échelle l’objet central — lotus, gemme ou flamme — sans déplacer le point de convergence vers lequel la poussière afflue.",
-        "stemLength": "Longueur de la tige du lotus qui plonge dans le flux sous la fleur. Lotus uniquement ; 0 la retire.",
-        "vortexIntensity": "Vitesse du tourbillon, turbulence des traînées, et vitesse d’afflux de la poussière. Plus élevé, l’entonnoir s’enroule plus serré et plus vite.",
-        "glowIntensity": "Émission du cœur et intensité du bloom HDR. Pilote l’intensité de la lueur à la convergence et sur la poussière.",
-        "particleDensity": "Grains de poussière spiralant le long du flux. Plafonné à 1200 pour tenir 60 im/s sur un GPU milieu de gamme.",
-        "particleSpeed": "Vitesse à laquelle les grains de poussière descendent le flux vers le cœur, indépendamment de la vitesse du tourbillon.",
-        "smokeAmount": "Brume atmosphérique douce et basse fréquence dérivant derrière les rubans. 0 laisse des traînées nettes sur l’obsidienne ; plus élevé remplit le cadre de fumée.",
-        "cameraAutoRotate": "Faire orbiter l’entonnoir en continu. Glissez pour prendre un contrôle à 360° ; l’orbite reprend autour de votre vue actuelle un instant après que vous relâchez.",
-        "rotationSpeed": "Vitesse de l’orbite cinématographique de la caméra.",
-        "fov": "Champ de vision de l’observateur. Plus large exagère la profondeur du tourbillon ; plus étroit l’aplatit.",
-        "verticalOffset": "Déplace tout le vortex vers le haut ou le bas du cadre sans bouger la caméra — recentrez le regard où vous le souhaitez.",
-        "chromaticAberration": "Frange colorée en bord d’objectif, plus marquée vers les coins.",
-        "vignette": "Assombrissement vers les bords du cadre.",
-        "grain": "Grain pellicule fin et animé sur l’image finale."
-      }
-    },
     "smoke-field": {
       "description": "Un fluide GPU en temps réel que vous pouvez brasser — advection semi-lagrangienne, résolution de pression de Jacobi et confinement de vorticité s’exécutent à chaque image sur des tampons flottants en ping-pong, injectant un panache améthyste sombre qui s’enroule, gonfle et se répand dans le cadre partout où vous glissez.",
       "props": {
@@ -2706,7 +2683,7 @@
     },
     "react-drag-animations": {
       "title": "Animations de glissement React",
-      "intro": "Thirty-two components you move with a finger or a cursor, and that keep moving after you let go. Drag with momentum, rubber-banding at a boundary, reorderable lists, rigid bodies you can fling, cloth you can load until it tears, a knob you can spin through its detents. All of them bind pointer events instead of mouse events and set touch-action on the drag surface. That is the difference between a gesture that works on a phone and one that scrolls the page instead."
+      "intro": "Forty components you move with a finger or a cursor, and that keep moving after you let go. Drag with momentum, rubber-banding at a boundary, reorderable lists, rigid bodies you can fling, cloth you can load until it tears, a knob you can spin through its detents. All of them bind pointer events instead of mouse events and set touch-action on the drag surface. That is the difference between a gesture that works on a phone and one that scrolls the page instead."
     },
     "react-reveal-animations": {
       "title": "Animations de révélation React",
