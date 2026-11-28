@@ -207,7 +207,7 @@ export default function AgentPanel({ freePlan }: { freePlan: FreePlan | null }) 
 			<div
 				ref={triggerShellRef}
 				className={cn(
-					"fixed end-4 bottom-4 isolate z-40 inline-flex rounded-full border border-transparent bg-panel/90 shadow-lg backdrop-blur transition-opacity",
+					"fixed end-4 bottom-4 isolate z-120 inline-flex rounded-full border border-transparent bg-panel/90 shadow-lg backdrop-blur transition-opacity",
 					triggerHidden && "pointer-events-none opacity-0",
 				)}
 			>
@@ -231,7 +231,7 @@ export default function AgentPanel({ freePlan }: { freePlan: FreePlan | null }) 
 				aria-label={t("title")}
 				inert={!open}
 				className={cn(
-					"fixed inset-y-0 end-0 z-50 flex w-full flex-col bg-surface shadow-2xl sm:w-[460px]",
+					"fixed inset-y-0 end-0 z-130 flex w-full flex-col bg-surface shadow-2xl sm:w-[460px]",
 					open ? "translate-x-0" : "translate-x-full rtl:-translate-x-full",
 				)}
 			>
