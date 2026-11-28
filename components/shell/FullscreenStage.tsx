@@ -23,6 +23,8 @@ import { previews } from "@/components/registry/previews";
 import PlaceholderPreview from "./PlaceholderPreview";
 import PreviewBoundary from "./PreviewBoundary";
 import ControlsPanel from "./ControlsPanel";
+import PreviewStatsCard from "./preview-stats/PreviewStatsCard";
+import { FULLSCREEN_STATS_OFFSET } from "./preview-stats/stats-position";
 
 export default function FullscreenStage({
 	entry,
@@ -38,6 +40,9 @@ export default function FullscreenStage({
 	const router = useRouter();
 	const searchParams = useSearchParams();
 	const [controlsOpen, setControlsOpen] = useState(false);
+	const [crashed, setCrashed] = useState(false);
+	const [resetCount, setResetCount] = useState(0);
+	const stageRef = useRef<HTMLDivElement>(null);
 
 	const chromeRef = useRef<HTMLDivElement>(null);
 	const toggleRef = useRef<HTMLButtonElement>(null);
@@ -53,6 +58,8 @@ export default function FullscreenStage({
 		" transition-[opacity,filter,color] motion-reduce:transition-none";
 	const Preview = previews[entry.slug] ?? PlaceholderPreview;
 	const valuesKey = useMemo(() => JSON.stringify(values), [values]);
+	const showStats =
+		entry.pausable === true && Preview !== PlaceholderPreview && !crashed;
 
 	const qs = searchParams.toString();
 	const backHref = qs
@@ -99,11 +106,16 @@ export default function FullscreenStage({
 	}, [router, prevHref, nextHref]);
 
 	return (
-		<div dir="ltr" className="relative grid h-dvh overflow-hidden bg-surface">
+		<div
+			ref={stageRef}
+			dir="ltr"
+			className="relative grid h-dvh overflow-hidden bg-surface"
+		>
 			<PreviewBoundary
 				slug={entry.slug}
 				variant="stage"
 				resetKeys={[entry.slug, valuesKey]}
+				onCrashChange={setCrashed}
 			>
 				<Preview
 					values={values}
@@ -112,6 +124,16 @@ export default function FullscreenStage({
 					onValueChange={syncValue}
 				/>
 			</PreviewBoundary>
+			{showStats && (
+				<PreviewStatsCard
+					slug={entry.slug}
+					stageRef={stageRef}
+					paused={paused}
+					reducedMotion={reducedMotion}
+					epoch={`${entry.slug}:${resetCount}`}
+					defaultOffset={FULLSCREEN_STATS_OFFSET}
+				/>
+			)}
 			<div
 				ref={chromeRef}
 				className={`absolute start-3 top-1 z-10 flex items-center gap-2${hudMotion}${hudHidden}`}
@@ -167,7 +189,10 @@ export default function FullscreenStage({
 								props={entry.props}
 								values={values}
 								onChange={setValue}
-								onReset={reset}
+								onReset={() => {
+									reset();
+									setResetCount((n) => n + 1);
+								}}
 								pausable={entry.pausable}
 							/>
 						</motion.div>

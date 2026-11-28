@@ -225,6 +225,19 @@
     "liveWorkspace": {
       "fullscreenAria": "Open preview fullscreen"
     },
+    "previewStats": {
+      "groupAria": "Live frame stats",
+      "moveAria": "Move the stats card. Use the arrow keys, or Home to put it back in the corner.",
+      "expand": "Show all stats",
+      "collapse": "Show fewer stats",
+      "note": "These numbers show how often the page draws a new frame. They do not count the component's own draw calls.",
+      "reducedMotion": "reduced motion is on",
+      "state": {
+        "running": "Running",
+        "paused": "Paused",
+        "idle": "Not on screen"
+      }
+    },
     "gotoTop": {
       "scrollToTop": "Scroll to top"
     },

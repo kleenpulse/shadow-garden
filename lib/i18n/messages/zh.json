@@ -225,6 +225,19 @@
     "liveWorkspace": {
       "fullscreenAria": "全屏打开预览"
     },
+    "previewStats": {
+      "groupAria": "实时帧统计",
+      "moveAria": "移动统计卡片。使用方向键移动，按 Home 键放回角落。",
+      "expand": "显示全部统计",
+      "collapse": "显示较少统计",
+      "note": "这些数字表示页面绘制新帧的频率，不计算组件自身的绘制调用。",
+      "reducedMotion": "已开启减弱动态效果",
+      "state": {
+        "running": "运行中",
+        "paused": "已暂停",
+        "idle": "不在屏幕上"
+      }
+    },
     "gotoTop": {
       "scrollToTop": "回到顶部"
     },

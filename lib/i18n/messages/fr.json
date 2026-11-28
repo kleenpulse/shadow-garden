@@ -225,6 +225,19 @@
     "liveWorkspace": {
       "fullscreenAria": "Ouvrir l’aperçu en plein écran"
     },
+    "previewStats": {
+      "groupAria": "Statistiques d'images en direct",
+      "moveAria": "Déplacer la carte des statistiques. Utilisez les flèches, ou Début pour la remettre dans le coin.",
+      "expand": "Voir toutes les statistiques",
+      "collapse": "Voir moins de statistiques",
+      "note": "Ces chiffres montrent à quelle fréquence la page dessine une nouvelle image. Ils ne comptent pas les dessins propres au composant.",
+      "reducedMotion": "le mouvement réduit est activé",
+      "state": {
+        "running": "En cours",
+        "paused": "En pause",
+        "idle": "Hors de l'écran"
+      }
+    },
     "gotoTop": {
       "scrollToTop": "Retour en haut de page"
     },
