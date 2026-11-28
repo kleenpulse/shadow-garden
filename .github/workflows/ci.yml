@@ -17,6 +17,14 @@ jobs:
         run: bun install --frozen-lockfile
       - name: Typecheck
         run: bun run typecheck
+      # Comments are banned (docs/adr/0001-no-code-comments.md). Old comments and
+      # old lint errors are held in eslint-suppressions.json, which only shrinks:
+      # a new comment fails here, and so does a fixed file whose entry was not
+      # pruned with `bun run lint:prune`.
+      - name: Lint
+        run: bun run lint
+      - name: Lint rule tests
+        run: bun run test:lint
       - name: Registry invariants
         run: bun run check:registry
       - name: Comment-strip parity

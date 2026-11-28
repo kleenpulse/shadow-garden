@@ -67,6 +67,8 @@ That aggregate runs the three gates a PR must pass:
 - `bun run check:registry` — registry invariants `tsc` can't reach: slug/dir/preview identity, variant files on disk, defaults inside their domain, declared dependencies, and more. If you add a rule, add a matching case to `scripts/registry/selftest.ts` too (`bun run check:registry:selftest`).
 - `bun run check:strip` — proves the comment-stripper produces byte-identical tokens for all shipped files.
 
+CI also runs `bun run lint`. Code carries no comments: a new one fails lint. Put the reason for a non-obvious choice in an ADR in [`docs/adr/`](docs/adr/README.md) instead, and file a known hack as a `tech-debt` issue. If you remove old comments, run `bun run lint:prune` so `eslint-suppressions.json` shrinks with them.
+
 For an animation component, also run:
 
 ```bash

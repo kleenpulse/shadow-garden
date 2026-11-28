@@ -1,0 +1,33 @@
+# Architecture decision records
+
+Code in this repo carries no comments ([0001](0001-no-code-comments.md)). The reason behind a choice that the code cannot show lives here instead: a number picked on purpose, a browser or provider quirk, a trade-off, a rule that is easy to "fix" back into a bug.
+
+## Finding the reasons for a file
+
+Every ADR lists the files it covers under **Applies to**. To find the ADRs for a file:
+
+```sh
+git grep -n "hooks/use-scroll-spy.ts" -- docs/adr
+```
+
+## Writing one
+
+1. Copy [0000-template.md](0000-template.md) to the next free number, `NNNN-short-name.md`.
+2. Write it from the current code, not from an old comment. Check every number and name it repeats.
+3. One ADR per real decision. Tiny ones go together as sections of a "small decisions" ADR.
+4. Plain English, short sentences, no em dashes.
+5. Add a row to the index below.
+6. To change a decision, write a new ADR and mark the old one `Superseded by NNNN`.
+
+A known hack or bug is not a decision. File it as a GitHub issue with the `tech-debt` label.
+
+## Index
+
+| ADR | Decision | Applies to |
+|---|---|---|
+| [0001](0001-no-code-comments.md) | No code comments; the suppressions ratchet | `eslint.config.mjs`, `lint/`, `eslint-suppressions.json`, all JS and TS |
+| [0002](0002-animation-loop-host.md) | The animation loop host | `hooks/use-animation-loop.ts` |
+| [0003](0003-scroll-spy-reads-positions.md) | The scroll spy reads positions, not intersections | `hooks/use-scroll-spy.ts`, `components/shell/CookbookBrowser.tsx` |
+| [0004](0004-idle-hud.md) | Fullscreen chrome hides when idle | `hooks/use-idle-hud.ts`, `components/shell/FullscreenStage.tsx` |
+| [0005](0005-presence-channel.md) | Live visitor count over one presence channel | `hooks/use-online-count.ts`, `components/providers/presence-beacon.tsx` |
+| [0006](0006-small-decisions-in-hooks.md) | Small decisions in hooks | `hooks/use-hero-variant.ts`, `use-media-query.ts`, `use-pause-state.ts`, `use-interaction-sound.ts`, `use-scramble.ts`, `use-theme-transition.ts` |

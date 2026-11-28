@@ -2,97 +2,42 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 
-/**
- * Animation runtime host: rAF arm/halt, ResizeObserver, devicePixelRatio,
- * resize debounce and teardown. The animation *body* — shader, physics, particle
- * math, draw calls — stays in the component.
- *
- * Callers own the halt decision and pass one boolean, since the predicate varies:
- *
- *   halted: paused
- *   halted: paused || reducedMotion
- *   halted: speed <= 0
- *   halted: false + onFrame returns false    // decide inside the frame
- *
- * Guarantees: at most one live rAF; a resize repaints one frame even while
- * halted; the ResizeObserver watches the container, never `window`;
- * devicePixelRatio is re-read on every resize; nothing re-arms after unmount.
- *
- * Options live in a ref and the setup effect depends on `deps` (default `[]`),
- * so an inline options object does not rebuild the runtime every render.
- */
-
 export interface Metrics {
-  /** CSS pixels. */
   width: number;
   height: number;
-  /** The dpr actually applied, after the cap. */
   dpr: number;
-  /** Backing-store pixels — width * dpr, rounded. */
   bufferWidth: number;
   bufferHeight: number;
 }
 
 export interface FrameInfo {
-  /** performance.now() for this frame. */
   now: number;
-  /** Seconds since the previous frame, clamped to avoid tab-restore jumps. */
   dt: number;
-  /** Seconds since the loop first started. */
   elapsed: number;
-  /** Frame counter since mount. */
   frame: number;
 }
 
 export interface AnimationLoopHandle {
-  /** Begin or resume. No-op if disposed, or if a frame is already scheduled. */
   start(): void;
-  /** Stop and cancel any pending frame. */
   stop(): void;
-  /** Render exactly one frame now, even while halted. */
   paint(): void;
-  /** Re-measure and repaint. Normally the ResizeObserver's job. */
   resize(): void;
-  /** Whether a frame is currently scheduled. */
   readonly running: boolean;
 }
 
 export interface AnimationLoopOptions {
-  /** Element to observe and measure. The RO watches this, never `window`. */
   target: React.RefObject<HTMLElement | null>;
-  /** True while the loop should not run freely. Recomputed every render. */
   halted?: boolean;
-  /**
-   * devicePixelRatio **cap**, not a literal dpr. `"auto"` caps at 2.
-   * Re-read on every resize, so moving between monitors stays sharp.
-   */
   dpr?: number | "auto";
-  /** Apply new dimensions: renderer.setSize, resolution uniforms, canvas.width. */
   onResize?(metrics: Metrics): void;
-  /**
-   * Draw one frame. Return **literally `false`** to halt from inside the body;
-   * returning nothing means "keep going".
-   *
-   * Mind the difference when the draw call is behind a ref — `undefined ?? false`
-   * is `false`, so the null-guard form freezes after one frame:
-   *
-   *     onFrame: ({ dt }) => drawRef.current?.(dt) ?? false                    // ✗
-   *     onFrame: ({ dt }) => (drawRef.current ? drawRef.current(dt) : false)   // ✓
-   */
   onFrame?(info: FrameInfo): void | false;
-  /** Repaint once after a resize even while halted. Default true. */
   paintWhenHalted?: boolean;
-  /** Coalesce resize bursts. Default 0 (none). The timer is cleared on unmount. */
   resizeDebounceMs?: number;
-  /** Supply the GL context to lose on dispose. */
   gl?(): WebGLRenderingContext | WebGL2RenderingContext | null | undefined;
-  /** Release caller-owned resources. Runs exactly once, before the context is lost. */
   onDispose?(): void;
-  /** Rebuild the runtime when these change. Default `[]`. */
   deps?: unknown[];
 }
 
-/** Longest dt handed to a frame — a backgrounded tab must not jump the sim. */
 const MAX_DT = 1 / 15;
 
 export function useAnimationLoop(
@@ -131,8 +76,6 @@ export function useAnimationLoop(
   }, []);
 
   const tick = useCallback(function tick(now: number) {
-    // Latched here, not only at cancel time: a frame requested from an image
-    // load or a timer can land after unmount.
     if (disposed.current) return;
 
     if (startedAt.current === 0) startedAt.current = now;
@@ -150,8 +93,6 @@ export function useAnimationLoop(
 
     if (disposed.current) return;
 
-    // Halt *after* drawing, so a resize while halted leaves a painted frame on
-    // screen instead of a cleared buffer.
     if (verdict === false || opts.current.halted) {
       running.current = false;
       raf.current = null;
@@ -163,7 +104,7 @@ export function useAnimationLoop(
   const start = useCallback(() => {
     if (disposed.current || running.current) return;
     running.current = true;
-    last.current = 0; // no dt spike across a pause
+    last.current = 0;
     raf.current = requestAnimationFrame(tick);
   }, [tick]);
 
@@ -233,19 +174,14 @@ export function useAnimationLoop(
       last.current = 0;
       frame.current = 0;
     };
-    // Options live in a ref, so an inline literal cannot rebuild the runtime.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- options live in a ref; deps is the caller's rebuild key
   }, deps);
 
-  // Resume when the caller un-halts. Halting needs no action — the running
-  // frame reads `halted` from the ref and stops itself after drawing.
   const halted = options.halted ?? false;
   useEffect(() => {
     if (!halted) start();
   }, [halted, start]);
 
-  // `running` is a getter so callers see live state without the handle
-  // changing identity between renders.
   return useMemo<AnimationLoopHandle>(
     () => ({
       start,

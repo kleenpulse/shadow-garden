@@ -2,30 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-/** How long a click-jump keeps the rail pinned before it gives up waiting. */
 const SETTLE_TIMEOUT_MS = 1500;
 
-/**
- * Tracks which of `ids` sits under the reading line (viewport top + `offset`).
- *
- * Position-based, not IntersectionObserver. The IO band trick (`rootMargin:
- * "-80px 0 -70% 0"`) has two dead zones this has to avoid: a section shorter
- * than the band never wins, and while the band sits between two sections
- * nothing intersects at all. Reading `getBoundingClientRect().top` for a
- * handful of headings on a rAF-coalesced scroll is cheap and always answers.
- *
- * `jumpTo` pins the result while a smooth anchor scroll is in flight, so the
- * rail doesn't strobe through every section it passes on the way down. The pin
- * releases when the scroll arrives, when the user takes over, or on timeout.
- */
 export function useScrollSpy(ids: string[], offset = 88) {
 	const [active, setActive] = useState<string | null>(ids[0] ?? null);
 	const activeRef = useRef<string | null>(active);
 	const pinnedRef = useRef<string | null>(null);
 	const releaseRef = useRef<() => void>(() => {});
 
-	// The caller rebuilds this array every render, so the effect keys off its
-	// contents while every read goes through the ref — the list is never stale.
 	const idsRef = useRef(ids);
 	idsRef.current = ids;
 	const key = ids.join("|");
@@ -46,7 +30,6 @@ export function useScrollSpy(ids: string[], offset = 88) {
 	);
 
 	useEffect(() => {
-		// Filtered down to nothing — no rail, no reading line.
 		if (idsRef.current.length === 0) {
 			pinnedRef.current = null;
 			commit(null);
@@ -72,9 +55,6 @@ export function useScrollSpy(ids: string[], offset = 88) {
 
 			let next: string | null = null;
 			if (atBottom) {
-				// The last section is usually too short to ever reach the reading
-				// line. At the end of the document it is unambiguously what you
-				// are reading.
 				for (let i = list.length - 1; i >= 0; i--) {
 					if (document.getElementById(list[i])) {
 						next = list[i];
@@ -84,11 +64,10 @@ export function useScrollSpy(ids: string[], offset = 88) {
 			} else {
 				for (const id of list) {
 					const el = document.getElementById(id);
-					if (!el) continue; // in the list but not in the DOM
-					if (el.getBoundingClientRect().top - offset > 1) break; // rest are below
+					if (!el) continue;
+					if (el.getBoundingClientRect().top - offset > 1) break;
 					next = id;
 				}
-				// Above the first section (header still on screen) → hold the first.
 				if (!next) next = list.find((id) => document.getElementById(id)) ?? null;
 			}
 
@@ -107,8 +86,6 @@ export function useScrollSpy(ids: string[], offset = 88) {
 			});
 		};
 
-		// Armed on every jump so a target the page cannot actually scroll to
-		// still hands control back instead of freezing the rail.
 		releaseRef.current = () => {
 			if (timer) clearTimeout(timer);
 			timer = setTimeout(() => {
@@ -117,15 +94,12 @@ export function useScrollSpy(ids: string[], offset = 88) {
 			}, SETTLE_TIMEOUT_MS);
 		};
 
-		// Manual scroll input cancels the browser's smooth scroll, so it has to
-		// cancel the pin too.
 		const surrender = () => {
 			if (!pinnedRef.current) return;
 			unpin();
 			schedule();
 		};
 
-		// Stale pick after a filter change dropped the active section.
 		const current = activeRef.current;
 		if (current && !idsRef.current.includes(current)) {
 			pinnedRef.current = null;
@@ -139,8 +113,6 @@ export function useScrollSpy(ids: string[], offset = 88) {
 		window.addEventListener("touchmove", surrender, { passive: true });
 		window.addEventListener("keydown", surrender);
 
-		// Content reflow (filtering, late fonts) moves the sections under a
-		// stationary scroll position — no scroll event fires for that.
 		const observer = new ResizeObserver(schedule);
 		observer.observe(document.body);
 

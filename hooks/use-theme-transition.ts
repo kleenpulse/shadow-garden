@@ -10,14 +10,6 @@ interface UseThemeTransitionOptions {
   duration?: number;
 }
 
-/**
- * Wraps next-themes' `useTheme` with the View-Transitions reveal
- * (`runThemeTransition`). Exposes `pickTheme(themeOption, triggerEl?)` which
- * resolves `system` to the effective theme, skips the animation when nothing
- * visibly changes or the user prefers reduced motion, and otherwise runs the
- * clip-path reveal expanding from `triggerEl`. Persists via next-themes' own
- * localStorage cache only.
- */
 export function useThemeTransition({
   variant = "circle",
   duration = 400,
@@ -26,7 +18,6 @@ export function useThemeTransition({
 
   const pickTheme = useCallback(
     (themeOption: string, triggerEl?: HTMLElement | null) => {
-      // Effective (visible) theme the pick resolves to.
       const effectiveTarget =
         themeOption === "system"
           ? window.matchMedia("(prefers-color-scheme: dark)").matches
@@ -36,9 +27,6 @@ export function useThemeTransition({
 
       const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      // No visible change, or reduced motion: switch silently. Toggle the class
-      // synchronously so the swap is immediate rather than a tick behind
-      // next-themes' effect.
       if (prefersReduced || resolvedTheme === effectiveTarget) {
         setTheme(themeOption);
         document.documentElement.classList.toggle("dark", effectiveTarget === "dark");
@@ -51,8 +39,6 @@ export function useThemeTransition({
         duration,
         applyTheme: () => {
           setTheme(themeOption);
-          // next-themes applies the class in an effect that may not run before the
-          // VT snapshot; toggle it synchronously so the snapshot is correct.
           document.documentElement.classList.toggle("dark", effectiveTarget === "dark");
         },
       });
