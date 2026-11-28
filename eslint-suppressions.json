@@ -3279,17 +3279,6 @@
       "count": 71
     }
   },
-  "components/registry/vortex-bloom/vortex-bloom.tsx": {
-    "local/no-comments": {
-      "count": 67
-    },
-    "react-hooks/refs": {
-      "count": 1
-    },
-    "react-hooks/set-state-in-effect": {
-      "count": 2
-    }
-  },
   "components/registry/warp-run/warp-run-preview.tsx": {
     "local/no-comments": {
       "count": 8
