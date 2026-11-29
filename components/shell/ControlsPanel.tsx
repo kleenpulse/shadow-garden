@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import type { PropKind, PropOfKind } from "@/lib/registry/kinds";
 import type { PropSchema, PropValue, TunedValues } from "@/lib/registry/types";
 import { useUIStore } from "@/lib/store";
+import { cn } from "@/lib/utils";
 import NumberControl from "./controls/NumberControl";
 import EnumControl from "./controls/EnumControl";
 import BooleanControl from "./controls/BooleanControl";
@@ -60,6 +61,8 @@ export default function ControlsPanel({
 }) {
 	const paused = useUIStore((s) => s.paused);
 	const togglePaused = useUIStore((s) => s.togglePaused);
+	const statsVisible = useUIStore((s) => s.statsVisible);
+	const toggleStatsVisible = useUIStore((s) => s.toggleStatsVisible);
 	const t = useTranslations("chrome.controls");
 
 	if (props.length === 0) return null;
@@ -71,6 +74,19 @@ export default function ControlsPanel({
 					{t("heading")}
 				</h2>
 				<div className="flex items-center gap-3">
+					{pausable && (
+						<button
+							type="button"
+							onClick={toggleStatsVisible}
+							aria-pressed={statsVisible}
+							className={cn(
+								"text-[11px] transition-colors hover:text-accent",
+								statsVisible ? "text-accent" : "text-ink-mute",
+							)}
+						>
+							{t("liveStats")}
+						</button>
+					)}
 					{pausable && (
 						<button
 							type="button"

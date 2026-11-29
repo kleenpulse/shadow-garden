@@ -197,6 +197,7 @@
     "controls": {
       "heading": "Controls",
       "play": "play",
+      "liveStats": "live stats",
       "pause": "pause",
       "reset": "reset",
       "editAria": "Edit {name}",
@@ -230,6 +231,7 @@
       "moveAria": "Move the stats card. Use the arrow keys, or Home to put it back in the corner.",
       "expand": "Show all stats",
       "collapse": "Show fewer stats",
+      "collapseLabel": "collapse",
       "note": "These numbers show how often the page draws a new frame. They do not count the component's own draw calls.",
       "reducedMotion": "reduced motion is on",
       "state": {

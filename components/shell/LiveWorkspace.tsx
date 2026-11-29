@@ -18,7 +18,7 @@ import ControlsPanel from "./ControlsPanel";
 import WorkspaceTabs from "./WorkspaceTabs";
 import { STAGE_SIZE } from "./workspace-layout";
 import PreviewStatsCard from "./preview-stats/PreviewStatsCard";
-import { WORKSPACE_STATS_OFFSET } from "./preview-stats/stats-position";
+import { WORKSPACE_STATS_INSETS } from "./preview-stats/stats-position";
 
 // Owns the tuned-state source (the URL, via nuqs) shared by the preview stage and
 // the controls. The Preview/Code tabs sit on top; the controls run full-width
@@ -140,7 +140,7 @@ export default function LiveWorkspace({
 								paused={paused}
 								reducedMotion={reducedMotion}
 								epoch={`${entry.slug}:${resetCount}`}
-								defaultOffset={WORKSPACE_STATS_OFFSET}
+								insets={WORKSPACE_STATS_INSETS}
 							/>
 						)}
 					</div>
