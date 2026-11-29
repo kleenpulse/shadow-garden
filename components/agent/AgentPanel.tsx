@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -14,6 +14,7 @@ import {
 	getServerSnapshot,
 	getSnapshot,
 	markAssistantShown,
+	noteAgentNavigation,
 	onHandoff,
 	preloadAssistant,
 	setFreePlan,
@@ -23,6 +24,7 @@ import {
 	subscribe,
 } from "@/lib/agent/assistant-host";
 import { cn } from "@/lib/utils";
+import AskPanelParam, { type AskPanelUrl } from "./AskPanelParam";
 import RuntimeSelects from "./RuntimeSelects";
 
 // The open agentic web assistant (public/agent, see its README). Its mount lives in
@@ -85,6 +87,7 @@ export default function AgentPanel({ freePlan }: { freePlan: FreePlan | null }) 
 		getServerSnapshot,
 	);
 	const [drawerOpen, setDrawerOpen] = useState(false);
+	if (pageActive && drawerOpen) setDrawerOpen(false);
 	const open = drawerOpen && !pageActive;
 	const triggerHidden = open || pageActive;
 	// The same border sweep as Copy for Agent, played once when the page loads.
@@ -100,12 +103,32 @@ export default function AgentPanel({ freePlan }: { freePlan: FreePlan | null }) 
 
 	// The bench's operations, for public/agent/site-actions.js. Installed on every
 	// shell page so the assistant can act the moment it boots.
-	useEffect(() => installBench((href) => router.push(href, { scroll: false })), [router]);
+	useEffect(
+		() =>
+			installBench((href) => {
+				noteAgentNavigation();
+				router.push(href, { scroll: false });
+			}),
+		[router],
+	);
+
+	const urlRef = useRef<AskPanelUrl>(null);
 
 	const show = () => {
 		startAssistant();
 		setDrawerOpen(true);
+		urlRef.current?.open();
 	};
+
+	const hide = useCallback(() => {
+		setDrawerOpen(false);
+		urlRef.current?.close();
+	}, []);
+
+	const syncFromUrl = useCallback((wanted: boolean) => {
+		if (wanted) startAssistant();
+		setDrawerOpen(wanted);
+	}, []);
 
 	useEffect(() => {
 		const detach = attachHost(hostRef.current as HTMLDivElement, "drawer");
@@ -119,7 +142,7 @@ export default function AgentPanel({ freePlan }: { freePlan: FreePlan | null }) 
 			// eslint-disable-next-line react-hooks/set-state-in-effect
 			setDrawerOpen(true);
 		}
-		// Leaving /ask mid-conversation: the chat moves here, so show it.
+		// The agent led the visitor off /ask mid-conversation: the chat moves here, so show it.
 		const stopHandoff = onHandoff(() => setDrawerOpen(true));
 		return () => {
 			stopHandoff();
@@ -170,12 +193,12 @@ export default function AgentPanel({ freePlan }: { freePlan: FreePlan | null }) 
 			// A dialog the runtime opened (consent, confirmation) or an open Select
 			// (RuntimeSelects) handles its own Escape; it only closes that layer.
 			if (document.querySelector('dialog[open], [role="listbox"]')) return;
-			setDrawerOpen(false);
+			hide();
 			triggerRef.current?.focus();
 		};
 		window.addEventListener("keydown", onKey);
 		return () => window.removeEventListener("keydown", onKey);
-	}, [open]);
+	}, [open, hide]);
 
 	// The runtime's settings hint starts out repeating its long "To start, …" setup
 	// line, which the lead already says. Mark it so the stylesheet hides it; real
@@ -252,7 +275,7 @@ export default function AgentPanel({ freePlan }: { freePlan: FreePlan | null }) 
 						ref={closeRef}
 						type="button"
 						onClick={() => {
-							setDrawerOpen(false);
+							hide();
 							triggerRef.current?.focus();
 						}}
 						aria-label={t("close")}
@@ -335,6 +358,9 @@ export default function AgentPanel({ freePlan }: { freePlan: FreePlan | null }) 
 					parts.starters,
 				)}
 			{started && <RuntimeSelects rootId="agent-app" />}
+			<Suspense fallback={null}>
+				<AskPanelParam ref={urlRef} open={open} pageActive={pageActive} onTraverse={syncFromUrl} />
+			</Suspense>
 		</>
 	);
 }
