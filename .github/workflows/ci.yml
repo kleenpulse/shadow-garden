@@ -29,6 +29,11 @@ jobs:
         run: bun run check:registry
       - name: Comment-strip parity
         run: bun run check:strip
+      # The README's component catalog is generated from the registry. This
+      # fails when a component was added, renamed or removed without
+      # `bun run readme` being run and committed.
+      - name: README catalog
+        run: bun run check:readme
       # The agent surface: the assistant's actions, the shadcn registry and the
       # free tier's rules. Its first step fails when lib/agent/runtime-context.json
       # is out of step with the vendored runtime in public/agent/runtime; if that

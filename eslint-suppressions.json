@@ -4140,11 +4140,6 @@
       "count": 29
     }
   },
-  "scripts/gen-readme.ts": {
-    "local/no-comments": {
-      "count": 2
-    }
-  },
   "scripts/i18n/gen-catalog.ts": {
     "local/no-comments": {
       "count": 3
