@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Maximize2, Sparkles, X } from "lucide-react";
+import { ChevronDown, Maximize2, Sparkles, X } from "lucide-react";
 import { useBorderGlow } from "@/components/registry/border-glow/border-glow";
 import { CHROME_GLOW } from "@/components/shell/chrome-glow";
 import { installBench } from "@/lib/agent/bench-bridge";
@@ -87,6 +87,7 @@ export default function AgentPanel({ freePlan }: { freePlan: FreePlan | null }) 
 		getServerSnapshot,
 	);
 	const [drawerOpen, setDrawerOpen] = useState(false);
+	const [freeNoteOpen, setFreeNoteOpen] = useState(false);
 	if (pageActive && drawerOpen) setDrawerOpen(false);
 	const open = drawerOpen && !pageActive;
 	const triggerHidden = open || pageActive;
@@ -312,22 +313,45 @@ export default function AgentPanel({ freePlan }: { freePlan: FreePlan | null }) 
 						    the whole chat (site.js lowers it after every answered question); the note
 						    under it folds away once the first message is sent (assistant.css). */}
 						{state === "ready" && free && free.left !== 0 && (
-							<div className="space-y-1 pt-2">
+							<div className="pt-2">
 								{/* The count arrives a moment after the drawer first opens. Its line
 								    keeps its place meanwhile, so nothing below it moves. */}
-								<p
-									role="status"
+								<button
+									type="button"
+									onClick={() => setFreeNoteOpen((value) => !value)}
+									aria-expanded={freeNoteOpen}
+									aria-controls="mg-free-note"
 									aria-hidden={free.left === null || undefined}
 									className={cn(
-										"font-display text-[10px] tracking-[0.14em] text-ink-dim uppercase",
+										"mg-free-toggle inline-flex items-center gap-1.5 font-display text-[10px] tracking-[0.14em] text-ink-dim uppercase transition-colors hover:text-ink focus-visible:text-accent focus-visible:outline-none",
 										free.left === null && "invisible",
 									)}
 								>
-									{t("freeLeft", { left: free.left ?? free.perDay, count: free.perDay })}
-								</p>
-								<p className="mg-free-detail text-xs leading-relaxed text-ink-mute">
-									{t("freeNote", { count: free.perDay })}
-								</p>
+									<span role="status">
+										{t("freeLeft", { left: free.left ?? free.perDay, count: free.perDay })}
+									</span>
+									<ChevronDown
+										className={cn(
+											"mg-free-chevron h-3 w-3 transition-transform duration-200",
+											freeNoteOpen && "rotate-180",
+										)}
+										aria-hidden
+									/>
+								</button>
+								<div
+									id="mg-free-note"
+									inert={!freeNoteOpen}
+									className={cn(
+										"mg-free-detail grid transition-[grid-template-rows] duration-200 ease-out",
+										freeNoteOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+									)}
+								>
+									<div className="min-h-0 overflow-hidden">
+										<p className="pt-1 text-xs leading-relaxed text-ink-mute">
+											{t("freeNote", { count: free.perDay })}
+										</p>
+									</div>
+								</div>
 							</div>
 						)}
 						{/* The last free question was asked in this chat. The conversation stays
