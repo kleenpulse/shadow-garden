@@ -8,10 +8,7 @@ export type WorkspaceTab = "preview" | "code";
 // inside the New window (lib/registry/freshness).
 export type CatalogFilter = "all" | "new";
 
-export interface StatsOffset {
-  right: number;
-  bottom: number;
-}
+export type StatsCorner = "tl" | "tr" | "bl" | "br";
 
 // Desktop sidebar resize band. Default matches the historical `w-72` (288px).
 // The pre-paint script in app/layout.tsx reads the same clamps — keep in sync.
@@ -59,10 +56,12 @@ interface UIState {
   setPaused: (paused: boolean) => void;
   togglePaused: () => void;
 
-  statsOffset: StatsOffset | null;
-  setStatsOffset: (offset: StatsOffset | null) => void;
-  statsCollapsed: boolean | null;
+  statsCorner: StatsCorner;
+  setStatsCorner: (corner: StatsCorner) => void;
+  statsCollapsed: boolean;
   setStatsCollapsed: (collapsed: boolean) => void;
+  statsVisible: boolean;
+  toggleStatsVisible: () => void;
 }
 
 export const useUIStore = create<UIState>()(
@@ -95,10 +94,13 @@ export const useUIStore = create<UIState>()(
       setPaused: (paused) => set({ paused }),
       togglePaused: () => set((state) => ({ paused: !state.paused })),
 
-      statsOffset: null,
-      setStatsOffset: (statsOffset) => set({ statsOffset }),
-      statsCollapsed: null,
+      statsCorner: "br",
+      setStatsCorner: (statsCorner) => set({ statsCorner }),
+      statsCollapsed: true,
       setStatsCollapsed: (statsCollapsed) => set({ statsCollapsed }),
+      statsVisible: true,
+      toggleStatsVisible: () =>
+        set((state) => ({ statsVisible: !state.statsVisible })),
     }),
     {
       name: "sg-ui",

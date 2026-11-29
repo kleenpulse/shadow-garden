@@ -197,6 +197,7 @@
     "controls": {
       "heading": "Contrôles",
       "play": "lecture",
+      "liveStats": "stats en direct",
       "pause": "pause",
       "reset": "réinitialiser",
       "editAria": "Modifier {name}",
@@ -230,6 +231,7 @@
       "moveAria": "Déplacer la carte des statistiques. Utilisez les flèches, ou Début pour la remettre dans le coin.",
       "expand": "Voir toutes les statistiques",
       "collapse": "Voir moins de statistiques",
+      "collapseLabel": "réduire",
       "note": "Ces chiffres montrent à quelle fréquence la page dessine une nouvelle image. Ils ne comptent pas les dessins propres au composant.",
       "reducedMotion": "le mouvement réduit est activé",
       "state": {

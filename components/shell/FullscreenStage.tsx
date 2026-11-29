@@ -24,7 +24,7 @@ import PlaceholderPreview from "./PlaceholderPreview";
 import PreviewBoundary from "./PreviewBoundary";
 import ControlsPanel from "./ControlsPanel";
 import PreviewStatsCard from "./preview-stats/PreviewStatsCard";
-import { FULLSCREEN_STATS_OFFSET } from "./preview-stats/stats-position";
+import { FULLSCREEN_STATS_INSETS } from "./preview-stats/stats-position";
 
 export default function FullscreenStage({
 	entry,
@@ -131,7 +131,7 @@ export default function FullscreenStage({
 					paused={paused}
 					reducedMotion={reducedMotion}
 					epoch={`${entry.slug}:${resetCount}`}
-					defaultOffset={FULLSCREEN_STATS_OFFSET}
+					insets={FULLSCREEN_STATS_INSETS}
 				/>
 			)}
 			<div

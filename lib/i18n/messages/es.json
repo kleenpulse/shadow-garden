@@ -197,6 +197,7 @@
     "controls": {
       "heading": "Controles",
       "play": "reproducir",
+      "liveStats": "estadísticas en vivo",
       "pause": "pausar",
       "reset": "restablecer",
       "editAria": "Editar {name}",
@@ -230,6 +231,7 @@
       "moveAria": "Mueve la tarjeta de estadísticas. Usa las flechas, o Inicio para volver a la esquina.",
       "expand": "Ver todas las estadísticas",
       "collapse": "Ver menos estadísticas",
+      "collapseLabel": "contraer",
       "note": "Estos números muestran cada cuánto la página dibuja un fotograma nuevo. No cuentan los dibujos propios del componente.",
       "reducedMotion": "el movimiento reducido está activado",
       "state": {

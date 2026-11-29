@@ -14,15 +14,18 @@ import {
 } from "react";
 import { useTranslations } from "next-intl";
 import { ChevronDown, ChevronUp, GripHorizontal } from "lucide-react";
-import { useUIStore, type StatsOffset } from "@/lib/store";
+import { AnimatePresence, motion } from "motion/react";
+import { useUIStore, type StatsCorner } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { probeGpu } from "./probe-gpu";
 import {
-	clampOffset,
+	cornerStyle,
+	nearestCorner,
+	stepCorner,
 	STATS_DRAG_THRESHOLD,
-	STATS_KEY_STEP,
-	STATS_KEY_STEP_LARGE,
-	STATS_NARROW_STAGE,
+	STATS_EDGE,
+	STATS_SNAP_MS,
+	type CornerInsets,
 } from "./stats-position";
 import { GRAPH_POINTS, useFrameSampler, type FrameStats } from "./use-frame-sampler";
 
@@ -45,8 +48,18 @@ interface Drag {
 	id: number;
 	x: number;
 	y: number;
-	from: StatsOffset;
+	minX: number;
+	maxX: number;
+	minY: number;
+	maxY: number;
 	moved: boolean;
+}
+
+function cornerClip(corner: StatsCorner, amount: number): string {
+	const v = `${amount}%`;
+	const top = corner[0] === "t";
+	const left = corner[1] === "l";
+	return `inset(${top ? "0%" : v} ${left ? v : "0%"} ${top ? v : "0%"} ${left ? "0%" : v} round 8px)`;
 }
 
 function formatUptime(ms: number): string {
@@ -92,37 +105,35 @@ export default function PreviewStatsCard({
 	paused,
 	reducedMotion,
 	epoch,
-	defaultOffset,
+	insets,
 }: {
 	slug: string;
 	stageRef: RefObject<HTMLElement | null>;
 	paused: boolean;
 	reducedMotion: boolean;
 	epoch: string;
-	defaultOffset: StatsOffset;
+	insets: CornerInsets;
 }) {
 	const t = useTranslations("chrome.previewStats");
 	const noteId = useId();
-	const offset = useUIStore((s) => s.statsOffset);
-	const setOffset = useUIStore((s) => s.setStatsOffset);
-	const collapsedPref = useUIStore((s) => s.statsCollapsed);
+	const corner = useUIStore((s) => s.statsCorner);
+	const setCorner = useUIStore((s) => s.setStatsCorner);
+	const collapsed = useUIStore((s) => s.statsCollapsed);
 	const setCollapsed = useUIStore((s) => s.setStatsCollapsed);
+	const visible = useUIStore((s) => s.statsVisible);
 
-	const [narrow, setNarrow] = useState(false);
 	const [onScreen, setOnScreen] = useState(true);
 	const [docHidden, setDocHidden] = useState(false);
-	const collapsed = collapsedPref ?? narrow;
 	const runState: RunState =
 		!onScreen || docHidden ? "idle" : paused ? "paused" : "running";
 
 	const cardRef = useRef<HTMLDivElement>(null);
 	const drag = useRef<Drag | null>(null);
-	const liveOffset = useRef<StatsOffset | null>(null);
+	const flipFrom = useRef<DOMRect | null>(null);
+	const snapTimer = useRef(0);
 	const log = useRef<{ tag: string; msg: string }[]>([]);
 	const lastRes = useRef("");
 	const lastStats = useRef<FrameStats | null>(null);
-
-	const { right: defaultRight, bottom: defaultBottom } = defaultOffset;
 
 	const write = useCallback((name: string, text: string) => {
 		cardRef.current
@@ -156,53 +167,47 @@ export default function PreviewStatsCard({
 		[renderLog],
 	);
 
-	const place = useCallback((): StatsOffset | null => {
-		const stage = stageRef.current;
+	const flip = useCallback(() => {
 		const card = cardRef.current;
-		if (!stage || !card) return null;
-		if (stage.clientWidth === 0 || stage.clientHeight === 0) return null;
-		const want = liveOffset.current ??
-			offset ?? { right: defaultRight, bottom: defaultBottom };
-		const clamped = clampOffset(
-			want,
-			stage.clientWidth,
-			stage.clientHeight,
-			card.offsetWidth,
-			card.offsetHeight,
-		);
-		card.style.right = `${clamped.right}px`;
-		card.style.bottom = `${clamped.bottom}px`;
-		return clamped;
-	}, [stageRef, offset, defaultRight, defaultBottom]);
-
-	const placeRef = useRef(place);
-	useEffect(() => {
-		placeRef.current = place;
-	});
+		const from = flipFrom.current;
+		flipFrom.current = null;
+		if (!card || !from) return;
+		const to = card.getBoundingClientRect();
+		const dx = from.left - to.left;
+		const dy = from.top - to.top;
+		if (reducedMotion || (Math.abs(dx) < 1 && Math.abs(dy) < 1)) return;
+		window.clearTimeout(snapTimer.current);
+		card.style.transition = "none";
+		card.style.transform = `translate(${dx}px, ${dy}px)`;
+		card.getBoundingClientRect();
+		card.style.transition = `transform ${STATS_SNAP_MS}ms cubic-bezier(0.2, 0.8, 0.2, 1)`;
+		card.style.transform = "";
+		snapTimer.current = window.setTimeout(() => {
+			card.style.transition = "";
+		}, STATS_SNAP_MS + 40);
+	}, [reducedMotion]);
 
 	useLayoutEffect(() => {
-		place();
-	}, [place, collapsed]);
+		flip();
+	}, [corner, flip]);
+
+	useEffect(() => () => window.clearTimeout(snapTimer.current), []);
+
+	const moveTo = (next: StatsCorner) => {
+		const card = cardRef.current;
+		if (card) flipFrom.current = card.getBoundingClientRect();
+		if (next === corner) flip();
+		else setCorner(next);
+	};
 
 	useEffect(() => {
 		const stage = stageRef.current;
-		const card = cardRef.current;
-		if (!stage || !card) return;
-		const ro = new ResizeObserver(() => {
-			const width = stage.clientWidth;
-			if (width > 0) setNarrow(width < STATS_NARROW_STAGE);
-			placeRef.current();
-		});
-		ro.observe(stage);
-		ro.observe(card);
+		if (!stage) return;
 		const io = new IntersectionObserver(([entry]) => {
 			if (entry) setOnScreen(entry.isIntersecting);
 		});
 		io.observe(stage);
-		return () => {
-			ro.disconnect();
-			io.disconnect();
-		};
+		return () => io.disconnect();
 	}, [stageRef]);
 
 	useEffect(() => {
@@ -210,16 +215,6 @@ export default function PreviewStatsCard({
 		document.addEventListener("visibilitychange", sync);
 		return () => document.removeEventListener("visibilitychange", sync);
 	}, []);
-
-	useEffect(() => {
-		const gpu = probeGpu();
-		write("gpu", gpu ?? "GPU n/a");
-		cardRef.current
-			?.querySelectorAll<HTMLElement>('[data-stat="gpu"]')
-			.forEach((el) => {
-				el.title = gpu ?? "";
-			});
-	}, [write, collapsed]);
 
 	const readRes = useCallback(() => {
 		const stage = stageRef.current;
@@ -293,7 +288,7 @@ export default function PreviewStatsCard({
 	}, [write, pushLog]);
 
 	useFrameSampler({
-		active: runState === "running",
+		active: visible && runState === "running",
 		epoch,
 		interval: reducedMotion ? TICK_MS_REDUCED : TICK_MS,
 		onTick: paint,
@@ -308,36 +303,58 @@ export default function PreviewStatsCard({
 		pushLog("STATE", STATE_CODE[runState]);
 	}, [runState, write, pushLog]);
 
+	const loopLogged = useRef(false);
 	useEffect(() => {
+		if (loopLogged.current) return;
+		loopLogged.current = true;
 		pushLog("LOOP", "sampling page paint");
 	}, [pushLog]);
 
-	useEffect(() => {
+	const repaint = useCallback(() => {
 		renderLog();
+		const gpu = probeGpu();
+		write("gpu", gpu ?? "GPU n/a");
+		cardRef.current
+			?.querySelectorAll<HTMLElement>('[data-stat="gpu"]')
+			.forEach((el) => {
+				el.title = gpu ?? "";
+			});
 		const stats = lastStats.current;
 		if (stats) paint({ ...stats, hitch: null });
 		if (runState !== "running") {
 			write("fps", "--");
 			write("ms", "--");
 		}
-	}, [collapsed, runState, renderLog, paint, write]);
+	}, [runState, renderLog, paint, write]);
 
-	const currentOffset = (): StatsOffset => {
-		const card = cardRef.current;
-		return {
-			right: card ? parseFloat(card.style.right) || defaultRight : defaultRight,
-			bottom: card ? parseFloat(card.style.bottom) || defaultBottom : defaultBottom,
-		};
-	};
+	const repaintRef = useRef(repaint);
+	useEffect(() => {
+		repaintRef.current = repaint;
+		repaint();
+	}, [repaint]);
+
+	const onSurface = useCallback((el: HTMLDivElement | null) => {
+		if (el) repaintRef.current();
+	}, []);
 
 	const onPointerDown = (e: ReactPointerEvent<HTMLElement>) => {
 		if (e.button !== 0) return;
 		if ((e.target as HTMLElement).closest("[data-no-drag]")) return;
+		const stage = stageRef.current;
+		const card = cardRef.current;
+		if (!stage || !card) return;
+		const s = stage.getBoundingClientRect();
+		const c = card.getBoundingClientRect();
+		window.clearTimeout(snapTimer.current);
+		card.style.transition = "none";
 		drag.current = {
 			id: e.pointerId,
 			x: e.clientX,
 			y: e.clientY,
-			from: currentOffset(),
+			minX: Math.min(0, s.left + STATS_EDGE - c.left),
+			maxX: Math.max(0, s.right - STATS_EDGE - c.right),
+			minY: Math.min(0, s.top + STATS_EDGE - c.top),
+			maxY: Math.max(0, s.bottom - STATS_EDGE - c.bottom),
 			moved: false,
 		};
 		e.currentTarget.setPointerCapture(e.pointerId);
@@ -345,57 +362,51 @@ export default function PreviewStatsCard({
 
 	const onPointerMove = (e: ReactPointerEvent<HTMLElement>) => {
 		const d = drag.current;
-		if (!d || d.id !== e.pointerId) return;
-		const dx = e.clientX - d.x;
-		const dy = e.clientY - d.y;
-		if (!d.moved && Math.hypot(dx, dy) < STATS_DRAG_THRESHOLD) return;
+		const card = cardRef.current;
+		if (!d || !card || d.id !== e.pointerId) return;
+		const rawX = e.clientX - d.x;
+		const rawY = e.clientY - d.y;
+		if (!d.moved && Math.hypot(rawX, rawY) < STATS_DRAG_THRESHOLD) return;
 		d.moved = true;
-		liveOffset.current = { right: d.from.right - dx, bottom: d.from.bottom - dy };
-		place();
+		const dx = Math.min(d.maxX, Math.max(d.minX, rawX));
+		const dy = Math.min(d.maxY, Math.max(d.minY, rawY));
+		card.style.transform = `translate(${dx}px, ${dy}px)`;
 	};
 
 	const endDrag = (e: ReactPointerEvent<HTMLElement>) => {
 		const d = drag.current;
+		const card = cardRef.current;
+		const stage = stageRef.current;
 		if (!d || d.id !== e.pointerId) return;
 		drag.current = null;
 		if (e.currentTarget.hasPointerCapture(e.pointerId)) {
 			e.currentTarget.releasePointerCapture(e.pointerId);
 		}
-		if (!d.moved) return;
-		const settled = place();
-		liveOffset.current = null;
-		if (settled) setOffset(settled);
+		if (!card) return;
+		card.style.transition = "";
+		if (!d.moved || !stage) {
+			card.style.transform = "";
+			return;
+		}
+		const s = stage.getBoundingClientRect();
+		const c = card.getBoundingClientRect();
+		flipFrom.current = c;
+		card.style.transform = "";
+		const next = nearestCorner(
+			c.left + c.width / 2 - s.left,
+			c.top + c.height / 2 - s.top,
+			s.width,
+			s.height,
+		);
+		if (next === corner) flip();
+		else setCorner(next);
 	};
 
 	const onGripKey = (e: ReactKeyboardEvent<HTMLButtonElement>) => {
-		if (e.key === "Home") {
-			e.preventDefault();
-			setOffset(null);
-			return;
-		}
-		const step = e.shiftKey ? STATS_KEY_STEP_LARGE : STATS_KEY_STEP;
-		const cur = currentOffset();
-		const moves: Record<string, StatsOffset> = {
-			ArrowLeft: { right: cur.right + step, bottom: cur.bottom },
-			ArrowRight: { right: cur.right - step, bottom: cur.bottom },
-			ArrowUp: { right: cur.right, bottom: cur.bottom + step },
-			ArrowDown: { right: cur.right, bottom: cur.bottom - step },
-		};
-		const next = moves[e.key];
+		const next = e.key === "Home" ? "br" : stepCorner(corner, e.key);
 		if (!next) return;
 		e.preventDefault();
-		const stage = stageRef.current;
-		const card = cardRef.current;
-		if (!stage || !card) return;
-		setOffset(
-			clampOffset(
-				next,
-				stage.clientWidth,
-				stage.clientHeight,
-				card.offsetWidth,
-				card.offsetHeight,
-			),
-		);
+		moveTo(next);
 	};
 
 	const handle = {
@@ -433,6 +444,22 @@ export default function PreviewStatsCard({
 		</button>
 	);
 
+	const collapseText = (
+		<button
+			type="button"
+			data-no-drag
+			onClick={() => setCollapsed(true)}
+			aria-expanded
+			className="grid h-5 shrink-0 place-items-center rounded px-0.5 text-ink-mute transition-colors hover:text-accent focus-visible:text-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+		>
+			<span className="hidden text-[11px] xl:inline">
+				{t("collapseLabel")}
+			</span>
+			<ChevronDown className="size-3.5 xl:hidden" aria-hidden />
+			<span className="sr-only xl:hidden">{t("collapse")}</span>
+		</button>
+	);
+
 	const state = (
 		<>
 			<span aria-hidden>
@@ -446,151 +473,218 @@ export default function PreviewStatsCard({
 		</>
 	);
 
+	const top = corner[0] === "t";
+	const left = corner[1] === "l";
+	const origin = `${left ? "0%" : "100%"} ${top ? "0%" : "100%"}`;
+
+	const footer = (pill: boolean) => (
+		<div
+			{...(pill ? handle : {})}
+			className={cn(
+				"flex items-stretch whitespace-nowrap bg-raised/80 tabular-nums",
+				pill && "cursor-grab touch-none active:cursor-grabbing",
+			)}
+		>
+			{pill && <span className="flex items-center ps-1">{grip}</span>}
+			<span title={t("note")} className="flex items-center bg-accent px-2 py-1 text-on-accent">
+				[0] bench
+			</span>
+			{!pill && (
+				<>
+					<Segment className="hidden @[420px]:flex">
+						<span data-stat="res">--</span>
+					</Segment>
+					<Divider className="hidden @[420px]:flex" />
+				</>
+			)}
+			<Segment className="font-bold text-accent">
+				<span data-stat="fps" data-digits>--</span>&nbsp;FPS
+			</Segment>
+			<Divider />
+			<Segment className="text-ink-dim">
+				<span data-stat="ms" data-digits>--</span>ms
+			</Segment>
+			<Divider />
+			<Segment>{state}</Segment>
+			<span className="ms-auto flex items-center pe-1 ps-2">{pill ? toggle : collapseText}</span>
+		</div>
+	);
+
+	const surface =
+		"overflow-hidden rounded-lg border border-hairline bg-surface/85 shadow-sm shadow-black/5 backdrop-blur-md dark:shadow-lg dark:shadow-black/20";
+
 	return (
 		<div
 			ref={cardRef}
 			role="group"
 			aria-label={t("groupAria")}
 			aria-describedby={noteId}
-			style={{ right: defaultRight, bottom: defaultBottom }}
+			inert={!visible}
+			style={cornerStyle(corner, insets)}
 			className={cn(
-				"absolute z-10 select-none overflow-hidden rounded-lg border border-hairline bg-surface/85 font-display text-[11px] leading-snug text-ink shadow-lg shadow-black/20 backdrop-blur-md",
-				collapsed ? "w-max max-w-[calc(100%-16px)]" : "@container w-[min(34rem,calc(100%-16px))]",
+				"absolute z-10 flex max-w-[calc(100%-16px)] select-none flex-col font-display text-[11px] leading-snug text-ink transition-[opacity,filter] motion-reduce:transition-none",
+				left ? "items-start" : "items-end",
+				visible
+					? "duration-300 ease-out"
+					: "pointer-events-none opacity-0 blur-sm duration-[420ms] ease-in",
 			)}
 		>
 			<p id={noteId} className="sr-only">
 				{t("note")}
 			</p>
-			{!collapsed && (
-				<>
-					<div
-						{...handle}
-						className="flex cursor-grab touch-none items-center gap-2 border-b border-hairline px-2 py-1.5 active:cursor-grabbing"
+			<AnimatePresence mode="wait" initial={false}>
+				{collapsed ? (
+					<motion.div
+						key="pill"
+						ref={onSurface}
+						style={{ transformOrigin: origin }}
+						initial={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.6 }}
+						animate={{
+							opacity: 1,
+							scale: 1,
+							transition: reducedMotion
+								? { duration: 0.12 }
+								: {
+										type: "spring",
+										stiffness: 420,
+										damping: 22,
+										mass: 0.8,
+										opacity: { duration: 0.12 },
+									},
+						}}
+						exit={{
+							opacity: 0,
+							scale: reducedMotion ? 1 : 0.94,
+							transition: { duration: 0.08 },
+						}}
+						className={cn(surface, "w-max max-w-full")}
 					>
-						{grip}
-						<span className="min-w-0 truncate text-ink-dim">
-							bench <span className="text-ink-mute">::</span>{" "}
-							<span className="text-accent">{slug}</span>{" "}
-							<span className="text-ink-mute">--live</span>
-						</span>
-						<span data-stat="dpr" className="ms-auto shrink-0 tabular-nums text-accent">
-							DPR --
-						</span>
-						{toggle}
-					</div>
-					<div className="grid gap-2 p-2 @[440px]:grid-cols-[1.25fr_1fr]">
-						<Panel>
-							<p title={t("note")} className="text-[10px] uppercase tracking-[0.18em] text-ink-mute">
-								Live frame graph
-							</p>
-							<p className="mt-1 flex items-baseline gap-1.5 tabular-nums">
-								<span data-stat="fps" data-digits className="text-2xl font-bold leading-none text-accent">
-									--
-								</span>
-								<span>FPS</span>
-								<span className="text-ink-dim">
-									(<span data-stat="ms" data-digits>--</span>ms)
-								</span>
-							</p>
-							{reducedMotion ? (
-								<p className="mt-2 tabular-nums text-ink-dim">
-									MIN <span data-stat="min" data-digits className="text-ink">--</span>ms
-									<span className="text-ink-mute"> · </span>
-									MAX <span data-stat="max" data-digits className="text-ink">--</span>ms
+						{footer(true)}
+					</motion.div>
+				) : (
+					<motion.div
+						key="panel"
+						ref={onSurface}
+						initial={reducedMotion ? { opacity: 0 } : { clipPath: cornerClip(corner, 92) }}
+						animate={
+							reducedMotion
+								? { opacity: 1, transition: { duration: 0.12 } }
+								: {
+										clipPath: cornerClip(corner, 0),
+										transition: { duration: 0.4, ease: [0.32, 0.72, 0, 1] },
+									}
+						}
+						exit={
+							reducedMotion
+								? { opacity: 0, transition: { duration: 0.12 } }
+								: {
+										clipPath: cornerClip(corner, 100),
+										opacity: 0,
+										transition: { duration: 0.25, ease: "linear" },
+									}
+						}
+						className={cn(surface, "@container w-[34rem] max-w-full")}
+					>
+						<div
+							{...handle}
+							className="flex cursor-grab touch-none items-center gap-2 bg-raised/30 px-2 py-1.5 active:cursor-grabbing"
+						>
+							{grip}
+							<span className="min-w-0 truncate text-ink-dim">
+								bench <span className="text-ink-mute">::</span>{" "}
+								<span className="text-accent">{slug}</span>{" "}
+								<span className="text-ink-mute">--live</span>
+							</span>
+							<span data-stat="dpr" className="ms-auto shrink-0 tabular-nums text-accent">
+								DPR --
+							</span>
+							{toggle}
+						</div>
+						<div className="grid gap-2 p-2 @[440px]:grid-cols-[1.25fr_1fr]">
+							<Panel>
+								<p title={t("note")} className="text-[10px] uppercase tracking-[0.18em] text-ink-mute">
+									Live frame graph
 								</p>
-							) : (
-								<div aria-hidden className="relative mt-2 h-14">
-									<svg
-										viewBox={`0 0 ${GRAPH_W} ${GRAPH_H}`}
-										preserveAspectRatio="none"
-										className="absolute inset-0 size-full overflow-visible"
-									>
-										<path data-graph="area" d="" className="fill-accent/15" />
-										<path
-											data-graph="line"
-											d=""
-											fill="none"
-											strokeWidth={1.5}
-											vectorEffect="non-scaling-stroke"
-											className="stroke-accent"
+								<p className="mt-1 flex items-baseline gap-1.5 tabular-nums">
+									<span data-stat="fps" data-digits className="text-2xl font-bold leading-none text-accent">
+										--
+									</span>
+									<span className="font-bold">FPS</span>
+									<span className="text-ink-dim">
+										(<span data-stat="ms" data-digits>--</span>ms)
+									</span>
+								</p>
+								{reducedMotion ? (
+									<p className="mt-2 tabular-nums text-ink-dim">
+										MIN <span data-stat="min" data-digits className="text-ink">--</span>ms
+										<span className="text-ink-mute"> · </span>
+										MAX <span data-stat="max" data-digits className="text-ink">--</span>ms
+									</p>
+								) : (
+									<div aria-hidden className="relative mt-2 h-14">
+										<svg
+											viewBox={`0 0 ${GRAPH_W} ${GRAPH_H}`}
+											preserveAspectRatio="none"
+											className="absolute inset-0 size-full overflow-visible"
+										>
+											<path data-graph="area" d="" className="fill-accent/15" />
+											<path
+												data-graph="line"
+												d=""
+												fill="none"
+												strokeWidth={1.5}
+												vectorEffect="non-scaling-stroke"
+												className="stroke-accent"
+											/>
+										</svg>
+										<span
+											data-graph="dot"
+											className="absolute size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink opacity-0"
 										/>
-									</svg>
-									<span
-										data-graph="dot"
-										className="absolute size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink opacity-0"
-									/>
+									</div>
+								)}
+							</Panel>
+							<Panel>
+								<p data-stat="gpu" className="truncate text-accent">
+									GPU --
+								</p>
+								<dl className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 tabular-nums">
+									<dt className="text-ink-mute">RES</dt>
+									<dd className="truncate">
+										<span data-stat="res">--</span>{" "}
+										<span data-stat="src" className="text-ink-mute" />
+									</dd>
+									<dt className="text-ink-mute">FRAMES</dt>
+									<dd data-stat="frames">0</dd>
+									<dt className="text-ink-mute">UP</dt>
+									<dd data-stat="up">00:00</dd>
+									<dt className="text-ink-mute">SMOOTH</dt>
+									<dd data-stat="smooth">--</dd>
+								</dl>
+								<div className="mt-2 h-1 overflow-hidden rounded-full bg-hairline">
+									<div data-bar className="h-full w-0 rounded-full bg-accent" />
 								</div>
-							)}
-						</Panel>
-						<Panel>
-							<p data-stat="gpu" className="truncate text-accent">
-								GPU --
-							</p>
-							<dl className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 tabular-nums">
-								<dt className="text-ink-mute">RES</dt>
-								<dd className="truncate">
-									<span data-stat="res">--</span>{" "}
-									<span data-stat="src" className="text-ink-mute" />
-								</dd>
-								<dt className="text-ink-mute">FRAMES</dt>
-								<dd data-stat="frames">0</dd>
-								<dt className="text-ink-mute">UP</dt>
-								<dd data-stat="up">00:00</dd>
-								<dt className="text-ink-mute">SMOOTH</dt>
-								<dd data-stat="smooth">--</dd>
-							</dl>
-							<div className="mt-2 h-1 overflow-hidden rounded-full bg-hairline">
-								<div data-bar className="h-full w-0 rounded-full bg-accent" />
-							</div>
-						</Panel>
-					</div>
-					<ol aria-hidden className="hidden space-y-0.5 px-3 pb-2 @[440px]:block">
-						{Array.from({ length: LOG_LINES }, (_, i) => (
-							<li key={i} className="flex h-4 gap-2 truncate">
-								<span data-log-tag={i} className="shrink-0 text-accent" />
-								<span data-log-msg={i} className="truncate text-ink-dim" />
-							</li>
-						))}
-					</ol>
-				</>
-			)}
-			<div
-				{...(collapsed ? handle : {})}
-				className={cn(
-					"flex items-stretch whitespace-nowrap bg-raised/80 tabular-nums",
-					collapsed && "cursor-grab touch-none active:cursor-grabbing",
+							</Panel>
+						</div>
+						<ol aria-hidden className="hidden space-y-0.5 px-3 pb-2 @[440px]:block">
+							{Array.from({ length: LOG_LINES }, (_, i) => (
+								<li key={i} className="flex h-4 gap-2 truncate">
+									<span data-log-tag={i} className="shrink-0 text-accent" />
+									<span data-log-msg={i} className="truncate text-ink-dim" />
+								</li>
+							))}
+						</ol>
+						{footer(false)}
+					</motion.div>
 				)}
-			>
-				{collapsed && <span className="flex items-center ps-1">{grip}</span>}
-				<span title={t("note")} className="flex items-center bg-accent px-2 py-1 text-on-accent">
-					[0] bench
-				</span>
-				{!collapsed && (
-					<>
-						<Segment className="hidden @[420px]:flex">
-							<span data-stat="res">--</span>
-						</Segment>
-						<Divider className="hidden @[420px]:flex" />
-					</>
-				)}
-				<Segment className="text-accent">
-					<span data-stat="fps" data-digits>--</span>&nbsp;FPS
-				</Segment>
-				<Divider />
-				<Segment className="text-ink-dim">
-					<span data-stat="ms" data-digits>--</span>ms
-				</Segment>
-				<Divider />
-				<Segment>{state}</Segment>
-				{collapsed && <span className="ms-auto flex items-center pe-1">{toggle}</span>}
-			</div>
+			</AnimatePresence>
 		</div>
 	);
 }
 
 function Panel({ children }: { children: ReactNode }) {
 	return (
-		<section className="min-w-0 rounded-md border border-hairline bg-panel/60 p-2">
+		<section className="min-w-0 rounded-md bg-raised/40 p-2">
 			{children}
 		</section>
 	);
