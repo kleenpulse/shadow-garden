@@ -45,6 +45,7 @@ There is one pattern — don't fork it. To add a component with slug `my-thing`:
 2. **Component** — `components/registry/my-thing/my-thing.tsx` (file names are kebab-case; the exported symbol stays PascalCase, `MyThing`). This is the file that ships to users, so it carries no coupling to the shell (see CONVENTIONS.md).
 3. **Preview** — `components/registry/my-thing/my-thing-preview.tsx`, the wrapper the bench renders.
 4. **Register the preview** — add it to `components/registry/previews.ts` with `dynamic(..., { ssr: false })`.
+5. **Update the README** — run `bun run readme`. It rebuilds the component catalog in `README.md` from the registry. Commit the result; CI fails if the catalog is out of date.
 
 No new page or template is needed — the shell renders every entry from the registry.
 
@@ -66,6 +67,8 @@ That aggregate runs the three gates a PR must pass:
 - `tsc --noEmit` — TypeScript, strict.
 - `bun run check:registry` — registry invariants `tsc` can't reach: slug/dir/preview identity, variant files on disk, defaults inside their domain, declared dependencies, and more. If you add a rule, add a matching case to `scripts/registry/selftest.ts` too (`bun run check:registry:selftest`).
 - `bun run check:strip` — proves the comment-stripper produces byte-identical tokens for all shipped files.
+
+`bun run check` also runs `bun run check:readme`, which fails when the component catalog in `README.md` no longer matches the registry. Fix it with `bun run readme`.
 
 CI also runs `bun run lint`. Code carries no comments: a new one fails lint. Put the reason for a non-obvious choice in an ADR in [`docs/adr/`](docs/adr/README.md) instead, and file a known hack as a `tech-debt` issue. If you remove old comments, run `bun run lint:prune` so `eslint-suppressions.json` shrinks with them.
 
