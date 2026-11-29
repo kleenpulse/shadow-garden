@@ -135,6 +135,12 @@
   color: var(--sg-ink-mute);
 }
 
+/* Bot bubbles, starter pills and the composer share one fill. In light mode it sits
+   halfway between the raised tone and white, so the chat reads lighter while each
+   shape still shows on the white chat panel. */
+#agent-app { --mg-well: var(--sg-raised); }
+html:not(.dark) #agent-app { --mg-well: color-mix(in oklab, var(--sg-raised) 50%, #ffffff); }
+
 /* Starter prompts, above the input until the visitor sends a first message.
    "New chat" removes the messages, so they come back with it. */
 #agent-app .mg-starters { padding: 0 10px 2px; }
@@ -142,14 +148,14 @@
 #agent-app .mg-starter {
   padding: 6px 10px;
   border-radius: 999px;
-  background: var(--sg-raised);
+  background: var(--mg-well);
   color: var(--sg-ink-dim);
   font: 12px/1.35 var(--font-sans, system-ui), sans-serif;
   letter-spacing: normal;
   text-transform: none;
   text-align: start;
 }
-#agent-app .mg-starter:hover { background: color-mix(in oklab, var(--sg-accent) 12%, var(--sg-raised)); color: var(--sg-ink); }
+#agent-app .mg-starter:hover { background: color-mix(in oklab, var(--sg-accent) 12%, var(--mg-well)); color: var(--sg-ink); }
 /* The runtime gives the chat no background of its own. Keep --ns-msgbg different from
    --ns-bg, or bot replies lose their bubble. */
 #agent-app .ns-chat { background: var(--ns-bg); }
@@ -245,7 +251,11 @@ body > dialog button { margin-right: 8px; }
 #agent-app .ns-header { border: 0; background: transparent; padding: 0 0 4px; gap: 8px; }
 #agent-app .ns-title { font: 500 16px/1.3 var(--font-title, system-ui), sans-serif; color: var(--sg-ink); }
 #agent-app .ns-breadcrumb { color: var(--sg-ink-mute); }
-#agent-app .ns-llmbadge { border: 0; border-radius: 999px; padding: 4px 10px; }
+/* The runtime pushes the badge right with an auto margin. When the row wraps in the
+   drawer, that margin leaves the badge a few pixels off the left edge everything
+   else shares, so the push goes to the developer toggle instead. */
+#agent-app .ns-llmbadge { border: 0; border-radius: 999px; padding: 4px 10px; margin-left: 0; }
+#agent-app .ns-devtoggle { margin-left: auto; }
 #agent-app .ns-llmbadge.error { background: color-mix(in oklab, var(--sg-danger) 14%, transparent); color: var(--sg-danger); }
 #agent-app .ns-llmbadge.real { background: color-mix(in oklab, var(--sg-accent) 14%, transparent); color: var(--sg-accent); }
 #agent-app .ns-llmbadge.pending { background: var(--sg-raised); color: var(--sg-ink-dim); }
@@ -320,7 +330,7 @@ body > dialog button { margin-right: 8px; }
 #agent-app .ns-msg { border: 0; font-size: 13px; font-weight: 400; line-height: 1.55; }
 #agent-app .ns-msg strong,
 #agent-app .ns-msg b { font-weight: 600; }
-#agent-app .ns-msg.bot { background: var(--sg-raised); color: var(--sg-ink); }
+#agent-app .ns-msg.bot { background: var(--mg-well); color: var(--sg-ink); }
 #agent-app .ns-msg.user { background: var(--sg-accent); color: var(--sg-on-accent); }
 /* The input bar as a composer card: the field on top, a toolbar row under it with
    New chat on the start side and Send on the end. The runtime's markup is input,
@@ -333,8 +343,8 @@ body > dialog button { margin-right: 8px; }
   align-items: center;
   border: 0;
   border-radius: 16px;
-  background: var(--sg-raised);
-  box-shadow: 0 0 0 4px color-mix(in oklab, var(--sg-raised) 40%, transparent);
+  background: var(--mg-well);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--mg-well) 40%, transparent);
   outline: 1px solid transparent;
   transition: outline-color 150ms;
 }
@@ -348,6 +358,10 @@ body > dialog button { margin-right: 8px; }
   box-shadow: none;
   font-size: 14px;
 }
+/* The field rule above outweighs the transparent fill here, through its :not()
+   attribute selectors. This one matches its weight, so the field takes the
+   composer's fill instead of a darker box of its own. */
+#agent-app .ns-inputbar input.ns-input { background: transparent; }
 #agent-app .ns-inputbar #ns-newchat { order: 1; margin-inline-end: auto; padding: 6px 8px; background: transparent; color: var(--sg-ink-mute); }
 #agent-app .ns-inputbar #ns-newchat:hover:not(:disabled) { color: var(--sg-accent); }
 #agent-app .ns-inputbar .ns-send { order: 2; border-radius: 999px; padding: 8px 18px; }
@@ -414,9 +428,12 @@ body > dialog button { margin-right: 8px; }
   color: var(--sg-danger);
 }
 
-/* The free tier's note folds away once the chat has started. The count above it
-   stays (components/agent/AgentPanel.tsx). */
-#agent-app:has(#ns-msgs .ns-msg.user) .mg-free-detail { display: none; }
+/* The free tier's note folds away once the chat has started, and its chevron with
+   it. The count above it stays (components/agent/AgentPanel.tsx). */
+#agent-app:has(#ns-msgs .ns-msg.user) .mg-free-detail,
+#agent-app:has(#ns-msgs .ns-msg.user) .mg-free-chevron { display: none; }
+#agent-app .mg-free-toggle { padding: 0; font-size: 10px; border-radius: 2px; }
+#agent-app:has(#ns-msgs .ns-msg.user) .mg-free-toggle { pointer-events: none; }
 
 /* A wheel that reaches the end of the chat or the log must not scroll the page
    behind the drawer. */

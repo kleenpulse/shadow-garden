@@ -19,6 +19,7 @@ import {
 import { useUIStore } from "@/lib/store";
 import { useInteractionSound } from "@/hooks/use-interaction-sound";
 import { useFavoritesStore } from "@/lib/favorites-store";
+import { withoutAskPanel } from "@/lib/agent/assistant-host";
 import { useThemeTransition } from "@/hooks/use-theme-transition";
 
 // ⌘K (mac), Ctrl+K (win/linux), and "/" all open the palette. Module constant so
@@ -117,7 +118,7 @@ export default function CommandMenu() {
           toast(t("toasts.clipboardUnavailable"));
           return;
         }
-        navigator.clipboard.writeText(window.location.href).then(
+        navigator.clipboard.writeText(withoutAskPanel(window.location.href)).then(
           () => toast.success(t("toasts.linkCopied")),
           () => toast(t("toasts.copyLinkFailed")),
         );

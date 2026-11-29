@@ -4,11 +4,22 @@
 // conversation, its listeners and its state. Two kinds of host take it:
 // - "drawer": the Ask the Garden drawer, mounted on every shell page.
 // - "page": the /ask page. While one is mounted it wins, so the chat fills the page.
-// Leaving /ask moves the mount back to the drawer, and when a conversation is
-// running the drawer opens, so the chat follows the visitor (open_component does
-// exactly that navigation).
+// Leaving /ask moves the mount back to the drawer. The drawer opens only when the
+// agent itself led the visitor away mid-conversation (open_component), so the chat
+// follows; a visitor who leaves by hand finds it closed.
 
 export type AssistantState = "loading" | "setup" | "ready" | "failed";
+
+export const ASK_PANEL_PARAM = "ask-panel";
+
+export function withoutAskPanel(href: string) {
+	const url = new URL(href);
+	const pairs = url.search.slice(1).split("&");
+	const kept = pairs.filter((pair) => pair.split("=")[0] !== ASK_PANEL_PARAM);
+	if (kept.length === pairs.length) return href;
+	url.search = kept.join("&");
+	return url.href;
+}
 type HostKind = "drawer" | "page";
 
 export interface AssistantParts {
@@ -75,6 +86,7 @@ let snapshot: AssistantSnapshot = SERVER;
 const listeners = new Set<() => void>();
 const handoffListeners = new Set<() => void>();
 const hosts: { el: HTMLElement; kind: HostKind }[] = [];
+let agentLeavingPage = false;
 
 function update(patch: Partial<AssistantSnapshot>) {
 	snapshot = { ...snapshot, ...patch };
@@ -162,10 +174,15 @@ export function attachHost(el: HTMLElement, kind: HostKind) {
 	place();
 	return () => {
 		hosts.splice(hosts.indexOf(entry), 1);
-		const hadConversation = kind === "page" && hasConversation();
+		const handOff = kind === "page" && agentLeavingPage && hasConversation();
+		if (kind === "page") agentLeavingPage = false;
 		place();
-		if (hadConversation) for (const listener of handoffListeners) listener();
+		if (handOff) for (const listener of handoffListeners) listener();
 	};
+}
+
+export function noteAgentNavigation() {
+	agentLeavingPage = snapshot.pageActive;
 }
 
 /** True once the visitor has sent a message in this chat. */
