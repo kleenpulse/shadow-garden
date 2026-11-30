@@ -820,6 +820,20 @@
         "boardColor": "The board under the copper."
       }
     },
+    "holiday-snowfall": {
+      "description": "Snow falls in layers, with small far flakes and big near ones, and a slow wind moves it sideways. Christmas decorations fall with it: glossy baubles, gold stars, candy canes and holly. The decorations are physical. Swipe the pointer or a finger through one to knock it away, and a glancing hit makes it spin. Grab one with the mouse and throw it. Decorations bump into each other, bounce off the sides and arc under gravity, then settle back to a slow drift. Slow pointer movement passes over them, links and buttons never grab, and a finger can hit them but never stops the page from scrolling.",
+      "props": {
+        "snow": "How much snow falls. 0 leaves only the decorations.",
+        "trinkets": "How many decorations fall with the snow.",
+        "trinketSize": "How big the decorations are.",
+        "speed": "How fast the snow and the decorations fall. 0 holds them in the air.",
+        "wind": "A steady push to the side. Below 0 it blows to the left.",
+        "bounce": "How much speed a decoration keeps when it hits another one or a side. 0 stops it dead.",
+        "interactive": "The pointer and fingers can hit the decorations, and the mouse can grab and throw them.",
+        "snowColor": "The color of the snow.",
+        "backgroundColor": "The sky behind the snow. Pass \"transparent\" in code to lay the snow over your own page."
+      }
+    },
     "morphing-text": {
       "description": "単語のリスト間をクロスディゾルブする、ぐにゃりとしたブラーモーフです。",
       "props": {
