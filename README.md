@@ -54,16 +54,16 @@ The demo copy still nods to _The Eminence in the Shadow_, where the project's fi
 ## Component Catalog
 
 <!-- catalog:start -->
-**162 components** across 6 categories:
+**163 components** across 6 categories:
 
-- [**Backgrounds**](#backgrounds-37) (37) - WebGL and canvas ambience
+- [**Backgrounds**](#backgrounds-38) (38) - WebGL and canvas ambience
 - [**Text Animations**](#text-animations-27) (27) - type in motion
 - [**Micro-interactions**](#micro-interactions-44) (44) - small mechanisms, felt more than seen
 - [**Power-User Systems**](#power-user-systems-32) (32) - command surfaces for operators
 - [**Hero Templates**](#hero-templates-13) (13) - landing openers with dimension
 - [**Landing Pages**](#landing-pages-9) (9) - whole-page scroll machines
 
-### Backgrounds (37)
+### Backgrounds (38)
 
 WebGL and canvas ambience.
 
@@ -106,6 +106,7 @@ WebGL and canvas ambience.
 | **Marbling** | Paper marbling made with the exact drop and comb math from the paper Mathematical Marbling. | [Preview](https://motion-garden.netlify.app/components/marbling) | [Brief](https://motion-garden.netlify.app/components/marbling.md) |
 | **Anima** | A still picture that looks alive. | [Preview](https://motion-garden.netlify.app/components/anima) | [Brief](https://motion-garden.netlify.app/components/anima.md) |
 | **Circuit** | A circuit board that draws itself. | [Preview](https://motion-garden.netlify.app/components/circuit) | [Brief](https://motion-garden.netlify.app/components/circuit.md) |
+| **Holiday Snowfall** | Snow falls in layers, with small far flakes and big near ones, and a slow wind moves it sideways. | [Preview](https://motion-garden.netlify.app/components/holiday-snowfall) | [Brief](https://motion-garden.netlify.app/components/holiday-snowfall.md) |
 
 ### Text Animations (27)
 
