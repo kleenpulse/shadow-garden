@@ -145,7 +145,7 @@ export const componentViews = pgTable(
 ).enableRLS();
 
 // Daily counters for the assistant's free tier (app/api/agent/llm), where the
-// site's own OpenRouter key answers a visitor who has not connected a model.
+// site's own SubQ key answers a visitor who has not connected a model.
 // One row per (UTC day, visitor), plus one row per day whose visitor is "*" for
 // the site-wide cap. `visitor` is a SHA-256 of the day, the client IP and a
 // server secret (lib/agent/free-tier-server.ts): no IP is stored, and a hash

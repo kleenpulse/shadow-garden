@@ -263,7 +263,7 @@
       "setupTitle": "Conecta un modelo de IA para empezar",
       "setupBody": "La Guía del Jardín se ejecuta en tu navegador, con el proveedor de IA que elijas. Lo más rápido es conectar OpenRouter: inicia sesión, aprueba y chatea con un modelo gratuito. O pega una clave de otro proveedor.",
       "privacy": "Tu clave se queda en este navegador y solo va a ese proveedor. Tus mensajes, y lo que muestra esta página, también van a él. El asistente solo cambia el banco de pruebas, y puedes deshacerlo. Este navegador guarda tus chats recientes. Puedes abrirlos, compartirlos o borrarlos en la página Pregunta al Jardín.",
-      "freeNote": "Tienes {count, plural, one {# pregunta gratis} other {# preguntas gratis}} al día, pagadas por Motion Garden. En el plan gratis tus mensajes pasan por nuestro servidor hasta un modelo de IA gratuito en OpenRouter. No los guardamos. Este navegador guarda tus chats recientes. Puedes abrirlos, compartirlos o borrarlos en la página Pregunta al Jardín. Para hacer más, conecta tu propio modelo de IA en los ajustes de abajo.",
+      "freeNote": "Tienes {count, plural, one {# pregunta gratis} other {# preguntas gratis}} al día, pagadas por Motion Garden. En el plan gratis tus mensajes pasan por nuestro servidor hasta un modelo de IA de SubQ. No los guardamos. Este navegador guarda tus chats recientes. Puedes abrirlos, compartirlos o borrarlos en la página Pregunta al Jardín. Para hacer más, conecta tu propio modelo de IA en los ajustes de abajo.",
       "freeSpent": "Ya usaste {count, plural, one {tu pregunta gratis} other {tus # preguntas gratis}} de hoy. Conecta tu propio modelo de IA para seguir.",
       "freeLeft": "Preguntas gratis que te quedan hoy: {left} de {count}",
       "startersLabel": "Prueba a preguntar",
@@ -1743,6 +1743,18 @@
         "recede": "The page behind scales back a little as the sheet rises.",
         "dismissible": "A pull or a flick past the lowest stop closes the sheet. Off, the lowest stop is the floor.",
         "accentColor": "The focus ring on the handle."
+      }
+    },
+    "prism-sweep": {
+      "description": "A wave of dispersed light that rolls down a list when its data changes. A WebGL band carries a six-stop prism spectrum on a folded front, a frosted strip blurs the rows it is passing over, and an SVG displacement filter bends the live rows themselves, lifting them as the wave arrives and pressing them down under the crest. The rows stay real DOM throughout: text stays selectable and buttons keep their focus.",
+      "props": {
+        "duration": "How long one sweep takes from first light to last. The front travels on an ease-out, so most of the distance is covered early and the wave settles into the bottom rows rather than shooting past them.",
+        "intensity": "Peak opacity of the light band. The band is premultiplied and composited over the rows, so on a light surface around 0.6 reads as the same strength that 0.84 does on a dark one.",
+        "tilt": "How far the right half of the front trails the left. The front is folded at the middle, flat on the left and angled on the right, like light through a cut facet. The warp follows the same fold, so the right half of each row bends later than the left.",
+        "frost": "Blur of the frosted strip that rides with the crest. It is a backdrop blur masked to a band around the front, so the rows soften only while the light is on them and are sharp again the moment it has passed.",
+        "warpFilter": "Bend the rows with an SVG displacement filter while the wave passes. An overlay can tint and blur what is under it but never move a pixel of it, so without the filter the content sits still under the light. The filter is attached only for the length of a sweep.",
+        "warpStrength": "How far the crest presses the rows down. Rows just ahead of the wave lift by half this much first, so the content rides up and then down as the light rolls through, instead of only being shoved.",
+        "warpRipple": "Sideways shimmer inside the wave. It fades to nothing at the left and right edges, so the rows' own edges never pull in transparent pixels from outside the box."
       }
     },
     "command-palette": {

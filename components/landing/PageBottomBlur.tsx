@@ -20,7 +20,7 @@ const SINK_SPAN = 0.25;
 
 interface PageBottomBlurProps {
 	/** Merged onto the fixed strip. `inset-x-0` is the default span, so a
-	 *  caller under the docs sidebar passes `lg:start-(--sg-sidebar-w,18rem)`. */
+	 *  caller under the docs sidebar passes `lg:start-(--sg-sidebar-w,230px)`. */
 	className?: string;
 	/** Pinned in place, never scroll-driven. */
 	static?: boolean;

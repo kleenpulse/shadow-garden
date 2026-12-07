@@ -123,7 +123,7 @@ export default function RootLayout({
 				<script
 					dangerouslySetInnerHTML={{
 						__html:
-							"try{var s=JSON.parse(localStorage.getItem('sg-ui'));var w=Math.min(480,Math.max(220,(s&&s.state&&+s.state.sidebarWidth)||288));document.documentElement.style.setProperty('--sg-sidebar-w',w+'px')}catch(e){}",
+							"try{var s=JSON.parse(localStorage.getItem('sg-ui'));var p=(s&&s.state&&+s.state.sidebarWidth)||0;if(p===288&&!(s.version>=3))p=0;var w=Math.min(480,Math.max(220,p||230));document.documentElement.style.setProperty('--sg-sidebar-w',w+'px')}catch(e){}",
 					}}
 				/>
 				{/* Pre-paint: restore the persisted sidebar catalog filter (All/

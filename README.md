@@ -54,11 +54,11 @@ The demo copy still nods to _The Eminence in the Shadow_, where the project's fi
 ## Component Catalog
 
 <!-- catalog:start -->
-**163 components** across 6 categories:
+**164 components** across 6 categories:
 
 - [**Backgrounds**](#backgrounds-38) (38) - WebGL and canvas ambience
 - [**Text Animations**](#text-animations-27) (27) - type in motion
-- [**Micro-interactions**](#micro-interactions-44) (44) - small mechanisms, felt more than seen
+- [**Micro-interactions**](#micro-interactions-45) (45) - small mechanisms, felt more than seen
 - [**Power-User Systems**](#power-user-systems-32) (32) - command surfaces for operators
 - [**Hero Templates**](#hero-templates-13) (13) - landing openers with dimension
 - [**Landing Pages**](#landing-pages-9) (9) - whole-page scroll machines
@@ -142,7 +142,7 @@ Type in motion.
 | **Flipdot** | A mechanical flip-dot sign. | [Preview](https://motion-garden.netlify.app/components/flipdot) | [Brief](https://motion-garden.netlify.app/components/flipdot.md) |
 | **Reel** | A sentence with one slot that keeps changing. | [Preview](https://motion-garden.netlify.app/components/reel) | [Brief](https://motion-garden.netlify.app/components/reel.md) |
 
-### Micro-interactions (44)
+### Micro-interactions (45)
 
 Small mechanisms, felt more than seen.
 
@@ -192,6 +192,7 @@ Small mechanisms, felt more than seen.
 | **Scratch** | A scratch-off card. | [Preview](https://motion-garden.netlify.app/components/scratch) | [Brief](https://motion-garden.netlify.app/components/scratch.md) |
 | **Swipe Actions** | List rows you swipe to show actions, like in iOS Mail. | [Preview](https://motion-garden.netlify.app/components/swipe-actions) | [Brief](https://motion-garden.netlify.app/components/swipe-actions.md) |
 | **Sheet** | A bottom sheet with three heights: peek, half and full. | [Preview](https://motion-garden.netlify.app/components/sheet) | [Brief](https://motion-garden.netlify.app/components/sheet.md) |
+| **Prism Sweep** | A wave of dispersed light that rolls down a list when its data changes. | [Preview](https://motion-garden.netlify.app/components/prism-sweep) | [Brief](https://motion-garden.netlify.app/components/prism-sweep.md) |
 
 ### Power-User Systems (32)
 
@@ -329,7 +330,7 @@ Everything an agent needs is open and free.
 
 ### Ask the Garden and your data
 
-Without a key you get two free questions a day, paid for by Motion Garden: your messages then go through our server to a free AI model on OpenRouter, and we do not keep them. With your own key, the assistant sends your messages, and the page data it reads, straight to the AI provider you pick. It only changes the bench (control values and which component is open), all of which you can undo. Your recent chats are saved only in your browser, and you can open, share or delete them on the Ask the Garden page. A share link carries the chat inside it, after the `#`, so our server never sees it. Details, files and checks: [`public/agent/README.md`](public/agent/README.md).
+Without a key you get ten free questions a day, paid for by Motion Garden: your messages then go through our server to an AI model from SubQ, and we do not keep them. With your own key, the assistant sends your messages, and the page data it reads, straight to the AI provider you pick. It only changes the bench (control values and which component is open), all of which you can undo. Your recent chats are saved only in your browser, and you can open, share or delete them on the Ask the Garden page. A share link carries the chat inside it, after the `#`, so our server never sees it. Details, files and checks: [`public/agent/README.md`](public/agent/README.md).
 
 ---
 

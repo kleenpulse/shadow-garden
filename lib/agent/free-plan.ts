@@ -19,9 +19,9 @@ export interface FreePlan {
  * open the chat. That keeps a page view free of function calls.
  */
 export function freePlan(): FreePlan | null {
-	if (!process.env.OPENROUTER_API_KEY) return null;
+	if (!process.env.SUBQ_API_KEY) return null;
 	return {
 		perDay: FREE_TIER.questionsPerVisitor,
-		model: freeModel(process.env.AGENT_FREE_MODEL),
+		model: freeModel(process.env.SUBQ_MODEL),
 	};
 }

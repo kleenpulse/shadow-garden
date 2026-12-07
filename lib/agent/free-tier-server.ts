@@ -20,10 +20,10 @@ import {
 // settings that must never reach the browser.
 
 /**
- * The model every free call runs on. Chosen here, never by the caller, and
- * always a free one: a paid id in AGENT_FREE_MODEL is ignored (freeModel).
+ * The model every free call runs on. Chosen here, never by the caller: SUBQ_MODEL
+ * when it names a model that can chat, otherwise Savant (freeModel).
  */
-export const FREE_MODEL = freeModel(process.env.AGENT_FREE_MODEL);
+export const FREE_MODEL = freeModel(process.env.SUBQ_MODEL);
 
 /**
  * The site's own agents, exactly as the browser runtime sends them: the published
@@ -37,9 +37,9 @@ export const PROMPTS = agentPrompts(
 	manifest.actions.agentTools,
 );
 
-/** The site's OpenRouter key, or null when the free tier is not set up. */
+/** The site's SubQ key, or null when the free tier is not set up. */
 export function freeTierKey(): string | null {
-	return process.env.OPENROUTER_API_KEY || null;
+	return process.env.SUBQ_API_KEY || null;
 }
 
 const SITE_WIDE = "*";

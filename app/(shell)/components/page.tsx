@@ -38,7 +38,7 @@ export default function CatalogPage() {
 		<div className="mx-auto max-w-7xl">
 			{/* The landing's frosted bottom strip, kept off the sidebar column. No
 			    hero here, so it is up from the first pixel and sinks at the footer. */}
-			<PageBottomBlur hero={false} shade className="lg:start-(--sg-sidebar-w,18rem)" />
+			<PageBottomBlur hero={false} shade className="lg:start-(--sg-sidebar-w,230px)" />
 			<JsonLd
 				data={[
 					catalogSchema(),

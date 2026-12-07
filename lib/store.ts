@@ -10,11 +10,12 @@ export type CatalogFilter = "all" | "new";
 
 export type StatsCorner = "tl" | "tr" | "bl" | "br";
 
-// Desktop sidebar resize band. Default matches the historical `w-72` (288px).
+// Desktop sidebar resize band. The default was 288px (`w-72`) until v3 of the store.
 // The pre-paint script in app/layout.tsx reads the same clamps — keep in sync.
 export const SIDEBAR_MIN = 220;
 export const SIDEBAR_MAX = 480;
-export const SIDEBAR_DEFAULT = 288;
+export const SIDEBAR_DEFAULT = 230;
+const SIDEBAR_OLD_DEFAULT = 288;
 
 const clampWidth = (w: number) =>
   Math.min(SIDEBAR_MAX, Math.max(SIDEBAR_MIN, w));
@@ -111,16 +112,20 @@ export const useUIStore = create<UIState>()(
         sidebarWidth: state.sidebarWidth,
         catalogFilter: state.catalogFilter,
       }),
-      // v1 dropped the free/pro tiers; v2 dropped the Pro filter again. Anything
-      // but "new" (a persisted "free"/"pro") coerces to "all".
-      version: 2,
-      migrate: (persisted) => {
+      // v1/v2 dropped the tiers and the Pro filter (anything but "new" is "all"); v3
+      // moves an untouched old-default width to the new default, a dragged one stays.
+      version: 3,
+      migrate: (persisted, version) => {
         const state = persisted as Partial<{
           sidebarWidth: number;
           catalogFilter: string;
         }>;
+        const untouched =
+          version < 3 && (state.sidebarWidth ?? SIDEBAR_OLD_DEFAULT) === SIDEBAR_OLD_DEFAULT;
         return {
-          sidebarWidth: clampWidth(state.sidebarWidth ?? SIDEBAR_DEFAULT),
+          sidebarWidth: untouched
+            ? SIDEBAR_DEFAULT
+            : clampWidth(state.sidebarWidth ?? SIDEBAR_DEFAULT),
           catalogFilter:
             state.catalogFilter === "new" ? ("new" as const) : ("all" as const),
         };

@@ -11,7 +11,7 @@ import {
 // Whether the assistant's free tier is on, and how many questions this visitor
 // has left today. public/agent/site.js asks once, when the visitor first sees
 // the chat, never on a plain page view: with none left it switches the chat to
-// the usual "connect your own model" setup. A deploy without OPENROUTER_API_KEY
+// the usual "connect your own model" setup. A deploy without SUBQ_API_KEY
 // or without the agent_usage table (a fork, a local checkout) answers
 // available false, and the assistant works as it did before the free tier.
 
