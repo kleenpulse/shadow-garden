@@ -20,7 +20,7 @@ import {
 	agentPrompts,
 	checkFreeRequest,
 	freeModel,
-	isFreeModel,
+	isChatModel,
 	limitHit,
 	questionsLeft,
 	withinLimits,
@@ -502,29 +502,33 @@ check("no model call runs before a question, or outruns the questions counted", 
 	assert.equal(withinLimits({ questions: 1, calls: perQuestion + 1 }, fresh), false, "one question's calls used up");
 	assert.equal(withinLimits({ questions: 2, calls: 2 * perQuestion }, fresh), true);
 	assert.equal(withinLimits({ questions: 2, calls: 2 * perQuestion + 1 }, fresh), false, "the day's calls used up");
-	assert.equal(withinLimits({ questions: 3, calls: 9 }, fresh), false, "a third question");
+	const over = FREE_TIER.questionsPerVisitor + 1;
+	assert.equal(withinLimits({ questions: FREE_TIER.questionsPerVisitor, calls: 9 }, fresh), true, "the last question of the day");
+	assert.equal(withinLimits({ questions: over, calls: 9 }, fresh), false, "one question past the day's limit");
 	assert.equal(withinLimits({ questions: 1, calls: 1 }, { questions: FREE_TIER.questionsSiteWide + 1, calls: 1 }), false);
 	assert.equal(withinLimits({ questions: 1, calls: 1 }, { questions: 1, calls: FREE_TIER.callsSiteWide + 1 }), false);
 	// Each refusal names the limit it hit, so the chat can say what happened.
-	assert.equal(limitHit({ questions: 3, calls: 9 }, fresh), "visitor");
+	assert.equal(limitHit({ questions: over, calls: 9 }, fresh), "visitor");
 	assert.equal(limitHit({ questions: 0, calls: 1 }, { questions: 0, calls: 1 }), "steps");
 	assert.equal(limitHit({ questions: 1, calls: perQuestion + 1 }, fresh), "steps");
 	assert.equal(limitHit({ questions: 1, calls: 1 }, { questions: FREE_TIER.questionsSiteWide + 1, calls: 1 }), "site");
 	assert.equal(limitHit({ questions: 1, calls: 1 }, { questions: 1, calls: 1 }), null);
-	assert.equal(questionsLeft({ questions: 2, calls: 9 }, fresh), 0);
+	assert.equal(questionsLeft({ questions: FREE_TIER.questionsPerVisitor, calls: 9 }, fresh), 0);
+	assert.equal(questionsLeft({ questions: 2, calls: 9 }, fresh), FREE_TIER.questionsPerVisitor - 2);
 	assert.equal(questionsLeft(fresh, { questions: FREE_TIER.questionsSiteWide - 1, calls: 0 }), 1);
 	assert.equal(questionsLeft(fresh, { questions: 5, calls: FREE_TIER.callsSiteWide }), 0);
 });
 
-check("the free tier runs free models only, whatever is configured", () => {
+check("the free tier runs a SubQ model that can chat, whatever is configured", () => {
+	assert.equal(DEFAULT_FREE_MODEL, "subq-savant-1.4");
 	assert.equal(freeModel(undefined), DEFAULT_FREE_MODEL);
 	assert.equal(freeModel(""), DEFAULT_FREE_MODEL);
-	assert.equal(freeModel("openrouter/free"), "openrouter/free");
-	assert.equal(freeModel(" google/gemma-4-31b-it:free "), "google/gemma-4-31b-it:free");
-	// A paid id, a paid id dressed up, and anything that is not a model id.
-	for (const paid of ["qwen/qwen3.8-flash", "anthropic/claude-opus", "openrouter/auto", "qwen/qwen3.8-flash:nitro", ":free", "free", "a/b:free:extended", "x/y:free z"]) {
-		assert.equal(isFreeModel(paid), false, paid);
-		assert.equal(freeModel(paid), DEFAULT_FREE_MODEL, paid);
+	assert.equal(freeModel("subq-savant-latest"), "subq-savant-latest");
+	assert.equal(freeModel(" subq-savant-1.4 "), "subq-savant-1.4");
+	// SubQ's Snap models refuse chat requests, and anything else is not a SubQ chat model.
+	for (const wrong of ["subq-snap-latest", "subq-snap-1.3", "openrouter/free", "subq-savant-", "subq-savant-1.4 x", "SUBQ-SAVANT-1.4"]) {
+		assert.equal(isChatModel(wrong), false, wrong);
+		assert.equal(freeModel(wrong), DEFAULT_FREE_MODEL, wrong);
 	}
 });
 
@@ -676,7 +680,7 @@ check("the panel lowers its own count after an answered question", () => {
 });
 
 check("a failed turn's bubble splits into a label and the sentence", () => {
-	const limit = "You have used today's 2 free questions. To keep going, open AI model settings below and connect your own AI model.";
+	const limit = "You have used today's 10 free questions. To keep going, open AI model settings below and connect your own AI model.";
 	// What the runtime shows when the free tier refuses a question (runtime/ui.js).
 	assert.deepEqual(AssistantMount.errorContent(`⚠️ LLM HTTP 429: ${limit}`, true), {
 		label: "Free limit reached",

@@ -330,7 +330,7 @@ Everything an agent needs is open and free.
 
 ### Ask the Garden and your data
 
-Without a key you get two free questions a day, paid for by Motion Garden: your messages then go through our server to a free AI model on OpenRouter, and we do not keep them. With your own key, the assistant sends your messages, and the page data it reads, straight to the AI provider you pick. It only changes the bench (control values and which component is open), all of which you can undo. Your recent chats are saved only in your browser, and you can open, share or delete them on the Ask the Garden page. A share link carries the chat inside it, after the `#`, so our server never sees it. Details, files and checks: [`public/agent/README.md`](public/agent/README.md).
+Without a key you get ten free questions a day, paid for by Motion Garden: your messages then go through our server to an AI model from SubQ, and we do not keep them. With your own key, the assistant sends your messages, and the page data it reads, straight to the AI provider you pick. It only changes the bench (control values and which component is open), all of which you can undo. Your recent chats are saved only in your browser, and you can open, share or delete them on the Ask the Garden page. A share link carries the chat inside it, after the `#`, so our server never sees it. Details, files and checks: [`public/agent/README.md`](public/agent/README.md).
 
 ---
 

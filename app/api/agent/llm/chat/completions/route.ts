@@ -11,13 +11,13 @@ import {
 } from "@/lib/agent/free-tier-server";
 
 // The assistant's free tier: an OpenAI-compatible chat endpoint on the site's
-// own OpenRouter key, for a visitor who has not connected a model. The browser
+// own SubQ key, for a visitor who has not connected a model. The browser
 // runtime is pointed here as its router (public/agent/site.js) and calls
 // <router>/chat/completions like any provider.
 //
 // The key sits behind a public URL, so every request is narrowed before it is
 // paid for (lib/agent/free-tier.ts): this site's own pages only, the exact
-// system message and tools of this site's own agents, a free model and an
+// system message and tools of this site's own agents, a model and an
 // output cap chosen here, and a daily count per visitor and site-wide in which
 // no model call runs before a question is counted. A visitor who brings a key
 // never comes through here: their browser calls their provider directly.
@@ -73,7 +73,7 @@ export async function POST(request: Request): Promise<Response> {
 
 	let upstream: Response;
 	try {
-		upstream = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+		upstream = await fetch("https://api.subq.ai/v1/chat/completions", {
 			method: "POST",
 			headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
 			body: JSON.stringify({
@@ -82,6 +82,7 @@ export async function POST(request: Request): Promise<Response> {
 				...(checked.tools ? { tools: checked.tools, tool_choice: "auto" } : {}),
 				stream: true,
 				max_tokens: FREE_TIER.maxOutputTokens,
+				reasoning_effort: "low",
 			}),
 			signal: request.signal,
 		});

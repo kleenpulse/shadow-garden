@@ -1,23 +1,23 @@
 // The assistant's free tier: the rules for a model call the site pays for.
 //
 // A visitor with no AI model of their own gets a few questions a day on the
-// site's own OpenRouter key (app/api/agent/llm). That key sits behind a public
+// site's own SubQ key (app/api/agent/llm). That key sits behind a public
 // endpoint, so a request is served only when it is what this site's own
 // assistant sends: one of its agents' exact system messages, only its own
-// tools, the server's choice of a free model, a capped output, and a model
-// call only as part of a question that was counted.
+// tools, the server's choice of model, a capped output, and a model call only
+// as part of a question that was counted.
 //
 // What this does not stop: a caller can still type anything in the user
 // message, as a visitor can in the chat. The system message bounds what the
-// model is told to be; the limits bound how much anyone gets. Free models only
-// means the key is never billed.
+// model is told to be; the limits bound how much anyone gets. SubQ bills every
+// call, so the site-wide caps below are the ceiling on the day's bill.
 //
 // Pure, no imports: scripts/agent/check-agent.ts runs it under plain bun. The
 // counting and the upstream call live in free-tier-server.ts.
 
 export const FREE_TIER = {
 	/** Chat messages a visitor may send per UTC day. */
-	questionsPerVisitor: 2,
+	questionsPerVisitor: 10,
 	/** Chat messages across all visitors per UTC day. */
 	questionsSiteWide: 300,
 	/**
@@ -34,22 +34,22 @@ export const FREE_TIER = {
 	maxOutputTokens: 4000,
 } as const;
 
-/** The model the free tier runs on when none is set, or the one set is not free. */
-export const DEFAULT_FREE_MODEL = "openrouter/free";
+/** The model the free tier runs on when none is set, or the one set cannot chat. */
+export const DEFAULT_FREE_MODEL = "subq-savant-1.4";
 
 /**
- * True for a model OpenRouter serves at no charge: its free router, or a model id
- * with the `:free` suffix. The free tier runs nothing else, so the site's key can
- * never be billed through it, whatever the environment says.
+ * True for a SubQ model that answers chat requests: the Savant family. SubQ's
+ * other models refuse a chat request outright, so one of those in the
+ * environment would fail every question.
  */
-export function isFreeModel(model: string): boolean {
-	return model === DEFAULT_FREE_MODEL || /^[\w.-]+\/[\w.-]+:free$/.test(model);
+export function isChatModel(model: string): boolean {
+	return /^subq-savant-[\w.-]+$/.test(model);
 }
 
-/** The model to run: the configured one when it is free, otherwise the default. */
+/** The model to run: the configured one when it can chat, otherwise the default. */
 export function freeModel(configured: string | undefined): string {
 	const wanted = (configured ?? "").trim();
-	return isFreeModel(wanted) ? wanted : DEFAULT_FREE_MODEL;
+	return isChatModel(wanted) ? wanted : DEFAULT_FREE_MODEL;
 }
 
 /** The key the page hands the runtime. It unlocks nothing: the server ignores it. */

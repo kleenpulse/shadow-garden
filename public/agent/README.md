@@ -125,8 +125,8 @@ this folder and declares no router, so the runtime's check passes as it did on t
 
 ## Free tier
 
-A visitor who has not connected an AI model gets two free questions a day, paid for by
-the site's own OpenRouter key. It is on only when `OPENROUTER_API_KEY` is set and the
+A visitor who has not connected an AI model gets ten free questions a day, paid for by
+the site's own SubQ key. It is on only when `SUBQ_API_KEY` is set and the
 `agent_usage` table exists; otherwise the assistant asks for the visitor's own key, as it
 does on a fork.
 
@@ -162,10 +162,11 @@ for one (`lib/agent/free-tier.ts`, checked by `bun run check:agent`):
   in the manifest and the runtime's `render_cruse`.
 - It ends in the visitor's message or a tool result, as the runtime's requests do.
 - The server picks the model and caps the output. The caller's model and options are
-  dropped. It runs free models only: `openrouter/free` by default, or the id in
-  `AGENT_FREE_MODEL` when that ends in `:free`. A paid id there is ignored, so the key can
-  never be billed through this endpoint.
-- It counts per visitor and site-wide, per UTC day: 2 questions a visitor, 300 across
+  dropped. It calls SubQ (`https://api.subq.ai/v1/chat/completions`, streamed, with
+  `reasoning_effort: "low"`) on `subq-savant-1.4`, or on the id in `SUBQ_MODEL` when that
+  is another Savant model. SubQ's other models refuse chat requests, so any other id is
+  ignored. SubQ bills every call: the site-wide caps below are the ceiling on a day's bill.
+- It counts per visitor and site-wide, per UTC day: 10 questions a visitor, 300 across
   the site, and 4,000 model calls site-wide. One question takes several model calls (a
   tool round trip, the helper agent), so each counted question allows up to 16. A call
   that is not itself a question runs only against a question already counted, so nothing
@@ -210,7 +211,7 @@ this origin's browser storage. It is sent only to that provider, never to Motion
 or to another site.
 
 On the free tier the visitor has no key. Their messages, and the page data the assistant
-reads, go through Motion Garden's server to a free AI model on OpenRouter. The server
+reads, go through Motion Garden's server to an AI model from SubQ. The server
 does not log or store them; the model's provider has its own terms. The drawer says this
 before the first message.
 
