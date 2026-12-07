@@ -4248,4 +4248,111 @@ export const microInteractions: ComponentEntry[] = [
 			},
 		],
 	},
+	{
+		slug: "prism-sweep",
+		name: "Prism Sweep",
+		category: "Micro-interactions",
+		addedAt: "2026-12-06",
+		description:
+			"A wave of dispersed light that rolls down a list when its data changes. A WebGL band carries a six-stop prism spectrum on a folded front, a frosted strip blurs the rows it is passing over, and an SVG displacement filter bends the live rows themselves, lifting them as the wave arrives and pressing them down under the crest. The rows stay real DOM throughout: text stays selectable and buttons keep their focus.",
+		dependencies: [],
+		cookbook: [
+			"Blur",
+			"Mask",
+			"Ease-out",
+			"Compositing",
+			"Hardware acceleration",
+			"Perceived performance",
+		],
+		pausable: true,
+		variants: [
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/prism-sweep/prism-sweep.tsx",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "hooks/use-animation-loop.ts",
+				role: "hook",
+				label: "use-animation-loop.ts",
+			},
+		],
+		props: [
+			{
+				name: "duration",
+				kind: "number",
+				default: 1350,
+				min: 600,
+				max: 3000,
+				step: 50,
+				unit: "ms",
+				description:
+					"How long one sweep takes from first light to last. The front travels on an ease-out, so most of the distance is covered early and the wave settles into the bottom rows rather than shooting past them.",
+			},
+			{
+				name: "intensity",
+				kind: "number",
+				default: 0.84,
+				min: 0,
+				max: 1,
+				step: 0.01,
+				description:
+					"Peak opacity of the light band. The band is premultiplied and composited over the rows, so on a light surface around 0.6 reads as the same strength that 0.84 does on a dark one.",
+			},
+			{
+				name: "tilt",
+				kind: "number",
+				default: 0.27,
+				min: 0,
+				max: 0.6,
+				step: 0.01,
+				description:
+					"How far the right half of the front trails the left. The front is folded at the middle, flat on the left and angled on the right, like light through a cut facet. The warp follows the same fold, so the right half of each row bends later than the left.",
+			},
+			{
+				name: "frost",
+				kind: "number",
+				default: 5,
+				min: 0,
+				max: 16,
+				step: 0.5,
+				unit: "px",
+				description:
+					"Blur of the frosted strip that rides with the crest. It is a backdrop blur masked to a band around the front, so the rows soften only while the light is on them and are sharp again the moment it has passed.",
+			},
+			{
+				name: "warpFilter",
+				kind: "boolean",
+				default: true,
+				description:
+					"Bend the rows with an SVG displacement filter while the wave passes. An overlay can tint and blur what is under it but never move a pixel of it, so without the filter the content sits still under the light. The filter is attached only for the length of a sweep.",
+			},
+			{
+				name: "warpStrength",
+				kind: "number",
+				default: 14,
+				min: 0,
+				max: 40,
+				step: 1,
+				unit: "px",
+				disabledWhen: { prop: "warpFilter", equals: false },
+				description:
+					"How far the crest presses the rows down. Rows just ahead of the wave lift by half this much first, so the content rides up and then down as the light rolls through, instead of only being shoved.",
+			},
+			{
+				name: "warpRipple",
+				kind: "number",
+				default: 4,
+				min: 0,
+				max: 16,
+				step: 0.5,
+				unit: "px",
+				disabledWhen: { prop: "warpFilter", equals: false },
+				description:
+					"Sideways shimmer inside the wave. It fades to nothing at the left and right edges, so the rows' own edges never pull in transparent pixels from outside the box.",
+			},
+		],
+	},
 ];
