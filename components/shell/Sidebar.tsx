@@ -346,7 +346,7 @@ export default function Sidebar() {
 				/>
 			)}
 			<aside
-				className={`fixed inset-y-0 start-0 z-40 flex w-72 flex-col bg-panel transition-transform lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:w-(--sg-sidebar-w,18rem) lg:translate-x-0 ${
+				className={`fixed inset-y-0 start-0 z-40 flex w-72 flex-col bg-panel transition-transform lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:w-(--sg-sidebar-w,230px) lg:translate-x-0 ${
 					sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
 				}`}
 			>
