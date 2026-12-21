@@ -87,7 +87,7 @@ export async function POST(request: Request): Promise<Response> {
 			signal: request.signal,
 		});
 	} catch {
-		await refundCall(visitor, day, checked.question);
+		if (!request.signal.aborted) await refundCall(visitor, day, checked.question);
 		return plain(502, BUSY);
 	}
 	if (!upstream.ok || !upstream.body) {
