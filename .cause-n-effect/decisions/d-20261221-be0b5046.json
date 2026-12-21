@@ -1,0 +1,92 @@
+{
+  "id": "d-20261221-be0b5046",
+  "title": "Run the assistant's free tier on SubQ, a billed provider, at 10 questions a day",
+  "mode": "after",
+  "verdict": "go, change first",
+  "reason": "the claim that the site-wide caps are the ceiling on the day's bill does not hold: a call aborted before the provider answers is refunded, measured against the real route",
+  "door": "two-way",
+  "cause": {
+    "text": "The author asked for SubQ in place of OpenRouter, and for 10 free chats a day",
+    "label": "asked",
+    "from": "replace open router with SubQ, env is SUBQ_API_KEY (read D:\\Vxrcel\\get-me-hired for usage example) also bump free usage to 10 chats per day"
+  },
+  "do_nothing": "The free tier stays on OpenRouter's free models at 2 questions a visitor. The key can never be billed, by the rule commit 633374c added.",
+  "options": [
+    {
+      "name": "SubQ Savant, 10 questions a visitor, site-wide caps unchanged",
+      "chosen": true,
+      "now": "live: the public endpoint answers available true, perDay 10, subq-savant-1.4",
+      "undo": "revert 2e152b5 and set OPENROUTER_API_KEY on the deploy"
+    },
+    {
+      "name": "Stay on OpenRouter's free models and raise the count to 10",
+      "best_case": "the key can never be billed, so a refund mistake or a drained cap costs nothing",
+      "why_not": "the author asked for SubQ by name",
+      "label": "asked",
+      "switch_when": "a day's SubQ bill is more than the author will pay for a free assistant"
+    }
+  ],
+  "choices": [
+    {
+      "what": "refund every call whose fetch throws, a visitor's abort included",
+      "label": "default",
+      "evidence": "app/api/agent/llm/chat/completions/route.ts:89, unchanged from the free-model version",
+      "instead": "keep the count when request.signal is aborted"
+    },
+    {
+      "what": "leave the 600,000-character body cap and the 4,000-call cap as they were",
+      "label": "default",
+      "evidence": "lib/agent/free-tier.ts:30-31, set when every model was free",
+      "instead": "a smaller body cap or a daily token budget"
+    }
+  ],
+  "files": [
+    "app/api/agent/llm/",
+    "lib/agent/free-tier.ts",
+    "lib/agent/free-tier-server.ts",
+    "lib/agent/free-plan.ts"
+  ],
+  "predictions": [
+    {
+      "kind": "effect",
+      "when": "week",
+      "says": "The refund of aborted calls gets a follow-up fix, which free models never needed",
+      "sure": "toss-up",
+      "check": "git log --oneline 2e152b5..HEAD -- app/api/agent/llm/chat/completions/route.ts, then read the catch branch after the fetch",
+      "held_if": "a commit is listed and a call aborted by the visitor is no longer refunded",
+      "who": "agent",
+      "key": "p1",
+      "due": "2026-12-28"
+    },
+    {
+      "kind": "cost",
+      "when": "week",
+      "says": "On at least one day SubQ bills this site for more calls than agent_usage counted",
+      "sure": "toss-up",
+      "check": "for each of the last 7 UTC days compare calls in the agent_usage row whose visitor is * with the requests SubQ's console shows for this site's key; leave out days when the same key was used elsewhere",
+      "held_if": "the console shows more requests than the row on at least one day",
+      "who": "author",
+      "key": "p2",
+      "due": "2026-12-28"
+    },
+    {
+      "kind": "tripwire",
+      "says": "The site-wide cap is reached on some day, so visitors who asked nothing are refused",
+      "check": "select day, questions, calls from agent_usage where visitor = '*' order by day (rows older than a week are deleted)",
+      "tripped_if": "a day has 300 questions or 4000 calls",
+      "who": "author",
+      "key": "t1"
+    }
+  ],
+  "change_first": [
+    "Do not refund a call when request.signal is aborted",
+    "Set the body cap, or a daily token budget, for a provider that bills"
+  ],
+  "open": [
+    "Does SubQ bill a request that is cancelled before its first byte?",
+    "What is the most this assistant may cost in a day?"
+  ],
+  "by": "agent",
+  "at": "2026-12-21",
+  "head": "2e152b54f0d7c96c7d1cebd8d403089dcc9e3e53"
+}
