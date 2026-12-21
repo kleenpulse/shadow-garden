@@ -2930,7 +2930,7 @@
         "failed": "Le lien n’a pas pu être copié."
       },
       "privacyTitle": "Confidentialité",
-      "privacyBody": "Motion Garden n’utilise aucun serveur pour la discussion. Vos messages vont directement de ce navigateur au fournisseur d’IA choisi, et votre clé n’est envoyée nulle part ailleurs. Ce navigateur garde vos discussions récentes. Vous pouvez les ouvrir, les partager ou les supprimer dans Vos discussions. Un lien de partage contient la discussion elle-même. Notre serveur ne la voit jamais."
+      "privacyBody": "Avec votre propre modèle d’IA, vos messages vont directement de ce navigateur au fournisseur d’IA choisi, et votre clé n’est envoyée nulle part ailleurs. Avec l’offre gratuite, vos messages passent par notre serveur vers un modèle d’IA de SubQ. Nous ne les conservons pas. Ce navigateur garde vos discussions récentes. Vous pouvez les ouvrir, les partager ou les supprimer dans Vos discussions. Un lien de partage contient la discussion elle-même. Notre serveur ne la voit jamais."
     }
   },
   "commands": {

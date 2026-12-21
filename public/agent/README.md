@@ -171,7 +171,8 @@ for one (`lib/agent/free-tier.ts`, checked by `bun run check:agent`):
   tool round trip, the helper agent), so each counted question allows up to 16. A call
   that is not itself a question runs only against a question already counted, so nothing
   runs before a question is spent or after the day's questions are used up. A call that
-  the model never answers is taken back off the count.
+  the model never answers is taken back off the count, unless the visitor cancelled it: SubQ
+  may already have billed that one (`docs/adr/0007-cancelled-free-calls-stay-counted.md`).
 
 The runtime's context is not retyped: `bun run gen:agent` reads it from
 `public/agent/runtime` into `lib/agent/runtime-context.json`, and `bun run check:agent`

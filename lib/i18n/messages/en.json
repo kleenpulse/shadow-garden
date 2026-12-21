@@ -2930,7 +2930,7 @@
         "failed": "The link could not be copied."
       },
       "privacyTitle": "Privacy",
-      "privacyBody": "Motion Garden runs no server for the chat. Your messages go from this browser straight to the AI provider you pick, and your key is sent nowhere else. This browser keeps your recent chats. You can open, share or delete them under Your chats. A share link holds the chat itself. Our server never sees it."
+      "privacyBody": "With your own AI model, your messages go from this browser straight to the AI provider you pick, and your key is sent nowhere else. On the free plan, your messages go through our server to an AI model from SubQ. We do not keep them. This browser keeps your recent chats. You can open, share or delete them under Your chats. A share link holds the chat itself. Our server never sees it."
     }
   },
   "commands": {

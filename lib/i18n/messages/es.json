@@ -2930,7 +2930,7 @@
         "failed": "No se pudo copiar el enlace."
       },
       "privacyTitle": "Privacidad",
-      "privacyBody": "Motion Garden no usa ningún servidor para el chat. Tus mensajes van desde este navegador directamente al proveedor de IA que elijas, y tu clave no se envía a ningún otro sitio. Este navegador guarda tus chats recientes. Puedes abrirlos, compartirlos o borrarlos en Tus chats. Un enlace para compartir lleva el chat dentro. Nuestro servidor nunca lo ve."
+      "privacyBody": "Con tu propio modelo de IA, tus mensajes van desde este navegador directamente al proveedor de IA que elijas, y tu clave no se envía a ningún otro sitio. En el plan gratis tus mensajes pasan por nuestro servidor hasta un modelo de IA de SubQ. No los guardamos. Este navegador guarda tus chats recientes. Puedes abrirlos, compartirlos o borrarlos en Tus chats. Un enlace para compartir lleva el chat dentro. Nuestro servidor nunca lo ve."
     }
   },
   "commands": {
