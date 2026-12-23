@@ -255,8 +255,10 @@ export default function AgentPanel({ freePlan }: { freePlan: FreePlan | null }) 
 				aria-label={t("title")}
 				inert={!open}
 				className={cn(
-					"fixed inset-y-0 end-0 z-130 flex w-full flex-col bg-surface shadow-2xl sm:w-[460px]",
-					open ? "translate-x-0" : "translate-x-full rtl:-translate-x-full",
+					"fixed inset-y-0 end-0 z-130 flex w-full flex-col bg-surface sm:w-[460px]",
+					open
+						? "translate-x-0 shadow-2xl"
+						: "translate-x-full rtl:-translate-x-full",
 				)}
 			>
 				<header className="flex items-center gap-2 px-4 pt-3 pb-1">
