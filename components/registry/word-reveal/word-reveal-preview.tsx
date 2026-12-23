@@ -82,7 +82,7 @@ export default function WordRevealPreview({
 				<div aria-hidden className="h-[75%] shrink-0" />
 			</div>
 
-			<p className="pointer-events-none absolute bottom-2 right-3 font-display text-[9px] uppercase tracking-[0.28em] text-ink-mute">
+			<p data-page-only className="pointer-events-none absolute bottom-2 right-3 font-display text-[9px] uppercase tracking-[0.28em] text-ink-mute">
 				scroll ↓
 			</p>
 		</div>

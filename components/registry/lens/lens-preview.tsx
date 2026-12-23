@@ -31,7 +31,7 @@ export default function LensPreview({
             most of its travel, which reads as broken glass rather than as an
             empty page. It matters most unbounded and on `/full`, where the
             panel IS the viewport. */}
-        <div className="flex h-full w-full flex-col justify-between gap-5 overflow-hidden bg-surface p-8">
+        <div className="flex h-full w-full flex-col justify-between gap-5 overflow-hidden bg-surface p-8 on-card:bg-panel">
           <div className="flex flex-col gap-5">
             <p className="font-display text-[10px] tracking-[0.32em] text-accent uppercase">
               Motion Garden
@@ -94,7 +94,7 @@ export default function LensPreview({
         </div>
       </Lens>
       {reducedMotion ? null : (
-        <p className="pointer-events-none absolute right-3 bottom-2 font-display text-[9px] tracking-[0.28em] text-ink-mute uppercase">
+        <p data-page-only className="pointer-events-none absolute right-3 bottom-2 font-display text-[9px] tracking-[0.28em] text-ink-mute uppercase">
           drag the glass
         </p>
       )}

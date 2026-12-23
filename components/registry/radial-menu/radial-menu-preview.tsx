@@ -51,16 +51,16 @@ export default function RadialMenuPreview({ values, reducedMotion }: PreviewProp
         centerCancel={values.centerCancel as number}
         accent={values.accent as string}
         reducedMotion={reducedMotion}
-        className="h-72 w-full max-w-lg"
+        className="h-72 on-card:h-50 w-full max-w-lg"
       >
         <div className="flex h-full w-full flex-col items-center justify-center gap-2">
-          <p className="font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
+          <p data-page-only className="font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
             press and hold anywhere
           </p>
           <p className="font-display text-lg tracking-tight text-ink">
             {chosen ?? "—"}
           </p>
-          <p className="text-[11px] text-ink-mute">
+          <p data-page-only className="text-[11px] text-ink-mute">
             drag to an option, release to commit
           </p>
         </div>

@@ -11,7 +11,7 @@ export default function FlockFieldPreview({
 	return (
 		// Deliberately unthemed (like .shiki-wrap): the boids glow against a dark
 		// field over motion trails, so the stage stays graphite in both themes.
-		<div className="relative h-full min-h-80 w-full bg-bench-950">
+		<div className="relative h-full min-h-80 w-full bg-bench-950 on-card:bg-panel on-card:[&_canvas]:mix-blend-lighten">
 			<FlockField
 				count={values.count as number}
 				speed={values.speed as number}

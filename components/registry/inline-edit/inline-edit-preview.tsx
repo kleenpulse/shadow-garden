@@ -20,7 +20,7 @@ export default function InlineEditPreview({
   return (
     <div className="flex h-full w-full items-center justify-center p-8">
       <div className="w-full max-w-sm">
-        <p className="mb-5 font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
+        <p data-page-only className="mb-5 font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
           click the value · nothing moves
         </p>
 
@@ -91,7 +91,7 @@ export default function InlineEditPreview({
           ))}
         </dl>
 
-        <p className="mt-4 font-sans text-[12px] text-ink-mute">
+        <p data-page-only className="mt-4 font-sans text-[12px] text-ink-mute">
           enter commits · escape reverts
         </p>
       </div>

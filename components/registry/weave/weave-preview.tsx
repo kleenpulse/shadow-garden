@@ -27,7 +27,7 @@ export default function WeavePreview({
         reducedMotion={reducedMotion}
       />
 
-      <p className="pointer-events-none absolute inset-x-0 bottom-3 text-center font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
+      <p data-page-only className="pointer-events-none absolute inset-x-0 bottom-3 text-center font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
         drag the sheet · pull until it tears
       </p>
     </div>

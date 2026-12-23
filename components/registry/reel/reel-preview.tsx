@@ -16,14 +16,14 @@ export default function ReelPreview({
 	paused,
 }: PreviewProps) {
 	return (
-		<div className="@container flex h-full w-full items-center justify-center p-8">
+		<div className="@container flex h-full w-full items-center justify-center p-6">
 			<div className="flex flex-col items-center gap-5 text-center">
-				<p className="font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
+				<p data-page-only className="font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
 					drum · stagger · width
 				</p>
 				{/* The slot sits mid-line on a centered row, so a change of width
 				    moves the words on both sides of it. */}
-				<p className="font-title text-[clamp(1.5rem,6.2cqi,3.75rem)] leading-[1.15] font-black tracking-tight text-ink">
+				<p className="font-title text-[clamp(1.25rem,6.2cqi,3.75rem)] leading-[1.15] font-black tracking-tight text-ink">
 					The Garden moves
 					<br />
 					<Reel

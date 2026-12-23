@@ -112,7 +112,7 @@ export default function RewindPreview({ values, reducedMotion }: PreviewProps) {
         />
       </div>
 
-      <p className="max-w-sm text-center font-display text-[10px] leading-relaxed tracking-[0.2em] text-ink-mute uppercase">
+      <p data-page-only className="max-w-sm text-center font-display text-[10px] leading-relaxed tracking-[0.2em] text-ink-mute uppercase">
         toggle a few · drag the head back · toggle again
         <br />
         the future you left stays on the rail

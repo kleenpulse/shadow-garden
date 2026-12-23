@@ -239,7 +239,8 @@ const Refract = ({
   // Slab center + velocity in y-normalized shader coords, written by handlers
   // and integrated in the loop — never React state.
   const slab = useRef({
-    x: 0.9,
+    placed: false,
+    x: 0.5,
     y: 0.5,
     vx: 0,
     vy: 0,
@@ -308,7 +309,7 @@ const Refract = ({
         uGlare: { value: glare },
         uSlabWidth: { value: slabWidth / 100 },
         uScene: { value: SCENE_INDEX[scene] },
-        uCenter: { value: new Float32Array([0.9, 0.5]) },
+        uCenter: { value: new Float32Array([0.5, 0.5]) },
         uTint: { value: new Float32Array(hexToRgb(tint)) },
       },
     });
@@ -354,6 +355,10 @@ const Refract = ({
     measureRef.current = ({ width, height, dpr }) => {
       cssWidth = Math.max(1, width);
       cssHeight = Math.max(1, height);
+      if (!slab.current.placed && width > 0 && height > 0) {
+        slab.current.x = cssWidth / cssHeight / 2;
+        slab.current.placed = true;
+      }
       renderer.dpr = dpr;
       renderer.setSize(Math.max(1, Math.floor(width)), Math.max(1, Math.floor(height)));
       const res = (u.iResolution as { value: Float32Array }).value;

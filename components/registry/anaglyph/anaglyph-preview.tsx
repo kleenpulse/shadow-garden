@@ -24,7 +24,7 @@ export default function AnaglyphPreview({
         reducedMotion={reducedMotion}
         className="font-display text-5xl font-bold tracking-tight text-ink sm:text-7xl"
       />
-      <p className="pointer-events-none font-mono text-[10px] tracking-[0.2em] text-ink-mute uppercase">
+      <p data-page-only className="pointer-events-none font-mono text-[10px] tracking-[0.2em] text-ink-mute uppercase">
         move the cursor across the type
       </p>
     </div>

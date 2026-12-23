@@ -25,7 +25,7 @@ export default function ReflowPreview({
           travel but never a line break, which is the half of the demo people
           actually came for. */}
       <div className="w-full max-w-md">
-        <p className="mb-5 font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
+        <p data-page-only className="mb-5 font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
           drag the measure
         </p>
         {/* Reserved, because the point of the measure slider is that the line

@@ -300,11 +300,6 @@
       "count": 10
     }
   },
-  "components/landing/SectionRail.tsx": {
-    "local/no-comments": {
-      "count": 51
-    }
-  },
   "components/landing/SmoothAnchor.tsx": {
     "local/no-comments": {
       "count": 5
@@ -3118,7 +3113,7 @@
   },
   "components/registry/visualizer/hooks.ts": {
     "local/no-comments": {
-      "count": 7
+      "count": 5
     }
   },
   "components/registry/visualizer/layout.ts": {
@@ -3345,11 +3340,6 @@
       "count": 14
     }
   },
-  "components/shell/CatalogCard.tsx": {
-    "local/no-comments": {
-      "count": 4
-    }
-  },
   "components/shell/CodeBlock.tsx": {
     "local/no-comments": {
       "count": 35
@@ -3392,7 +3382,7 @@
   },
   "components/shell/CookbookBrowser.tsx": {
     "local/no-comments": {
-      "count": 121
+      "count": 94
     }
   },
   "components/shell/CookbookFilter.tsx": {

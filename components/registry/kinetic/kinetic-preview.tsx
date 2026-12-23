@@ -34,9 +34,9 @@ export default function KineticPreview({
         accentColor={values.accentColor as string}
         paused={paused}
         reducedMotion={reducedMotion}
-        className="font-display text-4xl text-ink sm:text-6xl"
+        className="font-display text-4xl text-ink sm:text-6xl on-card:text-5xl"
       />
-      <p className="font-display text-[10px] tracking-[0.24em] text-ink-mute uppercase">
+      <p data-page-only className="font-display text-[10px] tracking-[0.24em] text-ink-mute uppercase">
         {trigger === "hover"
           ? "hover or focus the line"
           : "anticipation · squash · follow-through"}

@@ -8,7 +8,7 @@ import TuningProof from "@/components/landing/TuningProof";
 import ProSection from "@/components/landing/ProSection";
 import LandingFooter from "@/components/landing/LandingFooter";
 import SmoothScroll from "@/components/landing/SmoothScroll";
-import SectionRail from "@/components/landing/SectionRail";
+import LandingRail from "@/components/landing/LandingRail";
 import PageBottomBlur from "@/components/landing/PageBottomBlur";
 import GotoTop from "@/components/miscellaneous/goto-top";
 import JsonLd from "@/components/seo/JsonLd";
@@ -40,7 +40,7 @@ export default function Home() {
 			<div id="hero" />
 			<SmoothScroll />
 			<GotoTop />
-			<SectionRail sections={data.navSections} />
+			<LandingRail sections={data.navSections} />
 			<PageBottomBlur />
 
 			<LandingHeader />

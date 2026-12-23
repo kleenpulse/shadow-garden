@@ -36,7 +36,7 @@ export default function PasscodePreview({
 
       {/* The correct code is on screen on purpose: without it the only reachable
           state is the rejection, and the fold into the tick would never be seen. */}
-      <p className="font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
+      <p data-page-only className="font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
         try {code} · or paste any {values.length as number} characters
       </p>
     </div>

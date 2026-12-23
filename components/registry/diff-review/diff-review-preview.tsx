@@ -84,7 +84,7 @@ export default function DiffReviewPreview({ values, reducedMotion }: PreviewProp
 
   return (
     <div className="flex h-full w-full flex-col items-center justify-center gap-4 p-6">
-      <p className="font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
+      <p data-page-only className="font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
         motion garden · patch review
       </p>
 
@@ -109,7 +109,7 @@ export default function DiffReviewPreview({ values, reducedMotion }: PreviewProp
         />
       </div>
 
-      <p className="font-display text-[11px] tracking-[0.14em] text-ink-mute">
+      <p data-page-only className="font-display text-[11px] tracking-[0.14em] text-ink-mute">
         {log.length === 0 ? "> nothing ruled on yet" : `> ${log.join("  ")}`}
       </p>
     </div>

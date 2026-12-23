@@ -11,9 +11,11 @@
  */
 import type { ComponentEntry } from "../../lib/registry/types";
 import type { Collection } from "../../lib/collections";
+import type { Shape } from "../../lib/card-shape";
 import { checkRegistry, type CheckContext } from "./check";
 import { RULES } from "./rules";
 import { TEMPLATE_TOKENS } from "../../lib/registry/template-tokens";
+import { cardSize, DENSITY } from "../posters/frame";
 
 function entry(over: Partial<ComponentEntry> = {}): ComponentEntry {
   return {
@@ -95,6 +97,11 @@ function readsAll(registry: ComponentEntry[]) {
   });
 }
 
+const squareStill = {
+  width: cardSize("square").width * DENSITY,
+  height: cardSize("square").height * DENSITY,
+};
+
 function context(registry: ComponentEntry[], over: Partial<CheckContext> = {}): CheckContext {
   return {
     registry,
@@ -124,6 +131,13 @@ function context(registry: ComponentEntry[], over: Partial<CheckContext> = {}): 
       unresolved: [],
     }),
     promptOverlays: new Set<string>(),
+    cardStills: new Map(
+      registry
+        .filter((e) => e.kind !== "template")
+        .map((e) => [e.slug, squareStill]),
+    ),
+    cardShapes: {},
+    cardLive: {},
     ...over,
   };
 }
@@ -590,7 +604,103 @@ cases.push(
   },
 );
 
+const numberEntry = entry({
+  props: [
+    {
+      kind: "number",
+      name: "speed",
+      description: "fine",
+      default: 1,
+      min: 0,
+      max: 2,
+    },
+  ],
+});
+
+cases.push(
+  {
+    rule: "card-still-exists",
+    ctx: context([entry()], { cardStills: new Map() }),
+  },
+  {
+    rule: "card-still-exists",
+    ctx: context([entry()], {
+      cardStills: new Map([
+        ["ok-entry", squareStill],
+        ["gone", squareStill],
+      ]),
+    }),
+  },
+  {
+    rule: "card-still-fits-card",
+    ctx: context([entry()], { cardShapes: { "ok-entry": "tall" } }),
+  },
+  {
+    rule: "card-still-fits-card",
+    ctx: context([entry()], { cardStills: new Map([["ok-entry", null]]) }),
+  },
+  {
+    rule: "card-shape-row",
+    ctx: context([entry()], { cardShapes: { gone: "wide" } }),
+  },
+  {
+    rule: "cards-leave-no-hole",
+    ctx: context([entry(), entry({ slug: "second" }), entry({ slug: "third" })], {
+      cardShapes: { "ok-entry": "wide", second: "wide", third: "wide" },
+    }),
+  },
+  {
+    rule: "section-ends-even",
+    ctx: context(fiveEntries()),
+  },
+  {
+    rule: "card-live-row",
+    ctx: context([entry()], { cardLive: { gone: { still: true } } }),
+  },
+  {
+    rule: "card-live-row",
+    ctx: context([entry()], { cardLive: { "ok-entry": { values: { gone: 1 } } } }),
+  },
+  {
+    rule: "card-live-row",
+    ctx: context([numberEntry], {
+      cardLive: { "ok-entry": { values: { speed: 9 } } },
+    }),
+  },
+  {
+    rule: "card-live-row",
+    ctx: context([numberEntry], {
+      cardLive: { "ok-entry": { values: { speed: "fast" } } },
+    }),
+  },
+  {
+    rule: "card-live-row",
+    ctx: context([numberEntry], {
+      cardLive: { "ok-entry": { demo: { loop: [{ set: { speed: 9 } }] } } },
+    }),
+  },
+);
+
+const goodRow = checkRegistry(
+  context([numberEntry], {
+    cardLive: {
+      "ok-entry": {
+        values: { speed: 2 },
+        demo: { loop: [{ wait: 10 }, { set: { speed: 1 } }] },
+      },
+    },
+  }),
+  RULES,
+);
+
 let failed = 0;
+
+if (goodRow.length > 0) {
+  console.log("FALSE POSITIVE  card-live-row fired on a valid override");
+  failed++;
+} else {
+  console.log("detects    nothing on a valid card-live override");
+}
 
 // Every rule must have a case, or a rule could rot undetected.
 const covered = new Set(cases.map((c) => c.rule));
@@ -633,6 +743,48 @@ if (subCount.includes("collection-intro-count")) {
   failed++;
 } else {
   console.log("detects    nothing on a sub-count beside a correct claim");
+}
+
+function sectionOf(shapes: Shape[]) {
+  const slugs = shapes.map((_, i) => `card-${i}`);
+  return context(
+    slugs.map((slug) => entry({ slug })),
+    { cardShapes: Object.fromEntries(slugs.map((slug, i) => [slug, shapes[i]])) },
+  );
+}
+
+const quietCases: { rule: string; name: string; ctx: CheckContext }[] = [
+  {
+    rule: "cards-leave-no-hole",
+    name: "a section that only a longer search packs without a hole",
+    ctx: sectionOf(["large", "square", "square", "tall", "wide"]),
+  },
+  {
+    rule: "cards-leave-no-hole",
+    name: "a section of 25 cards with 14 that are not square",
+    ctx: sectionOf(
+      Array.from({ length: 25 }, (_, i) => (i < 14 ? "tall" : "square")),
+    ),
+  },
+  {
+    rule: "card-still-fits-card",
+    name: "a wide still that belongs to no card",
+    ctx: context([entry()], {
+      cardStills: new Map([
+        ["ok-entry", { width: 640, height: 640 }],
+        ["gone", { width: 1304, height: 640 }],
+      ]),
+    }),
+  },
+];
+
+for (const { rule, name, ctx } of quietCases) {
+  if (checkRegistry(ctx, RULES).some((violation) => violation.rule === rule)) {
+    console.log(`FALSE POSITIVE on ${name}: ${rule}`);
+    failed++;
+  } else {
+    console.log(`detects    nothing on ${name}`);
+  }
 }
 
 const cleanViolations = checkRegistry(context([entry()]), RULES);

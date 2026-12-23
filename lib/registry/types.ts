@@ -174,6 +174,7 @@ export interface PreviewProps {
       Distinct from `reducedMotion` (which also gates entrance/one-shot animations);
       loopers OR the two into one "effective still" signal. */
   paused: boolean;
+  onDarkSurface?: boolean;
   /** The preview reports a value it changed on its own (an auto-cycle moving
       the active item), so the Controls panel shows what the stage shows.
       Written raw: the prop's `sets` link is never applied, since the preview

@@ -27,8 +27,11 @@ A known hack or bug is not a decision. File it as a GitHub issue with the `tech-
 |---|---|---|
 | [0001](0001-no-code-comments.md) | No code comments; the suppressions ratchet | `eslint.config.mjs`, `lint/`, `eslint-suppressions.json`, all JS and TS |
 | [0002](0002-animation-loop-host.md) | The animation loop host | `hooks/use-animation-loop.ts` |
-| [0003](0003-scroll-spy-reads-positions.md) | The scroll spy reads positions, not intersections | `hooks/use-scroll-spy.ts`, `components/shell/CookbookBrowser.tsx` |
+| [0003](0003-scroll-spy-reads-positions.md) | The scroll spy reads positions, not intersections | `hooks/use-scroll-spy.ts`, `components/shell/CookbookBrowser.tsx`, `SectionRail.tsx` |
 | [0004](0004-idle-hud.md) | Fullscreen chrome hides when idle | `hooks/use-idle-hud.ts`, `components/shell/FullscreenStage.tsx` |
 | [0005](0005-presence-channel.md) | Live visitor count over one presence channel | `hooks/use-online-count.ts`, `components/providers/presence-beacon.tsx` |
 | [0006](0006-small-decisions-in-hooks.md) | Small decisions in hooks | `hooks/use-hero-variant.ts`, `use-media-query.ts`, `use-pause-state.ts`, `use-interaction-sound.ts`, `use-scramble.ts`, `use-theme-transition.ts` |
 | [0007](0007-cancelled-free-calls-stay-counted.md) | A cancelled free-tier call stays counted | `app/api/agent/llm/chat/completions/route.ts`, `scripts/agent/free-tier-route.test.ts` |
+| [0008](0008-catalog-cards-wake-on-hover.md) | Catalog cards show a still and wake on hover | `components/shell/CatalogCard.tsx`, `CatalogLive.tsx`, `hooks/use-card-wake.ts`, `lib/card-live.ts`, `scripts/posters.ts`, `public/posters/` |
+| [0009](0009-catalog-cards-come-in-four-shapes.md) | Catalog cards come in four shapes and are packed at build time | `lib/card-shape.ts`, `lib/pack-cards.ts`, `app/(shell)/components/page.tsx`, `app/globals.css`, `scripts/registry/rules.ts` |
+| [0010](0010-one-section-rail.md) | One section rail for the landing page and the catalog; long jumps are cut short | `components/shell/SectionRail.tsx`, `components/landing/LandingRail.tsx`, `lib/scroll-to-anchor.ts` |

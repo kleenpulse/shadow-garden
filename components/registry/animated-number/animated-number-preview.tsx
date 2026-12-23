@@ -19,6 +19,7 @@ export default function AnimatedNumberPreview({ values, reducedMotion }: Preview
         staggerDelay={reducedMotion ? 0 : (values.staggerDelay as number)}
       />
       <button
+        data-page-only
         type="button"
         aria-label="Replay animation"
         onClick={() => setReplayToken((t) => t + 1)}

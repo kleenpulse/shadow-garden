@@ -14,7 +14,7 @@ export default function StrandsPreview({
 	return (
 		// Deliberately unthemed (like .shiki-wrap): additive light strands are only
 		// legible on a dark surface, so the stage stays graphite in both themes.
-		<div className="h-full w-full bg-bench-950 ">
+		<div className="h-full w-full bg-bench-950 on-card:bg-panel">
 			<Strands
 				colors={STRAND_COLORS}
 				count={values.count as number}

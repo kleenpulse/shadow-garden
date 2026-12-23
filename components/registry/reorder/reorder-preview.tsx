@@ -20,7 +20,7 @@ export default function ReorderPreview({ values, reducedMotion }: PreviewProps) 
 
   return (
     <div className="flex h-full w-full flex-col items-center justify-center gap-5 p-6">
-      <p className="font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
+      <p data-page-only className="font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
         drag the grip — or tab to it and press space
       </p>
 

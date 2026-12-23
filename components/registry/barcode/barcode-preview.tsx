@@ -42,7 +42,7 @@ export default function BarcodePreview({ values, reducedMotion }: PreviewProps) 
 	if (mode === "autoplay" || reducedMotion) {
 		return (
 			<div className="flex h-full w-full items-center">
-				<div className="h-[45%] max-h-64 w-full">{barcode}</div>
+				<div className="h-[45%] max-h-64 w-full on-card:h-full on-card:max-h-none">{barcode}</div>
 			</div>
 		);
 	}
@@ -67,7 +67,7 @@ export default function BarcodePreview({ values, reducedMotion }: PreviewProps) 
 				<div aria-hidden className="h-[95%] shrink-0" />
 			</div>
 
-			<p className="pointer-events-none absolute bottom-2 right-3 font-display text-[9px] uppercase tracking-[0.28em] text-ink-mute">
+			<p data-page-only className="pointer-events-none absolute bottom-2 right-3 font-display text-[9px] uppercase tracking-[0.28em] text-ink-mute">
 				scroll ↓
 			</p>
 		</div>

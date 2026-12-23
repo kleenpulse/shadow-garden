@@ -10,13 +10,16 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useDataCopy } from "@/lib/i18n/data-copy";
 import { anchorFor } from "@/components/landing/data";
+import SectionRail from "@/components/shell/SectionRail";
 import type { Category } from "@/lib/registry/types";
+
+const TOP = "top";
 
 export function CatalogHeader() {
 	const t = useTranslations("pages.components");
 
 	return (
-		<header className="mb-10">
+		<header id={TOP} className="mb-10 scroll-mt-32">
 			<p className="font-display text-[11px] uppercase tracking-[0.25em] text-ink-mute">
 				{t("eyebrow")}
 			</p>
@@ -27,6 +30,25 @@ export function CatalogHeader() {
 				{t("intro")}
 			</p>
 		</header>
+	);
+}
+
+export function CatalogRail({ categories }: { categories: Category[] }) {
+	const t = useTranslations("landing.nav");
+	const copy = useDataCopy();
+
+	return (
+		<SectionRail
+			label={t("ariaLabel")}
+			sections={[
+				{ id: TOP, label: t("hero") },
+				...categories.map((category) => ({
+					id: anchorFor(category),
+					label: copy(`pages.categories.${anchorFor(category)}`, category),
+				})),
+			]}
+			className="top-14 bottom-0 z-10 w-8 [--rail-line:1.125rem]"
+		/>
 	);
 }
 
@@ -42,7 +64,7 @@ export function CategoryHeading({
 	const display = copy(`pages.categories.${anchorFor(category)}`, category);
 
 	return (
-		<h2 className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 font-display text-[11px] uppercase tracking-[0.2em] text-ink-mute sticky top-10 md:top-14 z-10 bg-surface/80 py-2 backdrop-blur sm:py-3">
+		<h2 className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 font-display text-[11px] uppercase tracking-[0.2em] text-ink-mute sticky top-10 lg:top-14 z-10 bg-surface py-2 sm:py-3">
 			{display}
 			{/* Topical link down into the category's own landing page — the
 			    catalog is the hub, these are four of the spokes. */}

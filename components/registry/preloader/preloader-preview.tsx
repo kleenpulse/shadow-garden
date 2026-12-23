@@ -40,6 +40,7 @@ export default function PreloaderPreview({
 			{/* Above the overlay, or it's unreachable until the fade finishes. */}
 			{!reducedMotion && (
 				<button
+					data-page-only
 					type="button"
 					onClick={() => setReplayKey((k) => k + 1)}
 					className="absolute bottom-3 right-3 z-50 rounded-sm border border-hairline px-2.5 py-1 font-display text-[10px] uppercase tracking-[0.28em] text-ink-mute transition-colors hover:text-ink"

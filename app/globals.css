@@ -7,6 +7,9 @@
 /* Landing hero variant, stamped on <html> pre-paint from ?v= (lib/hero-variant.ts).
    The mode toggle styles its active state off this so the first frame is right. */
 @custom-variant hero-scroll (&:where(html[data-sg-hero="scroll"] *));
+/* A preview that plays on a catalog card. A square card gives it about 320 x 230
+   pixels, a wide one 650 x 230, a tall one 320 x 400 (lib/card-shape.ts). */
+@custom-variant on-card (&:where([data-live] *));
 
 /*
   Motion Garden — an instrument-bench identity.
@@ -128,6 +131,23 @@
 	--sg-grid: color-mix(in oklab, var(--color-bench-600) 6%, transparent);
 	--sg-scroll: #464d56;
 	color-scheme: dark;
+
+	/* The bridge above resolves on :root, so a dark box inside a light page
+	   would inherit light values wherever a component reads var(--color-*)
+	   itself. Resolving the roles again here makes a nested .dark whole. */
+	--color-surface: var(--sg-surface);
+	--color-panel: var(--sg-panel);
+	--color-raised: var(--sg-raised);
+	--color-hairline: var(--sg-hairline);
+	--color-ink: var(--sg-ink);
+	--color-ink-dim: var(--sg-ink-dim);
+	--color-ink-mute: var(--sg-ink-mute);
+	--color-accent: var(--sg-accent);
+	--color-accent-hover: var(--sg-accent-hover);
+	--color-accent-active: var(--sg-accent-active);
+	--color-accent-muted: var(--sg-accent-muted);
+	--color-on-accent: var(--sg-on-accent);
+	--color-danger: var(--sg-danger);
 }
 
 @layer base {
@@ -186,6 +206,86 @@
 	::-webkit-scrollbar-track {
 		background: transparent;
 	}
+}
+
+/* One column of the catalog grid. It is registered, so the grid turns it into
+   pixels once and every card inherits that number. */
+@property --card-column {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: 320px;
+}
+
+/* The catalog grid. A row is half a square, so a tall card is one and a half
+   squares high. lib/pack-cards.ts picks the place of every card, once for each
+   number of columns, and the card carries them as --at-2, --at-3 and --at-4.
+   It needs an @container around it. */
+@utility card-grid {
+	--card-columns: 2;
+	--card-gap: calc(var(--spacing) * 2);
+	--card-column: calc(
+		(100cqw - (var(--card-columns) - 1) * var(--card-gap)) / var(--card-columns)
+	);
+	display: grid;
+	grid-template-columns: repeat(var(--card-columns), minmax(0, 1fr));
+	grid-auto-rows: calc((var(--card-column) - var(--card-gap)) / 2);
+	gap: var(--card-gap);
+	reading-flow: grid-rows;
+	> * {
+		grid-area: var(--at-2);
+	}
+	@variant sm {
+		--card-gap: calc(var(--spacing) * 3);
+	}
+	@variant md {
+		--card-columns: 3;
+		> * {
+			grid-area: var(--at-3);
+		}
+	}
+	@variant 2xl {
+		--card-columns: 4;
+		> * {
+			grid-area: var(--at-4);
+		}
+	}
+}
+
+/* The shade under the text of a catalog card. The stops follow an S-curve
+   (smootherstep), so it has no slope where it starts and none where it ends,
+   and the eye finds no line. A two-stop gradient shows both ends. The stops are
+   plain rgb on purpose: --alpha() mixes in OKLab, and Chrome on Windows then
+   compiles a bigger program for it, which froze the first scroll for half a
+   second. The colour is bench-950, because a card is dark in both themes. */
+@utility card-scrim {
+	--shade: calc(var(--card-column) * var(--card-shade, 0.78));
+	background-image: linear-gradient(
+		to top,
+		rgb(10 11 12 / 94%),
+		rgb(10 11 12 / 92%) calc(var(--shade) * 0.135),
+		rgb(10 11 12 / 86%) calc(var(--shade) * 0.235),
+		rgb(10 11 12 / 73%) calc(var(--shade) * 0.34),
+		rgb(10 11 12 / 21%) calc(var(--shade) * 0.66),
+		rgb(10 11 12 / 8%) calc(var(--shade) * 0.765),
+		rgb(10 11 12 / 2%) calc(var(--shade) * 0.865),
+		rgb(10 11 12 / 0%) var(--shade)
+	);
+}
+
+/* The lower edge of a piece that stands above the text: the same curve, as a mask. */
+@utility card-melt {
+	--melt: calc(var(--card-column) * 0.173);
+	mask-image: linear-gradient(
+		to top,
+		rgb(0 0 0 / 0%),
+		rgb(0 0 0 / 2%) calc(var(--melt) * 0.135),
+		rgb(0 0 0 / 9%) calc(var(--melt) * 0.235),
+		rgb(0 0 0 / 22%) calc(var(--melt) * 0.34),
+		rgb(0 0 0 / 78%) calc(var(--melt) * 0.66),
+		rgb(0 0 0 / 91%) calc(var(--melt) * 0.765),
+		rgb(0 0 0 / 98%) calc(var(--melt) * 0.865),
+		#000 var(--melt)
+	);
 }
 
 /* Scrollbar-width utilities (no tailwind-scrollbar plugin in this project).
@@ -372,8 +472,9 @@ html[data-sg-intro] {
 /* The assistant drawer docks on wide screens (components/agent/AgentPanel.tsx sets
    data-agent-drawer on <html>). Below 1500px it overlays the page; from 1500px the
    shell column makes room for it, so the bench stays in view while the agent tunes
-   it. The margin and the drawer's slide share one duration and curve, so the two
-   edges move together. Reduced motion: the backstop below makes both instant. */
+   it. The section rail is fixed to the window, so it takes the same margin. The
+   margin and the drawer's slide share one duration and curve, so the two edges
+   move together. Reduced motion: the backstop below makes both instant. */
 #agent-drawer {
 	/* Tailwind v4's translate-x-* sets the translate property, not transform. */
 	transition: translate var(--agent-drawer-motion);
@@ -382,10 +483,11 @@ html[data-sg-intro] {
 	--agent-drawer-motion: 520ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 @media (min-width: 1500px) {
-	[data-shell-content] {
+	[data-shell-content],
+	[data-shell-content] [data-section-rail] {
 		transition: margin-inline-end var(--agent-drawer-motion);
 	}
-	html[data-agent-drawer="open"] [data-shell-content] {
+	html[data-agent-drawer="open"] :is([data-shell-content], [data-shell-content] [data-section-rail]) {
 		margin-inline-end: 460px;
 	}
 }

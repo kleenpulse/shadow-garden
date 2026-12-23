@@ -31,7 +31,7 @@ export default function MetallicTextPreview({
         paused={paused}
         reducedMotion={reducedMotion}
       />
-      <p className="font-display text-[9px] tracking-[0.28em] text-ink-mute uppercase">
+      <p data-page-only className="font-display text-[9px] tracking-[0.28em] text-ink-mute uppercase">
         select it — the words are still there
       </p>
     </div>

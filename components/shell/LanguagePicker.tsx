@@ -19,6 +19,7 @@ export default function LanguagePicker() {
 	useEffect(() => {
 		if (!open) return;
 		const onPointerDown = (e: PointerEvent) => {
+			if (!e.isTrusted) return;
 			if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
 		};
 		const onKeyDown = (e: KeyboardEvent) => {

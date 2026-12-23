@@ -29,7 +29,7 @@ export default function RippleFieldPreview({
 				paused={paused || reducedMotion}
 				reducedMotion={reducedMotion}
 			/>
-			<div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 select-none text-xs tracking-wide text-dim">
+			<div data-page-only className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 select-none text-xs tracking-wide text-dim">
 				glide across the water
 			</div>
 		</div>

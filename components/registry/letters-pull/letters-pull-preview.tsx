@@ -32,6 +32,7 @@ export default function LettersPullPreview({
 			/>
 			{!reducedMotion && (
 				<button
+					data-page-only
 					type="button"
 					onClick={() => setReplayKey((k) => k + 1)}
 					className="absolute bottom-3 right-3 rounded-sm border border-hairline px-2.5 py-1 font-display text-[10px] uppercase tracking-[0.28em] text-ink-mute transition-colors hover:text-ink"

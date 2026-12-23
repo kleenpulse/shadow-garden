@@ -11,9 +11,10 @@ export default function MoltenPreview({
   const mode = values.mode as MoltenMode;
 
   return (
-    <div className="flex h-full w-full flex-col items-center justify-center gap-6 px-8">
+    <div className="@container flex h-full w-full flex-col items-center justify-center gap-6 px-8">
       <Molten
         text="MOLTEN"
+        className="font-display text-[clamp(2.5rem,min(11vw,20cqi),6.5rem)] leading-none font-extrabold tracking-tight"
         mode={mode}
         melt={values.melt as number}
         viscosity={values.viscosity as number}
@@ -32,7 +33,7 @@ export default function MoltenPreview({
       {/* The word above is a real text node, not a picture of one. Saying so is
           the point of the caption — it is the claim the category makes and the
           one a canvas effect usually breaks. */}
-      <p className="font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
+      <p data-page-only className="font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
         {mode === "loop"
           ? "select the word — it is still text"
           : mode === "hover"

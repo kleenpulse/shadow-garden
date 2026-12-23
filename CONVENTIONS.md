@@ -43,6 +43,18 @@ Both live in `components/icons/<name>.tsx` as a `forwardRef` SVG on lucide's gri
 - Code carries no comments ([ADR 0001](docs/adr/0001-no-code-comments.md)). Write the "why" of a non-obvious choice as an ADR in [`docs/adr/`](docs/adr/README.md), and file a known hack as a `tech-debt` issue. `bun run lint` fails on a new comment; old ones are held in `eslint-suppressions.json` until their folder is cleared. Until the catalog is cleared, shipped source is also served with comments stripped (`lib/registry/strip-comments.ts`), so the Code tab, copy button, and AI prompt serve bare source. Tool directives (`eslint-*`, `@ts-*`, `prettier-ignore`) survive on purpose. If you touch the stripper, run `bun run check:strip`.
 - Anything that varies by prop kind lives in `lib/registry/kinds.ts` (`KIND_TABLE`, keyed by `PropKind`). It stays free of React/nuqs so `scripts/registry/` can import it under plain `bun`. The two framework-bound tables (`CONTROLS` in `ControlsPanel.tsx`, `PARSERS` in `useTunedProps.ts`) are `satisfies`-checked `Record<PropKind, …>`, so a new kind is a compile error at all three tables, never a silent hole.
 
+## Catalog cards
+
+- A card on the Components page shows a picture from `public/posters/` and mounts the real component only while the pointer is on it ([ADR 0008](docs/adr/0008-catalog-cards-wake-on-hover.md)).
+- How a card behaves is one row in `lib/card-live.ts`: a demo for components that need a click, a drag, a scroll or typing, `pointer` for those that follow the pointer, and other prop values where the defaults look weak at that size.
+- The live component sits in an `inert` layer under the link, so CSS `:hover` and focus styles do not show there. A hover effect that matters must run from pointer events.
+- `data-page-only` in a preview hides an element on the card. Use it for instruction lines and Replay buttons.
+- Demos send faked presses, and those reach the whole page. A menu in the shell that closes on a press outside it must return early when `event.isTrusted` is false, as `components/shell/LanguagePicker.tsx` does.
+- A square card gives the component about 320 x 230 pixels, a wide one 650 x 230, a tall one 320 x 400 and a large one 650 x 400. The shape is one row in `lib/card-shape.ts` ([ADR 0009](docs/adr/0009-catalog-cards-come-in-four-shapes.md)).
+- If the component is still too big, give its row a `stage` width, or use the `on-card:` variant in the preview (`h-72 on-card:h-56`). Neither changes the component's own page.
+- A card has no border. A preview with the background of the page needs `on-card:bg-panel`, or the card has no visible edge in the dark theme.
+- Scrolling must never wake a card. Only a pointer that really moves on it does.
+
 ## Animation loops
 
 - Every animation component drives its loop through `hooks/use-animation-loop.ts` and ships the hook as a second variant with `role: "hook"`. Raw `requestAnimationFrame` / `new ResizeObserver` inside `components/registry/` fails `check:registry`.
@@ -117,6 +129,7 @@ Time-driven shaders decay over their lifetime if unbounded:
 ```bash
 bun run check        # tsc --noEmit + check:registry + check:strip
 bun run verify:loop <slug>   # animation components; needs the dev server
+bun run posters --check <slug>   # cards on the Components page; needs the dev server and a GPU
 bun run check:static # after `bun run build`: every prebuilt page is a file, and nothing prebuilt revalidates by time
 ```
 

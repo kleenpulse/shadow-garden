@@ -41,6 +41,7 @@ export function SpotlightShell({
   useEffect(() => setHydrated(true), [])
   const reduce = hydrated ? prefersReducedMotion : false
   const ref = useRef<HTMLDivElement>(null)
+  const [lit, setLit] = useState(false)
 
   const normX = useMotionValue(0.5)
   const normY = useMotionValue(0.5)
@@ -61,8 +62,12 @@ export function SpotlightShell({
     normY.set((e.clientY - rect.top) / rect.height)
   }
 
-  const handlePointerEnter = () => glowOpacity.set(1)
+  const handlePointerEnter = () => {
+    setLit(true)
+    glowOpacity.set(1)
+  }
   const handlePointerLeave = () => {
+    setLit(false)
     normX.set(0.5)
     normY.set(0.5)
     glowOpacity.set(0)
@@ -71,6 +76,7 @@ export function SpotlightShell({
   return (
     <motion.div
       ref={ref}
+      data-lit={lit || undefined}
       // touch-none: a finger drag tilts the card instead of scrolling the page.
       className={cn('group/card touch-none', cardShellStatic, className)}
       onPointerEnter={handlePointerEnter}
@@ -100,14 +106,14 @@ export function SpotlightShell({
       {!reduce && (
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-y-0 left-0 z-20 w-[55%] -translate-x-full -skew-x-12 bg-linear-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 ease-out group-hover/card:translate-x-[280%] dark:via-white/10"
+          className="pointer-events-none absolute inset-y-0 left-0 z-20 w-[55%] -translate-x-full -skew-x-12 bg-linear-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 ease-out group-data-lit/card:translate-x-[280%] dark:via-white/10"
         />
       )}
 
       {/* Growing bottom accent line. */}
       <div
         aria-hidden
-        className="absolute bottom-0 left-0 z-20 h-0.5 w-0 rounded-full transition-all duration-500 group-hover/card:w-full"
+        className="absolute bottom-0 left-0 z-20 h-0.5 w-0 rounded-full transition-all duration-500 group-data-lit/card:w-full"
         style={{
           background: `linear-gradient(to right, ${accentColor}80, transparent)`,
         }}

@@ -121,6 +121,7 @@ export default function InfiniteCanvasPreview({
     <div className="relative h-full min-h-80 w-full">
       <InfiniteCanvas
         nodes={DEMO_NODES}
+        className="on-card:bg-panel on-card:[&_[data-node]]:bg-raised"
         friction={values.friction as number}
         zoomSpeed={values.zoomSpeed as number}
         minZoom={values.minZoom as number}

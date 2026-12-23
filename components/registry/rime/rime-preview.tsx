@@ -27,7 +27,7 @@ export default function RimePreview({
         paused={paused}
         reducedMotion={reducedMotion}
       />
-      <p className="font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
+      <p data-page-only className="font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
         {mode === "loop"
           ? "the frost is the only paint — the word never moves"
           : mode === "hover"

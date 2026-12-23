@@ -36,7 +36,7 @@ export default function MarqueeVelocityPreview({
 			{/* Tall track so scrolling inside the preview drives the velocity. */}
 			<div className="h-[280%]">
 				<div className="sticky top-1/2 flex -translate-y-1/2 flex-col gap-6">
-					<span className="text-center font-display text-[10px] tracking-widest text-ink-mute">
+					<span data-page-only className="text-center font-display text-[10px] tracking-widest text-ink-mute">
 						SCROLL — VELOCITY DRIVES THE DRIFT
 					</span>
 					<MarqueeVelocity velocity={velocity} {...shared}>

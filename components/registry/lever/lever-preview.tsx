@@ -18,7 +18,7 @@ export default function LeverPreview({ values, reducedMotion }: PreviewProps) {
         size={values.size as number}
         reducedMotion={reducedMotion}
       />
-      <p className="pointer-events-none font-mono text-[10px] tracking-[0.2em] text-ink-mute uppercase">
+      <p data-page-only className="pointer-events-none font-mono text-[10px] tracking-[0.2em] text-ink-mute uppercase">
         drag past the notch · flick to slam · space toggles
       </p>
     </div>

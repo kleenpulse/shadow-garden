@@ -54,7 +54,7 @@ const ITEMS: FocusGridItem[] = [
 
 export default function FocusGridPreview({ values, reducedMotion }: PreviewProps) {
   return (
-    <div className="flex h-full w-full items-center justify-center p-6">
+    <div className="@container flex h-full w-full items-center justify-center p-6">
       <FocusGrid
         items={ITEMS}
         gap={values.gap as number}
@@ -64,7 +64,7 @@ export default function FocusGridPreview({ values, reducedMotion }: PreviewProps
         captions={values.captions as boolean}
         heroSide={values.heroSide as "left" | "right"}
         reducedMotion={reducedMotion}
-        className="aspect-[1224/680] h-auto max-h-full max-w-3xl"
+        className="aspect-[1224/680] h-auto max-h-full max-w-3xl @max-md:[&_[class*=max-w]]:hidden"
       />
     </div>
   );

@@ -50,7 +50,7 @@ export default function DataGridPreview({ values, reducedMotion }: PreviewProps)
   return (
     <div className="relative h-full w-full">
       <div className="absolute inset-0 flex flex-col gap-2 p-4">
-        <p className="shrink-0 font-display text-[10px] tracking-[0.2em] text-ink-mute uppercase">
+        <p data-page-only className="shrink-0 font-display text-[10px] tracking-[0.2em] text-ink-mute uppercase">
           {rows.length.toLocaleString()} rows · {count} selected · drag a column edge ·
           shift-click a second header
         </p>

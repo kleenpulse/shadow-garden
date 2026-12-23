@@ -55,13 +55,14 @@ function roundRectPath(
 export default function DissolvePreview({
 	values,
 	reducedMotion,
+	onDarkSurface,
 }: PreviewProps) {
 	const { resolvedTheme } = useTheme();
 	const [mounted, setMounted] = useState(false);
 	useEffect(() => setMounted(true), []);
 
 	// Pin dark until mounted so hydration matches the default theme.
-	const isDark = !mounted || resolvedTheme !== "light";
+	const isDark = onDarkSurface || !mounted || resolvedTheme !== "light";
 	const pal = isDark ? PALETTE.dark : PALETTE.light;
 
 	// Local mirror of the tuned `dismissed` so the button can also drive it.
@@ -138,6 +139,7 @@ export default function DissolvePreview({
 			</Dissolve>
 
 			<button
+				data-page-only
 				type="button"
 				onClick={() => setDismissed((d) => !d)}
 				className="rounded-md border border-hairline bg-raised px-3 py-1.5 font-display text-[11px] uppercase tracking-[0.18em] text-ink-dim transition-colors hover:bg-accent/15 hover:text-ink focus-visible:bg-accent/15 focus-visible:outline-none"

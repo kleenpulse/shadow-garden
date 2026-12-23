@@ -10,7 +10,7 @@ export default function CornerLettersPreview({
 	return (
 		<div className="relative h-full w-full overflow-hidden">
 			<div className="flex h-full w-full items-center justify-center">
-				<span className="font-display text-[10px] uppercase tracking-[0.28em] text-ink-mute">
+				<span data-page-only className="font-display text-[10px] uppercase tracking-[0.28em] text-ink-mute">
 					Corner letters — toggle visible to replay
 				</span>
 			</div>

@@ -8,7 +8,7 @@ import IntroAnimation from "./intro-animation";
  *  whole point of the split is invisible. */
 function StagePage() {
   return (
-    <div className="absolute inset-0 flex flex-col justify-between overflow-hidden bg-surface p-6">
+    <div className="absolute inset-0 flex flex-col justify-between overflow-hidden bg-surface p-6 on-card:bg-panel">
       <div
         aria-hidden
         className="absolute inset-0 opacity-[0.07]"
@@ -22,7 +22,10 @@ function StagePage() {
         <span className="font-display text-[10px] tracking-[0.3em] text-ink uppercase">
           Motion Garden
         </span>
-        <span className="font-display text-[10px] tracking-[0.3em] text-ink-mute uppercase">
+        <span
+          data-page-only
+          className="font-display text-[10px] tracking-[0.3em] text-ink-mute uppercase"
+        >
           Work · Studio · Contact
         </span>
       </div>

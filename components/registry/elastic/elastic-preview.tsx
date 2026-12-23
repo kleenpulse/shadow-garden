@@ -8,7 +8,7 @@ import Elastic from "./elastic";
 // reads off the scale and opacity the component applies per slot.
 function Face({ id, title, note }: { id: string; title: string; note: string }) {
   return (
-    <div className="flex h-44 w-64 flex-col justify-between rounded-2xl border border-accent-muted bg-raised p-5 shadow-[0_24px_60px_-24px_rgb(168_85_247_/_0.45)]">
+    <div className="flex h-44 w-64 on-card:h-32 on-card:w-52 flex-col justify-between rounded-2xl border border-accent-muted bg-raised p-5 on-card:p-4 shadow-[0_24px_60px_-24px_rgb(168_85_247_/_0.45)]">
       <span className="font-display text-[10px] uppercase tracking-[0.25em] text-accent">
         {id}
       </span>
@@ -42,7 +42,7 @@ export default function ElasticPreview({ values, reducedMotion }: PreviewProps) 
         cards={values.cards as number}
         throwThreshold={values.throwThreshold as number}
         reducedMotion={reducedMotion}
-        className="h-72 w-full"
+        className="h-72 on-card:h-44 w-full"
       />
     </div>
   );

@@ -3,6 +3,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { registry } from "../../lib/registry/index";
 import { COLLECTIONS } from "../../lib/collections";
+import { CARD_LIVE } from "../../lib/card-live";
+import { CARD_SHAPE } from "../../lib/card-shape";
+import { sizeOfPicture } from "../posters/webp";
 import type { CheckContext, EntryImports, PreviewReads } from "./check";
 import { parsePreviewRegistrations, parseValueReads } from "./read-keys";
 import { parseSourceDefaults, type SourceDefault } from "./source-defaults";
@@ -302,6 +305,14 @@ export function buildContext(): CheckContext {
       : [],
   );
 
+  const stillsDir = path.join(ROOT, "public", "posters");
+  const cardStills = new Map(
+    (existsSync(stillsDir) ? readdirSync(stillsDir) : []).map((name) => [
+      path.parse(name).name,
+      sizeOfPicture(readFileSync(path.join(stillsDir, name))),
+    ]),
+  );
+
   return {
     registry,
     collections: COLLECTIONS,
@@ -318,6 +329,9 @@ export function buildContext(): CheckContext {
     entryImports,
     templateAudit,
     promptOverlays,
+    cardStills,
+    cardShapes: CARD_SHAPE,
+    cardLive: CARD_LIVE,
   };
 }
 
