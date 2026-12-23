@@ -32,7 +32,7 @@ export default function LumenPreview({ values, reducedMotion }: PreviewProps) {
 			    height of tail makes the pass resolve to exactly 1.0 at any stage size,
 			    so the whole endOffset control range stays reachable. */}
 			<div className="flex h-[85%] items-end justify-center pb-6">
-				<span className="font-display text-[10px] uppercase tracking-[0.25em] text-ink-mute">
+				<span data-page-only className="font-display text-[10px] uppercase tracking-[0.25em] text-ink-mute">
 					Scroll ↓
 				</span>
 			</div>

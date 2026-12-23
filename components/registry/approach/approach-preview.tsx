@@ -24,19 +24,19 @@ export default function ApproachPreview({ values, reducedMotion }: PreviewProps)
             offsetDistance={values.offsetDistance as number}
             overlayColor={values.overlayColor as string}
             reducedMotion={reducedMotion}
-            className="h-32 rounded-2xl border border-hairline bg-panel"
+            className="h-32 on-card:h-19 rounded-2xl border border-hairline bg-panel"
             overlay={
               <>
-                <span className="font-display text-[10px] uppercase tracking-[0.25em] text-on-accent/70">
+                <span data-page-only className="font-display text-[10px] uppercase tracking-[0.25em] text-on-accent/70">
                   {tile.id}
                 </span>
-                <span className="font-display text-lg tracking-tight text-on-accent">
+                <span className="font-display text-lg on-card:text-sm on-card:leading-tight tracking-tight text-on-accent">
                   {tile.body}
                 </span>
               </>
             }
           >
-            <div className="flex h-full flex-col justify-end p-5">
+            <div className="flex h-full flex-col justify-end p-5 on-card:p-4">
               <span className="font-display text-[10px] uppercase tracking-[0.25em] text-ink-mute">
                 {tile.id}
               </span>

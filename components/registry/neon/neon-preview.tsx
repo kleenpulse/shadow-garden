@@ -11,9 +11,10 @@ export default function NeonPreview({
   const mode = values.mode as NeonMode;
 
   return (
-    <div className="flex h-full w-full flex-col items-center justify-center gap-6 px-8">
+    <div className="@container flex h-full w-full flex-col items-center justify-center gap-6 px-8">
       <Neon
         text="OPEN"
+        className="font-display text-[clamp(2.25rem,min(6vw,26cqi),5.5rem)] leading-none font-bold tracking-[0.1em]"
         mode={mode}
         tubeColor={values.tubeColor as string}
         glow={values.glow as number}
@@ -26,7 +27,7 @@ export default function NeonPreview({
         paused={paused}
         reducedMotion={reducedMotion}
       />
-      <p className="font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
+      <p data-page-only className="font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
         {mode === "loop"
           ? "select the word — it is still text"
           : mode === "hover"

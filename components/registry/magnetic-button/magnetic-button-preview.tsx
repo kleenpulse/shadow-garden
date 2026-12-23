@@ -11,7 +11,7 @@ export default function MagneticButtonPreview({
 	paused,
 }: PreviewProps) {
 	return (
-		<div className="flex h-full min-h-80 w-full items-center justify-center p-8">
+		<div className="flex h-full min-h-80 w-full items-center justify-center p-8 on-card:*:-m-24 on-card:*:max-w-none">
 			<MagneticButton
 				pullStrength={values.pullStrength as number}
 				radius={values.radius as number}

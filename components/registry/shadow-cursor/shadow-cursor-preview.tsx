@@ -21,13 +21,13 @@ export default function ShadowCursorPreview({
         }
         poolScale={values.poolScale as number}
         reducedMotion={paused || reducedMotion}
-        className="h-full min-h-80 w-full bg-raised"
+        className="h-full min-h-80 on-card:min-h-0 w-full bg-raised"
       >
-        <div className="flex h-full min-h-80 flex-col items-center justify-center gap-6 p-10 text-center">
+        <div className="flex h-full min-h-80 on-card:min-h-0 flex-col items-center justify-center gap-6 p-10 on-card:p-6 text-center">
           <h3 className="font-display text-2xl uppercase tracking-widest text-ink">
             Move over the bench
           </h3>
-          <p className="max-w-sm font-sans text-sm text-ink-dim">
+          <p data-page-only className="max-w-sm font-sans text-sm text-ink-dim">
             The dot leads, the trail lags — and both pool onto anything
             interactive.
           </p>
@@ -45,6 +45,7 @@ export default function ShadowCursorPreview({
               Deploy
             </button>
             <a
+              data-page-only
               data-cursor-pool
               href="#"
               onClick={(e) => e.preventDefault()}

@@ -24,7 +24,7 @@ export default function DitherPreview({
         paused={paused}
         reducedMotion={reducedMotion}
       />
-      <p className="pointer-events-none absolute right-3 bottom-2 font-display text-[9px] tracking-[0.28em] text-ink-mute uppercase">
+      <p data-page-only className="pointer-events-none absolute right-3 bottom-2 font-display text-[9px] tracking-[0.28em] text-ink-mute uppercase">
         {values.levels === 2 ? "one bit" : `${values.levels} tones`}
       </p>
     </div>

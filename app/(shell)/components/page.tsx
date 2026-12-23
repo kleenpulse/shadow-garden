@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { fillsCard } from "@/lib/card-live";
 import { groupByCategory } from "@/lib/registry";
+import { firstColor } from "@/lib/registry/first-color";
 import { categoryCollection, collectionPath } from "@/lib/collections";
 import CatalogCard from "@/components/shell/CatalogCard";
 import PageBottomBlur from "@/components/landing/PageBottomBlur";
@@ -7,6 +9,8 @@ import { CatalogHeader, CategoryHeading } from "./_components/catalog-client";
 import JsonLd from "@/components/seo/JsonLd";
 import { breadcrumbSchema, catalogSchema } from "@/lib/schema";
 import { SITE_OG_IMAGE } from "@/lib/seo";
+
+const EAGER_STILLS = 4;
 
 const TITLE = "All Components";
 const DESCRIPTION =
@@ -38,7 +42,11 @@ export default function CatalogPage() {
 		<div className="mx-auto max-w-7xl">
 			{/* The landing's frosted bottom strip, kept off the sidebar column. No
 			    hero here, so it is up from the first pixel and sinks at the footer. */}
-			<PageBottomBlur hero={false} shade className="lg:start-(--sg-sidebar-w,230px)" />
+			<PageBottomBlur
+				hero={false}
+				shade
+				className="not-dark:hidden lg:start-(--sg-sidebar-w,230px)"
+			/>
 			<JsonLd
 				data={[
 					catalogSchema(),
@@ -51,7 +59,7 @@ export default function CatalogPage() {
 			<CatalogHeader />
 
 			<div className="space-y-10">
-				{groups.map((group) => {
+				{groups.map((group, groupIndex) => {
 					const collection = categoryCollection(group.category);
 
 					return (
@@ -60,14 +68,17 @@ export default function CatalogPage() {
 							category={group.category}
 							aboutHref={collection ? collectionPath(collection) : undefined}
 						/>
-						<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-							{group.entries.map((entry) => (
+						<div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3 2xl:grid-cols-4">
+							{group.entries.map((entry, index) => (
 								<CatalogCard
 									key={entry.slug}
 									slug={entry.slug}
 									name={entry.name}
 									description={entry.description}
-									addedAt={entry.addedAt}
+									tint={firstColor(entry)}
+									fills={fillsCard(entry.slug, entry.category)}
+									hasStill={entry.kind !== "template"}
+									eager={groupIndex === 0 && index < EAGER_STILLS}
 								/>
 							))}
 						</div>

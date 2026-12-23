@@ -22,7 +22,7 @@ export default function KeycastPreview({
         paused={paused}
         reducedMotion={reducedMotion}
       />
-      <p className="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 font-mono text-[10px] tracking-[0.2em] text-ink-mute uppercase">
+      <p data-page-only className="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 font-mono text-[10px] tracking-[0.2em] text-ink-mute uppercase">
         press any keys — the hud reports them
       </p>
     </div>

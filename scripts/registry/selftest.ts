@@ -124,6 +124,10 @@ function context(registry: ComponentEntry[], over: Partial<CheckContext> = {}): 
       unresolved: [],
     }),
     promptOverlays: new Set<string>(),
+    cardStills: new Set(
+      registry.filter((e) => e.kind !== "template").map((e) => e.slug),
+    ),
+    cardLive: {},
     ...over,
   };
 }
@@ -590,7 +594,76 @@ cases.push(
   },
 );
 
+const numberEntry = entry({
+  props: [
+    {
+      kind: "number",
+      name: "speed",
+      description: "fine",
+      default: 1,
+      min: 0,
+      max: 2,
+    },
+  ],
+});
+
+cases.push(
+  {
+    rule: "card-still-exists",
+    ctx: context([entry()], { cardStills: new Set<string>() }),
+  },
+  {
+    rule: "card-still-exists",
+    ctx: context([entry()], { cardStills: new Set(["ok-entry", "gone"]) }),
+  },
+  {
+    rule: "card-live-row",
+    ctx: context([entry()], { cardLive: { gone: { still: true } } }),
+  },
+  {
+    rule: "card-live-row",
+    ctx: context([entry()], { cardLive: { "ok-entry": { values: { gone: 1 } } } }),
+  },
+  {
+    rule: "card-live-row",
+    ctx: context([numberEntry], {
+      cardLive: { "ok-entry": { values: { speed: 9 } } },
+    }),
+  },
+  {
+    rule: "card-live-row",
+    ctx: context([numberEntry], {
+      cardLive: { "ok-entry": { values: { speed: "fast" } } },
+    }),
+  },
+  {
+    rule: "card-live-row",
+    ctx: context([numberEntry], {
+      cardLive: { "ok-entry": { demo: { loop: [{ set: { speed: 9 } }] } } },
+    }),
+  },
+);
+
+const goodRow = checkRegistry(
+  context([numberEntry], {
+    cardLive: {
+      "ok-entry": {
+        values: { speed: 2 },
+        demo: { loop: [{ wait: 10 }, { set: { speed: 1 } }] },
+      },
+    },
+  }),
+  RULES,
+);
+
 let failed = 0;
+
+if (goodRow.length > 0) {
+  console.log("FALSE POSITIVE  card-live-row fired on a valid override");
+  failed++;
+} else {
+  console.log("detects    nothing on a valid card-live override");
+}
 
 // Every rule must have a case, or a rule could rot undetected.
 const covered = new Set(cases.map((c) => c.rule));

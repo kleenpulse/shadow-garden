@@ -23,7 +23,7 @@ export default function FerrofluidPreview({
         paused={paused}
         reducedMotion={reducedMotion}
       />
-      <p className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 font-mono text-[10px] tracking-[0.2em] text-ink-mute uppercase">
+      <p data-page-only className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 font-mono text-[10px] tracking-[0.2em] text-ink-mute uppercase">
         hold the cursor to the fluid
       </p>
     </div>

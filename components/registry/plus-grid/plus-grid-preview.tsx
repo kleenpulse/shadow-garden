@@ -27,7 +27,7 @@ export default function PlusGridPreview({
 				paused={paused || reducedMotion}
 			/>
 			{!reducedMotion && (
-				<p className="pointer-events-none absolute bottom-2 right-3 font-display text-[9px] uppercase tracking-[0.28em] text-ink-mute">
+				<p data-page-only className="pointer-events-none absolute bottom-2 right-3 font-display text-[9px] uppercase tracking-[0.28em] text-ink-mute">
 					move — energy drives the wave
 				</p>
 			)}

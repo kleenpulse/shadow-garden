@@ -19,7 +19,7 @@ export default function DialPreview({ values, reducedMotion }: PreviewProps) {
         size={values.size as number}
         reducedMotion={reducedMotion}
       />
-      <p className="font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
+      <p data-page-only className="font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
         drag to turn · flick for inertia · arrows step the detents
       </p>
     </div>

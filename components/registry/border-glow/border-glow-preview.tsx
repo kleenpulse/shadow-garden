@@ -37,6 +37,7 @@ export default function BorderGlowPreview({ values, reducedMotion }: PreviewProp
   return (
     <div className="flex h-full w-full items-center justify-center p-8">
       <BorderGlow
+        className="w-full max-w-72"
         glowColor={hexToHsl(values.glowColor as string)}
         backgroundColor="var(--color-panel)"
         glowRadius={values.glowRadius as number}
@@ -47,7 +48,7 @@ export default function BorderGlowPreview({ values, reducedMotion }: PreviewProp
         fillOpacity={values.fillOpacity as number}
         animated={reducedMotion ? false : (values.animated as boolean)}
       >
-        <div className="flex h-52 w-72 items-center justify-center p-6 text-center font-display text-sm uppercase tracking-widest text-ink-dim">
+        <div className="flex h-52 on-card:h-36 items-center justify-center p-6 text-center font-display text-sm uppercase tracking-widest text-ink-dim">
           Move your cursor to the edges
         </div>
       </BorderGlow>

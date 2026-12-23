@@ -51,11 +51,11 @@ export default function PrismSweepPreview({ values, reducedMotion, paused }: Pre
   const rows = DISPATCHES.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
 
   return (
-    <div className="relative flex h-full min-h-80 w-full items-center justify-center p-8">
-      <section className="w-full max-w-2xl rounded-2xl bg-panel p-5 sm:w-2/3">
+    <div className="@container relative flex h-full min-h-80 w-full items-center justify-center p-8 on-card:p-3">
+      <section className="w-full max-w-2xl rounded-2xl bg-panel p-5 @xl:w-2/3">
         <header className="mb-4 flex items-center justify-between gap-3">
           <div>
-            <p className="font-display text-[10px] tracking-[0.32em] text-accent uppercase">
+            <p data-page-only className="font-display text-[10px] tracking-[0.32em] text-accent uppercase">
               Shadow Garden
             </p>
             <h3 className="mt-1 font-title text-lg font-medium text-ink">Dispatches</h3>
@@ -101,7 +101,7 @@ export default function PrismSweepPreview({ values, reducedMotion, paused }: Pre
             ))}
           </ul>
         </PrismSweep>
-        <p className="mt-3 font-display text-[10px] tracking-[0.2em] text-ink-mute uppercase">
+        <p data-page-only className="mt-3 font-display text-[10px] tracking-[0.2em] text-ink-mute uppercase">
           Page {page + 1} of {PAGES}
         </p>
       </section>

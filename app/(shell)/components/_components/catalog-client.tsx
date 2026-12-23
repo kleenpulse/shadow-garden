@@ -42,7 +42,7 @@ export function CategoryHeading({
 	const display = copy(`pages.categories.${anchorFor(category)}`, category);
 
 	return (
-		<h2 className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 font-display text-[11px] uppercase tracking-[0.2em] text-ink-mute sticky top-10 md:top-14 z-10 bg-surface/80 py-2 backdrop-blur sm:py-3">
+		<h2 className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 font-display text-[11px] uppercase tracking-[0.2em] text-ink-mute sticky top-10 md:top-14 z-10 bg-surface/95 py-2 backdrop-blur sm:py-3">
 			{display}
 			{/* Topical link down into the category's own landing page — the
 			    catalog is the hub, these are four of the spokes. */}

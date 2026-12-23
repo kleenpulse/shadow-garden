@@ -40,7 +40,7 @@ export default function CrossingPreview({
   return (
     <div className="flex h-full w-full items-center justify-center p-8">
       <div className="w-full max-w-lg">
-        <p className="mb-4 font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
+        <p data-page-only className="mb-4 font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
           the tile is the same object in both views
         </p>
         <Crossing
@@ -58,7 +58,7 @@ export default function CrossingPreview({
           // box that changes size between the two states stretches its own
           // snapshot for the length of the crossing — legible, but it competes
           // with the element that is supposed to be doing the travelling.
-          className="h-72"
+          className="h-72 on-card:h-56"
         />
       </div>
     </div>

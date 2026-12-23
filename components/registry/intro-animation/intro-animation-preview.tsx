@@ -22,7 +22,10 @@ function StagePage() {
         <span className="font-display text-[10px] tracking-[0.3em] text-ink uppercase">
           Motion Garden
         </span>
-        <span className="font-display text-[10px] tracking-[0.3em] text-ink-mute uppercase">
+        <span
+          data-page-only
+          className="font-display text-[10px] tracking-[0.3em] text-ink-mute uppercase"
+        >
           Work · Studio · Contact
         </span>
       </div>

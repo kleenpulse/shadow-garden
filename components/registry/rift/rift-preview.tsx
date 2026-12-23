@@ -72,7 +72,7 @@ export default function RiftPreview({ values, reducedMotion }: PreviewProps) {
         glow={values.glow as number}
         accentColor={values.accentColor as string}
         reducedMotion={reducedMotion}
-        className="h-72 w-full max-w-lg rounded-xl border border-hairline"
+        className="h-72 on-card:h-56 w-full max-w-lg rounded-xl border border-hairline"
         before={
           <Scene
             tone="dark"

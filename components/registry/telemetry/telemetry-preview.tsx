@@ -33,7 +33,7 @@ export default function TelemetryPreview({
 
       {/* The instruction is the demonstration: the point of the component is
           invisible until you hover one tile and watch the other seven answer. */}
-      <p className="shrink-0 pb-3 text-center font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
+      <p data-page-only className="shrink-0 pb-3 text-center font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
         hover one tile · every tile reports that instant
       </p>
     </div>

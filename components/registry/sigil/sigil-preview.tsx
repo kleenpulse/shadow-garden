@@ -31,11 +31,12 @@ export default function SigilPreview({ values, reducedMotion }: PreviewProps) {
 				reducedMotion={reducedMotion}
 				className="size-56"
 			/>
-			<p className="font-display text-[10px] uppercase tracking-[0.25em] text-ink-mute">
+			<p data-page-only className="font-display text-[10px] uppercase tracking-[0.25em] text-ink-mute">
 				{replayOnLeave ? "Redraws on re-entry" : "Draws once"}
 			</p>
 			{!reducedMotion && (
 				<button
+					data-page-only
 					type="button"
 					onClick={() => setReplayKey((k) => k + 1)}
 					className="absolute bottom-3 right-3 rounded-sm border border-hairline px-2.5 py-1 font-display text-[10px] uppercase tracking-[0.28em] text-ink-mute transition-colors hover:text-ink"

@@ -25,7 +25,7 @@ export default function CausticsPreview({
         reducedMotion={reducedMotion}
       />
       {reducedMotion ? null : (
-        <p className="pointer-events-none absolute right-3 bottom-2 font-display text-[9px] tracking-[0.28em] text-ink-mute uppercase">
+        <p data-page-only className="pointer-events-none absolute right-3 bottom-2 font-display text-[9px] tracking-[0.28em] text-ink-mute uppercase">
           move — push the water
         </p>
       )}

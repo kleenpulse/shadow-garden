@@ -7,6 +7,8 @@
 /* Landing hero variant, stamped on <html> pre-paint from ?v= (lib/hero-variant.ts).
    The mode toggle styles its active state off this so the first frame is right. */
 @custom-variant hero-scroll (&:where(html[data-sg-hero="scroll"] *));
+/* A preview that plays on a catalog card, where it gets about 320 x 230 pixels. */
+@custom-variant on-card (&:where([data-live] *));
 
 /*
   Motion Garden — an instrument-bench identity.
@@ -128,6 +130,23 @@
 	--sg-grid: color-mix(in oklab, var(--color-bench-600) 6%, transparent);
 	--sg-scroll: #464d56;
 	color-scheme: dark;
+
+	/* The bridge above resolves on :root, so a dark box inside a light page
+	   would inherit light values wherever a component reads var(--color-*)
+	   itself. Resolving the roles again here makes a nested .dark whole. */
+	--color-surface: var(--sg-surface);
+	--color-panel: var(--sg-panel);
+	--color-raised: var(--sg-raised);
+	--color-hairline: var(--sg-hairline);
+	--color-ink: var(--sg-ink);
+	--color-ink-dim: var(--sg-ink-dim);
+	--color-ink-mute: var(--sg-ink-mute);
+	--color-accent: var(--sg-accent);
+	--color-accent-hover: var(--sg-accent-hover);
+	--color-accent-active: var(--sg-accent-active);
+	--color-accent-muted: var(--sg-accent-muted);
+	--color-on-accent: var(--sg-on-accent);
+	--color-danger: var(--sg-danger);
 }
 
 @layer base {
@@ -186,6 +205,44 @@
 	::-webkit-scrollbar-track {
 		background: transparent;
 	}
+}
+
+/* The shade under the text of a catalog card. The stops follow an S-curve
+   (smootherstep), so it has no slope where it starts and none where it ends,
+   and the eye finds no line. A two-stop gradient shows both ends. */
+@utility card-scrim {
+	background-image: linear-gradient(
+		to top,
+		--alpha(var(--color-surface) / 94%) 0%,
+		--alpha(var(--color-surface) / 93%) 8%,
+		--alpha(var(--color-surface) / 89%) 16%,
+		--alpha(var(--color-surface) / 79%) 23%,
+		--alpha(var(--color-surface) / 64%) 31%,
+		--alpha(var(--color-surface) / 47%) 39%,
+		--alpha(var(--color-surface) / 30%) 47%,
+		--alpha(var(--color-surface) / 15%) 55%,
+		--alpha(var(--color-surface) / 5%) 62%,
+		--alpha(var(--color-surface) / 1%) 70%,
+		transparent 78%
+	);
+}
+
+/* The lower edge of a piece that stands above the text: the same curve, as a mask. */
+@utility card-melt {
+	mask-image: linear-gradient(
+		to bottom,
+		#000 76%,
+		rgb(0 0 0 / 99%) 78.4%,
+		rgb(0 0 0 / 94%) 80.8%,
+		rgb(0 0 0 / 84%) 83.2%,
+		rgb(0 0 0 / 68%) 85.6%,
+		rgb(0 0 0 / 50%) 88%,
+		rgb(0 0 0 / 32%) 90.4%,
+		rgb(0 0 0 / 16%) 92.8%,
+		rgb(0 0 0 / 6%) 95.2%,
+		rgb(0 0 0 / 1%) 97.6%,
+		transparent
+	);
 }
 
 /* Scrollbar-width utilities (no tailwind-scrollbar plugin in this project).

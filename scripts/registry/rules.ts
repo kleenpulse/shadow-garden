@@ -2,6 +2,7 @@ import type { CheckContext, Finding, Rule } from "./check";
 import { defaultsAgree } from "./source-defaults";
 import { validateDefault } from "../../lib/registry/kinds";
 import type { PropSchema } from "../../lib/registry/types";
+import type { CardLive } from "../../lib/card-live";
 import { COOKBOOK_TERMS } from "../../lib/cookbook";
 import { collectionTerms, resolveCollection } from "../../lib/collections";
 import { TEMPLATE_TOKEN_NAMES } from "../../lib/registry/template-tokens";
@@ -1136,6 +1137,74 @@ const templateTokenResolves: Rule = {
   },
 };
 
+const cardStillExists: Rule = {
+  id: "card-still-exists",
+  severity: "error",
+  what: "every component has a still for its card on /components, and no still is left over",
+  run(ctx) {
+    const wanted = new Set(
+      ctx.registry
+        .filter((entry) => entry.kind !== "template")
+        .map((entry) => entry.slug),
+    );
+    const missing = [...wanted].filter((slug) => !ctx.cardStills.has(slug));
+    const leftOver = [...ctx.cardStills].filter((slug) => !wanted.has(slug));
+    return [
+      ...missing.map((slug) => ({
+        slug,
+        detail: `public/posters/${slug}.webp is missing, so its card has no picture. With the dev server up, run \`bun run posters ${slug}\``,
+      })),
+      ...leftOver.map((slug) => ({
+        slug,
+        detail: `public/posters/${slug}.webp belongs to no component, so nothing shows it. Delete it`,
+      })),
+    ];
+  },
+};
+
+const everySetting = ({ values, demo }: CardLive) =>
+  [
+    values ?? {},
+    ...[...(demo?.once ?? []), ...(demo?.loop ?? [])].flatMap((step) =>
+      "set" in step ? [step.set] : [],
+    ),
+  ].flatMap((settings) => Object.entries(settings));
+
+const cardLiveRow: Rule = {
+  id: "card-live-row",
+  severity: "error",
+  what: "every row in lib/card-live.ts names a real component and only sets props it has",
+  run(ctx) {
+    return Object.entries(ctx.cardLive).flatMap(([slug, row]): Finding[] => {
+      const entry = ctx.registry.find((candidate) => candidate.slug === slug);
+      if (!entry || entry.kind === "template") {
+        return [
+          { slug, detail: "has a row in lib/card-live.ts but no card wakes for it" },
+        ];
+      }
+      return everySetting(row).flatMap(([name, value]) => {
+        const prop = entry.props.find((candidate) => candidate.name === name);
+        if (!prop) {
+          return [
+            {
+              slug,
+              prop: name,
+              detail: `lib/card-live.ts sets "${name}", which is not a prop of this component, so the card ignores it`,
+            },
+          ];
+        }
+        const problem =
+          typeof value === typeof prop.default
+            ? validateDefault({ ...prop, default: value } as PropSchema)
+            : `${JSON.stringify(value)} is not a ${typeof prop.default}`;
+        return problem
+          ? [{ slug, prop: name, detail: `lib/card-live.ts: ${problem}` }]
+          : [];
+      });
+    });
+  },
+};
+
 export const RULES: Rule[] = [
   slugUnique,
   slugMatchesDir,
@@ -1177,4 +1246,6 @@ export const RULES: Rule[] = [
   templateNoLocalAssets,
   templateCssScoped,
   templateTokenResolves,
+  cardStillExists,
+  cardLiveRow,
 ];

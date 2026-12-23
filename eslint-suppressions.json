@@ -3345,11 +3345,6 @@
       "count": 14
     }
   },
-  "components/shell/CatalogCard.tsx": {
-    "local/no-comments": {
-      "count": 4
-    }
-  },
   "components/shell/CodeBlock.tsx": {
     "local/no-comments": {
       "count": 35

@@ -3,20 +3,14 @@
 import { useRef } from "react";
 import Link from "next/link";
 import { useReducedMotion } from "motion/react";
-import type { ComponentEntry, PropSchema } from "@/lib/registry/types";
+import type { ComponentEntry } from "@/lib/registry/types";
+import { firstColor } from "@/lib/registry/first-color";
 import { defaultsFromSchema } from "@/lib/registry";
 import { displayName } from "@/lib/display-name";
 import { previews } from "@/components/registry/previews";
 import PreviewBoundary from "./PreviewBoundary";
 import FavoriteButton from "./FavoriteButton";
 import { useThumbnailSlot } from "./thumbnail-slots";
-
-type ColorProp = Extract<PropSchema, { kind: "color" }>;
-
-function firstColor(entry: ComponentEntry): string | undefined {
-  const color = entry.props.find((p): p is ColorProp => p.kind === "color");
-  return color?.default;
-}
 
 export default function FavoriteThumbnailCard({
   entry,

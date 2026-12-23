@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { registry } from "../../lib/registry/index";
 import { COLLECTIONS } from "../../lib/collections";
+import { CARD_LIVE } from "../../lib/card-live";
 import type { CheckContext, EntryImports, PreviewReads } from "./check";
 import { parsePreviewRegistrations, parseValueReads } from "./read-keys";
 import { parseSourceDefaults, type SourceDefault } from "./source-defaults";
@@ -302,6 +303,13 @@ export function buildContext(): CheckContext {
       : [],
   );
 
+  const stillsDir = path.join(ROOT, "public", "posters");
+  const cardStills = new Set(
+    existsSync(stillsDir)
+      ? readdirSync(stillsDir).map((name) => path.parse(name).name)
+      : [],
+  );
+
   return {
     registry,
     collections: COLLECTIONS,
@@ -318,6 +326,8 @@ export function buildContext(): CheckContext {
     entryImports,
     templateAudit,
     promptOverlays,
+    cardStills,
+    cardLive: CARD_LIVE,
   };
 }
 

@@ -3,7 +3,8 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import { defaultsFromSchema, getEntry } from "@/lib/registry";
-import type { ComponentEntry, PropSchema } from "@/lib/registry/types";
+import type { ComponentEntry } from "@/lib/registry/types";
+import { firstColor } from "@/lib/registry/first-color";
 import { useDataCopy } from "@/lib/i18n/data-copy";
 import { anchorFor } from "@/components/landing/data";
 import { previews } from "@/components/registry/previews";
@@ -18,12 +19,6 @@ import PreviewBoundary from "./PreviewBoundary";
 // carrying its slug as the payload, so hovering down the list re-anchors the
 // same card instead of opening and closing one per row.
 export const sidebarPreviewHandle = createPreviewCardHandle<string>();
-
-type ColorProp = Extract<PropSchema, { kind: "color" }>;
-
-function firstColor(entry: ComponentEntry): string | undefined {
-	return entry.props.find((p): p is ColorProp => p.kind === "color")?.default;
-}
 
 export default function SidebarHoverPreview() {
 	const reduced = useReducedMotion();

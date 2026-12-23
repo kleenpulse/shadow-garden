@@ -45,7 +45,8 @@ class AudioEngine {
 	// resume() only sticks during a real activation event. So when audio is
 	// enabled we arm these listeners and resume on the first genuine gesture.
 	private unlockArmed = false;
-	private readonly onGesture = () => {
+	private readonly onGesture = (event: Event) => {
+		if (!event.isTrusted) return;
 		this.unlock();
 		if (this.ctx?.state === "running") this.disarmUnlock();
 	};

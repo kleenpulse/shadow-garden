@@ -74,7 +74,7 @@ export default function AperturePreview({ values, reducedMotion }: PreviewProps)
         <LensView />
       </Aperture>
 
-      <p className="font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
+      <p data-page-only className="font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
         observation post · seven
       </p>
     </div>

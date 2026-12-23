@@ -29,13 +29,14 @@ export default function PhysicsEnginePreview({
 	values,
 	reducedMotion,
 	paused,
+	onDarkSurface,
 }: PreviewProps) {
 	const { resolvedTheme } = useTheme();
 	const [mounted, setMounted] = useState(false);
 	useEffect(() => setMounted(true), []);
 
 	// Pin dark until mounted so hydration matches the default theme.
-	const isDark = !mounted || resolvedTheme !== "light";
+	const isDark = onDarkSurface || !mounted || resolvedTheme !== "light";
 	const palette = isDark ? PALETTE.dark : PALETTE.light;
 
 	return (

@@ -127,7 +127,7 @@ export default function MaskBlurPreview({ values }: PreviewProps) {
 				curve="bezier"
 			/>
 
-			<p className="pointer-events-none absolute bottom-2 md:bottom-0 md:right-0 right-3 z-20 font-display text-[9px] md:text-base uppercase tracking-[0.28em] text-ink-mute">
+			<p data-page-only className="pointer-events-none absolute bottom-2 md:bottom-0 md:right-0 right-3 z-20 font-display text-[9px] md:text-base uppercase tracking-[0.28em] text-ink-mute">
 				scroll {vertical ? "↓" : "→"}
 			</p>
 		</div>

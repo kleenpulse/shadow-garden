@@ -31,6 +31,7 @@
     "check:strip": "bun scripts/registry/check-strip.ts",
     "check:static": "bun scripts/check-static-pages.ts",
     "verify:loop": "node scripts/verify-loop.mjs",
+    "posters": "bun scripts/posters.ts",
     "vibe:setup": "bun --conditions=react-server scripts/vibe/setup.ts",
     "vibe:score": "bun --conditions=react-server scripts/vibe/score.ts",
     "changeset": "changeset",

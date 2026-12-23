@@ -34,7 +34,7 @@ export default function SegmentedPreview({
   return (
     <div className="flex h-full w-full items-center justify-center p-8">
       <div className="flex w-full max-w-md flex-col items-center gap-6">
-        <p className="font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
+        <p data-page-only className="font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
           click a segment · arrows · home / end
         </p>
 

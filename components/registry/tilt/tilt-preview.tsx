@@ -18,7 +18,7 @@ export default function TiltPreview({ values, reducedMotion }: PreviewProps) {
         className="w-full max-w-sm"
       >
         <div className="flex flex-col gap-5 p-7">
-          <span className="w-max rounded-full border border-hairline px-3 py-1 font-display text-[10px] uppercase tracking-[0.2em] text-accent">
+          <span data-page-only className="w-max rounded-full border border-hairline px-3 py-1 font-display text-[10px] uppercase tracking-[0.2em] text-accent">
             Seventh Shadow
           </span>
 
@@ -28,7 +28,7 @@ export default function TiltPreview({ values, reducedMotion }: PreviewProps) {
             unseen.
           </h3>
 
-          <p className="text-sm leading-relaxed text-ink-dim">
+          <p data-page-only className="text-sm leading-relaxed text-ink-dim">
             Lean into the card and the light follows. Everything here rides the
             compositor — transform and opacity, nothing else.
           </p>

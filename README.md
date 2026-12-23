@@ -35,6 +35,7 @@ The demo copy still nods to _The Eminence in the Shadow_, where the project's fi
 
 ## Key Features
 
+- **Catalog you can see** - Every card shows its component, and plays it when you point at it
 - **Live preview with controls** - Number, enum, boolean and color controls for every tunable prop
 - **Code tab** - The full source of every file a component ships, highlighted and ready to copy
 - **Props API table** - Generated from the same schema as the controls

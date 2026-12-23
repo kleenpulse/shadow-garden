@@ -53,7 +53,7 @@ export default function LiveActivityPreview({
   onValueChange,
 }: PreviewProps) {
   return (
-    <div className="flex h-full min-h-[22rem] w-full items-start justify-center px-4 pt-14">
+    <div className="flex h-full min-h-[22rem] w-full items-start justify-center px-4 pt-14 on-card:pt-3">
       <LiveActivity
         activities={ACTIVITIES}
         activity={values.activity as string}

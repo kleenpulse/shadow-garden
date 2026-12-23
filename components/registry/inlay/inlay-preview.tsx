@@ -9,8 +9,8 @@ export default function InlayPreview({
   paused,
 }: PreviewProps) {
   return (
-    <div className="relative flex h-full min-h-80 w-full flex-col items-center justify-center gap-4 px-8 text-center">
-      <p className="font-display text-[10px] tracking-[0.32em] text-ink-mute uppercase">
+    <div className="@container relative flex h-full min-h-80 w-full flex-col items-center justify-center gap-4 px-8 text-center">
+      <p data-page-only className="font-display text-[10px] tracking-[0.32em] text-ink-mute uppercase">
         Real text, poured full
       </p>
       {/* Fluid rather than stepped. The component sizes itself to its text, so a
@@ -19,7 +19,7 @@ export default function InlayPreview({
           never exercised. */}
       <h2
         className="font-display leading-none font-bold tracking-tight"
-        style={{ fontSize: "clamp(2rem, 7vw, 16rem)" }}
+        style={{ fontSize: "clamp(2rem, min(7vw, 20cqi), 16rem)" }}
       >
         <Inlay
           text="SHADOW"
@@ -37,7 +37,7 @@ export default function InlayPreview({
           reducedMotion={reducedMotion}
         />
       </h2>
-      <p className="max-w-sm text-xs leading-relaxed text-ink-dim">
+      <p data-page-only className="max-w-sm text-xs leading-relaxed text-ink-dim">
         Select the word above. It is a real text node — the material is painted
         over it, not instead of it.
       </p>

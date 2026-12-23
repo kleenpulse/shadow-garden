@@ -40,7 +40,7 @@ export default function SubmergePreview({
   paused,
 }: PreviewProps) {
   return (
-    <div className="relative h-full min-h-80 w-full">
+    <div className="@container relative h-full min-h-80 w-full">
       {/* The whole stage is the pool, not a wet rectangle floating in a dry one.
           The card sits well inside it, so the edge taper protects the
           container's boundary while the card is far enough from that boundary to
@@ -60,13 +60,13 @@ export default function SubmergePreview({
         reducedMotion={reducedMotion}
         className="absolute inset-0 isolate touch-none overflow-hidden select-none"
       >
-        <div className="flex h-full w-full items-center justify-center p-10">
+        <div className="flex h-full w-full items-center justify-center p-10 @max-[340px]:p-5">
           <article className="w-full max-w-md rounded-2xl border border-hairline bg-panel p-6">
           <p className="font-display text-[10px] tracking-[0.32em] text-accent uppercase">
             Still interactive
           </p>
           <h3 className="mt-3 font-display text-2xl text-ink">Held Under</h3>
-          <p className="mt-3 text-sm leading-relaxed text-ink-dim">
+          <p data-page-only className="mt-3 text-sm leading-relaxed text-ink-dim">
             Nothing here is a snapshot. Move across the surface and the wake
             spreads; the text stays selectable and the button still answers.
           </p>
@@ -83,7 +83,7 @@ export default function SubmergePreview({
         </div>
       </Submerge>
       {reducedMotion ? null : (
-        <p className="pointer-events-none absolute right-3 bottom-2 font-display text-[9px] tracking-[0.28em] text-ink-mute uppercase">
+        <p data-page-only className="pointer-events-none absolute right-3 bottom-2 font-display text-[9px] tracking-[0.28em] text-ink-mute uppercase">
           move — break the surface
         </p>
       )}

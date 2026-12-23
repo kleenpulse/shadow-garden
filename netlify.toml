@@ -17,6 +17,14 @@
 [[plugins]]
   package = "@netlify/plugin-nextjs"
 
+# The stills on /components. They change only when someone runs bun run posters,
+# and the default (revalidate every time) costs a repeat visitor one request
+# per card. A day of an old picture does no harm.
+[[headers]]
+  for = "/posters/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+
 # Open agentic web bundle (public/agent). Mirrors headers() in next.config.ts:
 # the CDN serves public/ files directly, so Next's headers may not reach them.
 [[headers]]

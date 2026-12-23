@@ -32,3 +32,4 @@ A known hack or bug is not a decision. File it as a GitHub issue with the `tech-
 | [0005](0005-presence-channel.md) | Live visitor count over one presence channel | `hooks/use-online-count.ts`, `components/providers/presence-beacon.tsx` |
 | [0006](0006-small-decisions-in-hooks.md) | Small decisions in hooks | `hooks/use-hero-variant.ts`, `use-media-query.ts`, `use-pause-state.ts`, `use-interaction-sound.ts`, `use-scramble.ts`, `use-theme-transition.ts` |
 | [0007](0007-cancelled-free-calls-stay-counted.md) | A cancelled free-tier call stays counted | `app/api/agent/llm/chat/completions/route.ts`, `scripts/agent/free-tier-route.test.ts` |
+| [0008](0008-catalog-cards-wake-on-hover.md) | Catalog cards show a still and wake on hover | `components/shell/CatalogCard.tsx`, `CatalogLive.tsx`, `hooks/use-card-wake.ts`, `lib/card-live.ts`, `scripts/posters.ts`, `public/posters/` |
