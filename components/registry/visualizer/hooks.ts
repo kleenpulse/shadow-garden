@@ -10,12 +10,7 @@ export function useContainerWidth(ref: React.RefObject<HTMLElement | null>): num
 		target: ref,
 		halted: true,
 		paintWhenHalted: false,
-		onResize: (m) => {
-			// The measured box is in screen pixels; under a CSS `zoom` ancestor the
-			// layout still runs in CSS pixels, or it lays out for the zoomed width and gets zoomed again.
-			const next = Math.round(m.width / (ref.current?.currentCSSZoom || 1));
-			setWidth((prev) => (prev === next ? prev : next));
-		},
+		onResize: () => setWidth(ref.current?.offsetWidth ?? 0),
 	});
 	return width;
 }

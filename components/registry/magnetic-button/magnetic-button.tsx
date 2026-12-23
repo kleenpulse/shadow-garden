@@ -158,7 +158,7 @@ export default function MagneticButton({
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       style={{ padding: magnetic ? radius : 0 }}
-      className="relative inline-flex max-w-full items-center justify-center"
+      className="relative isolate inline-flex max-w-full items-center justify-center"
     >
       {/* Wrapper hugs the button so the aura's `100%` resolves to the button
           box, not the padded field — auraSize alone drives the spread. */}
@@ -175,7 +175,7 @@ export default function MagneticButton({
             height: `calc(100% + ${auraSize * 2}px)`,
             translateX: "-50%",
             translateY: "-50%",
-            background: `radial-gradient(circle at center, ${auraColor}, transparent 70%)`,
+            background: `radial-gradient(closest-side, ${auraColor}, transparent)`,
           }}
         />
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 // Copy that arrives classified and declassifies a word at a time. The real text is
@@ -97,6 +97,7 @@ export default function Redact({
     return order;
   }, [count, direction]);
 
+  const root = useRef<HTMLSpanElement>(null);
   const [revealed, setRevealed] = useState(reducedMotion);
 
   useEffect(() => {
@@ -107,6 +108,8 @@ export default function Redact({
       setRevealed(true);
       return;
     }
+
+    root.current?.getBoundingClientRect();
 
     // The full sweep: the last word's delay plus its own travel.
     const sweep = startDelay + Math.max(0, count - 1) * stagger + duration;
@@ -141,7 +144,7 @@ export default function Redact({
   let slot = -1;
 
   return (
-    <span className={cn("relative", className)}>
+    <span ref={root} className={cn("relative", className)}>
       {tokens.map((token, i) => {
         if (/^\s+$/.test(token)) return <span key={i}>{token}</span>;
         slot += 1;
