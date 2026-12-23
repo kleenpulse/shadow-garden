@@ -3,6 +3,9 @@ import { defaultsAgree } from "./source-defaults";
 import { validateDefault } from "../../lib/registry/kinds";
 import type { PropSchema } from "../../lib/registry/types";
 import type { CardLive } from "../../lib/card-live";
+import { COLUMN_COUNTS, mixShapes, SHAPES } from "../../lib/card-shape";
+import { openCells, packCards } from "../../lib/pack-cards";
+import { cardSize, DENSITY } from "../posters/frame";
 import { COOKBOOK_TERMS } from "../../lib/cookbook";
 import { collectionTerms, resolveCollection } from "../../lib/collections";
 import { TEMPLATE_TOKEN_NAMES } from "../../lib/registry/template-tokens";
@@ -1148,7 +1151,9 @@ const cardStillExists: Rule = {
         .map((entry) => entry.slug),
     );
     const missing = [...wanted].filter((slug) => !ctx.cardStills.has(slug));
-    const leftOver = [...ctx.cardStills].filter((slug) => !wanted.has(slug));
+    const leftOver = [...ctx.cardStills.keys()].filter(
+      (slug) => !wanted.has(slug),
+    );
     return [
       ...missing.map((slug) => ({
         slug,
@@ -1159,6 +1164,86 @@ const cardStillExists: Rule = {
         detail: `public/posters/${slug}.webp belongs to no component, so nothing shows it. Delete it`,
       })),
     ];
+  },
+};
+
+const cardStillFitsCard: Rule = {
+  id: "card-still-fits-card",
+  severity: "error",
+  what: "every still has the shape of its card, so no part of the card stays empty",
+  run(ctx) {
+    return [...ctx.cardStills].flatMap(([slug, size]): Finding[] => {
+      if (!ctx.registry.some((entry) => entry.slug === slug)) return [];
+      const shape = ctx.cardShapes[slug] ?? "square";
+      const card = cardSize(shape);
+      const wanted = `${card.width * DENSITY}x${card.height * DENSITY}`;
+      const found = size ? `${size.width}x${size.height}` : "not a plain WebP";
+      return found === wanted
+        ? []
+        : [
+            {
+              slug,
+              detail: `public/posters/${slug}.webp is ${found}, but the card is ${shape} and needs ${wanted}. With the dev server up, run \`bun run posters ${slug}\``,
+            },
+          ];
+    });
+  },
+};
+
+const cardShapeRow: Rule = {
+  id: "card-shape-row",
+  severity: "error",
+  what: "every row in lib/card-shape.ts names a real entry",
+  run(ctx) {
+    return Object.keys(ctx.cardShapes)
+      .filter((slug) => !ctx.registry.some((entry) => entry.slug === slug))
+      .map((slug) => ({
+        slug,
+        detail: "has a shape in lib/card-shape.ts but no card on /components",
+      }));
+  },
+};
+
+function sectionsWith(
+  ctx: CheckContext,
+  where: keyof ReturnType<typeof openCells>,
+) {
+  const shape = (slug: string) => ctx.cardShapes[slug] ?? "square";
+  const sections = Map.groupBy(ctx.registry, (entry) => entry.category);
+  return [...sections].flatMap(([category, entries]) => {
+    const sizes = mixShapes(entries, shape).map(({ slug }) => SHAPES[shape(slug)]);
+    const cells = sizes.reduce(
+      (sum, { columns, rows }) => sum + columns * rows,
+      0,
+    );
+    const at = COLUMN_COUNTS.filter(
+      (columns) =>
+        entries.length >= columns &&
+        openCells(packCards(sizes, columns), columns)[where] > 0,
+    ).join(" and ");
+    return at ? [{ category, cells, at }] : [];
+  });
+}
+
+const cardsLeaveNoHole: Rule = {
+  id: "cards-leave-no-hole",
+  severity: "error",
+  what: "the cards of a section fit together without a hole at every number of columns",
+  run(ctx) {
+    return sectionsWith(ctx, "inside").map(({ category, at }) => ({
+      detail: `${category} has a hole between its cards at ${at} columns. Give one of its cards another shape in lib/card-shape.ts`,
+    }));
+  },
+};
+
+const sectionEndsEven: Rule = {
+  id: "section-ends-even",
+  severity: "warn",
+  what: "the last cards of a section end on one line at every number of columns",
+  run(ctx) {
+    return sectionsWith(ctx, "atEnd").map(({ category, cells, at }) => ({
+      detail: `${category} has an open spot in its last row at ${at} columns. Its cards take ${cells} cells, and only a multiple of 12 ends even everywhere (square 2, tall 3, wide 4, large 6). Change a shape in lib/card-shape.ts`,
+    }));
   },
 };
 
@@ -1247,5 +1332,9 @@ export const RULES: Rule[] = [
   templateCssScoped,
   templateTokenResolves,
   cardStillExists,
+  cardStillFitsCard,
+  cardShapeRow,
+  cardsLeaveNoHole,
+  sectionEndsEven,
   cardLiveRow,
 ];

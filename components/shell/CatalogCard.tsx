@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, type CSSProperties } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useCardWake } from "@/hooks/use-card-wake";
@@ -19,17 +19,19 @@ export default function CatalogCard({
 	slug,
 	name,
 	description,
+	places,
 	tint,
 	fills,
-	hasStill,
+	picture,
 	eager,
 }: {
 	slug: string;
 	name: string;
 	description: string;
+	places: CSSProperties;
 	tint?: string;
 	fills: boolean;
-	hasStill: boolean;
+	picture?: string;
 	eager: boolean;
 }) {
 	const t = useTranslations("chrome.catalogCard");
@@ -37,7 +39,7 @@ export default function CatalogCard({
 	const card = useRef<HTMLElement>(null);
 	const { still, pointer } = CARD_LIVE[slug] ?? {};
 	const { phase, handlers, spot } = useCardWake({
-		still: !hasStill || Boolean(still),
+		still: !picture || Boolean(still),
 		focusWakes: pointer !== "only",
 	});
 
@@ -45,7 +47,8 @@ export default function CatalogCard({
 		<article
 			ref={card}
 			data-catalog-card={slug}
-			className="dark group/catalog @container relative isolate aspect-square rounded-2xl text-ink"
+			className="group/catalog relative isolate"
+			style={places}
 			{...handlers}
 		>
 			<div
@@ -53,25 +56,26 @@ export default function CatalogCard({
 				style={
 					tint
 						? {
-								backgroundImage: `radial-gradient(120% 100% at 30% 0%, ${tint}22, transparent 70%)`,
+								backgroundColor: `color-mix(in srgb, ${tint} 8%, var(--color-panel))`,
 							}
 						: undefined
 				}
 			>
-				{hasStill && (
+				{picture && (
 					// eslint-disable-next-line @next/next/no-img-element -- a prebuilt still, kept away from the image optimiser
 					<img
 						ref={hideIfBroken}
 						data-card-still
-						src={`/posters/${slug}.webp`}
+						src={picture}
 						alt=""
-						width={640}
-						height={640}
 						loading={eager ? "eager" : "lazy"}
 						decoding="async"
 						draggable={false}
 						onError={(event) => hideIfBroken(event.currentTarget)}
-						className="absolute inset-0 size-full object-cover"
+						className={cn(
+							"absolute inset-0 size-full",
+							fills ? "object-cover" : "object-contain object-top",
+						)}
 					/>
 				)}
 				{phase !== "asleep" && (
@@ -82,33 +86,33 @@ export default function CatalogCard({
 						spot={spot}
 					/>
 				)}
+				<div
+					data-card-copy
+					className={cn(
+						"card-scrim absolute inset-0 flex flex-col justify-end gap-1.5 p-[clamp(0.75rem,calc(var(--card-column)*0.06),1.25rem)]",
+						!fills && "[--card-shade:0.51]",
+					)}
+				>
+					<h3 className="font-title text-[clamp(1rem,calc(var(--card-column)*0.08),1.625rem)] leading-[1.05] font-medium tracking-tight">
+						{displayName(name)}
+					</h3>
+					<p
+						dir={/\p{Script=Arabic}/u.test(about) ? "rtl" : "ltr"}
+						className="line-clamp-2 max-w-md text-pretty text-[clamp(0.6875rem,calc(var(--card-column)*0.038),0.8125rem)] leading-snug text-ink-dim"
+					>
+						{about}
+					</p>
+				</div>
 			</div>
 			<Link
 				href={`/components/${slug}`}
 				aria-label={t("open", { name })}
 				className="absolute inset-0 rounded-2xl"
 			/>
-			<div
-				data-card-copy
-				className={cn(
-					"card-scrim pointer-events-none absolute inset-0 flex flex-col justify-end gap-1.5 rounded-2xl p-[clamp(0.75rem,6cqw,1.25rem)]",
-					!fills && "bg-size-[100%_66%] bg-bottom bg-no-repeat",
-				)}
-			>
-				<h3 className="font-title text-[clamp(1rem,8cqw,1.625rem)] leading-[1.05] font-medium tracking-tight">
-					{displayName(name)}
-				</h3>
-				<p
-					dir={/\p{Script=Arabic}/u.test(about) ? "rtl" : "ltr"}
-					className="line-clamp-2 text-[clamp(0.6875rem,3.8cqw,0.8125rem)] leading-snug text-ink-dim"
-				>
-					{about}
-				</p>
-			</div>
 			<FavoriteButton
 				slug={slug}
 				name={name}
-				className="absolute end-3 top-3 bg-surface/70 text-ink-dim opacity-0 backdrop-blur group-focus-within/catalog:opacity-100 group-hover/catalog:opacity-100 [@media(hover:none)]:hidden"
+				className="absolute end-3 top-3 bg-surface/85 text-ink-dim opacity-0 group-focus-within/catalog:opacity-100 group-hover/catalog:opacity-100 [@media(hover:none)]:hidden"
 			/>
 		</article>
 	);

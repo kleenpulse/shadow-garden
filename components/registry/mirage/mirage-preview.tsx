@@ -42,7 +42,7 @@ export default function MiragePreview({
   paused,
 }: PreviewProps) {
   return (
-    <div className="relative flex h-full min-h-80 w-full items-center justify-center p-8">
+    <div className="relative flex h-full min-h-80 w-full items-center justify-center p-8 on-card:p-4">
       <Mirage
         mode={values.mode as MirageMode}
         intensity={values.intensity as number}

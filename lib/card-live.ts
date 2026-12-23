@@ -154,7 +154,7 @@ export const CARD_LIVE: Record<string, CardLive> = {
 
 	flipdot: { pointer: "also" },
 	inlay: { pointer: "also", values: { glow: 1.2, flowSpeed: 0.8 } },
-	swarm: { pointer: "also" },
+	swarm: { pointer: "also", values: { zoom: 1.35 } },
 	telemetry: { pointer: "also", values: { columns: "2", tiles: 6 } },
 	treemap: { pointer: "also", values: { speed: 2.5 } },
 
@@ -178,8 +178,8 @@ export const CARD_LIVE: Record<string, CardLive> = {
 		},
 	},
 	"approval-flow": {
-		stage: 540,
-		values: { density: "compact" },
+		stage: 420,
+		values: { density: "compact", layout: "inline" },
 		demo: {
 			once: [
 				wait(350),
@@ -368,9 +368,10 @@ export const CARD_LIVE: Record<string, CardLive> = {
 		demo: { loop: SUN_ARC.flatMap((angleStart) => set({ angleStart }, 40)) },
 	},
 	lumen: {
+		values: { startOffset: 0.3, endOffset: 0.9 },
 		demo: {
-			once: [{ scroll: SCROLLER, to: 0.25, over: 0 }],
-			loop: thereAndBack(3500, 500, 0.25, 0.62),
+			once: [{ scroll: SCROLLER, to: 0.45, over: 0 }],
+			loop: thereAndBack(3500, 500, 0.45, 0.78),
 		},
 	},
 	"mask-blur": { demo: { loop: thereAndBack(4000, 300) } },
@@ -378,14 +379,18 @@ export const CARD_LIVE: Record<string, CardLive> = {
 		values: { minColumnWidth: 120, gap: 10 },
 		demo: { once: [wait(700)], loop: thereAndBack(4500, 600) },
 	},
-	"parallax-rail": { stage: 460, demo: { loop: thereAndBack(4500, 300) } },
+	"parallax-rail": {
+		stage: 460,
+		values: { railGap: 12 },
+		demo: { loop: thereAndBack(4500, 300) },
+	},
 	passcode: {
 		stage: 400,
 		demo: {
 			loop: [...type("input", "424242", 1900), ...type("input", "123456", 1300)],
 		},
 	},
-	preloader: { stage: 440, values: { duration: 2 }, demo: replay(4200) },
+	preloader: { stage: 300, values: { duration: 2 }, demo: replay(4200) },
 	"prism-sweep": {
 		waitFor: "li",
 		demo: { once: [{ click: "header button" }] },
@@ -482,7 +487,8 @@ export const CARD_LIVE: Record<string, CardLive> = {
 	},
 	sigil: { stage: 420, values: { duration: 1100 }, demo: replay(3800) },
 	"stagger-menu": {
-		stage: 440,
+		stage: 330,
+		values: { overlayColor: "#101215" },
 		demo: { loop: [...click("ul + button", 2400), ...click("ul + button", 900)] },
 	},
 	"stretch-type": { demo: { loop: thereAndBack(1100, 700) } },
@@ -510,7 +516,6 @@ export const CARD_LIVE: Record<string, CardLive> = {
 		},
 	},
 	"timeline-scrubber": {
-		stage: 420,
 		values: { duration: 8 },
 		demo: { once: [{ click: '[aria-label="Play"]' }] },
 	},
@@ -542,7 +547,10 @@ export const CARD_LIVE: Record<string, CardLive> = {
 	"ascii-engine": { values: { zoom: 1.05, cellSize: 8 } },
 	barcode: { values: { restOpacity: 0.55, color: "#ddd6fe", speed: 1.5 } },
 	constellation: { values: { density: 2.5, lineOpacity: 0.9 } },
-	contour: { values: { lineWidth: 1.5, lineColor: "#8b84ab" } },
+	circuit: { values: { boardColor: "#14101f", traceColor: "#40365e" } },
+	contour: {
+		values: { lineWidth: 1.5, lineColor: "#8b84ab", background: "#14141c" },
+	},
 	dither: { values: { fieldSpeed: 1 } },
 	"dot-field": {
 		values: { dotRadius: 2.5, dotSpacing: 18, waveAmplitude: 8 },
@@ -560,17 +568,26 @@ export const CARD_LIVE: Record<string, CardLive> = {
 			fadeDistance: 2,
 		},
 	},
-	lissajous: { values: { beamWidth: 2.4, glow: 18, persistence: 0.85 } },
+	lissajous: {
+		values: {
+			beamWidth: 2.4,
+			glow: 18,
+			persistence: 0.85,
+			backgroundColor: "#14101f",
+		},
+	},
 	marbling: { values: { dropInterval: 0.4 } },
-	"marquee-text": { values: { pause: 0.5 } },
+	"marquee-text": { stage: 240, values: { pause: 0.5 } },
 	neon: { values: { cycle: 4 } },
 	"physics-engine": { values: { showEnergy: false } },
+	pathfinder: { values: { boardColor: "#110f17" } },
 	"plus-grid": { values: { baseOpacity: 1, gapX: 32, gapY: 32 } },
 	rainglass: { values: { intensity: 1, fog: 0.3, tintTop: "#4a2a78" } },
 	redact: { values: { loop: true, interval: 1.5 } },
 	reel: { values: { interval: 1.2 } },
 	ribbons: { values: { horizontalSpeed: 260, ribbonCount: 9 } },
 	reflow: { values: { interval: 1400 } },
+	"rubiks-cube": { values: { background: "#11131c" } },
 	shadowflame: { values: { height: 1.5 } },
 	"side-rays": {
 		values: { intensity: 3, falloff: 0.5, spread: 1.6, opacity: 1 },
@@ -578,5 +595,6 @@ export const CARD_LIVE: Record<string, CardLive> = {
 	starfield: {
 		values: { density: 3, glow: 24, driftSpeed: 1.5, shootingStars: 1 },
 	},
+	turing: { values: { colorLow: "#11111c", steps: 32 } },
 	"world-map-ascii": { values: { particleSize: 1.5, density: 9 } },
 };

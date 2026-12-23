@@ -11,6 +11,9 @@ import { playDemo } from "./play-demo";
 import PreviewBoundary from "./PreviewBoundary";
 import { whenDrawn } from "./when-drawn";
 
+const scaleOf = (stage: number) =>
+	`tan(atan2(var(--card-column), ${stage}px))`;
+
 export default function CatalogLive({
 	slug,
 	shown,
@@ -84,25 +87,26 @@ export default function CatalogLive({
 		>
 			<div
 				className={cn(
-					"absolute inset-x-0 top-0",
+					"absolute inset-x-0 top-0 @container-size",
 					fillsCard(slug, entry?.category)
 						? "bottom-0"
-						: "card-melt bottom-[28%]",
+						: "card-melt bottom-[calc(var(--card-column)*0.28)]",
 				)}
 			>
 				<div
 					ref={host}
 					className={cn(
 						"grid grid-cols-1 grid-rows-1 *:min-h-0! [&_[data-page-only]]:hidden [&>.items-center]:items-center-safe! [&>.justify-center]:justify-center-safe!",
-						stage ? "aspect-25/18 origin-top-left" : "size-full",
+						stage ? "origin-top-left" : "size-full",
 						entry?.category === "Hero Templates" &&
 							"[&_:has(>:is(h1,h2))]:hidden [&_nav]:hidden",
 					)}
 					style={
 						stage
 							? {
-									width: stage,
-									transform: `scale(tan(atan2(100cqw, ${stage}px)))`,
+									width: `calc(100cqw / ${scaleOf(stage)})`,
+									height: `calc(100cqh / ${scaleOf(stage)})`,
+									transform: `scale(${scaleOf(stage)})`,
 								}
 							: undefined
 					}

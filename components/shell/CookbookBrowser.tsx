@@ -11,6 +11,7 @@ import {
 	searchCookbook,
 	type Suggestion,
 } from "@/lib/cookbook-search";
+import { scrollToAnchor } from "@/lib/scroll-to-anchor";
 import { cn } from "@/lib/utils";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { useScrollSpy } from "@/hooks/use-scroll-spy";
@@ -31,25 +32,6 @@ import CookbookSectionNav from "./CookbookSectionNav";
 // the filter.
 const ANCHOR_STOP = "scroll-mt-24 sm:scroll-mt-28"; // 96px / 112px
 
-// Travel that gets animated, as a fraction of the viewport. Anything further
-// than SMOOTH_MAX away is closed instantly first, leaving only APPROACH to
-// animate.
-//
-// Long smooth scrolls are the jank, and it is not a frame-budget problem — this
-// page is ~8700px tall, so a jump to the last section asks the browser to cover
-// 7400px in the ~1.1s it allots. That is ~300px per frame at the peak of the
-// easing curve: unreadable while it runs, and a single slow frame turns into a
-// ~1900px lurch (measured: median step 30px, max step 1900px). Profiling the
-// same jump with the reveal animation disabled and with the WebGL backdrop
-// disabled produced identical numbers, so nothing on the page is at fault —
-// the distance is.
-//
-// So don't travel it. Close the gap instantly to just short of the target and
-// animate only the final screenful. Arrival still reads as movement, and the
-// part the eye can actually follow is the only part that animates.
-const SMOOTH_MAX = 1.4;
-const APPROACH = 0.55;
-
 // Mirrors scripts/i18n/gen-catalog.ts — the slug the generated
 // cookbookSections keys are written under ("Entrances & Exits" →
 // "entrances-and-exits"). Distinct from termAnchor, which drops the "&"
@@ -61,36 +43,9 @@ const sectionKey = (s: string) =>
 		.replace(/[^a-z0-9]+/g, "-")
 		.replace(/^-+|-+$/g, "");
 
-function scrollToAnchor(el: HTMLElement, reduced: boolean) {
-	// Before anything measures the target: a card mid-entrance is still
-	// `revealDistance` low, and that offset is inside the box `scrollIntoView`
-	// reads. Land on it un-settled and the card finishes rising afterwards,
-	// carrying itself that far above its stop and back under the filter bar
-	// (§B11's symptom). Settling first costs the target its own rise; every
-	// other card still animates in around it.
+function travelTo(el: HTMLElement, instant: boolean) {
 	settleMasonryReveal(el);
-
-	if (reduced) {
-		el.scrollIntoView({ block: "start", behavior: "auto" });
-		return;
-	}
-
-	const vh = window.innerHeight;
-	const from = window.scrollY;
-	const targetY = from + el.getBoundingClientRect().top;
-
-	if (Math.abs(targetY - from) > vh * SMOOTH_MAX) {
-		// Staged on the near side of the target so the animated leg still runs in
-		// the direction of travel — landing past it and easing backwards reads as
-		// an overshoot being corrected.
-		const stage =
-			targetY > from ? targetY - vh * APPROACH : targetY + vh * APPROACH;
-		window.scrollTo({ top: Math.max(0, stage), behavior: "auto" });
-	}
-
-	// The browser owns the final leg, so `scroll-margin-top` still decides where
-	// the heading comes to rest (§V28) — the staging above only has to get close.
-	el.scrollIntoView({ block: "start", behavior: "smooth" });
+	scrollToAnchor(el, instant);
 }
 
 // A hair below the deepest stop (112), never above it. A reading line shallower
@@ -238,7 +193,7 @@ export default function CookbookBrowser({
 		// block:"start" needs no manual offset. `behavior` has to be gated by hand —
 		// the global reduced-motion block neutralizes CSS scroll-behavior only, not
 		// the JS argument.
-		scrollToAnchor(el, reduced);
+		travelTo(el, reduced);
 		jumpTo(pending.sectionAnchor);
 		setPulse(pending.anchor);
 		// `filtered` is *not* a dep: the tick and the commit land in one batch, so
@@ -271,7 +226,7 @@ export default function CookbookBrowser({
 			const still = window.matchMedia(
 				"(prefers-reduced-motion: reduce)",
 			).matches;
-			scrollToAnchor(el, instant || still);
+			travelTo(el, instant || still);
 			jumpTo(sectionAnchor);
 			if (anchor !== sectionAnchor) setPulse(anchor);
 		};
@@ -444,7 +399,7 @@ export default function CookbookBrowser({
 							    chip row grows in row-height steps — `Loop` carries 27 chips,
 							    its neighbour carries none. A row-baseline grid leaves that
 							    difference on screen as dead space. */}
-							{/* The rise is safe here only because `scrollToAnchor` settles the
+							{/* The rise is safe here only because `travelTo` settles the
 							    target first — a card mid-entrance measures `revealDistance` low,
 							    and a jump that trusts that offset lands under the filter bar
 							    (§V33). `reducedMotion` is not optional either: without it the

@@ -29,6 +29,7 @@ The dev server runs on [http://localhost:3000](http://localhost:3000). Leave it 
 | `lib/registry/` | The registry: `categories/` holds per-category data, `index.ts` is the barrel, `types.ts` the types. |
 | `lib/registry/kinds.ts` | Everything that varies by prop kind (type label, printed default, validation). |
 | `lib/card-live.ts` | How a card on the Components page behaves when you point at it. One optional row per component. |
+| `lib/card-shape.ts` | Which cards on that page are tall, wide or large. Everything else is a square. |
 | `public/posters/` | One picture per component, shown on its card. Made by `bun run posters`. |
 | `hooks/` | Shared hooks, including `use-animation-loop.ts` for animation components. |
 | `scripts/` | Build/verify tooling — `gen-readme.ts`, `check-registry.ts`, `registry/`, `posters.ts`, `verify-loop.mjs`. |
@@ -49,13 +50,15 @@ There is one pattern — don't fork it. To add a component with slug `my-thing`:
 4. **Register the preview** — add it to `components/registry/previews.ts` with `dynamic(..., { ssr: false })`.
 5. **Update the README** — run `bun run readme`. It rebuilds the component catalog in `README.md` from the registry. Commit the result; CI fails if the catalog is out of date.
 6. **Take the card's picture.** The card on the Components page shows a picture and plays the real component when you point at it. With the dev server up, run `bun run posters my-thing`, then look at `public/posters/my-thing.webp`. `check:registry` fails without it.
+   - If a square cuts the component off or leaves it too small to read, try the other shapes with `bun run posters --try tall,wide,large my-thing`. Then add the best one to `lib/card-shape.ts` and take the real picture. `check:registry` tells you when a section no longer ends on one line.
    - If the first frame is empty or says little, name a later moment in `scripts/posters/takes.ts`.
    - If the component only moves when somebody clicks, drags, types or scrolls, give it a short demo in `lib/card-live.ts`.
    - If the component is too big for the card, give it a `stage` width in `lib/card-live.ts`, or smaller sizes with `on-card:` in the preview.
    - In the preview, put `data-page-only` on instruction lines and Replay buttons. The card hides them.
+   - If the preview has the background of the page (`bg-surface` or `bg-bench-950`), add `on-card:bg-panel`. Otherwise nobody can see where the card ends in the dark theme.
    - When the look of a component changes later, take the picture again. No check notices an old one.
 
-   The reasons are in [ADR 0008](docs/adr/0008-catalog-cards-wake-on-hover.md).
+   The reasons are in [ADR 0008](docs/adr/0008-catalog-cards-wake-on-hover.md) and [ADR 0009](docs/adr/0009-catalog-cards-come-in-four-shapes.md).
 
 No new page or template is needed — the shell renders every entry from the registry.
 

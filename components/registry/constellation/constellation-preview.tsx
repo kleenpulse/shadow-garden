@@ -11,7 +11,7 @@ export default function ConstellationPreview({
 	return (
 		// Deliberately unthemed (like .shiki-wrap): glowing particles are only
 		// legible on a dark surface, so the stage stays graphite in both themes.
-		<div className="h-full w-full bg-bench-950">
+		<div className="h-full w-full bg-bench-950 on-card:bg-panel">
 			<Constellation
 				colors={[
 					values.color1 as string,

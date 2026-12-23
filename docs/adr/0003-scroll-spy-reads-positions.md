@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-11-28
-- **Applies to:** `hooks/use-scroll-spy.ts`, `components/shell/CookbookBrowser.tsx`
+- **Applies to:** `hooks/use-scroll-spy.ts`, `components/shell/CookbookBrowser.tsx`, `components/shell/SectionRail.tsx`
 
 ## Context
 

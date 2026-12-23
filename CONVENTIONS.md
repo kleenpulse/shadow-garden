@@ -50,7 +50,10 @@ Both live in `components/icons/<name>.tsx` as a `forwardRef` SVG on lucide's gri
 - The live component sits in an `inert` layer under the link, so CSS `:hover` and focus styles do not show there. A hover effect that matters must run from pointer events.
 - `data-page-only` in a preview hides an element on the card. Use it for instruction lines and Replay buttons.
 - Demos send faked presses, and those reach the whole page. A menu in the shell that closes on a press outside it must return early when `event.isTrusted` is false, as `components/shell/LanguagePicker.tsx` does.
-- The component gets about 320 x 230 pixels there. If it is too big, give its row a `stage` width, or use the `on-card:` variant in the preview (`h-72 on-card:h-56`). Neither changes the component's own page.
+- A square card gives the component about 320 x 230 pixels, a wide one 650 x 230, a tall one 320 x 400 and a large one 650 x 400. The shape is one row in `lib/card-shape.ts` ([ADR 0009](docs/adr/0009-catalog-cards-come-in-four-shapes.md)).
+- If the component is still too big, give its row a `stage` width, or use the `on-card:` variant in the preview (`h-72 on-card:h-56`). Neither changes the component's own page.
+- A card has no border. A preview with the background of the page needs `on-card:bg-panel`, or the card has no visible edge in the dark theme.
+- Scrolling must never wake a card. Only a pointer that really moves on it does.
 
 ## Animation loops
 

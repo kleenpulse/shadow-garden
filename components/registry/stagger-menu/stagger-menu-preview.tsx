@@ -11,7 +11,7 @@ export default function StaggerMenuPreview({
 }: PreviewProps) {
 	return (
 		// Unthemed dark stage — the overlay bloom needs a surface to wipe over.
-		<div className="relative h-full w-full overflow-hidden bg-bench-950">
+		<div className="relative h-full w-full overflow-hidden bg-bench-950 on-card:bg-panel">
 			{/* Backdrop content so the reveal visibly covers something. */}
 			<div className="flex h-full w-full flex-col items-center justify-center gap-3">
 				<span className="font-display text-2xl tracking-tight text-white/25 md:text-4xl">

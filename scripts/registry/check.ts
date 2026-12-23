@@ -1,6 +1,8 @@
 import type { ComponentEntry } from "../../lib/registry/types";
 import type { Collection } from "../../lib/collections";
 import type { CardLive } from "../../lib/card-live";
+import type { Shape } from "../../lib/card-shape";
+import type { PictureSize } from "../posters/webp";
 import type { SourceDefault } from "./source-defaults";
 import type { LoopUsage } from "./loop-usage";
 import type { FilterRegions } from "./filter-region";
@@ -101,7 +103,8 @@ export interface CheckContext {
   templateAudit(slug: string): TemplateAudit | null;
   /** Basenames (no extension) of the AI-prompt overlays in prompts/. */
   promptOverlays: Set<string>;
-  cardStills: Set<string>;
+  cardStills: Map<string, PictureSize | null>;
+  cardShapes: Record<string, Shape>;
   cardLive: Record<string, CardLive>;
 }
 

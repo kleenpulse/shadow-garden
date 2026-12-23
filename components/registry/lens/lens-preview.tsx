@@ -31,7 +31,7 @@ export default function LensPreview({
             most of its travel, which reads as broken glass rather than as an
             empty page. It matters most unbounded and on `/full`, where the
             panel IS the viewport. */}
-        <div className="flex h-full w-full flex-col justify-between gap-5 overflow-hidden bg-surface p-8">
+        <div className="flex h-full w-full flex-col justify-between gap-5 overflow-hidden bg-surface p-8 on-card:bg-panel">
           <div className="flex flex-col gap-5">
             <p className="font-display text-[10px] tracking-[0.32em] text-accent uppercase">
               Motion Garden

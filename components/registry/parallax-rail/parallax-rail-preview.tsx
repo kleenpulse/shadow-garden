@@ -21,7 +21,7 @@ function Backdrop() {
 			{Array.from({ length: 14 }, (_, i) => (
 				<span
 					key={i}
-					className="mx-14 select-none font-display text-6xl text-ink-mute/20"
+					className="mx-14 select-none font-display text-6xl text-ink-mute/20 on-card:text-ink-mute/45"
 				>
 					◆
 				</span>
@@ -50,7 +50,7 @@ function Rail() {
 			{CARDS.map((card) => (
 				<article
 					key={card.id}
-					className="mx-2 flex h-36 w-52 shrink-0 flex-col justify-between rounded-2xl border border-hairline bg-panel p-4"
+					className="mx-2 flex h-36 w-52 shrink-0 flex-col justify-between rounded-2xl border border-hairline bg-panel p-4 on-card:h-28 on-card:bg-raised"
 				>
 					<span className="font-display text-[10px] uppercase tracking-[0.2em] text-accent">
 						{card.id}

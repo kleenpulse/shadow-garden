@@ -1,19 +1,27 @@
-export const FRAME = { x: 200, y: 200, width: 320, height: 320 };
+import type { Shape } from "../../lib/card-shape";
+import { cardSize, COLUMN } from "./frame";
+
+const CORNER = 200;
+
+export type Frame = { x: number; y: number; width: number; height: number };
+
+export const frameOf = (shape: Shape): Frame => ({
+	x: CORNER,
+	y: CORNER,
+	...cardSize(shape),
+});
 
 export const CAPTURE_CSS = `
-[data-catalog-card] {
-	width: ${FRAME.width}px !important;
-	height: ${FRAME.height}px !important;
-	aspect-ratio: auto !important;
-}
 [data-catalog-card][data-on-stage] {
+	--card-column: ${COLUMN}px !important;
 	position: fixed !important;
-	left: ${FRAME.x}px !important;
-	top: ${FRAME.y}px !important;
+	left: ${CORNER}px !important;
+	top: ${CORNER}px !important;
 	z-index: 2147483647 !important;
 }
 [data-catalog-card] > :first-child { border-radius: 0 !important; }
 [data-catalog-card] > :not(:first-child),
+[data-card-copy],
 [data-card-still] { visibility: hidden !important; }
 [data-live] { transition: none !important; }
 nextjs-portal { display: none !important; }
@@ -21,15 +29,16 @@ nextjs-portal { display: none !important; }
 
 export const STAGED_PIECE = ".h-dvh > :first-child:not(:has(> a))";
 
-export const FULLSCREEN_CSS = `
-html { background: var(--color-panel) !important; }
+export const fullscreenCss = (column: number) => `
+html { --card-column: ${column}px; background: var(--color-panel) !important; }
 body.card-melt { min-height: 0 !important; transform: scale(1); }
 body.card-melt, .card-melt .h-dvh {
-	height: 72dvh !important;
+	height: calc(100dvh - var(--card-column) * 0.28) !important;
 	background: none !important;
 }
 .h-dvh { grid-template: minmax(0, 1fr) / minmax(0, 1fr) !important; }
 .h-dvh > :first-child { min-height: 0 !important; }
+[class*="bg-black/50"] { background-color: rgb(0 0 0 / 12%) !important; }
 .h-dvh > :not(:first-child),
 .h-dvh nav,
 .h-dvh :has(> :is(h1, h2)),
@@ -56,13 +65,18 @@ export function isHydrated(selector: string) {
 	);
 }
 
-export function putOnStage(slug: string) {
+export function putOnStage(slug: string, width: number, height: number) {
 	document
 		.querySelector("[data-on-stage]")
 		?.removeAttribute("data-on-stage");
-	const card = document.querySelector(`[data-catalog-card="${slug}"]`);
-	card?.setAttribute("data-on-stage", "");
-	return Boolean(card);
+	const card = document.querySelector<HTMLElement>(
+		`[data-catalog-card="${slug}"]`,
+	);
+	if (!card) return false;
+	card.setAttribute("data-on-stage", "");
+	card.style.width = `${width}px`;
+	card.style.height = `${height}px`;
+	return true;
 }
 
 export function liveState() {

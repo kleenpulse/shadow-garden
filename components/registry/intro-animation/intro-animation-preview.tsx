@@ -8,7 +8,7 @@ import IntroAnimation from "./intro-animation";
  *  whole point of the split is invisible. */
 function StagePage() {
   return (
-    <div className="absolute inset-0 flex flex-col justify-between overflow-hidden bg-surface p-6">
+    <div className="absolute inset-0 flex flex-col justify-between overflow-hidden bg-surface p-6 on-card:bg-panel">
       <div
         aria-hidden
         className="absolute inset-0 opacity-[0.07]"

@@ -11,7 +11,7 @@ export default function StarfieldPreview({
 	return (
 		// Deliberately unthemed (like .shiki-wrap): glowing stars only read on a
 		// dark surface, so the stage stays graphite in both themes.
-		<div className="relative h-full min-h-80 w-full bg-bench-950">
+		<div className="relative h-full min-h-80 w-full bg-bench-950 on-card:bg-panel">
 			<Starfield
 				starColor={values.starColor as string}
 				accentColor={values.accentColor as string}

@@ -2,8 +2,6 @@
 
 import {
 	useEffect,
-	useMemo,
-	useRef,
 	useState,
 	type FocusEvent,
 	type PointerEvent,
@@ -14,51 +12,131 @@ export type PointerSpot = { x: number; y: number };
 
 const REST_MS = 120;
 const FADE_MS = 200;
+const NUDGE_PX = 8;
+const HURRY_PX_PER_MS = 0.7;
 
 let sleepOther: (() => void) | null = null;
 
-function createSleeper(report: (phase: CardPhase) => void) {
+function inView(box: Element) {
+	const { top, bottom } = box.getBoundingClientRect();
+	const middle = (top + bottom) / 2;
+	return middle > 0 && middle < window.innerHeight;
+}
+
+function createWaker(
+	report: (phase: CardPhase) => void,
+	focusWakes: boolean,
+) {
+	const spot: { current: PointerSpot | null } = { current: null };
 	let phase: CardPhase = "asleep";
-	let timer = 0;
+	let pointed = false;
+	let focused = false;
+	let travel = 0;
+	let movedAt = 0;
+	let waking = 0;
+	let fading = 0;
+	let box: Element | null = null;
 
 	function go(next: CardPhase) {
+		if (next === phase) return;
 		phase = next;
 		report(next);
 	}
 
-	function sleep() {
-		window.clearTimeout(timer);
+	function settle() {
 		if (sleepOther === sleep) sleepOther = null;
 		go("asleep");
 	}
 
+	function sleep() {
+		window.clearTimeout(waking);
+		window.clearTimeout(fading);
+		travel = 0;
+		settle();
+	}
+
 	function wake() {
 		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+		if (box && !inView(box)) return;
+		window.clearTimeout(fading);
 		if (sleepOther !== sleep) sleepOther?.();
 		sleepOther = sleep;
 		go("awake");
 	}
 
-	function wakeAtRest() {
-		const top = window.scrollY;
-		timer = window.setTimeout(() => {
-			if (window.scrollY === top) wake();
-			else wakeAtRest();
-		}, REST_MS);
+	function wakeSoon() {
+		window.clearTimeout(waking);
+		if (phase !== "awake") waking = window.setTimeout(wake, REST_MS);
 	}
 
-	function want(wanted: boolean) {
-		window.clearTimeout(timer);
-		if (wanted) {
-			if (phase === "asleep") wakeAtRest();
-			else go("awake");
-		} else if (phase !== "asleep") {
-			go("leaving");
-			timer = window.setTimeout(sleep, FADE_MS);
-		}
+	function doze() {
+		window.clearTimeout(waking);
+		if (phase !== "awake") return;
+		go("leaving");
+		fading = window.setTimeout(settle, FADE_MS);
 	}
 
-	return { sleep, want };
+	function onScroll() {
+		travel = 0;
+		doze();
+		if (focused) wakeSoon();
+	}
+
+	function watchScroll() {
+		window.addEventListener("scroll", onScroll, { passive: true });
+	}
+
+	function stop() {
+		window.removeEventListener("scroll", onScroll);
+		sleep();
+	}
+
+	function letGo() {
+		if (pointed || focused) return;
+		window.removeEventListener("scroll", onScroll);
+		doze();
+	}
+
+	const handlers = {
+		onPointerMove: (event: PointerEvent) => {
+			if (!event.isTrusted || event.pointerType === "touch") return;
+			const { clientX: x, clientY: y, timeStamp } = event;
+			const from = spot.current ?? { x, y };
+			const step = Math.hypot(x - from.x, y - from.y);
+			const hurries = step > HURRY_PX_PER_MS * (timeStamp - movedAt);
+			spot.current = { x, y };
+			movedAt = timeStamp;
+			if (event.buttons) return;
+			if (!pointed) {
+				pointed = true;
+				travel = 0;
+				watchScroll();
+			}
+			const nudged = travel < NUDGE_PX && travel + step >= NUDGE_PX;
+			travel += step;
+			if (nudged || (travel >= NUDGE_PX && hurries)) wakeSoon();
+		},
+		onPointerLeave: () => {
+			spot.current = null;
+			pointed = false;
+			letGo();
+		},
+		onFocus: (event: FocusEvent) => {
+			if (!focusWakes || !event.target.matches(":focus-visible")) return;
+			focused = true;
+			box = event.currentTarget;
+			watchScroll();
+			wakeSoon();
+		},
+		onBlur: (event: FocusEvent) => {
+			if (event.currentTarget.contains(event.relatedTarget)) return;
+			focused = false;
+			box = null;
+			letGo();
+		},
+	};
+
+	return { handlers, sleep, spot, stop };
 }
 
 export function useCardWake({
@@ -69,52 +147,22 @@ export function useCardWake({
 	focusWakes: boolean;
 }) {
 	const [phase, setPhase] = useState<CardPhase>("asleep");
-	const [sleeper] = useState(() => createSleeper(setPhase));
-	const pointed = useRef(false);
-	const focused = useRef(false);
-	const spot = useRef<PointerSpot | null>(null);
+	const [waker] = useState(() => createWaker(setPhase, focusWakes));
 
-	useEffect(() => sleeper.sleep, [sleeper]);
+	useEffect(() => waker.stop, [waker]);
 
 	useEffect(() => {
 		if (phase === "asleep") return;
 		const onHide = () => {
-			if (document.hidden) sleeper.sleep();
+			if (document.hidden) waker.sleep();
 		};
 		document.addEventListener("visibilitychange", onHide);
 		return () => document.removeEventListener("visibilitychange", onHide);
-	}, [phase, sleeper]);
+	}, [phase, waker]);
 
-	const handlers = useMemo(() => {
-		if (still) return {};
-		const update = () => sleeper.want(pointed.current || focused.current);
-		const point = (event: PointerEvent) => {
-			if (!event.isTrusted || event.pointerType === "touch") return;
-			spot.current = { x: event.clientX, y: event.clientY };
-			if (pointed.current || event.buttons) return;
-			pointed.current = true;
-			update();
-		};
-		return {
-			onPointerEnter: point,
-			onPointerMove: point,
-			onPointerLeave: () => {
-				spot.current = null;
-				pointed.current = false;
-				update();
-			},
-			onFocus: (event: FocusEvent) => {
-				if (!focusWakes || !event.target.matches(":focus-visible")) return;
-				focused.current = true;
-				update();
-			},
-			onBlur: (event: FocusEvent) => {
-				if (event.currentTarget.contains(event.relatedTarget)) return;
-				focused.current = false;
-				update();
-			},
-		};
-	}, [focusWakes, sleeper, still]);
-
-	return { phase, handlers, spot };
+	return {
+		phase,
+		handlers: still ? undefined : waker.handlers,
+		spot: waker.spot,
+	};
 }
