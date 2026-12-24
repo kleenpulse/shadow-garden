@@ -22,7 +22,7 @@ Sky Lanterns also threw the camera when the pointer had come to rest before it l
 ## Consequences
 
 - On a phone these two scenes can be turned, but no longer tilted. A mouse does both, as before.
-- On 2026-12-24 seven heroes still use `none`, so a finger cannot scroll past them yet: Monolith, Shard Orbit, Grid Horizon, Warp Run, Hanami, Silvergrass and Penumbra. Each of them changes when it is remade, with both parts of the decision. Changing only the class brings the crooked horizon back.
+- Five heroes still use `none`, so a finger cannot scroll past them yet: Shard Orbit, Warp Run, Hanami, Silvergrass and Penumbra. Each of them changes when it is remade, with both parts of the decision. Changing only the class brings the crooked horizon back.
 - Smaller components keep what they have, which is `none` for nearly all of them.
 - Thirteen backgrounds still use `none`, although a background can fill the screen as well: Waves, Light Rays, Dot Field, World Map Ascii, Constellation, Plus Grid, Cinders, Mycelium, Prism, Sakura Tree, Flock Field, Chladni and Marbling. They are not part of this decision yet.
 - Test it with a touch gesture, not with a mouse. On a page that is taller than the screen, a swipe up has to move `scrollY` and leave the horizon where it was. A sideways drag has to turn the scene and leave `scrollY` alone.
