@@ -27,7 +27,8 @@ A card is also a link. Whatever plays on it must not take the click, the Tab sto
 
 ### Ready means drawn
 
-- The layer stays invisible until the component has mounted, the fonts are loaded, its images are decoded, and at least one visible canvas holds more than one colour and is not still fading in. Before that the still stays. After 8 seconds of nothing the card gives up and keeps the still.
+- The layer stays invisible until the component has mounted, the fonts are loaded, its images are decoded, and at least one visible canvas holds more than one colour. Before that the still stays. After 8 seconds of nothing the card gives up and keeps the still.
+- A canvas that fades in by itself is brought to the end of its fade as soon as it holds a picture and the fade has begun. The still covers it anyway, and the live layer has its own fade. Waiting for it cost 0.4 to 0.7 seconds on every hover (Kusanagi, Sky Lanterns, Light Rays). A canvas that is still fully transparent does not count as drawn: the Rubik's Cube starts its fade one React commit after its first frame, and its card used to give way to an almost invisible cube.
 - Images are awaited with `decode()`. `complete` only means the file has arrived, and the picture stays blank until it is decoded.
 - `waitFor` names what to wait for when the general rule is wrong. A canvas named this way must be drawn. Anything else only has to exist.
   - File Explorer waits for its first file, because it shows "This folder is empty" while it reads the disk.
