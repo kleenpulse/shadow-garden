@@ -359,9 +359,6 @@
     }
   },
   "components/landing/exhibits/HeroExhibit.tsx": {
-    "local/no-comments": {
-      "count": 4
-    },
     "react-hooks/set-state-in-effect": {
       "count": 1
     }
@@ -1317,16 +1314,6 @@
       "count": 1
     }
   },
-  "components/registry/grid-horizon/grid-horizon-preview.tsx": {
-    "local/no-comments": {
-      "count": 8
-    }
-  },
-  "components/registry/grid-horizon/grid-horizon.tsx": {
-    "local/no-comments": {
-      "count": 31
-    }
-  },
   "components/registry/grow-dialog/grow-dialog-preview.tsx": {
     "local/no-comments": {
       "count": 2
@@ -1930,16 +1917,6 @@
   "components/registry/molten/molten.tsx": {
     "local/no-comments": {
       "count": 79
-    }
-  },
-  "components/registry/monolith/monolith-preview.tsx": {
-    "local/no-comments": {
-      "count": 9
-    }
-  },
-  "components/registry/monolith/monolith.tsx": {
-    "local/no-comments": {
-      "count": 110
     }
   },
   "components/registry/morph-dialog/morph-dialog-preview.tsx": {
@@ -3927,7 +3904,7 @@
   },
   "lib/registry/categories/hero-templates.ts": {
     "local/no-comments": {
-      "count": 4
+      "count": 3
     }
   },
   "lib/registry/categories/landing-pages.ts": {

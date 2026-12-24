@@ -10,9 +10,6 @@ const Monolith = dynamic(() => import("@/components/registry/monolith/monolith")
 	ssr: false,
 });
 
-// Hero Templates plate. The category sells landing openers, so the exhibit IS
-// one: Monolith live in the frame, running only while in view, headline
-// overlay laid on top the way a consumer would compose it.
 export default function HeroExhibit() {
 	const reducedMotion = usePrefersReducedMotion();
 	const [mounted, setMounted] = useState(false);
@@ -24,13 +21,15 @@ export default function HeroExhibit() {
 				<div className="absolute inset-0">
 					<PreviewBoundary slug="monolith" label="Monolith" variant="stage">
 						<Monolith
+							title=""
+							subtitle=""
+							ctaLabel=""
+							backgroundColor="#0d1218"
+							sunColor="#7fa6c9"
 							paused={!active || !mounted}
 							reducedMotion={reducedMotion}
 						/>
 					</PreviewBoundary>
-					{/* The plate is hardcoded dark (Monolith is a dark-only scene), so the
-					    overlay hardcodes light text too — semantic ink tokens would flip
-					    dark in light mode and vanish. Same rule as the sealed archive. */}
 					<div className="pointer-events-none absolute inset-x-6 bottom-6 sm:inset-x-10">
 						<p className="font-display text-[10px] tracking-[0.32em] text-bench-500 uppercase">
 							hero templates

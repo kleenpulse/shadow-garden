@@ -1,14 +1,19 @@
 import type { ComponentEntry, Variant } from "../types";
 
-/** lib/utils.ts ships with every entry whose source imports `cn` — none of the
- *  heroes do, so no UTILS_VARIANT here. The hook variant is shared by every
- *  WebGL entry below; DepthStage drives no loop and ships without it. */
 const LOOP_HOOK: Variant = {
 	lang: "ts",
 	style: "tailwind",
 	file: "hooks/use-animation-loop.ts",
 	role: "hook",
 	label: "use-animation-loop.ts",
+};
+
+const UTILS_VARIANT: Variant = {
+	lang: "ts",
+	style: "tailwind",
+	file: "lib/utils.ts",
+	role: "util",
+	label: "utils.ts",
 };
 
 const ADDED = "2026-08-23";
@@ -27,10 +32,19 @@ export const heroTemplates: ComponentEntry[] = [
 		category: "Hero Templates",
 		addedAt: ADDED,
 		pausable: true,
+		rawWebGL: true,
 		description:
-			"A monumental slab floating over a reflective grid floor, rendered as a fogged 3D scene you can orbit.",
-		dependencies: ["three"],
-		cookbook: ["Loop", "Idle animation", "Perspective", "Hardware acceleration"],
+			"A black stone, eighteen meters tall, stands in still water at first light. The low sun sits almost behind it, so its shadow runs through the fog, and one small person at its foot shows how big it is. The pointer leaves rings on the water, and a click on the stone knocks on it. Press the button and the stone opens down the middle and lets the light out. Drag to walk around it: on the far side the sun is behind you and lights the rock.",
+		dependencies: ["clsx", "tailwind-merge"],
+		cookbook: [
+			"Drag",
+			"Ripple",
+			"Reveal",
+			"Momentum",
+			"Idle animation",
+			"Perspective",
+			"Hardware acceleration",
+		],
 		variants: [
 			{
 				lang: "ts",
@@ -38,69 +52,73 @@ export const heroTemplates: ComponentEntry[] = [
 				file: "components/registry/monolith/monolith.tsx",
 			},
 			LOOP_HOOK,
+			UTILS_VARIANT,
 		],
 		props: [
 			{
 				name: "slabColor",
 				kind: "color",
-				default: "#241d3e",
-				description: "Base stone color of the slab.",
+				default: "#181715",
+				description: "Color of the stone, the person and the button.",
 			},
 			{
 				name: "rimColor",
 				kind: "color",
-				default: "#a855f7",
-				description: "Fresnel edge light on the slab.",
+				default: "#fff0d2",
+				description:
+					"Color of the light inside the stone: the seam, the open door and the button's label.",
 			},
 			{
 				name: "sun",
 				kind: "boolean",
-				default: false,
-				description: "Show the sun. Off leaves the sky to the stars.",
+				default: true,
+				description:
+					"Show the low sun behind the stone. Off leaves an even fog with no shadow in it.",
 			},
 			{
 				name: "sunColor",
 				kind: "color",
-				default: "#4c1d95",
+				default: "#ffdcb0",
 				disabledWhen: { prop: "sun", equals: false },
-				description: "Color of the sun and the tint it throws on the slab.",
+				description: "Color of the sun and of the fog around it.",
 			},
 			{
 				name: "backgroundColor",
 				kind: "color",
-				default: "#05040a",
-				description: "Sky and fog color.",
+				default: "#d8cfc6",
+				description:
+					"Color of the fog. A dark one turns the scene to night and the text to light.",
 			},
 			{
 				name: "spinSpeed",
 				kind: "number",
-				default: 0.03,
+				default: 0.002,
 				min: 0,
-				max: 0.6,
-				step: 0.01,
+				max: 0.01,
+				step: 0.001,
 				unit: "rad/s",
 				disabledWhen: { prop: "autoSpin", equals: false },
-				description: "Idle yaw rate while nothing is held.",
+				description:
+					"How fast you pace back and forth in front of the stone. The sun slips behind it and out again.",
 			},
 			{
 				name: "floatAmp",
 				kind: "number",
-				default: 0.08,
+				default: 0,
 				min: 0,
 				max: 0.3,
 				step: 0.01,
 				description:
-					"Bob lift-off amplitude — 0.00 rests the slab on the grid.",
+					"How high the stone floats over the water, as a share of its own height. At 0 it stands in the water.",
 			},
 			{
 				name: "scale",
 				kind: "number",
 				default: 1,
-				min: 1,
-				max: 2.5,
+				min: 0.6,
+				max: 2,
 				step: 0.05,
-				description:
-					"Slab size multiplier — grows up from its hover height; 1 is the minimum.",
+				description: "Size of the stone. The person keeps the same height.",
 			},
 			{
 				name: "zoom",
@@ -109,19 +127,20 @@ export const heroTemplates: ComponentEntry[] = [
 				min: 0.6,
 				max: 1.8,
 				step: 0.05,
-				description: "Camera distance multiplier.",
+				description: "How close you stand.",
 			},
 			{
 				name: "autoSpin",
 				kind: "boolean",
 				default: true,
-				description: "Resume idle rotation when the drag ends.",
+				description:
+					"Pace back and forth on your own, and walk back to the start after a drag. Off, the view stays where you leave it.",
 			},
 			{
 				name: "parallax",
 				kind: "boolean",
-				default: false,
-				description: "The view leans toward the pointer, easing back on leave.",
+				default: true,
+				description: "Lean the view a little toward the pointer.",
 			},
 		],
 	},
@@ -267,15 +286,30 @@ export const heroTemplates: ComponentEntry[] = [
 		category: "Hero Templates",
 		addedAt: ADDED,
 		pausable: true,
+		rawWebGL: true,
 		description:
-			"A synthwave horizon in one fragment shader. A glowing grid floor, a banded sun, parallax ridges and a pulse rolling out of the vanishing point.",
-		dependencies: ["ogl"],
-		cookbook: ["Loop", "Parallax", "Pulse", "Hover effect"],
+			"Warm air breaks a low sun into slices over an endless floor of wet stone slabs. Your headline rises over the horizon and stands there, mirrored in the floor. Press the button and light runs out through the joints until the sun answers.",
+		dependencies: [],
+		cookbook: ["Loop", "Reveal", "Hover effect", "Ripple", "Rubber-banding"],
 		variants: [
 			{
 				lang: "ts",
 				style: "tailwind",
 				file: "components/registry/grid-horizon/grid-horizon.tsx",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/grid-horizon/grid-horizon-scene.ts",
+				role: "peer",
+				label: "grid-horizon-scene.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/grid-horizon/grid-horizon-shaders.ts",
+				role: "peer",
+				label: "grid-horizon-shaders.ts",
 			},
 			LOOP_HOOK,
 		],
@@ -283,26 +317,29 @@ export const heroTemplates: ComponentEntry[] = [
 			{
 				name: "lineColor",
 				kind: "color",
-				default: "#a855f7",
-				description: "Grid line color.",
+				default: "#ffd9a8",
+				description:
+					"The metal in the joints of the floor and the light that runs through it. It shines where the sun lies on it, stays quiet beside it, and turns bright when a wave of light comes.",
 			},
 			{
 				name: "sunColor",
 				kind: "color",
-				default: "#f0abfc",
-				description: "Sun disc color.",
+				default: "#ff5a2c",
+				description:
+					"The sun, its glow and its reflection. The top of the disc comes out lighter, the foot redder.",
 			},
 			{
 				name: "hazeColor",
 				kind: "color",
-				default: "#2e1065",
-				description: "Horizon haze band.",
+				default: "#f0a17c",
+				description: "The air at the horizon. The far hills fade into it.",
 			},
 			{
 				name: "backgroundColor",
 				kind: "color",
-				default: "#070312",
-				description: "Sky gradient base.",
+				default: "#0b2229",
+				description:
+					"The top of the sky and the stone. A dark color makes it dusk or night, a light one makes it a pale square in the morning. The text turns light or dark with it.",
 			},
 			{
 				name: "scrollSpeed",
@@ -311,7 +348,8 @@ export const heroTemplates: ComponentEntry[] = [
 				min: 0,
 				max: 1.5,
 				step: 0.05,
-				description: "How fast the floor streams underfoot.",
+				description:
+					"How fast you walk over the floor. The people ahead keep your pace.",
 			},
 			{
 				name: "gridDensity",
@@ -320,16 +358,30 @@ export const heroTemplates: ComponentEntry[] = [
 				min: 0.4,
 				max: 2.4,
 				step: 0.05,
-				description: "Grid spacing multiplier.",
+				unit: "x",
+				description:
+					"How many slabs fit on the floor. Higher means smaller slabs.",
 			},
 			{
 				name: "sunSize",
 				kind: "number",
-				default: 0.22,
+				default: 0.18,
 				min: 0.08,
-				max: 0.45,
+				max: 0.22,
 				step: 0.01,
-				description: "Sun disc angular radius.",
+				description:
+					"How big the sun is. It shrinks by itself where the frame is too narrow or too low for it.",
+			},
+			{
+				name: "mirage",
+				kind: "number",
+				default: 1,
+				min: 0,
+				max: 2,
+				step: 0.05,
+				unit: "x",
+				description:
+					"How strongly the warm air breaks the sun into slices. At 0 it stays round, at 2 it falls apart.",
 			},
 			{
 				name: "horizonGlow",
@@ -338,13 +390,35 @@ export const heroTemplates: ComponentEntry[] = [
 				min: 0,
 				max: 2,
 				step: 0.05,
-				description: "Haze and ridge-rim strength.",
+				unit: "x",
+				description: "How much light hangs in the air around the sun.",
+			},
+			{
+				name: "wetness",
+				kind: "number",
+				default: 0.65,
+				min: 0,
+				max: 1,
+				step: 0.05,
+				description:
+					"How much water lies on the slabs. More water means a clearer reflection.",
+			},
+			{
+				name: "walkers",
+				kind: "number",
+				default: 7,
+				min: 0,
+				max: 7,
+				step: 1,
+				description:
+					"How many people walk ahead of you, right after the last letter.",
 			},
 			{
 				name: "enableMouseInteraction",
 				kind: "boolean",
 				default: true,
-				description: "Let the cursor steer the vanishing point.",
+				description:
+					"The view banks toward the pointer, a drag looks around, and a click on the floor lights the joints there.",
 			},
 		],
 	},

@@ -2256,19 +2256,19 @@
       }
     },
     "monolith": {
-      "description": "A monumental slab floating over a reflective grid floor, rendered as a fogged 3D scene you can orbit.",
+      "description": "A black stone, eighteen meters tall, stands in still water at first light. The low sun sits almost behind it, so its shadow runs through the fog, and one small person at its foot shows how big it is. The pointer leaves rings on the water, and a click on the stone knocks on it. Press the button and the stone opens down the middle and lets the light out. Drag to walk around it: on the far side the sun is behind you and lights the rock.",
       "props": {
-        "slabColor": "Base stone color of the slab.",
-        "rimColor": "Fresnel edge light on the slab.",
-        "sun": "Show the sun. Off leaves the sky to the stars.",
-        "sunColor": "Color of the sun and the tint it throws on the slab.",
-        "backgroundColor": "Sky and fog color.",
-        "spinSpeed": "Idle yaw rate while nothing is held.",
-        "floatAmp": "Bob lift-off amplitude — 0.00 rests the slab on the grid.",
-        "scale": "Slab size multiplier — grows up from its hover height; 1 is the minimum.",
-        "zoom": "Camera distance multiplier.",
-        "autoSpin": "Resume idle rotation when the drag ends.",
-        "parallax": "The view leans toward the pointer, easing back on leave."
+        "slabColor": "Color of the stone, the person and the button.",
+        "rimColor": "Color of the light inside the stone: the seam, the open door and the button's label.",
+        "sun": "Show the low sun behind the stone. Off leaves an even fog with no shadow in it.",
+        "sunColor": "Color of the sun and of the fog around it.",
+        "backgroundColor": "Color of the fog. A dark one turns the scene to night and the text to light.",
+        "spinSpeed": "How fast you pace back and forth in front of the stone. The sun slips behind it and out again.",
+        "floatAmp": "How high the stone floats over the water, as a share of its own height. At 0 it stands in the water.",
+        "scale": "Size of the stone. The person keeps the same height.",
+        "zoom": "How close you stand.",
+        "autoSpin": "Pace back and forth on your own, and walk back to the start after a drag. Off, the view stays where you leave it.",
+        "parallax": "Lean the view a little toward the pointer."
       }
     },
     "shard-orbit": {
@@ -2291,17 +2291,20 @@
       }
     },
     "grid-horizon": {
-      "description": "A synthwave horizon in one fragment shader. A glowing grid floor, a banded sun, parallax ridges and a pulse rolling out of the vanishing point.",
+      "description": "Warm air breaks a low sun into slices over an endless floor of wet stone slabs. Your headline rises over the horizon and stands there, mirrored in the floor. Press the button and light runs out through the joints until the sun answers.",
       "props": {
-        "lineColor": "Grid line color.",
-        "sunColor": "Sun disc color.",
-        "hazeColor": "Horizon haze band.",
-        "backgroundColor": "Sky gradient base.",
-        "scrollSpeed": "How fast the floor streams underfoot.",
-        "gridDensity": "Grid spacing multiplier.",
-        "sunSize": "Sun disc angular radius.",
-        "horizonGlow": "Haze and ridge-rim strength.",
-        "enableMouseInteraction": "Let the cursor steer the vanishing point."
+        "lineColor": "The metal in the joints of the floor and the light that runs through it. It shines where the sun lies on it, stays quiet beside it, and turns bright when a wave of light comes.",
+        "sunColor": "The sun, its glow and its reflection. The top of the disc comes out lighter, the foot redder.",
+        "hazeColor": "The air at the horizon. The far hills fade into it.",
+        "backgroundColor": "The top of the sky and the stone. A dark color makes it dusk or night, a light one makes it a pale square in the morning. The text turns light or dark with it.",
+        "scrollSpeed": "How fast you walk over the floor. The people ahead keep your pace.",
+        "gridDensity": "How many slabs fit on the floor. Higher means smaller slabs.",
+        "sunSize": "How big the sun is. It shrinks by itself where the frame is too narrow or too low for it.",
+        "mirage": "How strongly the warm air breaks the sun into slices. At 0 it stays round, at 2 it falls apart.",
+        "horizonGlow": "How much light hangs in the air around the sun.",
+        "wetness": "How much water lies on the slabs. More water means a clearer reflection.",
+        "walkers": "How many people walk ahead of you, right after the last letter.",
+        "enableMouseInteraction": "The view banks toward the pointer, a drag looks around, and a click on the floor lights the joints there."
       }
     },
     "warp-run": {
@@ -2724,11 +2727,11 @@
     },
     "react-drag-animations": {
       "title": "Animations de glissement React",
-      "intro": "Forty components you move with a finger or a cursor, and that keep moving after you let go. Drag with momentum, rubber-banding at a boundary, reorderable lists, rigid bodies you can fling, cloth you can load until it tears, a knob you can spin through its detents. All of them bind pointer events instead of mouse events and set touch-action on the drag surface. That is the difference between a gesture that works on a phone and one that scrolls the page instead."
+      "intro": "Forty-two components you move with a finger or a cursor, and that keep moving after you let go. Drag with momentum, rubber-banding at a boundary, reorderable lists, rigid bodies you can fling, cloth you can load until it tears, a knob you can spin through its detents. All of them bind pointer events instead of mouse events and set touch-action on the drag surface. That is the difference between a gesture that works on a phone and one that scrolls the page instead."
     },
     "react-reveal-animations": {
       "title": "Animations de révélation React",
-      "intro": "Content that is uncovered instead of faded in. Twenty-five components animate a mask, a clip-path, or a wipe, so the element is exposed a piece at a time rather than only changing opacity: pixel dissolves, curtain wipes, thawing frost, scroll-triggered entrances. A reveal reads as deliberate where a fade reads as a page still loading. That is why the extra property is worth animating."
+      "intro": "Content that is uncovered instead of faded in. Twenty-seven components animate a mask, a clip-path, or a wipe, so the element is exposed a piece at a time rather than only changing opacity: pixel dissolves, curtain wipes, thawing frost, scroll-triggered entrances. A reveal reads as deliberate where a fade reads as a page still loading. That is why the extra property is worth animating."
     },
     "react-spring-animation": {
       "title": "Animation à ressort React",
@@ -2740,7 +2743,7 @@
     },
     "react-scroll-animations": {
       "title": "Animations de défilement React",
-      "intro": "Twenty-one components whose timeline is the scrollbar. Parallax rails, scroll-triggered entrances, sections that scrub a transform against progress. Scroll-driven animation is the one case where the user controls playback, so it has to look right at any speed and in both directions. Every one of these is driven by position, not by a trigger that fires once."
+      "intro": "Twenty components whose timeline is the scrollbar. Parallax rails, scroll-triggered entrances, sections that scrub a transform against progress. Scroll-driven animation is the one case where the user controls playback, so it has to look right at any speed and in both directions. Every one of these is driven by position, not by a trigger that fires once."
     },
     "react-clip-path-mask-effects": {
       "title": "Effets Clip-Path et Masque React",
@@ -2760,7 +2763,7 @@
     },
     "react-webgl-backgrounds": {
       "title": "Arrière-plans WebGL React",
-      "intro": "Forty-eight components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Thirty-six use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Six use Three.js, where the scene really does need a scene graph. Six more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden."
+      "intro": "Forty-eight components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Thirty-five use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Five use Three.js, where the scene really does need a scene graph. Eight more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden."
     }
   },
   "collectionGroups": {
