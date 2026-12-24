@@ -12,7 +12,7 @@ The brand is Motion Garden, but some names still say `shadow-garden` **on purpos
 
 - Next.js 16.2.10 App Router, Cache Components / PPR **on**. React 19.2.4. TS strict. Bun.
 - Tailwind v4 CSS-first — **no config file**; all tokens live in `app/globals.css`.
-- nuqs (tuned control values in URL), Shiki (server highlight, theme `"vesper"`), Zustand (chrome UI state), motion/react, gsap, ogl, cmdk, react-colorful, next-themes, shadcn/Radix.
+- nuqs (tuned control values in URL), Shiki (server highlight, theme `"vesper"`), Zustand (chrome UI state), motion/react, gsap, ogl (only for the entries that already use it: a new WebGL entry uses raw WebGL2, ADR 0011), cmdk, react-colorful, next-themes, shadcn/Radix.
 - `cn` from `lib/utils.ts` (clsx + tailwind-merge).
 
 ## Registry-driven — one pattern, don't fork it
