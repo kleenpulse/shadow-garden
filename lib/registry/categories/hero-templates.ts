@@ -1149,9 +1149,10 @@ export const heroTemplates: ComponentEntry[] = [
 		category: "Hero Templates",
 		addedAt: "2026-11-11",
 		pausable: true,
+		rawWebGL: true,
 		description:
 			"A night lake with hundreds of paper lanterns rising off it, beside left-aligned copy. Each lantern is lit from inside, wavers like a flame and has a soft glow, and the water under it holds a broken reflection. Sweep the pointer through a lantern to knock it away. A hit through the middle sends it straight, a graze sends it sideways and spinning, and it swings, slows in the air and can bump the next one. Click the water to let go of a new cluster. Drag to turn the camera around the lake.",
-		dependencies: ["ogl"],
+		dependencies: [],
 		cookbook: [
 			"Loop",
 			"Float",
@@ -1271,9 +1272,10 @@ export const heroTemplates: ComponentEntry[] = [
 		category: "Hero Templates",
 		addedAt: "2026-11-16",
 		pausable: true,
+		rawWebGL: true,
 		description:
 			"A long sword planted in a foggy field of tall grass, with a wide, heavy title under it and a thin editorial frame on top. Wind rolls through thousands of blades of grass drawn on the GPU, and the fog gets thicker toward the horizon. On load the fog lifts and the camera glides in to the sword. Click or tap to send a cut out from the sword. The grass in its path is cut short, then grows back. The button draws the sword out of the ground and cuts the whole field in a ring. Drag to turn the camera around the sword.",
-		dependencies: ["ogl"],
+		dependencies: [],
 		cookbook: [
 			"Loop",
 			"Idle animation",

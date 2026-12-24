@@ -1,7 +1,6 @@
 "use client";
 
-import { memo, useEffect, useRef, useState } from "react";
-import { Camera, Geometry, Mesh, Program, Renderer, Transform, Triangle } from "ogl";
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useAnimationLoop, type Metrics } from "@/hooks/use-animation-loop";
 
 // A long sword planted in a field of tall grass on an overcast, foggy day, with
@@ -136,11 +135,16 @@ const TARGET_Y = 1.25;
 // The tallest seed heads stand about 1.25 m at grassHeight 1.
 const CANOPY_TOP = 1.25;
 const ELEV_MAX = 0.5;
+const SIN_CANOPY_MAX = Math.sin(ELEV_MAX - 0.06);
 const ELEV_REST = 0.07;
 const IDLE_SPIN = 0.035;
 // Fog starts this far from the eye, just behind the sword at the resting
 // distance, so the subject is never greyed out.
 const FOG_START = 4;
+const NEAR = 0.05;
+const FAR = 120;
+const SUN_SIN = Math.sin(0.2);
+const SUN_COS = Math.cos(0.2);
 
 // The sword, in metres. It is longer than a real katana on purpose: it has to
 // hold the middle of a wide frame from five metres away.
@@ -171,7 +175,7 @@ const DRAW_DROP = 0.3;
 const DRAW_END = DRAW_DROP_AT + DRAW_DROP + 0.5;
 const DRAW_REACH = 10;
 
-// The intro, in seconds from mount. The glint starts as the camera settles.
+// The glint starts as the camera settles.
 const INTRO_END = 3.4;
 const INTRO_GLINT_AT = 2.1;
 const INTRO_GLINT = 0.9;
@@ -574,11 +578,10 @@ float fogAt(vec3 w, vec3 cam) {
 }`;
 
 const SKY_VERT = `#version 300 es
-in vec2 position;
 out vec2 vNdc;
 void main() {
-  vNdc = position;
-  gl_Position = vec4(position, 0.0, 1.0);
+  vNdc = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2) * 2.0 - 1.0;
+  gl_Position = vec4(vNdc, 0.0, 1.0);
 }`;
 
 const SKY_FRAG = `#version 300 es
@@ -660,10 +663,10 @@ void main() {
 
 const BLADE_VERT = `#version 300 es
 precision highp float;
-in vec2 position;
-in vec4 aBase;
-in vec4 aShape;
-in vec4 aMisc;
+layout(location = 0) in vec2 position;
+layout(location = 1) in vec4 aBase;
+layout(location = 2) in vec4 aShape;
+layout(location = 3) in vec4 aMisc;
 uniform mat4 projectionMatrix;
 uniform mat4 viewMatrix;
 uniform vec3 cameraPosition;
@@ -891,10 +894,10 @@ void main() {
 
 const KATANA_VERT = `#version 300 es
 precision highp float;
-in vec3 position;
-in vec3 normal;
-in vec2 uv;
-in float aPart;
+layout(location = 0) in vec3 position;
+layout(location = 1) in vec3 normal;
+layout(location = 2) in vec2 uv;
+layout(location = 3) in float aPart;
 uniform mat4 projectionMatrix;
 uniform mat4 viewMatrix;
 uniform vec3 uLift;
@@ -980,10 +983,703 @@ void main() {
 }`;
 
 // Film grain: one small tile of fractal noise, laid over the scene.
-const GRAIN_URL =
-	"url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>\")";
+const GRAIN_SIZE = 180;
+const GRAIN_SVG =
+	"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>";
 
-type U = Record<string, { value: unknown }>;
+async function bakeGrain() {
+	const image = new Image();
+	image.src = GRAIN_SVG;
+	await image.decode();
+	const tile = document.createElement("canvas");
+	tile.width = tile.height = Math.round(GRAIN_SIZE * Math.min(window.devicePixelRatio, 2));
+	const pen = tile.getContext("2d", { willReadFrequently: true });
+	pen?.drawImage(image, 0, 0, tile.width, tile.height);
+	return tile.toDataURL();
+}
+
+let grainTile: Promise<string> | undefined;
+const loadGrain = () => (grainTile ??= bakeGrain().catch(() => GRAIN_SVG));
+
+function createUniforms() {
+	const eye = new Float32Array(3);
+	return {
+		projectionMatrix: new Float32Array(16),
+		viewMatrix: new Float32Array(16),
+		cameraPosition: eye,
+		uCamPos: eye,
+		uRight: new Float32Array(3),
+		uUp: new Float32Array(3),
+		uFwd: new Float32Array(3),
+		uTanHalf: new Float32Array(1),
+		uAspect: new Float32Array(1),
+		uShift: new Float32Array(2),
+		uFocal: new Float32Array(1),
+		uHorizon: new Float32Array(3),
+		uZenith: new Float32Array(3),
+		uSunCol: new Float32Array(3),
+		uSunDir: new Float32Array(3),
+		uFogK: new Float32Array(1),
+		uFogLow: new Float32Array(1),
+		uFogStart: new Float32Array(1),
+		uCloud: new Float32Array(2),
+		uGrassC: new Float32Array(3),
+		uTipC: new Float32Array(3),
+		uHeight: new Float32Array(1),
+		uCenter: new Float32Array(2),
+		uWind: new Float32Array(WIND_DIR),
+		uWindAmt: new Float32Array(1),
+		uScroll: new Float32Array(3),
+		uBand: new Float32Array(1),
+		uFlutter: new Float32Array(1),
+		uCuts: new Float32Array(CUTS * 4),
+		uSteel: new Float32Array(3),
+		uLift: new Float32Array(3),
+		uGlint: new Float32Array(2),
+		uFlash: new Float32Array(1),
+	};
+}
+
+type Uniforms = ReturnType<typeof createUniforms>;
+
+type Pass = {
+	program: WebGLProgram;
+	vertices: WebGLVertexArrayObject;
+	uniforms: { type: number; location: WebGLUniformLocation | null; value: Float32Array }[];
+};
+
+type Engine = {
+	canvas: HTMLCanvasElement;
+	gl: WebGL2RenderingContext;
+	resize(metrics: Metrics): void;
+	prepare(density: KusanagiDensity): "compiling" | "ready" | "failed";
+	paint(): void;
+	show(fade: boolean): void;
+	dispose(): void;
+};
+
+function createPass(gl: WebGL2RenderingContext, vertex: string, fragment: string): Pass {
+	const program = gl.createProgram();
+	const attach = (kind: number, source: string) => {
+		const shader = gl.createShader(kind) as WebGLShader;
+		gl.shaderSource(shader, source);
+		gl.compileShader(shader);
+		gl.attachShader(program, shader);
+		gl.deleteShader(shader);
+	};
+	attach(gl.VERTEX_SHADER, vertex);
+	attach(gl.FRAGMENT_SHADER, fragment);
+	gl.linkProgram(program);
+	return { program, vertices: gl.createVertexArray(), uniforms: [] };
+}
+
+function findUniforms(
+	gl: WebGL2RenderingContext,
+	program: WebGLProgram,
+	values: Uniforms,
+): Pass["uniforms"] {
+	const count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS) as number;
+	return Array.from({ length: count }, (_, i) => {
+		const { name, type } = gl.getActiveUniform(program, i) as WebGLActiveInfo;
+		return {
+			type,
+			location: gl.getUniformLocation(program, name),
+			value: values[name.replace("[0]", "") as keyof Uniforms],
+		};
+	});
+}
+
+function bind(gl: WebGL2RenderingContext, { program, vertices, uniforms }: Pass) {
+	gl.useProgram(program);
+	gl.bindVertexArray(vertices);
+	for (let i = 0; i < uniforms.length; i++) {
+		const { type, location, value } = uniforms[i];
+		if (type === gl.FLOAT) gl.uniform1fv(location, value);
+		else if (type === gl.FLOAT_VEC2) gl.uniform2fv(location, value);
+		else if (type === gl.FLOAT_VEC3) gl.uniform3fv(location, value);
+		else if (type === gl.FLOAT_VEC4) gl.uniform4fv(location, value);
+		else gl.uniformMatrix4fv(location, false, value);
+	}
+}
+
+function fitCanvas(canvas: HTMLCanvasElement, { width, height, dpr }: Metrics) {
+	canvas.width = Math.floor(width * dpr);
+	canvas.height = Math.floor(height * dpr);
+	canvas.style.width = `${width}px`;
+	canvas.style.height = `${height}px`;
+}
+
+function createEngine(uniforms: Uniforms, metrics: Metrics): Engine | null {
+	const canvas = document.createElement("canvas");
+	canvas.style.cssText = "position:absolute;top:0;left:0;opacity:0";
+	fitCanvas(canvas, metrics);
+	const gl = canvas.getContext("webgl2", {
+		// The sword is a few hard, thin edges: without multisampling
+		// they crawl through every frame of the orbit.
+		antialias: true,
+		alpha: false,
+		powerPreference: "high-performance",
+	});
+	if (!gl || gl.isContextLost()) return null;
+
+	const parallel = gl.getExtension("KHR_parallel_shader_compile");
+	const sky = createPass(gl, SKY_VERT, SKY_FRAG);
+	const grass = createPass(gl, BLADE_VERT, BLADE_FRAG);
+	const sword = createPass(gl, KATANA_VERT, KATANA_FRAG);
+	const passes = [sky, grass, sword];
+
+	const attribute = (location: number, size: number, data: Float32Array | null, divisor = 0) => {
+		const buffer = gl.createBuffer();
+		gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+		if (data) gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+		gl.enableVertexAttribArray(location);
+		gl.vertexAttribPointer(location, size, gl.FLOAT, false, 0, 0);
+		gl.vertexAttribDivisor(location, divisor);
+		return buffer;
+	};
+
+	const blade = buildBladeMesh();
+	gl.bindVertexArray(grass.vertices);
+	attribute(0, 2, blade.position);
+	const instances = [1, 2, 3].map((location) => attribute(location, 4, null, 1));
+	gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+	gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, blade.index, gl.STATIC_DRAW);
+
+	let state: "compiling" | "ready" | "failed" = "compiling";
+	let swordPoints = 0;
+	let blades = 0;
+	let planted: KusanagiDensity | null = null;
+
+	const forge = () => {
+		const katana = buildKatana();
+		gl.bindVertexArray(sword.vertices);
+		attribute(0, 3, katana.position);
+		attribute(1, 3, katana.normal);
+		attribute(2, 2, katana.uv);
+		attribute(3, 1, katana.part);
+		swordPoints = katana.part.length;
+	};
+
+	const plant = (density: KusanagiDensity) => {
+		planted = density;
+		blades = DENSITIES[density] ?? 32000;
+		const { base, shape, misc } = buildField(blades);
+		[base, shape, misc].forEach((data, i) => {
+			gl.bindBuffer(gl.ARRAY_BUFFER, instances[i]);
+			gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+		});
+	};
+
+	const compiled = () =>
+		!gl.isContextLost() &&
+		(!parallel ||
+			passes.every(({ program }) =>
+				gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR),
+			));
+
+	const link = () => {
+		const broken = passes.filter(({ program }) => !gl.getProgramParameter(program, gl.LINK_STATUS));
+		if (gl.isContextLost()) return "compiling";
+		for (const { program } of broken) {
+			const shaders = gl.getAttachedShaders(program) ?? [];
+			console.warn(gl.getProgramInfoLog(program), ...shaders.map((shader) => gl.getShaderInfoLog(shader)));
+		}
+		if (broken.length > 0) return "failed";
+		for (const pass of passes) pass.uniforms = findUniforms(gl, pass.program, uniforms);
+		return "ready";
+	};
+
+	return {
+		canvas,
+		gl,
+		resize: (next) => fitCanvas(canvas, next),
+		prepare(density) {
+			if (swordPoints === 0) forge();
+			else if (density !== planted) plant(density);
+			else if (state === "compiling" && compiled()) state = link();
+			return state;
+		},
+		paint() {
+			gl.viewport(0, 0, canvas.width, canvas.height);
+			gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+			gl.disable(gl.DEPTH_TEST);
+			bind(gl, sky);
+			gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+			gl.enable(gl.DEPTH_TEST);
+			gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+			bind(gl, grass);
+			gl.drawElementsInstanced(gl.TRIANGLES, blade.index.length, gl.UNSIGNED_SHORT, 0, blades);
+			gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+
+			bind(gl, sword);
+			gl.drawArrays(gl.TRIANGLES, 0, swordPoints);
+		},
+		show(fade) {
+			canvas.style.transition = fade ? "opacity 400ms ease-out" : "none";
+			canvas.style.opacity = "1";
+		},
+		dispose() {
+			gl.getExtension("WEBGL_lose_context")?.loseContext();
+		},
+	};
+}
+
+type Look = Required<
+	Omit<
+		KusanagiProps,
+		"title" | "subtitle" | "ctaLabel" | "onCtaClick" | "grain" | "frame" | "className"
+	>
+>;
+
+type Cut = { x: number; z: number; reach: number; age: number };
+
+const createCycle = (count: number, period: number) => ({
+	at: new Float64Array(count),
+	speed: new Float64Array(count),
+	period,
+});
+
+const createScene = (dist: number) => ({
+	uniforms: createUniforms(),
+	orbit: {
+		yaw: -0.3,
+		elev: ELEV_REST,
+		// The live elevation band, written by the loop (it depends on
+		// grassHeight) and read by the drag handler.
+		elevMin: 0,
+		vYaw: 0,
+		vElev: 0,
+		dragging: false,
+		lastX: 0,
+		lastY: 0,
+		lastT: 0,
+	},
+	hover: { inside: false, nx: 0, ny: 0, px: 0, py: 0 },
+	press: {
+		down: false,
+		moved: false,
+		pointerId: -1,
+		startX: 0,
+		startY: 0,
+		nx: 0,
+		ny: 0,
+		tap: null as null | { nx: number; ny: number },
+	},
+	// Set by the call-to-action, taken by the loop on its next frame.
+	drawRequest: false,
+	introRequest: false,
+	// Wrapped phases. Each one is bounded, so nothing drifts in float32.
+	scroll: createCycle(3, NOISE_PERIOD),
+	sway: createCycle(2, PHASE_WRAP),
+	cloud: createCycle(2, CLOUD_PERIOD),
+	flash: 0,
+	// The eased camera distance, and the draw's clock (-1 while idle).
+	dist,
+	drawT: -1,
+	drawCut: false,
+	drawLanded: false,
+	lift: 0,
+	introT: 0,
+	still: false,
+	away: 0,
+	veil: 0,
+	cuts: Array.from({ length: CUTS }, (): Cut => ({ x: 1, z: 0, reach: 0, age: 0 })),
+	lens: { aspect: 1, tanHalf: 1, shiftX: 0, shiftY: 0 },
+	// This frame's camera, kept for the pointer rays.
+	camera: {
+		eye: new Float64Array(3),
+		right: new Float64Array(3),
+		up: new Float64Array(3),
+		fwd: new Float64Array(3),
+	},
+});
+
+type Scene = ReturnType<typeof createScene>;
+
+function put(target: Float32Array | Float64Array, at: number, x: number, y: number, z: number) {
+	target[at] = x;
+	target[at + 1] = y;
+	target[at + 2] = z;
+}
+
+const follow = (value: number, goal: number, rate: number, step: number) =>
+	value + (goal - value) * (1 - Math.exp(-step * rate));
+
+function fitLens({ uniforms: u, lens }: Scene, { width, height, dpr }: Metrics) {
+	const aspect = width / height;
+	// The lens shift lifts the whole image instead of tilting the
+	// camera, so the sword stays upright on screen: the horizon lands
+	// about a third of the way down and the sword's foot clears the
+	// title at the bottom. Portrait widens the lens, since a narrow
+	// frame otherwise sees a sliver of field.
+	const landscape = aspect >= 1;
+	const fov = landscape ? 44 : Math.min(62, 44 + (1 - aspect) * 34);
+	const tanHalf = Math.tan((fov * Math.PI) / 360);
+	lens.aspect = aspect;
+	lens.tanHalf = tanHalf;
+	lens.shiftX = landscape ? -0.05 : 0;
+	lens.shiftY = landscape ? 0.42 : 0.44;
+	u.uAspect[0] = aspect;
+	u.uTanHalf[0] = tanHalf;
+	u.uFocal[0] = (height * dpr * 0.5) / tanHalf;
+	u.uShift.set([lens.shiftX, lens.shiftY]);
+
+	const projection = u.projectionMatrix;
+	projection[0] = 1 / (tanHalf * aspect);
+	projection[5] = 1 / tanHalf;
+	// An off-axis frustum, so perspective stays honest while the
+	// composition moves.
+	projection[8] = -lens.shiftX;
+	projection[9] = -lens.shiftY;
+	projection[10] = (FAR + NEAR) / (NEAR - FAR);
+	projection[11] = -1;
+	projection[14] = (2 * FAR * NEAR) / (NEAR - FAR);
+}
+
+function applyLook(scene: Scene, look: Look) {
+	const { uniforms: u, scroll, sway, cloud } = scene;
+	const fog = hexToRgb01(look.fogColor);
+	// The mist is the fog colour lifted toward white; the sky overhead
+	// is the same colour, a little deeper.
+	const horizon = mixRgb(fog, [1, 1, 1], 0.22);
+	u.uHorizon.set(horizon);
+	u.uZenith.set(mixRgb(fog, [0, 0, 0], 0.3));
+	u.uSunCol.set(mixRgb(horizon, [1, 1, 1], 0.6));
+	u.uGrassC.set(hexToRgb01(look.grassColor));
+	u.uTipC.set(hexToRgb01(look.tipColor));
+	u.uSteel.set(hexToRgb01(look.steelColor));
+	u.uFogLow[0] = 0.8 * look.fog;
+	// Past 1 the wind keeps speeding up but bends the grass only half
+	// as much more, so a gale still leaves blades standing.
+	u.uWindAmt[0] = look.wind <= 1 ? look.wind : 1 + (look.wind - 1) * 0.5;
+
+	const speed = WIND_MPS * look.wind;
+	const drift = 0.012 + 0.02 * look.wind;
+	scroll.speed.set([speed * NOISE_FREQ, speed * NOISE_FREQ * 1.37, speed * NOISE_FREQ * 0.71]);
+	sway.speed.set([speed * BAND_K, 1 + 1.2 * look.wind]);
+	cloud.speed.set([drift * WIND_DIR[0], drift * WIND_DIR[1]]);
+	applyVeil(scene, look);
+}
+
+function applyVeil({ uniforms: u, veil }: Scene, { fog, grassHeight }: Look) {
+	u.uFogK[0] = (0.05 + 0.07 * fog) * (1 + 2.6 * veil);
+	u.uHeight[0] = grassHeight * (1 - 0.45 * veil);
+}
+
+function roll({ at, speed, period }: Scene["scroll"], step: number) {
+	for (let i = 0; i < at.length; i++) at[i] = (at[i] + step * speed[i]) % period;
+}
+
+function blowWind({ uniforms: u, scroll, sway, cloud }: Scene, step: number) {
+	roll(scroll, step);
+	roll(sway, step);
+	roll(cloud, step);
+	u.uScroll.set(scroll.at);
+	u.uBand[0] = sway.at[0];
+	u.uFlutter[0] = sway.at[1];
+	u.uCloud.set(cloud.at);
+}
+
+// Orbit: the fling coasts first, then the idle turn takes over as
+// the coast dies away, so a release hands off instead of fighting.
+function turn(orbit: Scene["orbit"], idling: boolean, step: number) {
+	if (orbit.vYaw !== 0 || orbit.vElev !== 0) {
+		orbit.yaw += orbit.vYaw * step;
+		orbit.elev += orbit.vElev * step;
+		const decay = Math.pow(0.92, step * 60);
+		orbit.vYaw *= decay;
+		orbit.vElev *= decay;
+	}
+	if (idling) orbit.yaw += IDLE_SPIN * step * (1 - Math.min(1, Math.abs(orbit.vYaw) / 0.06));
+	orbit.yaw %= TAU;
+}
+
+function runGlint({ uGlint }: Uniforms, run: number, strength: number) {
+	uGlint[0] = SWORD_BLADE * (1 - run) - 0.1;
+	uGlint[1] = strength * Math.sin(Math.PI * run);
+}
+
+function cutRing(cuts: Cut[], reducedMotion: boolean) {
+	for (let i = 0; i < CUTS; i++) {
+		const angle = (i / CUTS) * TAU + 0.4;
+		const cut = cuts[i];
+		cut.x = Math.cos(angle);
+		cut.z = Math.sin(angle);
+		cut.reach = DRAW_REACH;
+		cut.age = reducedMotion ? DRAW_REACH / CUT_SPEED : 0;
+	}
+}
+
+// The draw: taken from the button on this frame. Reduced motion
+// skips the sword's travel and only mows the ring.
+function drawSword(scene: Scene, look: Look, ease: number) {
+	const { uniforms: u } = scene;
+	let ring = false;
+	if (scene.drawRequest) {
+		scene.drawRequest = false;
+		if (look.reducedMotion) ring = true;
+		else if (scene.drawT < 0) {
+			scene.drawT = 0;
+			scene.drawCut = false;
+			scene.drawLanded = false;
+		}
+	}
+	if (scene.drawT >= 0) {
+		scene.drawT += ease;
+		if (!scene.drawCut && scene.drawT >= DRAW_CUT_AT) {
+			scene.drawCut = true;
+			scene.flash = 1;
+			ring = true;
+		}
+		const lifted = clamp(scene.drawT / DRAW_RISE, 0, 1);
+		const drop = clamp((scene.drawT - DRAW_DROP_AT) / DRAW_DROP, 0, 1);
+		// Out with a small overshoot, back in faster than it came.
+		const out = 1 + 2.2 * Math.pow(lifted - 1, 3) + 1.2 * Math.pow(lifted - 1, 2);
+		scene.lift = DRAW_LIFT * out * (1 - drop * drop * drop);
+		put(
+			u.uLift,
+			0,
+			SWORD_AXIS[0] * scene.lift,
+			SWORD_AXIS[1] * scene.lift,
+			SWORD_AXIS[2] * scene.lift,
+		);
+		runGlint(u, clamp((scene.drawT - 0.08) / 0.7, 0, 1), 1.6);
+		if (scene.drawT >= DRAW_DROP_AT + DRAW_DROP && !scene.drawLanded) {
+			// It lands: one more, smaller flash.
+			scene.drawLanded = true;
+			scene.flash = Math.max(scene.flash, 0.5);
+		}
+		if (scene.drawT >= DRAW_END) scene.drawT = -1;
+	}
+	if (ring && look.cut) cutRing(scene.cuts, look.reducedMotion);
+}
+
+// The intro: 1 at the first frame, 0 once settled. The camera
+// comes in fast and lands slowly; the fog and the grass follow
+// a gentler curve, so the field is still waking as it arrives.
+function playIntro(scene: Scene, look: Look, ease: number) {
+	if (scene.introRequest) {
+		scene.introRequest = false;
+		scene.introT = 0;
+	}
+	if (scene.introT === INTRO_END) return;
+	const skipped = look.reducedMotion || !look.intro || scene.still;
+	scene.introT = skipped ? INTRO_END : Math.min(scene.introT + ease, INTRO_END);
+	const done = scene.introT / INTRO_END;
+	scene.away = Math.pow(1 - done, 4);
+	scene.veil = 1 - done * done * (3 - 2 * done);
+	applyVeil(scene, look);
+	if (scene.drawT < 0) {
+		runGlint(scene.uniforms, clamp((scene.introT - INTRO_GLINT_AT) / INTRO_GLINT, 0, 1), 1.2);
+	}
+}
+
+function placeCamera({ uniforms: u, camera }: Scene, yaw: number, elev: number, reach: number) {
+	const sinYaw = Math.sin(yaw);
+	const cosYaw = Math.cos(yaw);
+	const sinElev = Math.sin(elev);
+	const cosElev = Math.cos(elev);
+	const sunYaw = yaw + 0.5;
+	const outX = cosElev * sinYaw;
+	const outZ = cosElev * cosYaw;
+	const upX = -sinElev * sinYaw;
+	const upZ = -sinElev * cosYaw;
+	const eyeX = reach * outX;
+	const eyeZ = reach * outZ;
+	put(camera.eye, 0, eyeX, TARGET_Y + reach * sinElev, eyeZ);
+	put(camera.right, 0, cosYaw, 0, -sinYaw);
+	put(camera.up, 0, upX, cosElev, upZ);
+	put(camera.fwd, 0, -outX, -sinElev, -outZ);
+	u.uCamPos.set(camera.eye);
+	u.uRight.set(camera.right);
+	u.uUp.set(camera.up);
+	u.uFwd.set(camera.fwd);
+
+	const view = u.viewMatrix;
+	put(view, 0, cosYaw, upX, outX);
+	put(view, 4, 0, cosElev, sinElev);
+	put(view, 8, -sinYaw, upZ, outZ);
+	put(view, 12, 0, -TARGET_Y * cosElev, -TARGET_Y * sinElev - reach);
+	view[15] = 1;
+
+	u.uCenter[0] = eyeX - sinYaw * REGION_LEAD;
+	u.uCenter[1] = eyeZ - cosYaw * REGION_LEAD;
+	// The pale patch of sun: low, ahead of the camera and off to one
+	// side, following every turn.
+	put(u.uSunDir, 0, -Math.sin(sunYaw) * SUN_COS, SUN_SIN, -Math.cos(sunYaw) * SUN_COS);
+}
+
+function moveCamera(scene: Scene, look: Look, step: number) {
+	const { uniforms: u, orbit, hover, away, veil } = scene;
+	// The camera distance follows its control with a short ease, and
+	// lands at once when nothing is allowed to move.
+	const still = look.paused || look.reducedMotion;
+	const dist = still ? look.distance : follow(scene.dist, look.distance, 7, step);
+	scene.dist = dist;
+	// The clear stretch scales with the camera distance, so the
+	// sword stays out of the fog however far back the eye stands.
+	u.uFogStart[0] = ((FOG_START * dist) / BASE_DIST) * (1 - 0.7 * veil);
+	// The camera steps back with the sword, so the hilt stays in
+	// frame at the top of the draw.
+	const push = scene.lift / DRAW_LIFT;
+	const reach = dist * (1 + 0.46 * push) * (1 + 0.55 * away);
+
+	// The band: the lowest eye clears the tallest seed heads, the
+	// highest looks down at about 30 degrees.
+	const top = CANOPY_TOP * look.grassHeight + 0.12;
+	const elevMin = Math.asin(clamp((top - TARGET_Y) / reach, -0.02, SIN_CANOPY_MAX));
+	const elev = clamp(orbit.elev, elevMin, ELEV_MAX);
+	orbit.elevMin = elevMin;
+	orbit.elev = elev;
+
+	// Parallax: a small lean toward the pointer, on top of the orbit,
+	// and only while nothing is held.
+	const leaning = look.parallax && !look.reducedMotion && hover.inside && !orbit.dragging;
+	const leanStep = look.paused ? 0 : step;
+	const px = follow(hover.px, leaning ? hover.nx : 0, 3.5, leanStep);
+	const py = follow(hover.py, leaning ? hover.ny : 0, 3.5, leanStep);
+	hover.px = px;
+	hover.py = py;
+	placeCamera(
+		scene,
+		orbit.yaw + px * 0.07 - 0.6 * away,
+		clamp(elev - py * 0.035 + 0.2 * away, elevMin, ELEV_MAX),
+		reach,
+	);
+}
+
+// Where a pointer ray points, with the exact projection the scene
+// renders with: the ground point it hits, or just its heading when
+// it runs into the sky.
+function aim({ lens, camera: { eye, right, up, fwd } }: Scene, nx: number, ny: number) {
+	const dx = (nx - lens.shiftX) * lens.aspect * lens.tanHalf;
+	const dy = (ny - lens.shiftY) * lens.tanHalf;
+	const rx = fwd[0] + right[0] * dx + up[0] * dy;
+	const ry = fwd[1] + right[1] * dx + up[1] * dy;
+	const rz = fwd[2] + right[2] * dx + up[2] * dy;
+	let hx = rx;
+	let hz = rz;
+	let reach = 9;
+	if (ry < -1e-4) {
+		const t = -eye[1] / ry;
+		const gx = eye[0] + rx * t;
+		const gz = eye[2] + rz * t;
+		const away = Math.hypot(gx, gz);
+		// A click on the sword's own foot has no direction: it falls
+		// through to the ray's heading instead.
+		if (away > 0.4 && away < 40) {
+			hx = gx;
+			hz = gz;
+			reach = clamp(away * 1.25 + 1.5, 3.5, 10);
+		}
+	}
+	const length = Math.hypot(hx, hz) || 1;
+	return { x: hx / length, z: hz / length, reach };
+}
+
+function freeCut(cuts: Cut[]) {
+	let slot = cuts[0];
+	for (let i = 1; i < CUTS; i++) {
+		const cut = cuts[i];
+		if (slot.reach > 0 && (cut.reach <= 0 || cut.age > slot.age)) slot = cut;
+	}
+	return slot;
+}
+
+// A release that never became a drag: a cut, out from the sword
+// toward the point that was pressed.
+function takeTap(scene: Scene, look: Look) {
+	const { tap } = scene.press;
+	if (!tap) return;
+	scene.press.tap = null;
+	if (!look.cut) return;
+	const at = aim(scene, tap.nx, tap.ny);
+	const cut = freeCut(scene.cuts);
+	cut.x = at.x;
+	cut.z = at.z;
+	cut.reach = at.reach;
+	// Reduced motion skips the travelling front: the grass in
+	// the sector is simply short, then grows back.
+	cut.age = look.reducedMotion ? at.reach / CUT_SPEED : 0;
+	if (!look.reducedMotion) scene.flash = 1;
+}
+
+function growBack({ cuts, uniforms: { uCuts } }: Scene, ease: number) {
+	for (let i = 0; i < CUTS; i++) {
+		const cut = cuts[i];
+		if (cut.reach > 0) {
+			cut.age += ease;
+			if (cut.age > cut.reach / CUT_SPEED + CUT_HOLD + CUT_REGROW) cut.reach = 0;
+		}
+		put(uCuts, i * 4, cut.x, cut.z, cut.reach);
+		uCuts[i * 4 + 3] = cut.age;
+	}
+}
+
+function advance(scene: Scene, look: Look, dt: number) {
+	const { orbit, press } = scene;
+	const step = Math.min(dt, 1 / 30);
+	// Still: no wind, no drift, no idle turn. Paused freezes the cuts
+	// too; reduced motion lets them finish, since they answer the
+	// visitor's own hand.
+	const still = look.paused || look.reducedMotion;
+	const ease = look.paused ? 0 : step;
+
+	if (look.reducedMotion) {
+		orbit.vYaw = 0;
+		orbit.vElev = 0;
+	}
+	if (!still) {
+		blowWind(scene, step);
+		if (!orbit.dragging) turn(orbit, look.autoRotate && !press.down, step);
+	}
+	drawSword(scene, look, ease);
+	playIntro(scene, look, ease);
+	moveCamera(scene, look, step);
+	takeTap(scene, look);
+	growBack(scene, ease);
+	if (scene.flash > 0) {
+		scene.flash *= Math.exp(-ease * 5);
+		scene.uniforms.uFlash[0] = scene.flash;
+	}
+}
+
+function isSettled({ orbit, hover, press, cuts, drawT, flash }: Scene) {
+	for (let i = 0; i < CUTS; i++) if (cuts[i].reach > 0) return false;
+	return (
+		!press.down &&
+		!orbit.dragging &&
+		drawT < 0 &&
+		flash <= 0.002 &&
+		Math.abs(hover.px) <= 0.002 &&
+		Math.abs(hover.py) <= 0.002
+	);
+}
+
+const blend = (color: Rgb, share: number, other: Rgb) => mixRgb(other, color, share);
+
+const toCss = (color: Rgb) =>
+	`rgb(${color.map((channel) => Math.round(channel * 255)).join(" ")})`;
+
+function firstFrameBackdrop(look: Look, foggy: boolean): React.CSSProperties {
+	const black: Rgb = [0, 0, 0];
+	const fog = hexToRgb01(look.fogColor);
+	const grass = hexToRgb01(look.grassColor);
+	const mist = blend(fog, 0.78, [1, 1, 1]);
+	const canopy = blend(hexToRgb01(look.tipColor), 0.36, grass);
+	const soil = blend(grass, 0.42, black);
+	const haze = `${toCss(blend(soil, 0.66, mist))} 47%, ${toCss(blend(soil, 0.43, mist))} 57%, ${toCss(blend(soil, 0.13, mist))} 67%, ${toCss(mist)} 77%`;
+	const field = `${toCss(blend(fog, 0.94, black))}, ${toCss(mist)} 21%, ${toCss(mist)} 26%, ${toCss(canopy)} 41%, ${toCss(soil)} 64%`;
+	return {
+		backgroundImage: [
+			"radial-gradient(circle farthest-side at 6% -12%, rgb(255 255 255 / 0.21), transparent 72%)",
+			foggy
+				? `radial-gradient(circle farthest-side at 44% 190%, ${haze})`
+				: `linear-gradient(${field})`,
+		].join(", "),
+	};
+}
 
 const Kusanagi = memo(
 	({
@@ -1010,660 +1706,155 @@ const Kusanagi = memo(
 		reducedMotion = false,
 		className,
 	}: KusanagiProps) => {
-		const containerRef = useRef<HTMLDivElement>(null);
-		const drawRef = useRef<((dt: number) => void | false) | null>(null);
-		const measureRef = useRef<((m: Metrics) => void) | null>(null);
-		const rebuildRef = useRef<((next: KusanagiDensity) => void) | null>(null);
-		const glRef = useRef<WebGLRenderingContext | WebGL2RenderingContext | null>(null);
+		const look = useMemo<Look>(
+			() => ({
+				grassColor, tipColor, fogColor, steelColor, density, wind, grassHeight,
+				cut, autoRotate, parallax, intro, paused, reducedMotion,
+				fog: clamp(fog, 0, 1),
+				distance: clamp(distance, DIST_MIN, DIST_MAX),
+			}),
+			[
+				grassColor, tipColor, fogColor, steelColor, density, wind, grassHeight,
+				cut, autoRotate, parallax, intro, paused, reducedMotion, fog, distance,
+			],
+		);
+		const lookRef = useRef(look);
+		const rootRef = useRef<HTMLDivElement>(null);
+		const ctaRingRef = useRef<HTMLSpanElement>(null);
+		const engineRef = useRef<Engine | null>(null);
+		const boxRef = useRef<Metrics | null>(null);
+		const [firstScene] = useState(() => createScene(look.distance));
 		// Orbit, hover and press all live in refs written from the handlers and
 		// read by the loop. React state here would re-render per pointer tick.
-		const orbit = useRef({
-			yaw: -0.3,
-			elev: ELEV_REST,
-			vYaw: 0,
-			vElev: 0,
-			dragging: false,
-			lastX: 0,
-			lastY: 0,
-			lastT: 0,
-		});
-		// The live elevation band, written by the loop (it depends on
-		// grassHeight) and read by the drag handler.
-		const elevBand = useRef<[number, number]>([0, ELEV_MAX]);
-		const hover = useRef({ inside: false, nx: 0, ny: 0, px: 0, py: 0 });
-		const press = useRef({
-			down: false,
-			moved: false,
-			pointerId: -1,
-			startX: 0,
-			startY: 0,
-			nx: 0,
-			ny: 0,
-			tap: null as null | { nx: number; ny: number },
-		});
-		// Set by the call-to-action, taken by the loop on its next frame.
-		const drawRequest = useRef(false);
-		const introRequest = useRef(false);
-		const ctaRingRef = useRef<HTMLSpanElement>(null);
-		const [fallback, setFallback] = useState(false);
+		const sceneRef = useRef(firstScene);
+		const [phase, setPhase] = useState<"compiling" | "running" | "failed">("compiling");
+		const [epoch, setEpoch] = useState(0);
+		const [overdue, setOverdue] = useState(false);
 		const [entered, setEntered] = useState(false);
-		const pausedRef = useRef(paused);
-		pausedRef.current = paused;
+		const [grainUrl, setGrainUrl] = useState<string | null>(null);
+		const failed = phase === "failed";
+		const started = phase !== "compiling" || overdue;
+
+		const paint = (dt: number): void | false => {
+			const engine = engineRef.current;
+			if (!engine) return false;
+			const now = lookRef.current;
+			const state = engine.prepare(now.density);
+			if (state === "compiling") return;
+			if (state === "failed") {
+				setPhase("failed");
+				return false;
+			}
+			const scene = sceneRef.current;
+			scene.still = phase === "compiling" && now.paused;
+			advance(scene, now, dt);
+			engine.paint();
+			if (phase === "compiling") {
+				engine.show(!now.reducedMotion);
+				setPhase("running");
+			}
+			// Reduced motion settles to one painted pose, then halts until a
+			// hand arrives (every handler restarts the loop).
+			if (now.reducedMotion && !now.paused && isSettled(scene)) return false;
+		};
+
+		const loop = useAnimationLoop({
+			target: rootRef,
+			halted: phase !== "compiling" && paused,
+			haltOffscreen: true,
+			dpr: "auto",
+			onResize: (metrics) => {
+				const box = {
+					...metrics,
+					width: Math.max(1, Math.floor(metrics.width)),
+					height: Math.max(1, Math.floor(metrics.height)),
+				};
+				boxRef.current = box;
+				fitLens(sceneRef.current, box);
+				engineRef.current?.resize(box);
+				if (phase === "running") paint(0);
+			},
+			onFrame: ({ dt }) => paint(dt),
+			gl: () => engineRef.current?.gl,
+		});
+
+		useLayoutEffect(() => {
+			lookRef.current = look;
+			applyLook(sceneRef.current, look);
+			loop.paint();
+		}, [look, loop]);
+
+		useEffect(() => {
+			const root = rootRef.current;
+			const box = boxRef.current;
+			if (failed || !root || !box) return;
+			const engine = createEngine(sceneRef.current.uniforms, box);
+			if (!engine) {
+				setPhase("failed");
+				return;
+			}
+			const { canvas } = engine;
+			root.append(canvas);
+			engineRef.current = engine;
+			loop.start();
+
+			const onLost = (event: Event) => {
+				event.preventDefault();
+				canvas.style.display = "none";
+				engineRef.current = null;
+			};
+			const onRestored = () => setEpoch((count) => count + 1);
+			canvas.addEventListener("webglcontextlost", onLost);
+			canvas.addEventListener("webglcontextrestored", onRestored);
+			return () => {
+				canvas.removeEventListener("webglcontextlost", onLost);
+				canvas.removeEventListener("webglcontextrestored", onRestored);
+				engineRef.current = null;
+				engine.dispose();
+				canvas.remove();
+				setPhase((now) => (now === "running" ? "compiling" : now));
+			};
+		}, [failed, epoch, loop]);
+
+		useEffect(() => {
+			const id = setTimeout(() => setOverdue(true), 1500);
+			return () => {
+				clearTimeout(id);
+				setOverdue(false);
+			};
+		}, []);
+
+		const grainy = grain > 0;
+		useEffect(() => {
+			if (!grainy) return;
+			let left = false;
+			loadGrain().then((url) => {
+				if (!left) setGrainUrl(url);
+			});
+			return () => {
+				left = true;
+			};
+		}, [grainy]);
 
 		// The copy and the frame start hidden with no transition, then enter a
 		// moment later so the hidden state has been painted first. Turning the
 		// intro back on plays it again.
 		useEffect(() => {
-			if (!intro) return;
-			setEntered(false);
+			if (!intro || !started) return;
 			const id = setTimeout(() => setEntered(true), 40);
-			return () => clearTimeout(id);
-		}, [intro]);
-
-		const loop = useAnimationLoop({
-			target: containerRef,
-			halted: paused,
-			dpr: "auto",
-			onResize: (m) => measureRef.current?.(m),
-			onFrame: ({ dt }) => (drawRef.current ? drawRef.current(dt) : false),
-			gl: () => glRef.current,
-		});
-
-		const live = useRef({
-			grassColor, tipColor, fogColor, steelColor, wind, fog, grassHeight,
-			distance, cut, autoRotate, parallax, intro, reducedMotion,
-		});
-		live.current = {
-			grassColor, tipColor, fogColor, steelColor, wind, fog, grassHeight,
-			distance, cut, autoRotate, parallax, intro, reducedMotion,
-		};
-
-		useEffect(() => {
-			const container = containerRef.current;
-			if (fallback || !container) return;
-
-			let renderer: Renderer;
-			try {
-				renderer = new Renderer({
-					webgl: 2,
-					// The sword is a few hard, thin edges: without multisampling
-					// they crawl through every frame of the orbit.
-					antialias: true,
-					alpha: false,
-					powerPreference: "high-performance",
-					dpr: Math.min(window.devicePixelRatio || 1, 2),
-				});
-				if (!renderer.isWebgl2) {
-					// The shaders are GLSL 3.00; a WebGL1 context cannot run them.
-					renderer.gl.getExtension("WEBGL_lose_context")?.loseContext();
-					throw new Error("Kusanagi needs WebGL2");
-				}
-			} catch {
-				setFallback(true);
-				return;
-			}
-			const glc = renderer.gl;
-
-			const atmos = () => ({
-				uHorizon: { value: new Float32Array(3) },
-				uZenith: { value: new Float32Array(3) },
-				uSunCol: { value: new Float32Array(3) },
-				uSunDir: { value: new Float32Array([0, 0.2, -1]) },
-				uFogK: { value: 0.1 },
-				uFogLow: { value: 0.5 },
-				uFogStart: { value: FOG_START },
-			});
-			const skyProgram = new Program(glc, {
-				vertex: SKY_VERT,
-				fragment: SKY_FRAG,
-				cullFace: false,
-				depthTest: false,
-				depthWrite: false,
-				uniforms: {
-					...atmos(),
-					uCamPos: { value: new Float32Array(3) },
-					uRight: { value: new Float32Array([1, 0, 0]) },
-					uUp: { value: new Float32Array([0, 1, 0]) },
-					uFwd: { value: new Float32Array([0, 0, -1]) },
-					uTanHalf: { value: 0.4 },
-					uAspect: { value: 1 },
-					uShift: { value: new Float32Array(2) },
-					uTipC: { value: new Float32Array(3) },
-					uGrassC: { value: new Float32Array(3) },
-					uCloud: { value: new Float32Array(2) },
-					uCuts: { value: new Array<number>(CUTS * 4).fill(0) },
-				},
-			});
-			const bladeProgram = new Program(glc, {
-				vertex: BLADE_VERT,
-				fragment: BLADE_FRAG,
-				// Grass is seen from both sides; the fragment shader flips the
-				// normal toward the viewer with gl_FrontFacing.
-				cullFace: false,
-				uniforms: {
-					...atmos(),
-					uCenter: { value: new Float32Array(2) },
-					uWind: { value: new Float32Array(WIND_DIR) },
-					uWindAmt: { value: 1 },
-					uScroll: { value: new Float32Array(3) },
-					uBand: { value: 0 },
-					uFlutter: { value: 0 },
-					uHeight: { value: 1 },
-					// ogl drops a typed array on an array uniform; it must be plain.
-					uCuts: { value: new Array<number>(CUTS * 4).fill(0) },
-					uFocal: { value: 1000 },
-					uTipC: { value: new Float32Array(3) },
-					uGrassC: { value: new Float32Array(3) },
-				},
-			});
-			const katanaProgram = new Program(glc, {
-				vertex: KATANA_VERT,
-				fragment: KATANA_FRAG,
-				// The shader turns every normal toward the eye, so winding does
-				// not matter and thin parts never vanish edge-on.
-				cullFace: false,
-				uniforms: {
-					...atmos(),
-					uSteel: { value: new Float32Array(3) },
-					uGrassC: { value: new Float32Array(3) },
-					uFlash: { value: 0 },
-					uLift: { value: new Float32Array(3) },
-					uGlint: { value: new Float32Array(2) },
-				},
-			});
-
-			const programs = [skyProgram, bladeProgram, katanaProgram];
-			// ogl only logs a failed link. A broken program would draw nothing on
-			// a blank canvas, so a failed link goes to the poster instead.
-			if (!programs.every((p) => glc.getProgramParameter(p.program, glc.LINK_STATUS))) {
-				programs.forEach((p) => p.remove());
-				glc.getExtension("WEBGL_lose_context")?.loseContext();
-				setFallback(true);
-				return;
-			}
-			glRef.current = glc;
-
-			const canvas = glc.canvas;
-			canvas.style.display = "block";
-			canvas.style.position = "absolute";
-			canvas.style.top = "0";
-			canvas.style.left = "0";
-			container.appendChild(canvas);
-
-			const camera = new Camera(glc, { fov: 44, near: 0.05, far: 120 });
-			const scene = new Transform();
-
-			const sky = new Mesh(glc, {
-				geometry: new Triangle(glc),
-				program: skyProgram,
-				renderOrder: -1,
-				frustumCulled: false,
-			});
-			sky.setParent(scene);
-
-			const bladeMesh = buildBladeMesh();
-			// Fresh attribute objects every time: ogl writes the GL buffer onto
-			// the object it is given, so sharing one between two geometries would
-			// let the old one's remove() delete the new one's buffer.
-			const makeBlades = (count: number) => {
-				const field = buildField(count);
-				return new Geometry(glc, {
-					position: { size: 2, data: bladeMesh.position },
-					index: { data: bladeMesh.index },
-					aBase: { size: 4, data: field.base, instanced: 1 },
-					aShape: { size: 4, data: field.shape, instanced: 1 },
-					aMisc: { size: 4, data: field.misc, instanced: 1 },
-				});
-			};
-			let built = density;
-			const blades = new Mesh(glc, {
-				geometry: makeBlades(DENSITIES[built] ?? 32000),
-				program: bladeProgram,
-				frustumCulled: false,
-			});
-			blades.onBeforeRender(() => glc.enable(glc.SAMPLE_ALPHA_TO_COVERAGE));
-			blades.onAfterRender(() => glc.disable(glc.SAMPLE_ALPHA_TO_COVERAGE));
-			blades.setParent(scene);
-
-			// Density swaps the instance buffers only. The renderer, the context
-			// and every program survive, so the change lands on the next frame.
-			rebuildRef.current = (next) => {
-				if (next === built) return;
-				built = next;
-				const old = blades.geometry;
-				blades.geometry = makeBlades(DENSITIES[next] ?? 32000);
-				old.remove();
-			};
-
-			const katanaData = buildKatana();
-			const katanaGeometry = new Geometry(glc, {
-				position: { size: 3, data: katanaData.position },
-				normal: { size: 3, data: katanaData.normal },
-				uv: { size: 2, data: katanaData.uv },
-				aPart: { size: 1, data: katanaData.part },
-			});
-			const katana = new Mesh(glc, {
-				geometry: katanaGeometry,
-				program: katanaProgram,
-				frustumCulled: false,
-			});
-			katana.setParent(scene);
-
-			const su = skyProgram.uniforms as U;
-			const bu = bladeProgram.uniforms as U;
-			const ku = katanaProgram.uniforms as U;
-			const vec = (u: U, key: string) => u[key].value as Float32Array;
-			const num = (u: U, key: string, v: number) => {
-				(u[key] as { value: number }).value = v;
-			};
-			const cutUniform = bu.uCuts.value as number[];
-			const skyCutUniform = su.uCuts.value as number[];
-
-			// Wrapped phases. Each one is bounded, so nothing drifts in float32.
-			const scroll = [0, 0, 0];
-			const cloud = [0, 0];
-			let band = 0;
-			let flutter = 0;
-			let flash = 0;
-			// The eased camera distance, and the draw's clock (-1 while idle).
-			let dist = clamp(live.current.distance, DIST_MIN, DIST_MAX);
-			let drawT = -1;
-			let drawCut = false;
-			let drawLanded = false;
-			// The intro's clock. It starts finished when there is no intro, so
-			// the first paint is already the resting pose.
-			let introT = live.current.intro && !live.current.reducedMotion ? 0 : INTRO_END;
-
-			// Projection state, written by measure and shared with the ray caster.
-			let aspect = 1;
-			let tanHalf = Math.tan((44 * Math.PI) / 360);
-			let focal = 1000;
-			const shift: [number, number] = [0, 0];
-
-			// This frame's camera, kept for the pointer rays.
-			const eye = [0, 2, 5];
-			const right = [1, 0, 0];
-			const up = [0, 1, 0];
-			const fwd = [0, 0, -1];
-			const center = [0, 0];
-			const sunDir = [0, 0.2, -1];
-
-			const cuts = Array.from({ length: CUTS }, () => ({ x: 1, z: 0, reach: 0, age: 0 }));
-			const cutLife = (reach: number) => reach / CUT_SPEED + CUT_HOLD + CUT_REGROW;
-
-			// Where a pointer ray points, with the exact projection the scene
-			// renders with: the ground point it hits, or just its heading when
-			// it runs into the sky.
-			const aim = (nx: number, ny: number): { x: number; z: number; reach: number } => {
-				const dx = (nx - shift[0]) * aspect * tanHalf;
-				const dy = (ny - shift[1]) * tanHalf;
-				const rx = fwd[0] + right[0] * dx + up[0] * dy;
-				const ry = fwd[1] + right[1] * dx + up[1] * dy;
-				const rz = fwd[2] + right[2] * dx + up[2] * dy;
-				let hx = rx;
-				let hz = rz;
-				let reach = 9;
-				if (ry < -1e-4) {
-					const t = -eye[1] / ry;
-					const gx = eye[0] + rx * t;
-					const gz = eye[2] + rz * t;
-					const gl = Math.hypot(gx, gz);
-					// A click on the sword's own foot has no direction: it falls
-					// through to the ray's heading instead.
-					if (gl > 0.4 && gl < 40) {
-						hx = gx;
-						hz = gz;
-						reach = clamp(gl * 1.25 + 1.5, 3.5, 10);
-					}
-				}
-				const hl = Math.hypot(hx, hz) || 1;
-				return { x: hx / hl, z: hz / hl, reach };
-			};
-
-			drawRef.current = (dt) => {
-				const l = live.current;
-				const o = orbit.current;
-				const hv = hover.current;
-				const pr = press.current;
-				const step = Math.min(dt, 1 / 30);
-				const frozen = pausedRef.current;
-				// Still: no wind, no drift, no idle turn. Paused freezes the cuts
-				// too; reduced motion lets them finish, since they answer the
-				// visitor's own hand.
-				const still = frozen || l.reducedMotion;
-				const ease = frozen ? 0 : step;
-
-				if (!still) {
-					const speed = WIND_MPS * l.wind;
-					scroll[0] = (scroll[0] + step * speed * NOISE_FREQ) % NOISE_PERIOD;
-					scroll[1] = (scroll[1] + step * speed * NOISE_FREQ * 1.37) % NOISE_PERIOD;
-					scroll[2] = (scroll[2] + step * speed * NOISE_FREQ * 0.71) % NOISE_PERIOD;
-					band = (band + step * speed * BAND_K) % PHASE_WRAP;
-					flutter = (flutter + step * (1 + 1.2 * l.wind)) % PHASE_WRAP;
-					const drift = step * (0.012 + 0.02 * l.wind);
-					cloud[0] = (cloud[0] + drift * WIND_DIR[0]) % CLOUD_PERIOD;
-					cloud[1] = (cloud[1] + drift * WIND_DIR[1]) % CLOUD_PERIOD;
-				}
-
-				// Orbit: the fling coasts first, then the idle turn takes over as
-				// the coast dies away, so a release hands off instead of fighting.
-				if (l.reducedMotion) {
-					o.vYaw = 0;
-					o.vElev = 0;
-				}
-				if (!still && !o.dragging) {
-					o.yaw += o.vYaw * step;
-					o.elev += o.vElev * step;
-					const decay = Math.pow(0.92, step * 60);
-					o.vYaw *= decay;
-					o.vElev *= decay;
-					if (l.autoRotate && !pr.down) {
-						o.yaw += IDLE_SPIN * step * (1 - Math.min(1, Math.abs(o.vYaw) / 0.06));
-					}
-					o.yaw %= TAU;
-				}
-				// The draw: taken from the button on this frame. Reduced motion
-				// skips the sword's travel and only mows the ring.
-				let ring = false;
-				if (drawRequest.current) {
-					drawRequest.current = false;
-					if (l.reducedMotion) ring = true;
-					else if (drawT < 0) {
-						drawT = 0;
-						drawCut = false;
-						drawLanded = false;
-					}
-				}
-				let lift = 0;
-				let glintAt = 0;
-				let glintAmt = 0;
-				let push = 0;
-				if (drawT >= 0) {
-					drawT += ease;
-					if (!drawCut && drawT >= DRAW_CUT_AT) {
-						drawCut = true;
-						ring = true;
-						flash = 1;
-					}
-					const lifted = clamp(drawT / DRAW_RISE, 0, 1);
-					const drop = clamp((drawT - DRAW_DROP_AT) / DRAW_DROP, 0, 1);
-					// Out with a small overshoot, back in faster than it came.
-					const out = 1 + 2.2 * Math.pow(lifted - 1, 3) + 1.2 * Math.pow(lifted - 1, 2);
-					lift = DRAW_LIFT * out * (1 - drop * drop * drop);
-					const run = clamp((drawT - 0.08) / 0.7, 0, 1);
-					glintAt = SWORD_BLADE * (1 - run) - 0.1;
-					glintAmt = 1.6 * Math.sin(Math.PI * run);
-					// The camera steps back with the sword, so the hilt stays in
-					// frame at the top of the draw.
-					push = lift / DRAW_LIFT;
-					if (drawT >= DRAW_DROP_AT + DRAW_DROP && !drawLanded) {
-						// It lands: one more, smaller flash.
-						drawLanded = true;
-						flash = Math.max(flash, 0.5);
-					}
-					if (drawT >= DRAW_END) drawT = -1;
-				}
-				// The intro: 1 at the first frame, 0 once settled. The camera
-				// comes in fast and lands slowly; the fog and the grass follow
-				// a gentler curve, so the field is still waking as it arrives.
-				if (introRequest.current) {
-					introRequest.current = false;
-					introT = 0;
-				}
-				if (l.reducedMotion || !l.intro) introT = INTRO_END;
-				else if (introT < INTRO_END) introT = Math.min(introT + ease, INTRO_END);
-				const introP = introT / INTRO_END;
-				const away = Math.pow(1 - introP, 4);
-				const veil = 1 - introP * introP * (3 - 2 * introP);
-				if (drawT < 0 && introT < INTRO_END) {
-					const run = clamp((introT - INTRO_GLINT_AT) / INTRO_GLINT, 0, 1);
-					glintAt = SWORD_BLADE * (1 - run) - 0.1;
-					glintAmt = 1.2 * Math.sin(Math.PI * run);
-				}
-
-				if (ring && l.cut) {
-					for (let i = 0; i < CUTS; i++) {
-						const a = (i / CUTS) * TAU + 0.4;
-						const c = cuts[i];
-						c.x = Math.cos(a);
-						c.z = Math.sin(a);
-						c.reach = DRAW_REACH;
-						c.age = l.reducedMotion ? DRAW_REACH / CUT_SPEED : 0;
-					}
-				}
-
-				// The camera distance follows its control with a short ease, and
-				// lands at once when nothing is allowed to move.
-				const wantDist = clamp(l.distance, DIST_MIN, DIST_MAX);
-				dist = still ? wantDist : dist + (wantDist - dist) * (1 - Math.exp(-step * 7));
-				const reach = dist * (1 + 0.46 * push) * (1 + 0.55 * away);
-
-				// The band: the lowest eye clears the tallest seed heads, the
-				// highest looks down at about 30 degrees.
-				const top = CANOPY_TOP * l.grassHeight + 0.12;
-				const elevMin = Math.asin(
-					clamp((top - TARGET_Y) / reach, -0.02, Math.sin(ELEV_MAX - 0.06)),
-				);
-				elevBand.current = [elevMin, ELEV_MAX];
-				o.elev = clamp(o.elev, elevMin, ELEV_MAX);
-
-				// Parallax: a small lean toward the pointer, on top of the orbit,
-				// and only while nothing is held.
-				const leaning = l.parallax && !l.reducedMotion && hv.inside && !o.dragging;
-				const wantX = leaning ? hv.nx : 0;
-				const wantY = leaning ? hv.ny : 0;
-				const leanEase = 1 - Math.exp(-ease * 3.5);
-				hv.px += (wantX - hv.px) * leanEase;
-				hv.py += (wantY - hv.py) * leanEase;
-				const yaw = o.yaw + hv.px * 0.07 - 0.6 * away;
-				const elev = clamp(o.elev - hv.py * 0.035 + 0.2 * away, elevMin, ELEV_MAX);
-
-				const ce = Math.cos(elev);
-				const sinYaw = Math.sin(yaw);
-				const cosYaw = Math.cos(yaw);
-				eye[0] = reach * ce * sinYaw;
-				eye[1] = TARGET_Y + reach * Math.sin(elev);
-				eye[2] = reach * ce * cosYaw;
-				camera.position.set(eye[0], eye[1], eye[2]);
-				camera.lookAt([0, TARGET_Y, 0]);
-				camera.updateMatrixWorld();
-				const m = camera.worldMatrix;
-				right[0] = m[0]; right[1] = m[1]; right[2] = m[2];
-				up[0] = m[4]; up[1] = m[5]; up[2] = m[6];
-				fwd[0] = -m[8]; fwd[1] = -m[9]; fwd[2] = -m[10];
-				const flat = Math.hypot(fwd[0], fwd[2]) || 1;
-				center[0] = eye[0] + (fwd[0] / flat) * REGION_LEAD;
-				center[1] = eye[2] + (fwd[2] / flat) * REGION_LEAD;
-
-				// The pale patch of sun: low, ahead of the camera and off to one
-				// side, following every turn.
-				{
-					const a = yaw + 0.5;
-					const el = 0.2;
-					sunDir[0] = -Math.sin(a) * Math.cos(el);
-					sunDir[1] = Math.sin(el);
-					sunDir[2] = -Math.cos(a) * Math.cos(el);
-				}
-
-				// A release that never became a drag: a cut, out from the sword
-				// toward the point that was pressed.
-				if (pr.tap) {
-					const tap = pr.tap;
-					pr.tap = null;
-					if (l.cut) {
-						const at = aim(tap.nx, tap.ny);
-						let slot = 0;
-						for (let i = 1; i < CUTS; i++) {
-							const a = cuts[i];
-							const b = cuts[slot];
-							if (b.reach > 0 && (a.reach <= 0 || a.age > b.age)) slot = i;
-						}
-						const c = cuts[slot];
-						c.x = at.x;
-						c.z = at.z;
-						c.reach = at.reach;
-						// Reduced motion skips the travelling front: the grass in
-						// the sector is simply short, then grows back.
-						c.age = l.reducedMotion ? at.reach / CUT_SPEED : 0;
-						if (!l.reducedMotion) flash = 1;
-					}
-				}
-				let cutsLive = false;
-				for (let i = 0; i < CUTS; i++) {
-					const c = cuts[i];
-					if (c.reach > 0) {
-						c.age += ease;
-						if (c.age > cutLife(c.reach)) c.reach = 0;
-					}
-					cutsLive = cutsLive || c.reach > 0;
-					const j = i * 4;
-					cutUniform[j] = skyCutUniform[j] = c.x;
-					cutUniform[j + 1] = skyCutUniform[j + 1] = c.z;
-					cutUniform[j + 2] = skyCutUniform[j + 2] = c.reach;
-					cutUniform[j + 3] = skyCutUniform[j + 3] = c.age;
-				}
-				flash *= Math.exp(-ease * 5);
-
-				const tipC = hexToRgb01(l.tipColor);
-				const grassC = hexToRgb01(l.grassColor);
-				const fogC = hexToRgb01(l.fogColor);
-				// The mist is the fog colour lifted toward white; the sky overhead
-				// is the same colour, a little deeper.
-				const horizon = mixRgb(fogC, [1, 1, 1], 0.22);
-				const zenith = mixRgb(fogC, [0, 0, 0], 0.3);
-				const sunCol = mixRgb(horizon, [1, 1, 1], 0.6);
-				const fogK = (0.05 + 0.07 * clamp(l.fog, 0, 1)) * (1 + 2.6 * veil);
-				const fogLow = 0.8 * clamp(l.fog, 0, 1);
-
-				for (const u of [su, bu, ku]) {
-					vec(u, "uHorizon").set(horizon);
-					vec(u, "uZenith").set(zenith);
-					vec(u, "uSunCol").set(sunCol);
-					vec(u, "uSunDir").set(sunDir);
-					vec(u, "uGrassC").set(grassC);
-					num(u, "uFogK", fogK);
-					num(u, "uFogLow", fogLow);
-					// The clear stretch scales with the camera distance, so the
-					// sword stays out of the fog however far back the eye stands.
-					num(u, "uFogStart", ((FOG_START * dist) / BASE_DIST) * (1 - 0.7 * veil));
-				}
-				vec(su, "uTipC").set(tipC);
-				vec(bu, "uTipC").set(tipC);
-				vec(su, "uCamPos").set(eye);
-				vec(su, "uRight").set(right);
-				vec(su, "uUp").set(up);
-				vec(su, "uFwd").set(fwd);
-				vec(su, "uShift").set(shift);
-				vec(su, "uCloud").set(cloud);
-				num(su, "uTanHalf", tanHalf);
-				num(su, "uAspect", aspect);
-
-				vec(bu, "uCenter").set(center);
-				vec(bu, "uScroll").set(scroll);
-				// Past 1 the wind keeps speeding up but bends the grass only half
-				// as much more, so a gale still leaves blades standing.
-				num(bu, "uWindAmt", l.wind <= 1 ? l.wind : 1 + (l.wind - 1) * 0.5);
-				num(bu, "uBand", band);
-				num(bu, "uFlutter", flutter);
-				num(bu, "uHeight", l.grassHeight * (1 - 0.45 * veil));
-				num(bu, "uFocal", focal);
-
-				vec(ku, "uSteel").set(hexToRgb01(l.steelColor));
-				num(ku, "uFlash", flash);
-				const liftU = vec(ku, "uLift");
-				liftU[0] = SWORD_AXIS[0] * lift;
-				liftU[1] = SWORD_AXIS[1] * lift;
-				liftU[2] = SWORD_AXIS[2] * lift;
-				const glintU = vec(ku, "uGlint");
-				glintU[0] = glintAt;
-				glintU[1] = glintAmt;
-
-				glc.clearColor(horizon[0], horizon[1], horizon[2], 1);
-				renderer.render({ scene, camera, frustumCull: false });
-
-				// Reduced motion settles to one painted pose, then halts until a
-				// hand arrives (every handler restarts the loop).
-				if (l.reducedMotion && !frozen) {
-					const busy =
-						pr.down ||
-						o.dragging ||
-						cutsLive ||
-						drawT >= 0 ||
-						flash > 0.002 ||
-						Math.abs(wantX - hv.px) > 0.002 ||
-						Math.abs(wantY - hv.py) > 0.002;
-					if (!busy) return false;
-				}
-			};
-
-			measureRef.current = ({ width, height, dpr }: Metrics) => {
-				const w = Math.max(1, Math.floor(width));
-				const h = Math.max(1, Math.floor(height));
-				renderer.dpr = dpr;
-				renderer.setSize(w, h);
-				aspect = w / h;
-				// The lens shift lifts the whole image instead of tilting the
-				// camera, so the sword stays upright on screen: the horizon lands
-				// about a third of the way down and the sword's foot clears the
-				// title at the bottom. Portrait widens the lens, since a narrow
-				// frame otherwise sees a sliver of field.
-				const landscape = aspect >= 1;
-				const fov = landscape ? 44 : Math.min(62, 44 + (1 - aspect) * 34);
-				tanHalf = Math.tan((fov * Math.PI) / 360);
-				shift[0] = landscape ? -0.05 : 0;
-				shift[1] = landscape ? 0.42 : 0.44;
-				camera.perspective({ fov, aspect, near: 0.05, far: 120 });
-				// An off-axis frustum, so perspective stays honest while the
-				// composition moves. ogl rebuilds the matrix in perspective(), so
-				// the shift is reapplied after it.
-				camera.projectionMatrix[8] = -shift[0];
-				camera.projectionMatrix[9] = -shift[1];
-				focal = (h * dpr * 0.5) / tanHalf;
-				drawRef.current?.(0.016);
-			};
-
-			loop.resize();
-			loop.start();
-
 			return () => {
-				drawRef.current = null;
-				measureRef.current = null;
-				rebuildRef.current = null;
-				blades.geometry.remove();
-				katanaGeometry.remove();
-				sky.geometry.remove();
-				programs.forEach((p) => p.remove());
-				if (container.contains(canvas)) container.removeChild(canvas);
+				clearTimeout(id);
+				setEntered(false);
 			};
-			// Built once. Density swaps buffers through rebuildRef; every other
-			// prop reaches the shaders as a uniform through the live ref.
-			// eslint-disable-next-line react-hooks/exhaustive-deps
-		}, [fallback]);
-
-		useEffect(() => {
-			rebuildRef.current?.(density);
-			loop.paint();
-		}, [density, loop]);
-
-		useEffect(() => {
-			loop.paint();
-		}, [
-			grassColor, tipColor, fogColor, steelColor, wind, fog, grassHeight,
-			distance, cut, autoRotate, parallax, intro, loop,
-		]);
+		}, [intro, started]);
 
 		// The scene's half of the intro, on mount and whenever it is turned
 		// back on. A halted loop keeps the request and plays it on resume.
 		useEffect(() => {
 			if (!intro) return;
-			introRequest.current = true;
+			sceneRef.current.introRequest = true;
 			loop.start();
 		}, [intro, loop]);
-
-		// Reduced motion halts itself once settled; turning it off restarts.
-		useEffect(() => {
-			if (!reducedMotion) loop.start();
-		}, [reducedMotion, loop]);
 
 		const toNdc = (e: React.PointerEvent<HTMLDivElement>): [number, number] => {
 			const r = e.currentTarget.getBoundingClientRect();
@@ -1679,102 +1870,98 @@ const Kusanagi = memo(
 			if ((e.target as HTMLElement).closest("button, a")) return;
 			if (e.pointerType === "mouse" && e.button !== 0) return;
 			const [nx, ny] = toNdc(e);
-			const pr = press.current;
-			pr.down = true;
-			pr.moved = false;
-			pr.pointerId = e.pointerId;
-			pr.startX = e.clientX;
-			pr.startY = e.clientY;
-			pr.nx = nx;
-			pr.ny = ny;
-			const o = orbit.current;
-			o.lastX = e.clientX;
-			o.lastY = e.clientY;
-			o.lastT = e.timeStamp;
-			o.vYaw = 0;
-			o.vElev = 0;
+			const { orbit, press } = sceneRef.current;
+			press.down = true;
+			press.moved = false;
+			press.pointerId = e.pointerId;
+			press.startX = e.clientX;
+			press.startY = e.clientY;
+			press.nx = nx;
+			press.ny = ny;
+			orbit.lastX = e.clientX;
+			orbit.lastY = e.clientY;
+			orbit.lastT = e.timeStamp;
+			orbit.vYaw = 0;
+			orbit.vElev = 0;
 			e.currentTarget.setPointerCapture(e.pointerId);
 			loop.start();
 		};
 
 		const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
 			const [nx, ny] = toNdc(e);
-			const hv = hover.current;
-			const pr = press.current;
-			const o = orbit.current;
+			const { orbit, hover, press } = sceneRef.current;
 			// Only a mouse hovers; a finger on the glass is a press or a drag.
 			if (e.pointerType === "mouse") {
-				hv.inside = true;
-				hv.nx = nx;
-				hv.ny = ny;
+				hover.inside = true;
+				hover.nx = nx;
+				hover.ny = ny;
 			}
-			if (pr.down && e.pointerId === pr.pointerId) {
-				pr.nx = nx;
-				pr.ny = ny;
-				if (!pr.moved && Math.hypot(e.clientX - pr.startX, e.clientY - pr.startY) > DRAG_PX) {
+			if (press.down && e.pointerId === press.pointerId) {
+				press.nx = nx;
+				press.ny = ny;
+				if (!press.moved && Math.hypot(e.clientX - press.startX, e.clientY - press.startY) > DRAG_PX) {
 					// Past the slop the press becomes an orbit, starting from this
 					// point so the view does not jump.
-					pr.moved = true;
-					o.dragging = true;
+					press.moved = true;
+					orbit.dragging = true;
 				}
-				if (o.dragging) {
-					const dx = e.clientX - o.lastX;
-					const dy = e.clientY - o.lastY;
-					const dt = (e.timeStamp - o.lastT) / 1000;
+				if (orbit.dragging) {
+					const dx = e.clientX - orbit.lastX;
+					const dy = e.clientY - orbit.lastY;
+					const dt = (e.timeStamp - orbit.lastT) / 1000;
 					// The camera moves, so drag down raises the eye and the top
 					// of the sword tips toward the viewer.
 					const dYaw = -dx * 0.0055;
 					const dElev = dy * 0.0032;
-					const [lo, hi] = elevBand.current;
-					o.yaw += dYaw;
-					o.elev = clamp(o.elev + dElev, lo, hi);
+					orbit.yaw += dYaw;
+					orbit.elev = clamp(orbit.elev + dElev, orbit.elevMin, ELEV_MAX);
 					// Velocity from the last segment only: an average over the
 					// whole drag would fling a slow, careful release.
 					if (dt > 0.001) {
-						o.vYaw = dYaw / dt;
-						o.vElev = dElev / dt;
+						orbit.vYaw = dYaw / dt;
+						orbit.vElev = dElev / dt;
 					}
 				}
-				o.lastX = e.clientX;
-				o.lastY = e.clientY;
-				o.lastT = e.timeStamp;
+				orbit.lastX = e.clientX;
+				orbit.lastY = e.clientY;
+				orbit.lastT = e.timeStamp;
 			}
 			loop.start();
 		};
 
 		const endPress = (e: React.PointerEvent<HTMLDivElement>, cancelled: boolean) => {
-			const pr = press.current;
-			if (e.pointerId !== pr.pointerId) return;
+			const { orbit, press } = sceneRef.current;
+			if (e.pointerId !== press.pointerId) return;
 			if (e.currentTarget.hasPointerCapture(e.pointerId)) {
 				e.currentTarget.releasePointerCapture(e.pointerId);
 			}
-			if (!cancelled && pr.down && !pr.moved) {
-				pr.tap = { nx: pr.nx, ny: pr.ny };
+			if (!cancelled && press.down && !press.moved) {
+				press.tap = { nx: press.nx, ny: press.ny };
 			}
-			const o = orbit.current;
 			// A pointer that rested before it let go throws nothing.
-			if (e.timeStamp - o.lastT > 90) {
-				o.vYaw = 0;
-				o.vElev = 0;
+			if (e.timeStamp - orbit.lastT > 90) {
+				orbit.vYaw = 0;
+				orbit.vElev = 0;
 			}
-			pr.down = false;
-			pr.moved = false;
-			pr.pointerId = -1;
-			o.dragging = false;
+			press.down = false;
+			press.moved = false;
+			press.pointerId = -1;
+			orbit.dragging = false;
 			loop.start();
 		};
 
 		const onPointerLeave = (e: React.PointerEvent<HTMLDivElement>) => {
-			if (press.current.down) return;
-			if (e.pointerType === "mouse") hover.current.inside = false;
+			const { hover, press } = sceneRef.current;
+			if (press.down) return;
+			if (e.pointerType === "mouse") hover.inside = false;
 			loop.start();
 		};
 
 		// The call-to-action draws the sword, then hands off to the caller. A
 		// halted loop takes no request: it would fire late, on resume.
 		const onCta = () => {
-			if (!pausedRef.current) {
-				drawRequest.current = true;
+			if (!paused) {
+				sceneRef.current.drawRequest = true;
 				loop.start();
 			}
 			if (!reducedMotion) {
@@ -1845,12 +2032,18 @@ const Kusanagi = memo(
 
 		const overlay = (
 			<>
-				{grainAmount > 0 ? (
+				{grainy ? (
 					<div aria-hidden className="pointer-events-none absolute inset-0 z-10">
-						<div
-							className="absolute inset-0 mix-blend-overlay"
-							style={{ backgroundImage: GRAIN_URL, opacity: grainAmount * 0.9 }}
-						/>
+						{grainUrl ? (
+							<div
+								className="absolute inset-0 mix-blend-overlay"
+								style={{
+									backgroundImage: `url("${grainUrl}")`,
+									backgroundSize: GRAIN_SIZE,
+									opacity: grainAmount * 0.9,
+								}}
+							/>
+						) : null}
 						<div
 							className="absolute inset-0"
 							style={{
@@ -1863,7 +2056,7 @@ const Kusanagi = memo(
 				{frame ? (
 					<div
 						aria-hidden
-						className="pointer-events-none absolute inset-0 z-10 text-white/60"
+						className="pointer-events-none absolute inset-0 z-10 text-[rgba(255,255,255,0.6)]"
 						style={appear}
 					>
 						<div
@@ -1967,7 +2160,7 @@ const Kusanagi = memo(
 			.filter(Boolean)
 			.join(" ");
 
-		if (fallback) {
+		if (failed) {
 			// The poster: pale mist over a dark band of field, and a single thin
 			// stroke where the sword stands.
 			return (
@@ -1988,13 +2181,14 @@ const Kusanagi = memo(
 
 		return (
 			<div
-				ref={containerRef}
+				ref={rootRef}
 				// A size container, not the default inline-size one: the frame's
 				// orientation query needs the block axis, and cqi still resolves.
 				// select-none because the drag surface holds text: a drag across
 				// the copy would select it, and the next press would start a
 				// native drag-and-drop instead of an orbit.
 				className={rootClass}
+				style={firstFrameBackdrop(look, animated)}
 				onPointerDown={onPointerDown}
 				onPointerMove={onPointerMove}
 				onPointerUp={(e) => endPress(e, false)}

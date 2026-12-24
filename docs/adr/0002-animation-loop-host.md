@@ -10,9 +10,22 @@ Canvas, WebGL and rAF components used to each write their own frame loop, Resize
 
 ## Decision
 
-**What the hook owns:** `requestAnimationFrame` start and halt, the ResizeObserver, `devicePixelRatio`, the resize debounce and teardown. It guarantees at most one live frame request, a repaint on resize even while halted, an observer on the container (the `target` element, never `window`), a fresh `devicePixelRatio` read on every resize, and nothing that starts again after unmount.
+**What the hook owns:** `requestAnimationFrame` start and halt, the ResizeObserver, `devicePixelRatio`, the resize debounce, teardown and, when the caller asks for it, the rest while off screen. It guarantees at most one live frame request, a repaint on resize even while halted, an observer on the container (the `target` element, never `window`), a fresh `devicePixelRatio` read on every resize, and nothing that starts again after unmount.
 
-**Callers decide when to halt** and pass one boolean, because the rule differs per component: `halted: paused`, `halted: paused || reducedMotion`, `halted: speed <= 0`, or `halted: false` with `onFrame` returning `false` to decide inside the frame.
+**Callers decide when to halt,** because the rule differs per component. Three things stop the loop:
+
+- the `halted` boolean: `halted: paused`, `halted: paused || reducedMotion`, `halted: speed <= 0`;
+- a `false` from `onFrame`, to decide inside the frame;
+- `haltOffscreen: true`, which rests the loop while the target is off screen.
+
+**`haltOffscreen` is opt-in** (added 2026-12-24). An IntersectionObserver on the target, with a margin of 64 px so that the loop is back just before the edge shows, stops the loop after its next frame and starts it again on entry. The margin counts for the page only: inside a nested scroll container the loop comes back when the edge shows. What a caller has to know:
+
+- Entry wakes only a loop that this rest stopped. A loop that finished (`onFrame` returned `false`), that was stopped by hand, or that is `halted` stays as it is.
+- Only `dt` freezes. `elapsed` keeps counting while the loop rests, as it does while the loop is halted. Anything that must not play while nobody looks, such as an entrance, adds up `dt`. An entrance of 700 ms timed on `elapsed` is over before a visitor scrolls to it.
+- `paint()` and a resize still draw their one frame while the target is off screen.
+- A component that polls inside `onFrame`, for example until its shaders are compiled, does not poll while it rests. A component that mounts below the fold draws two frames, rests, and goes on when it is scrolled into view. So a compile must never be called a failure because of time on the wall clock.
+- The option can be switched while the component is mounted, like the others. The observer is made again when `deps` change, because a rebuild may bring a new target element. Left on the old element, it would report that element's removal and put the loop to rest in plain view.
+- It is off by default. Of the 88 entries that used the host on the day it was added, about 80 had nothing that rests them while they are scrolled away. Each of them has to be looked at before the default changes.
 
 **The halt signal is a literal `false`.** Returning nothing from `onFrame` means keep going. When the draw call sits behind a ref, never write `drawRef.current?.(dt) ?? false`: when the ref is set the call returns `undefined`, `undefined ?? false` is `false`, and the component freezes after one frame. This happened to 19 entries once. Write `drawRef.current ? drawRef.current(dt) : false`. The `no-nullish-halt` rule in `scripts/registry/rules.ts` fails the registry check on both the `??` and `||` forms.
 

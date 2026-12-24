@@ -553,6 +553,7 @@ export const landingPages: ComponentEntry[] = [
 		],
 		// Up to nine WebGL surfaces, each on its own rAF loop.
 		pausable: true,
+		rawWebGL: true,
 		variants: [
 			{
 				lang: "ts",
@@ -604,6 +605,7 @@ export const landingPages: ComponentEntry[] = [
 		],
 		// Up to nine WebGL surfaces, each on its own rAF loop.
 		pausable: true,
+		rawWebGL: true,
 		variants: [
 			{
 				lang: "ts",

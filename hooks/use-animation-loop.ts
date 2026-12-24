@@ -28,6 +28,7 @@ export interface AnimationLoopHandle {
 export interface AnimationLoopOptions {
   target: React.RefObject<HTMLElement | null>;
   halted?: boolean;
+  haltOffscreen?: boolean;
   dpr?: number | "auto";
   onResize?(metrics: Metrics): void;
   onFrame?(info: FrameInfo): void | false;
@@ -52,6 +53,8 @@ export function useAnimationLoop(
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const running = useRef(false);
   const disposed = useRef(false);
+  const offscreen = useRef(false);
+  const resting = useRef(false);
   const startedAt = useRef(0);
   const last = useRef(0);
   const frame = useRef(0);
@@ -93,7 +96,8 @@ export function useAnimationLoop(
 
     if (disposed.current) return;
 
-    if (verdict === false || opts.current.halted) {
+    if (verdict === false || opts.current.halted || offscreen.current) {
+      resting.current = verdict !== false && !opts.current.halted;
       running.current = false;
       raf.current = null;
       return;
@@ -103,12 +107,14 @@ export function useAnimationLoop(
 
   const start = useCallback(() => {
     if (disposed.current || running.current) return;
+    resting.current = false;
     running.current = true;
     last.current = 0;
     raf.current = requestAnimationFrame(tick);
   }, [tick]);
 
   const stop = useCallback(() => {
+    resting.current = false;
     running.current = false;
     if (raf.current !== null) {
       cancelAnimationFrame(raf.current);
@@ -167,6 +173,7 @@ export function useAnimationLoop(
         timer.current = null;
       }
       observer.disconnect();
+      resting.current = false;
       opts.current.onDispose?.();
       const context = opts.current.gl?.();
       context?.getExtension("WEBGL_lose_context")?.loseContext();
@@ -181,6 +188,29 @@ export function useAnimationLoop(
   useEffect(() => {
     if (!halted) start();
   }, [halted, start]);
+
+  const haltOffscreen = options.haltOffscreen ?? false;
+  useEffect(() => {
+    const el = opts.current.target.current;
+    if (!haltOffscreen || !el) return;
+    const wake = () => {
+      if (resting.current && !opts.current.halted) start();
+    };
+    const watcher = new IntersectionObserver(
+      (entries) => {
+        offscreen.current = !entries[entries.length - 1].isIntersecting;
+        if (!offscreen.current) wake();
+      },
+      { rootMargin: "64px" },
+    );
+    watcher.observe(el);
+    return () => {
+      watcher.disconnect();
+      offscreen.current = false;
+      wake();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- options live in a ref; deps is the caller's rebuild key
+  }, [haltOffscreen, start, ...deps]);
 
   return useMemo<AnimationLoopHandle>(
     () => ({

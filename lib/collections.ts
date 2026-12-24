@@ -20,7 +20,7 @@ import { IS_LOCAL_DEV } from "./env";
 export type CollectionFilter =
   | { kind: "category"; category: Category }
   | { kind: "terms"; terms: string[] }
-  | { kind: "deps"; packages: string[] };
+  | { kind: "deps"; packages: string[]; rawWebGL?: boolean };
 
 export interface Collection {
   /** URL segment under /collections/. Shaped like the query, not like the filter. */
@@ -50,6 +50,8 @@ const GROUP_OF: Record<CollectionFilter["kind"], CollectionGroup> = {
   terms: "By Technique",
   deps: "By Library",
 };
+
+export const WEBGL_WRAPPERS = ["ogl", "three"];
 
 export const COLLECTIONS: Collection[] = [
   // ── By category ────────────────────────────────────────────────────────────
@@ -184,8 +186,8 @@ export const COLLECTIONS: Collection[] = [
     slug: "react-webgl-backgrounds",
     title: "React WebGL Backgrounds",
     intro:
-      "Forty-four components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Thirty-nine use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Six use Three.js, where the scene really does need a scene graph. All of them size to their container and halt the render loop when the tab is hidden.",
-    filter: { kind: "deps", packages: ["ogl", "three"] },
+      "Forty-eight components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Thirty-six use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Six use Three.js, where the scene really does need a scene graph. Six more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden.",
+    filter: { kind: "deps", packages: WEBGL_WRAPPERS, rawWebGL: true },
   },
 ];
 
@@ -217,8 +219,9 @@ function matches(filter: CollectionFilter, entry: ComponentEntry): boolean {
     case "terms":
       return filter.terms.some((term) => (entry.cookbook ?? []).includes(term));
     case "deps":
-      return filter.packages.some((pkg) =>
-        (entry.dependencies ?? []).includes(pkg),
+      return (
+        (filter.rawWebGL === true && entry.rawWebGL === true) ||
+        filter.packages.some((pkg) => (entry.dependencies ?? []).includes(pkg))
       );
   }
 }
@@ -252,9 +255,10 @@ export function matchReasons(
     return filter.terms.filter((term) => (entry.cookbook ?? []).includes(term));
   }
   if (filter.kind === "deps") {
-    return filter.packages.filter((pkg) =>
+    const packages = filter.packages.filter((pkg) =>
       (entry.dependencies ?? []).includes(pkg),
     );
+    return filter.rawWebGL && entry.rawWebGL ? [...packages, "WebGL"] : packages;
   }
   return [];
 }

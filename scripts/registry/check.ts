@@ -87,6 +87,7 @@ export interface CheckContext {
   sourceDefaults(slug: string): Map<string, SourceDefault> | null;
   /** Hand-rolled runtime primitives in a slug's component source. */
   loopUsage(slug: string): LoopUsage | null;
+  opensWebGL(slug: string): boolean;
   /** SVG filter regions declared by a slug's component source. */
   filterRegions(slug: string): FilterRegions | null;
   /**

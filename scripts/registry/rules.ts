@@ -7,7 +7,7 @@ import { COLUMN_COUNTS, mixShapes, SHAPES } from "../../lib/card-shape";
 import { openCells, packCards } from "../../lib/pack-cards";
 import { cardSize, DENSITY } from "../posters/frame";
 import { COOKBOOK_TERMS } from "../../lib/cookbook";
-import { collectionTerms, resolveCollection } from "../../lib/collections";
+import { collectionTerms, resolveCollection, WEBGL_WRAPPERS } from "../../lib/collections";
 import { TEMPLATE_TOKEN_NAMES } from "../../lib/registry/template-tokens";
 
 // The cheap rules — pure data plus one readdir and one package.json read. Each
@@ -667,6 +667,27 @@ const loopHostShipsTheHook: Rule = {
   },
 };
 
+const rawWebGLDeclared: Rule = {
+  id: "raw-webgl-declared",
+  severity: "error",
+  what: "an entry says `rawWebGL: true` exactly when it opens a WebGL context without ogl or three",
+  run(ctx) {
+    const out: Finding[] = [];
+    for (const entry of ctx.registry) {
+      const wrapped = WEBGL_WRAPPERS.some((name) => entry.dependencies?.includes(name));
+      const raw = !wrapped && ctx.opensWebGL(entry.slug);
+      if (raw === (entry.rawWebGL ?? false)) continue;
+      out.push({
+        slug: entry.slug,
+        detail: raw
+          ? "opens a WebGL context and ships neither ogl nor three, so no package tells the WebGL collection that it belongs there. Add `rawWebGL: true`"
+          : "says `rawWebGL: true`, but its source opens no WebGL context of its own, or it ships ogl or three",
+      });
+    }
+    return out;
+  },
+};
+
 const loopAllowlistCurrent: Rule = {
   id: "loop-allowlist-current",
   severity: "warn",
@@ -1317,6 +1338,7 @@ export const RULES: Rule[] = [
   noNullishHalt,
   displacementFilterRegionPinned,
   loopHostShipsTheHook,
+  rawWebGLDeclared,
   loopAllowlistCurrent,
   collectionSlug,
   collectionFloor,
