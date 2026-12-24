@@ -23,10 +23,10 @@ function hasPicture(canvas: HTMLCanvasElement, probe: CanvasRenderingContext2D) 
 const eagerImages = (host: Element) =>
 	[...host.querySelectorAll("img")].filter((image) => image.loading !== "lazy");
 
-const isFading = (canvas: HTMLCanvasElement) =>
-	canvas
-		.getAnimations()
-		.some((animation) => animation instanceof CSSTransition);
+function endFade(canvas: HTMLCanvasElement) {
+	for (const animation of canvas.getAnimations())
+		if (animation instanceof CSSTransition) animation.finish();
+}
 
 function isDrawn(
 	host: Element,
@@ -40,10 +40,12 @@ function isDrawn(
 		(node) =>
 			node instanceof HTMLCanvasElement && node.getClientRects().length > 0,
 	) as HTMLCanvasElement[];
-	return (
-		canvases.length === 0 ||
-		canvases.some((canvas) => hasPicture(canvas, probe) && !isFading(canvas))
-	);
+	const shown = canvases.filter((canvas) => {
+		if (!hasPicture(canvas, probe)) return false;
+		endFade(canvas);
+		return getComputedStyle(canvas).opacity !== "0";
+	});
+	return canvases.length === 0 || shown.length > 0;
 }
 
 export function whenDrawn(

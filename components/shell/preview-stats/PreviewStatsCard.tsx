@@ -312,13 +312,16 @@ export default function PreviewStatsCard({
 
 	const repaint = useCallback(() => {
 		renderLog();
-		const gpu = probeGpu();
-		write("gpu", gpu ?? "GPU n/a");
-		cardRef.current
-			?.querySelectorAll<HTMLElement>('[data-stat="gpu"]')
-			.forEach((el) => {
+		const gpuLines = cardRef.current?.querySelectorAll<HTMLElement>(
+			'[data-stat="gpu"]',
+		);
+		if (gpuLines?.length) {
+			const gpu = probeGpu();
+			write("gpu", gpu ?? "GPU n/a");
+			gpuLines.forEach((el) => {
 				el.title = gpu ?? "";
 			});
+		}
 		const stats = lastStats.current;
 		if (stats) paint({ ...stats, hitch: null });
 		if (runState !== "running") {
