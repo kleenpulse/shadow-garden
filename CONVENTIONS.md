@@ -6,7 +6,7 @@ The rules that keep the catalog consistent. Most of them exist because the bug t
 
 - Next.js 16 App Router with Cache Components / PPR **on**. React 19. TypeScript strict. Bun.
 - Tailwind v4 CSS-first — **no config file**; all tokens live in `app/globals.css`.
-- nuqs (tuned control values in the URL), Shiki (server-side highlight), Zustand (chrome UI state), motion/react, gsap, ogl, cmdk, react-colorful, next-themes, shadcn/Radix.
+- nuqs (tuned control values in the URL), Shiki (server-side highlight), Zustand (chrome UI state), motion/react, gsap, ogl (only for the entries that already use it, see [WebGL](#webgl)), cmdk, react-colorful, next-themes, shadcn/Radix.
 - `cn` from `lib/utils.ts` (clsx + tailwind-merge).
 - Anything that reads cookies or the URL (the Code panel, the live workspace via nuqs) **must** render inside `<Suspense>`, or the Cache Components build breaks ("uncached data outside Suspense").
 
@@ -59,8 +59,16 @@ Both live in `components/icons/<name>.tsx` as a `forwardRef` SVG on lucide's gri
 
 - Every animation component drives its loop through `hooks/use-animation-loop.ts` and ships the hook as a second variant with `role: "hook"`. Raw `requestAnimationFrame` / `new ResizeObserver` inside `components/registry/` fails `check:registry`.
 - `onFrame` halts on a **literal `false`**; returning nothing means keep going. Never coalesce the draw call: `drawRef.current?.(dt) ?? false` reads as a null-guard but hands the host its halt signal on every successful frame, freezing the component after one. Write `drawRef.current ? drawRef.current(dt) : false`. The `no-nullish-halt` rule fails the build on both `??` and `||` forms.
+- A new component passes `haltOffscreen: true`. The loop then rests while the component is off screen and starts again when it comes back. Add up `dt` for anything that is timed: `elapsed` keeps counting while the loop rests (ADR 0002).
 - Canvas/WebGL components observe their container with a ResizeObserver and repaint on resize even while the loop is halted — a paused canvas that goes blank on window resize reads as broken.
 - `bun run verify:loop <slug>` is the only check that can see a canvas actually moving — it counts draw calls over 2 seconds. It needs the dev server up.
+
+## WebGL
+
+- **A new entry that draws with WebGL talks to WebGL2 itself**, without `ogl` or `three`. The entries that already use one of them keep it. [ADR 0011](docs/adr/0011-raw-webgl-compiled-in-the-background.md) has the reason, the numbers and the traps.
+- `ogl`'s `Program` reads the link status right after it starts a compile, and the page stands still until the driver is done. So link every program at once and ask `COMPLETION_STATUS_KHR` once per frame. A CSS background in the colors of the scene stands in until the first frame. Kusanagi and Sky Lanterns are the examples.
+- Next keeps a page that the visitor leaves in React's `<Activity>`: the state stays, and the effects are cleaned up and run again on Back. A clean-up that removes the canvas also puts the start state back, or the new canvas is never shown.
+- An entry that opens a context without `ogl` or `three` sets `rawWebGL: true` in the registry. Without the flag it is missing from the WebGL collection, and `check:registry` fails.
 
 ## Touch and drag
 

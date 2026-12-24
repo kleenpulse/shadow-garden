@@ -14,6 +14,7 @@ import type { Collection } from "../../lib/collections";
 import type { Shape } from "../../lib/card-shape";
 import { checkRegistry, type CheckContext } from "./check";
 import { RULES } from "./rules";
+import { opensWebGL } from "./webgl-use";
 import { TEMPLATE_TOKENS } from "../../lib/registry/template-tokens";
 import { cardSize, DENSITY } from "../posters/frame";
 
@@ -117,6 +118,7 @@ function context(registry: ComponentEntry[], over: Partial<CheckContext> = {}): 
     previewReads: readsAll(registry),
     sourceDefaults: () => new Map(),
     loopUsage: () => ({ rafCalls: 0, resizeObservers: 0, usesHost: false, nullishHalts: 0 }),
+    opensWebGL: () => false,
     filterRegions: () => ({ displacementFilters: 0, unpinned: [] }),
     // null = not a template. Every template case below supplies its own.
     templateAudit: () => null,
@@ -416,6 +418,14 @@ const cases: Array<{ rule: string; ctx: CheckContext }> = [
     ctx: context([entry()], {
       loopUsage: () => ({ rafCalls: 3, resizeObservers: 1, usesHost: false, nullishHalts: 0 }),
     }),
+  },
+  {
+    rule: "raw-webgl-declared",
+    ctx: context([entry()], { opensWebGL: () => true }),
+  },
+  {
+    rule: "raw-webgl-declared",
+    ctx: context([entry({ rawWebGL: true })]),
   },
   {
     rule: "loop-host-ships-the-hook",
@@ -784,6 +794,32 @@ for (const { rule, name, ctx } of quietCases) {
     failed++;
   } else {
     console.log(`detects    nothing on ${name}`);
+  }
+}
+
+const webglSources: { name: string; source: string; opens: boolean }[] = [
+  { name: "a name written out", source: `canvas.getContext("webgl2")`, opens: true },
+  { name: "the old name", source: `canvas.getContext("experimental-webgl")`, opens: true },
+  {
+    name: "a loop over names",
+    source: `for (const kind of ["webgl2", "webgl"]) canvas.getContext(kind)`,
+    opens: true,
+  },
+  { name: "a choice", source: `canvas.getContext(old ? "webgl" : "webgl2")`, opens: true },
+  {
+    name: "a 2D canvas that names a WebGL event",
+    source: `canvas.getContext("2d"); canvas.addEventListener("webglcontextlost", stop)`,
+    opens: false,
+  },
+  { name: "a 2D canvas opened through a variable", source: `canvas.getContext(kind)`, opens: false },
+];
+
+for (const { name, source, opens } of webglSources) {
+  if (opensWebGL("probe.ts", source) === opens) {
+    console.log(`webgl-use  ${opens ? "finds" : "ignores"} ${name}`);
+  } else {
+    console.log(`WRONG      webgl-use on ${name}`);
+    failed++;
   }
 }
 

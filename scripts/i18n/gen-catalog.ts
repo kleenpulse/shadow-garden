@@ -11,11 +11,14 @@
  *    collectionGroups), leaving hand-authored namespaces untouched
  *  - reshapes every sibling catalog into en.json's exact key order,
  *    preserving existing translations and filling new keys with English
+ *  - brings those English fills up to date when the English changes. A value
+ *    that all siblings share word for word is a fill, never a translation
  *
- * Check mode verifies three invariants and exits non-zero on any failure:
+ * Check mode verifies four invariants and exits non-zero on any failure:
  *  1. en.json's generated namespaces exactly match the data (no drift)
  *  2. every sibling catalog has the exact same leaf-key set as en.json
  *  3. no catalog value is an empty string
+ *  4. no sibling still holds the English of an older version
  *
  * Keys are slug-derived and stable; display copy is the only thing that varies
  * per locale. Consumed at render time via lib/i18n/data-copy.ts.
@@ -101,6 +104,24 @@ function reshape(en: Tree, loc: Tree | undefined): Tree {
 	return out;
 }
 
+const isTree = (node: string | Tree | undefined): node is Tree => typeof node === "object";
+
+function refreshFills(en: Tree, siblings: Tree[]): number {
+	let refreshed = 0;
+	for (const [key, value] of Object.entries(en)) {
+		const found = siblings.map((tree) => tree[key]);
+		if (isTree(value)) {
+			if (found.every(isTree)) refreshed += refreshFills(value, found);
+			continue;
+		}
+		const [fill] = found;
+		if (fill === undefined || fill === value || found.some((said) => said !== fill)) continue;
+		for (const tree of siblings) tree[key] = value;
+		refreshed++;
+	}
+	return refreshed;
+}
+
 function leafPaths(node: Tree, prefix = "", acc: string[] = []): string[] {
 	for (const [k, v] of Object.entries(node)) {
 		const p = prefix ? `${prefix}.${k}` : k;
@@ -131,8 +152,12 @@ if (check) {
 			);
 	}
 	const enLeaves = leafPaths(en).sort();
-	for (const locale of LOCALES.slice(1)) {
-		const loc = readJson(join(MSG_DIR, `${locale}.json`));
+	const siblings = LOCALES.slice(1).map((locale) => readJson(join(MSG_DIR, `${locale}.json`)));
+	const stale = refreshFills(en, structuredClone(siblings));
+	if (stale > 0)
+		fail(`${stale} English fill(s) are older than en.json, run: bun scripts/i18n/gen-catalog.ts`);
+	for (const [i, locale] of LOCALES.slice(1).entries()) {
+		const loc = siblings[i];
 		const locLeaves = leafPaths(loc).sort();
 		if (JSON.stringify(enLeaves) !== JSON.stringify(locLeaves)) {
 			const enSet = new Set(enLeaves);
@@ -155,15 +180,15 @@ if (check) {
 } else {
 	for (const ns of GENERATED_NAMESPACES) en[ns] = generated[ns];
 	writeJson(enPath, en);
-	for (const locale of LOCALES.slice(1)) {
-		const p = join(MSG_DIR, `${locale}.json`);
-		writeJson(p, reshape(en, readJson(p)));
-	}
+	const paths = LOCALES.slice(1).map((locale) => join(MSG_DIR, `${locale}.json`));
+	const siblings = paths.map((p) => reshape(en, readJson(p)));
+	const refreshed = refreshFills(en, siblings);
+	for (const [i, p] of paths.entries()) writeJson(p, siblings[i]);
 	console.log(
 		`generated ${leafPaths(generated.catalog).length} catalog + ${
 			leafPaths(generated.cookbookTerms).length
 		} term + ${leafPaths(generated.cookbookSections).length} section + ${
 			leafPaths(generated.collections).length
-		} collection keys into en.json; siblings reshaped.`,
+		} collection keys into en.json; siblings reshaped, ${refreshed} English fill(s) brought up to date.`,
 	);
 }

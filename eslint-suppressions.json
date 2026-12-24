@@ -879,7 +879,7 @@
   },
   "components/registry/circuit/circuit.tsx": {
     "local/no-comments": {
-      "count": 96
+      "count": 93
     }
   },
   "components/registry/command-palette/command-palette-preview.tsx": {
@@ -1720,7 +1720,7 @@
   },
   "components/registry/kusanagi/kusanagi.tsx": {
     "local/no-comments": {
-      "count": 219
+      "count": 199
     }
   },
   "components/registry/ledger/ledger-preview.tsx": {
@@ -2637,7 +2637,7 @@
   },
   "components/registry/sky-lanterns/sky-lanterns.tsx": {
     "local/no-comments": {
-      "count": 186
+      "count": 164
     }
   },
   "components/registry/smoke-field/smoke-field.tsx": {

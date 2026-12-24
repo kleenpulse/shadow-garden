@@ -157,6 +157,7 @@ export interface ComponentEntry {
   /** Has a free-running animation loop the global pause control can halt.
       Set on WebGL/Canvas/rAF loopers; drives the header pause button's visibility. */
   pausable?: boolean;
+  rawWebGL?: boolean;
   /**
    * Upstream credit for a component adapted from third-party work. Rendered on
    * the component page (the served source is comment-stripped, so a code header

@@ -1,7 +1,6 @@
 "use client";
 
-import { memo, useEffect, useRef, useState } from "react";
-import { Camera, Geometry, Mesh, Program, Renderer, Transform, Triangle } from "ogl";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { useAnimationLoop, type Metrics } from "@/hooks/use-animation-loop";
 
 // A night lake with paper lanterns rising off it, beside left-aligned copy.
@@ -91,7 +90,6 @@ export interface SkyLanternsProps {
 
 export type SkyLanternsCount = NonNullable<SkyLanternsProps["count"]>;
 
-type U = Record<string, { value: unknown }>;
 type RGB = [number, number, number];
 type Vec3 = [number, number, number];
 
@@ -154,6 +152,20 @@ const WATER = 0.35;
 
 const COUNTS: Record<string, number> = { "150": 150, "300": 300, "600": 600 };
 
+const LENS_NEAR = 0.1;
+const LENS_FAR = 160;
+const HIT_STRIDE = 5;
+const SHELL = 0;
+const HALO = 1;
+const MIRROR = 2;
+const QUAD = new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]);
+const BLACK: RGB = [0, 0, 0];
+const CSS_STOPS = 10;
+const LANDSCAPE_FROM = 0.9999;
+const HUGE_IF_LANDSCAPE = `(100cqw - 100cqh * ${LANDSCAPE_FROM}) * 1e6`;
+const CSS_HORIZON = `min(66.2cqh, max(49.5cqh, 45cqh + 10cqw, ${HUGE_IF_LANDSCAPE}))`;
+const TEXT_WAIT_MS = 1500;
+
 function hexToRgb01(hex: string): RGB {
 	const raw = hex.trim().replace(/^#/, "");
 	const full =
@@ -168,8 +180,16 @@ function hexToRgb01(hex: string): RGB {
 	return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
 }
 
-function mixRgb(a: RGB, b: RGB, k: number): RGB {
+function mixRgb(a: ArrayLike<number>, b: ArrayLike<number>, k: number): RGB {
 	return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+}
+
+function addRgb(a: ArrayLike<number>, b: ArrayLike<number>, k: number): RGB {
+	return [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
+}
+
+function cssRgb(color: ArrayLike<number>): string {
+	return `rgb(${Array.from(color, (c) => (c * 255).toFixed(1)).join(" ")})`;
 }
 
 function clamp(v: number, lo: number, hi: number): number {
@@ -243,11 +263,10 @@ vec2 hash22(vec2 p) {
 `;
 
 const SKY_VERT = `#version 300 es
-in vec2 position;
 out vec2 vNdc;
 void main() {
-  vNdc = position;
-  gl_Position = vec4(position, 0.0, 1.0);
+  vNdc = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2) * 2.0 - 1.0;
+  gl_Position = vec4(vNdc, 0.0, 1.0);
 }
 `;
 
@@ -341,10 +360,10 @@ void main() {
 
 const LANTERN_VERT = `#version 300 es
 precision highp float;
-in vec2 position;
-in vec4 aHome;
-in vec4 aSeed;
-in vec4 aKick;
+layout(location = 0) in vec2 position;
+layout(location = 1) in vec4 aHome;
+layout(location = 2) in vec4 aSeed;
+layout(location = 3) in vec4 aKick;
 uniform mat4 viewMatrix;
 uniform mat4 projectionMatrix;
 uniform vec3 uRight;
@@ -502,6 +521,793 @@ void main() {
 }
 `;
 
+type Tuned = Required<
+	Pick<
+		SkyLanternsProps,
+		| "lanternColor"
+		| "glowColor"
+		| "skyColor"
+		| "waterColor"
+		| "rise"
+		| "flicker"
+		| "wind"
+		| "haze"
+		| "reflection"
+		| "autoRotate"
+		| "parallax"
+		| "paused"
+		| "reducedMotion"
+	>
+>;
+
+function toSettings(props: Tuned) {
+	const lantern = hexToRgb01(props.lanternColor);
+	const sky = hexToRgb01(props.skyColor);
+	const haze = clamp(props.haze, 0, 1);
+	// The horizon: the sky lifted, with some of the lantern light the
+	// mist holds. The far water fogs toward it, so the two meet.
+	const horizon = mixRgb(
+		[sky[0] * 1.9 + 0.012, sky[1] * 1.9 + 0.014, sky[2] * 1.9 + 0.02],
+		lantern,
+		0.05 + 0.13 * haze,
+	);
+	return {
+		lantern: new Float32Array(lantern),
+		glow: new Float32Array(hexToRgb01(props.glowColor)),
+		sky: new Float32Array(sky),
+		water: new Float32Array(hexToRgb01(props.waterColor)),
+		horizon: new Float32Array(horizon),
+		haze,
+		fog: FOG_K * (0.45 + 1.1 * haze),
+		halo: 0.55 + 1.3 * haze,
+		flicker: clamp(props.flicker, 0, 1),
+		reflection: clamp(props.reflection, 0, 1),
+		// Wind blows across the lake at a fixed bearing.
+		wind: Math.max(0, props.wind),
+		rise: Math.max(0, props.rise),
+		autoRotate: props.autoRotate,
+		parallax: props.parallax,
+		paused: props.paused,
+		reducedMotion: props.reducedMotion,
+	};
+}
+
+function sceneAsCss({ sky, water, lantern, horizon, haze, fog, reflection }: Settings): string {
+	const nearHills = mixRgb(BLACK, sky, 0.5);
+	const farHills = mixRgb(BLACK, mixRgb(horizon, sky, 0.55), 0.72);
+	const airAt = (h: number) => {
+		const mist = (0.05 + 0.1 * haze) * Math.exp(-7 * h);
+		return addRgb(mixRgb(horizon, sky, Math.pow(h, 0.42)), lantern, mist);
+	};
+	const skyAt = (h: number) => {
+		const hills = mixRgb(nearHills, farHills, smoothstep(0.005, 0.035, h));
+		return mixRgb(hills, airAt(h), smoothstep(0.02, 0.065, h));
+	};
+	const lakeAt = (h: number) => {
+		const mirror = (0.22 + 0.78 * Math.pow(1 - h, 4)) * (0.3 + 0.7 * reflection);
+		const lit = addRgb(mixRgb(water, airAt(h), mirror), lantern, 0.04 * (0.4 + reflection));
+		return mixRgb(horizon, lit, Math.exp((-1.7 * fog) / h));
+	};
+	const above: string[] = [];
+	const below: string[] = [];
+	for (let i = 0; i <= CSS_STOPS; i++) {
+		const away = (i / CSS_STOPS) ** 2;
+		above.unshift(`${cssRgb(skyAt(away / 2))} calc(var(--sky-lanterns-horizon) * ${(1 - away).toFixed(2)})`);
+		below.push(`${cssRgb(lakeAt(away / 2))} calc(var(--sky-lanterns-horizon) * ${(1 + away).toFixed(2)})`);
+	}
+	return `linear-gradient(180deg, ${[...above, ...below].join(", ")})`;
+}
+
+function createFlock(count: number) {
+	const { home, seed } = buildLanterns(count);
+	const total = home.length / 4;
+	return {
+		total,
+		home,
+		seed,
+		// `kick` is the one buffer that changes: the offset from the path and
+		// the tilt, per lantern. `vel` is its rate of change, `pos` is this
+		// frame's place in the world, and `awake` marks the ones still moving.
+		kick: new Float32Array(total * 4),
+		vel: new Float32Array(total * 4),
+		pos: new Float32Array(total * 4),
+		awake: new Uint8Array(total),
+		discs: new Float64Array(total * 4),
+		hits: new Float64Array(total * HIT_STRIDE),
+		// Lanterns still moving. The reduced-motion halt waits for zero.
+		moving: 0,
+		kicked: false,
+	};
+}
+
+function createWorld() {
+	return {
+		clock: { time: 0, drift: 0 },
+		bursts: Array.from({ length: BURSTS }, () => ({ x: 0, z: 0, age: 0, lit: 0 })),
+		camera: {
+			aspect: 1,
+			tanHalf: Math.tan((44 * Math.PI) / 360),
+			shiftX: 0,
+			shiftY: 0,
+			// This frame's camera, kept for the pointer rays.
+			eye: [0, 2, DIST],
+			right: [1, 0, 0],
+			up: [0, 1, 0],
+			back: [0, 0, 1],
+			view: new Float32Array(16),
+			projection: new Float32Array(16),
+		},
+		// Where the pointer was on the last frame, for the sweep.
+		tip: { x: 0, y: 0, live: false },
+		orbit: {
+			yaw: 0.5,
+			elev: ELEV_REST,
+			vYaw: 0,
+			vElev: 0,
+			dragging: false,
+			lastX: 0,
+			lastY: 0,
+			lastT: 0,
+		},
+		hover: { inside: false, nx: 0, ny: 0, leanX: 0, leanY: 0 },
+		press: {
+			down: false,
+			moved: false,
+			pointerId: -1,
+			startX: 0,
+			startY: 0,
+			nx: 0,
+			ny: 0,
+			tap: null as null | { nx: number; ny: number },
+		},
+	};
+}
+
+type Settings = ReturnType<typeof toSettings>;
+type Flock = ReturnType<typeof createFlock>;
+type World = ReturnType<typeof createWorld>;
+type Camera = World["camera"];
+type Bursts = World["bursts"];
+
+function setLens(camera: Camera, width: number, height: number) {
+	const aspect = Math.max(1, width) / Math.max(1, height);
+	// Landscape pushes the middle of the cloud to the right of the copy
+	// with a lens shift, which moves the picture without turning the
+	// camera, so the lanterns stay upright. Portrait widens the lens (a
+	// narrow frame otherwise sees a sliver of lake) and lifts the
+	// horizon above the copy.
+	const landscape = aspect >= LANDSCAPE_FROM;
+	const fov = landscape ? 44 : Math.min(64, 44 + (1 - aspect) * 36);
+	camera.aspect = aspect;
+	camera.tanHalf = Math.tan((fov * Math.PI) / 360);
+	camera.shiftX = landscape ? 0.2 : 0;
+	camera.shiftY = landscape ? 0 : 0.22;
+
+	const { projection } = camera;
+	projection[0] = 1 / (aspect * camera.tanHalf);
+	projection[5] = 1 / camera.tanHalf;
+	projection[8] = -camera.shiftX;
+	projection[9] = -camera.shiftY;
+	projection[10] = (LENS_FAR + LENS_NEAR) / (LENS_NEAR - LENS_FAR);
+	projection[11] = -1;
+	projection[14] = (2 * LENS_FAR * LENS_NEAR) / (LENS_NEAR - LENS_FAR);
+}
+
+function setAxis(axis: number[], view: Float32Array, row: number, x: number, y: number, z: number) {
+	axis[0] = x;
+	axis[1] = y;
+	axis[2] = z;
+	view[row] = x;
+	view[row + 4] = y;
+	view[row + 8] = z;
+}
+
+function aimCamera({ eye, right, up, back, view }: Camera, yaw: number, elev: number) {
+	const sinYaw = Math.sin(yaw);
+	const cosYaw = Math.cos(yaw);
+	const sinElev = Math.sin(elev);
+	const cosElev = Math.cos(elev);
+	setAxis(right, view, 0, cosYaw, 0, -sinYaw);
+	setAxis(up, view, 1, -sinElev * sinYaw, cosElev, -sinElev * cosYaw);
+	setAxis(back, view, 2, cosElev * sinYaw, sinElev, cosElev * cosYaw);
+	eye[0] = DIST * back[0];
+	eye[1] = DIST * back[1] + TARGET_Y;
+	eye[2] = DIST * back[2];
+	view[13] = -TARGET_Y * cosElev;
+	view[14] = -TARGET_Y * sinElev - DIST;
+	view[15] = 1;
+}
+
+// A ray through a point of the frame, with the exact projection the
+// scene renders with (basis, aspect, field of view, lens shift).
+function rayAt({ aspect, tanHalf, shiftX, shiftY, right, up, back }: Camera, nx: number, ny: number): Vec3 {
+	const dx = (nx - shiftX) * aspect * tanHalf;
+	const dy = (ny - shiftY) * tanHalf;
+	const rx = right[0] * dx - back[0] + up[0] * dy;
+	const ry = right[1] * dx - back[1] + up[1] * dy;
+	const rz = right[2] * dx - back[2] + up[2] * dy;
+	const len = Math.hypot(rx, ry, rz) || 1;
+	return [rx / len, ry / len, rz / len];
+}
+
+function phase(time: number, rate: number) {
+	return (time * rate) % TAU;
+}
+
+// Orbit: the fling coasts first, then the idle turn takes over as
+// the coast dies away, so a release hands off instead of fighting.
+function coastOrbit(orbit: World["orbit"], step: number, idling: boolean) {
+	if (orbit.vYaw !== 0 || orbit.vElev !== 0) {
+		orbit.yaw += orbit.vYaw * step;
+		orbit.elev += orbit.vElev * step;
+		const decay = Math.pow(0.92, step * 60);
+		orbit.vYaw *= decay;
+		orbit.vElev *= decay;
+	}
+	if (idling) {
+		orbit.yaw += IDLE_SPIN * step * (1 - Math.min(1, Math.abs(orbit.vYaw) / 0.06));
+	}
+	orbit.yaw %= TAU;
+}
+
+// Parallax: a small lean toward the pointer, eased both ways.
+function leanToPointer(hover: World["hover"], step: number, leaning: boolean) {
+	if (!leaning && hover.leanX === 0 && hover.leanY === 0) return 0;
+	const leanK = 1 - Math.exp(-step * 3.5);
+	const leanToX = leaning ? -hover.nx * 0.05 : 0;
+	const leanToY = leaning ? -hover.ny * 0.03 : 0;
+	hover.leanX += (leanToX - hover.leanX) * leanK;
+	hover.leanY += (leanToY - hover.leanY) * leanK;
+	return Math.abs(leanToX - hover.leanX) + Math.abs(leanToY - hover.leanY);
+}
+
+// A release that never became a drag: a cluster lets go from the
+// water under the pointer, or under the ray where it passes the
+// middle of the lake if it never meets the water.
+function releaseCluster({ bursts, camera }: World, nx: number, ny: number) {
+	const ray = rayAt(camera, nx, ny);
+	let t = ray[1] < -0.02 ? -camera.eye[1] / ray[1] : DIST;
+	t = Math.min(t, DIST * 2.2);
+	let slot = bursts[0];
+	for (const burst of bursts) {
+		if (slot.lit > 0 && (burst.lit <= 0 || burst.age > slot.age)) slot = burst;
+	}
+	slot.x = camera.eye[0] + ray[0] * t;
+	slot.z = camera.eye[2] + ray[2] * t;
+	slot.age = 0;
+	slot.lit = 1;
+}
+
+function ageBursts(bursts: Bursts, step: number) {
+	for (let i = 0; i < bursts.length; i++) {
+		const burst = bursts[i];
+		if (burst.lit <= 0) continue;
+		burst.age += step;
+		if (burst.age > BURST_LIFE) burst.lit = 0;
+	}
+}
+
+// 1. Every lantern's place this frame: the shader's path, plus
+// its own offset. One that has faded out goes back on its path.
+function placeLanterns(flock: Flock, bursts: Bursts, drift: number, wind: number) {
+	const { total, home, seed, kick, vel, pos, awake } = flock;
+	for (let i = 0; i < total; i++) {
+		const j = i * 4;
+		const cluster = seed[j + 3];
+		let x: number;
+		let y: number;
+		let z: number;
+		let fade: number;
+		if (cluster < 0) {
+			const raw = seed[j] + drift * home[j + 3];
+			const t = raw - Math.floor(raw);
+			const lean = t * 7 * wind;
+			const meander = Math.sin(t * TAU * 3 + seed[j + 1] * TAU) * 0.7;
+			x = home[j] + WIND_X * lean - WIND_Z * meander;
+			y = 0.4 + t * TOP;
+			z = home[j + 1] + WIND_Z * lean + WIND_X * meander;
+			fade = smoothstep(0, 0.03, t) * (1 - smoothstep(0.82, 1, t));
+		} else {
+			const burst = bursts[cluster];
+			const mine = burst.age - seed[j] * 2.5;
+			const risen = Math.max(mine, 0);
+			const climbed = (0.5 + 0.4 * seed[j + 1]) * (risen - 1.5 * (1 - Math.exp(-risen / 1.5)));
+			const spread = 0.3 + 0.7 * smoothstep(0, 9, risen);
+			const lean = climbed * 0.27 * wind;
+			x = burst.x + home[j] * spread + WIND_X * lean;
+			y = 0.35 + climbed;
+			z = burst.z + home[j + 1] * spread + WIND_Z * lean;
+			fade = burst.lit * smoothstep(0, 0.7, mine) * (1 - smoothstep(BURST_LIFE - 9, BURST_LIFE, burst.age));
+		}
+		if (fade < 0.02 && (awake[i] || kick[j] !== 0 || kick[j + 1] !== 0 || kick[j + 2] !== 0)) {
+			kick.fill(0, j, j + 4);
+			vel.fill(0, j, j + 4);
+			awake[i] = 0;
+			flock.kicked = true;
+		}
+		pos[j] = x + kick[j];
+		pos[j + 1] = y + kick[j + 1];
+		pos[j + 2] = z + kick[j + 2];
+		pos[j + 3] = fade;
+	}
+}
+
+// 2. The pointer. Its travel since the last frame is a segment on
+// the screen, and each lantern is a disc there, so a fast pointer
+// cannot step over one between two frames. The first frame after
+// a halt has no elapsed time to take a speed from.
+function strikeLanterns(flock: Flock, { camera, hover, tip }: World, dt: number, calm: boolean) {
+	if (!tip.live || dt <= 0) {
+		tip.live = true;
+		tip.x = hover.nx;
+		tip.y = hover.ny;
+		return;
+	}
+	// Screen units: half frame heights, measured from the lens axis.
+	const ax = (tip.x - camera.shiftX) * camera.aspect;
+	const ay = tip.y - camera.shiftY;
+	const mx = (hover.nx - camera.shiftX) * camera.aspect - ax;
+	const my = hover.ny - camera.shiftY - ay;
+	tip.x = hover.nx;
+	tip.y = hover.ny;
+	if (mx * mx + my * my <= 1e-9) return;
+	projectLanterns(flock, camera);
+	const end = findHits(flock, ax, ay, mx, my);
+	const rate = 1 / Math.max(dt, 1 / 120);
+	for (let h = 0; h < end; h += HIT_STRIDE) {
+		if (!isCovered(flock, end, h)) knock(flock, camera, h, mx * rate, my * rate, calm);
+	}
+}
+
+function projectLanterns({ total, home, pos, discs }: Flock, { eye, right, up, back, tanHalf }: Camera) {
+	for (let i = 0; i < total; i++) {
+		const j = i * 4;
+		const rx = pos[j] - eye[0];
+		const ry = pos[j + 1] - eye[1];
+		const rz = pos[j + 2] - eye[2];
+		const depth = -(rx * back[0] + ry * back[1] + rz * back[2]);
+		const inv = 1 / (depth * tanHalf);
+		const solid = pos[j + 3] >= SOLID && depth >= NEAR;
+		discs[j] = (rx * right[0] + ry * right[1] + rz * right[2]) * inv;
+		discs[j + 1] = (rx * up[0] + ry * up[1] + rz * up[2]) * inv;
+		discs[j + 2] = solid ? BODY * home[j + 2] * inv + TIP : 0;
+		discs[j + 3] = depth;
+	}
+}
+
+// Where the segment first meets the disc. A pointer that
+// began the frame inside is in contact where it stands.
+function contactAt(discs: Float64Array, j: number, ax: number, ay: number, mx: number, my: number) {
+	const radius = discs[j + 2];
+	if (radius === 0) return -1;
+	const fx = ax - discs[j];
+	const fy = ay - discs[j + 1];
+	const c = fx * fx + fy * fy - radius * radius;
+	if (c <= 0) return 0;
+	const b = fx * mx + fy * my;
+	if (b >= 0) return -1;
+	const len2 = mx * mx + my * my;
+	const disc = b * b - len2 * c;
+	if (disc < 0) return -1;
+	const t = (-b - Math.sqrt(disc)) / len2;
+	return t > 1 ? -1 : t;
+}
+
+function findHits({ total, discs, hits }: Flock, ax: number, ay: number, mx: number, my: number) {
+	let end = 0;
+	for (let i = 0; i < total; i++) {
+		const j = i * 4;
+		const t = contactAt(discs, j, ax, ay, mx, my);
+		if (t < 0) continue;
+		const ex = ax + mx * t;
+		const ey = ay + my * t;
+		let nx = discs[j] - ex;
+		let ny = discs[j + 1] - ey;
+		let nl = Math.sqrt(nx * nx + ny * ny);
+		if (nl < 1e-6) {
+			nx = mx;
+			ny = my;
+			nl = Math.sqrt(mx * mx + my * my);
+		}
+		hits[end] = i;
+		hits[end + 1] = ex;
+		hits[end + 2] = ey;
+		hits[end + 3] = nx / nl;
+		hits[end + 4] = ny / nl;
+		end += HIT_STRIDE;
+	}
+	return end;
+}
+
+// The pointer touches what is in front. A lantern whose
+// point of contact is behind a nearer one is left alone.
+function isCovered({ discs, hits }: Flock, end: number, h: number) {
+	const depth = discs[hits[h] * 4 + 3];
+	for (let g = 0; g < end; g += HIT_STRIDE) {
+		const j = hits[g] * 4;
+		if (discs[j + 3] >= depth) continue;
+		const dx = hits[h + 1] - discs[j];
+		const dy = hits[h + 2] - discs[j + 1];
+		if (dx * dx + dy * dy < discs[j + 2] * discs[j + 2]) return true;
+	}
+	return false;
+}
+
+function knock(flock: Flock, camera: Camera, h: number, speedX: number, speedY: number, calm: boolean) {
+	const { home, vel, pos, awake, discs, hits } = flock;
+	const { eye, right, up, tanHalf } = camera;
+	const i = hits[h];
+	const j = i * 4;
+	const nx = hits[h + 3];
+	const ny = hits[h + 4];
+	// The pointer's speed in the world at this lantern's depth.
+	const scale = discs[j + 3] * tanHalf;
+	let pr = speedX * scale;
+	let pu = speedY * scale;
+	const speed = Math.sqrt(pr * pr + pu * pu);
+	if (speed > MAX_HIT) {
+		pr *= MAX_HIT / speed;
+		pu *= MAX_HIT / speed;
+	}
+	// Against the lantern's own speed across the view: only the
+	// speed the two are closing at counts.
+	const relR = pr - (vel[j] * right[0] + vel[j + 1] * right[1] + vel[j + 2] * right[2]);
+	const relU = pu - (vel[j] * up[0] + vel[j + 1] * up[1] + vel[j + 2] * up[2]);
+	const closing = relR * nx + relU * ny;
+	if (closing <= 0) return;
+	const size = home[j + 2];
+	const give = ((1 + RESTITUTION) * HAND_MASS) / (HAND_MASS + size * size);
+	const along = closing * give * (calm ? 0.45 : 1);
+	// Friction carries some of the sideways speed across too,
+	// never more than the blow itself can grip.
+	const slide = clamp((-relR * ny + relU * nx) * give, -FRICTION * along, FRICTION * along);
+	const dr = along * nx - slide * ny;
+	const du = along * ny + slide * nx;
+	// A hit also carries the lantern away from the eye a little.
+	const rx = pos[j] - eye[0];
+	const ry = pos[j + 1] - eye[1];
+	const rz = pos[j + 2] - eye[2];
+	const away = (DEPTH_PUSH * along) / (Math.sqrt(rx * rx + ry * ry + rz * rz) || 1);
+	vel[j] += right[0] * dr + up[0] * du + rx * away;
+	vel[j + 1] += right[1] * dr + up[1] * du + ry * away;
+	vel[j + 2] += right[2] * dr + up[2] * du + rz * away;
+	// Only the sideways part turns it: a blow through the middle
+	// has no lever.
+	if (!calm) vel[j + 3] -= slide * SPIN;
+	awake[i] = 1;
+}
+
+// 3. A moving lantern that runs into another one hands over some
+// of its speed, by their weights.
+function bumpLanterns(flock: Flock) {
+	const { total, vel, pos, awake } = flock;
+	for (let i = 0; i < total; i++) {
+		if (!awake[i]) continue;
+		const j = i * 4;
+		if (pos[j + 3] < SOLID) continue;
+		if (vel[j] * vel[j] + vel[j + 1] * vel[j + 1] + vel[j + 2] * vel[j + 2] < 0.09) continue;
+		for (let o = 0; o < total; o++) {
+			if (o !== i && touching(flock, i, o)) bounce(flock, i, o);
+		}
+	}
+}
+
+function touching({ home, pos }: Flock, i: number, o: number) {
+	const j = i * 4;
+	const k = o * 4;
+	if (pos[k + 3] < SOLID) return false;
+	const reach = BODY * (home[j + 2] + home[k + 2]);
+	const dx = pos[j] - pos[k];
+	if (Math.abs(dx) > reach) return false;
+	const dy = pos[j + 1] - pos[k + 1];
+	const dz = pos[j + 2] - pos[k + 2];
+	const d2 = dx * dx + dy * dy + dz * dz;
+	return d2 <= reach * reach && d2 >= 1e-6;
+}
+
+function bounce({ home, vel, pos, awake }: Flock, i: number, o: number) {
+	const j = i * 4;
+	const k = o * 4;
+	const dx = pos[j] - pos[k];
+	const dy = pos[j + 1] - pos[k + 1];
+	const dz = pos[j + 2] - pos[k + 2];
+	const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+	const closing =
+		((vel[j] - vel[k]) * dx + (vel[j + 1] - vel[k + 1]) * dy + (vel[j + 2] - vel[k + 2]) * dz) / d;
+	if (closing >= 0) return;
+	const mi = home[j + 2] * home[j + 2];
+	const mo = home[k + 2] * home[k + 2];
+	const impulse = (-(1 + RESTITUTION) * closing) / (1 / mi + 1 / mo) / d;
+	vel[j] += (impulse / mi) * dx;
+	vel[j + 1] += (impulse / mi) * dy;
+	vel[j + 2] += (impulse / mi) * dz;
+	vel[k] -= (impulse / mo) * dx;
+	vel[k + 1] -= (impulse / mo) * dy;
+	vel[k + 2] -= (impulse / mo) * dz;
+	awake[o] = 1;
+}
+
+// 4. Move the ones that are awake.
+function moveLanterns(flock: Flock, right: number[], step: number, calm: boolean) {
+	const { total, kick, vel, pos, awake } = flock;
+	flock.moving = 0;
+	for (let i = 0; i < total; i++) {
+		if (!awake[i]) continue;
+		const j = i * 4;
+		const speed = Math.sqrt(vel[j] * vel[j] + vel[j + 1] * vel[j + 1] + vel[j + 2] * vel[j + 2]);
+		const keep = Math.exp(-(DRAG + DRAG_FAST * speed) * step);
+		vel[j] *= keep;
+		vel[j + 1] *= keep;
+		vel[j + 2] *= keep;
+		const pathY = pos[j + 1] - kick[j + 1];
+		kick[j] += vel[j] * step;
+		kick[j + 1] += vel[j + 1] * step;
+		kick[j + 2] += vel[j + 2] * step;
+		if (pathY + kick[j + 1] < WATER) {
+			kick[j + 1] = WATER - pathY;
+			if (vel[j + 1] < 0) vel[j + 1] *= -RESTITUTION;
+		}
+		// The swing: the top trails the way the lantern is going, and
+		// a loose spring stands it back up with a few wobbles.
+		const across = vel[j] * right[0] + vel[j + 1] * right[1] + vel[j + 2] * right[2];
+		const lean = calm ? 0 : clamp(across * SWING_LEAN, -0.45, 0.45);
+		vel[j + 3] += (SWING_STIFFNESS * (lean - kick[j + 3]) - SWING_DAMPING * vel[j + 3]) * step;
+		kick[j + 3] = clamp(kick[j + 3] + vel[j + 3] * step, -0.9, 0.9);
+		if (speed * keep < 0.02 && Math.abs(kick[j + 3]) < 0.003 && Math.abs(vel[j + 3]) < 0.02) {
+			// At rest it stays where it was knocked to, upright.
+			vel.fill(0, j, j + 4);
+			kick[j + 3] = 0;
+			awake[i] = 0;
+		} else {
+			flock.moving++;
+		}
+		flock.kicked = true;
+	}
+}
+
+function advance(world: World, flock: Flock, settings: Settings, dt: number) {
+	const { clock, bursts, camera, tip, orbit, hover, press } = world;
+	const { paused, reducedMotion } = settings;
+	const step = Math.min(dt, 1 / 30);
+	// Still: nothing climbs, wavers or ripples. Paused freezes the
+	// pointer too; reduced motion lets it ease, since it answers the
+	// visitor's own hand.
+	const still = paused || reducedMotion;
+
+	if (!still) {
+		clock.time += step;
+		clock.drift = (clock.drift + (step * settings.rise) / CYCLE) % 1;
+	}
+
+	if (reducedMotion) {
+		orbit.vYaw = 0;
+		orbit.vElev = 0;
+	}
+	if (!still && !orbit.dragging) coastOrbit(orbit, step, settings.autoRotate && !press.down);
+	orbit.elev = clamp(orbit.elev, ELEV_MIN, ELEV_MAX);
+
+	const leaning = settings.parallax && hover.inside && !orbit.dragging;
+	const leanLeft = leanToPointer(hover, paused ? 0 : step, leaning);
+	aimCamera(camera, orbit.yaw + hover.leanX, clamp(orbit.elev + hover.leanY, ELEV_MIN, ELEV_MAX));
+
+	if (press.tap && !reducedMotion) releaseCluster(world, press.tap.nx, press.tap.ny);
+	press.tap = null;
+	if (!still) ageBursts(bursts, step * Math.max(0.25, settings.rise));
+
+	// The pointer only hits while it hovers: a press is a click or an
+	// orbit. Paused holds every lantern where it is. Reduced motion
+	// still answers the hand, with a softer blow and no swing.
+	const hitting = !paused && hover.inside && !press.down && !orbit.dragging;
+	if (!hitting) tip.live = false;
+	if (!paused) {
+		placeLanterns(flock, bursts, clock.drift, settings.wind);
+		if (hitting) strikeLanterns(flock, world, dt, reducedMotion);
+		bumpLanterns(flock);
+		moveLanterns(flock, camera.right, step, reducedMotion);
+	}
+
+	// Reduced motion settles to one painted pose, then halts until a
+	// hand arrives (every handler restarts the loop).
+	const busy = press.down || orbit.dragging || flock.moving > 0 || leanLeft > 0.0005;
+	return reducedMotion && !paused && !busy;
+}
+
+type Uniforms = Record<string, WebGLUniformLocation | null>;
+
+function link(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
+	const program = gl.createProgram();
+	const attach = (type: number, source: string) => {
+		const shader = gl.createShader(type) as WebGLShader;
+		gl.shaderSource(shader, source);
+		gl.compileShader(shader);
+		gl.attachShader(program, shader);
+		gl.deleteShader(shader);
+	};
+	attach(gl.VERTEX_SHADER, vertex);
+	attach(gl.FRAGMENT_SHADER, fragment);
+	gl.linkProgram(program);
+	return program;
+}
+
+function uniformsOf(gl: WebGL2RenderingContext, program: WebGLProgram) {
+	const found: Uniforms = {};
+	const count: number = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS);
+	for (let i = 0; i < count; i++) {
+		const name = gl.getActiveUniform(program, i)?.name ?? "";
+		found[name.replace("[0]", "")] = gl.getUniformLocation(program, name);
+	}
+	return found;
+}
+
+function createScene(canvas: HTMLCanvasElement) {
+	const gl = canvas.getContext("webgl2", {
+		// Alpha to coverage on the shells needs a multisampled buffer.
+		antialias: true,
+		alpha: false,
+		powerPreference: "high-performance",
+	});
+	if (!gl) return null;
+
+	const parallel = gl.getExtension("KHR_parallel_shader_compile");
+	const skyProgram = link(gl, SKY_VERT, SKY_FRAG);
+	const lanternProgram = link(gl, LANTERN_VERT, LANTERN_FRAG);
+	const programs = [skyProgram, lanternProgram];
+	let state: "compiling" | "ready" | "failed" = "compiling";
+	let sky: Uniforms = {};
+	let lantern: Uniforms = {};
+
+	const attribute = (location: number, size: number, divisor: number) => {
+		const buffer = gl.createBuffer();
+		gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+		gl.enableVertexAttribArray(location);
+		gl.vertexAttribPointer(location, size, gl.FLOAT, false, 0, 0);
+		gl.vertexAttribDivisor(location, divisor);
+		return buffer;
+	};
+	const fill = (buffer: WebGLBuffer, data: Float32Array, usage: number) => {
+		gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+		gl.bufferData(gl.ARRAY_BUFFER, data, usage);
+	};
+	const lanterns = gl.createVertexArray();
+	gl.bindVertexArray(lanterns);
+	fill(attribute(0, 2, 0), QUAD, gl.STATIC_DRAW);
+	const homes = attribute(1, 4, 1);
+	const seeds = attribute(2, 4, 1);
+	const kicks = attribute(3, 4, 1);
+	gl.bindVertexArray(null);
+	// Light only adds: a glow can brighten what is behind it, never stain it.
+	gl.blendFunc(gl.ONE, gl.ONE);
+
+	const burstData = new Float32Array(BURSTS * 4);
+	let loaded: Flock | null = null;
+	let look: Settings | null = null;
+
+	const upload = (flock: Flock) => {
+		if (flock !== loaded) {
+			fill(homes, flock.home, gl.STATIC_DRAW);
+			fill(seeds, flock.seed, gl.STATIC_DRAW);
+			fill(kicks, flock.kick, gl.DYNAMIC_DRAW);
+			loaded = flock;
+		} else if (flock.kicked) {
+			gl.bindBuffer(gl.ARRAY_BUFFER, kicks);
+			gl.bufferSubData(gl.ARRAY_BUFFER, 0, flock.kick);
+		}
+		flock.kicked = false;
+	};
+
+	const setVec3 = (at: WebGLUniformLocation | null, v: number[]) => gl.uniform3f(at, v[0], v[1], v[2]);
+
+	const setLook = (settings: Settings) => {
+		const { horizon } = settings;
+		gl.clearColor(horizon[0], horizon[1], horizon[2], 1);
+		gl.useProgram(skyProgram);
+		gl.uniform3fv(sky.uSky, settings.sky);
+		gl.uniform3fv(sky.uWater, settings.water);
+		gl.uniform3fv(sky.uLantern, settings.lantern);
+		gl.uniform3fv(sky.uHorizon, horizon);
+		gl.uniform1f(sky.uHaze, settings.haze);
+		gl.uniform1f(sky.uReflect, settings.reflection);
+		gl.uniform1f(sky.uFogK, settings.fog);
+		gl.useProgram(lanternProgram);
+		gl.uniform3f(lantern.uWind, WIND_X, WIND_Z, settings.wind);
+		gl.uniform1f(lantern.uFogK, settings.fog);
+		gl.uniform1f(lantern.uFlicker, settings.flicker);
+		gl.uniform3fv(lantern.uLantern, settings.lantern);
+		gl.uniform3fv(lantern.uGlow, settings.glow);
+		gl.uniform1f(lantern.uHalo, settings.halo);
+		gl.uniform1f(lantern.uReflect, settings.reflection);
+		look = settings;
+	};
+
+	const drawSky = ({ clock, camera }: World) => {
+		gl.useProgram(skyProgram);
+		setVec3(sky.uCamPos, camera.eye);
+		setVec3(sky.uRight, camera.right);
+		setVec3(sky.uUp, camera.up);
+		gl.uniform3f(sky.uFwd, -camera.back[0], -camera.back[1], -camera.back[2]);
+		gl.uniform1f(sky.uTanHalf, camera.tanHalf);
+		gl.uniform1f(sky.uAspect, camera.aspect);
+		gl.uniform2f(sky.uShift, camera.shiftX, camera.shiftY);
+		gl.uniform1f(sky.uTwinkle, phase(clock.time, 0.8));
+		gl.uniform1f(sky.uRipA, phase(clock.time, 0.5));
+		gl.uniform1f(sky.uRipB, phase(clock.time, 0.31));
+		gl.drawArrays(gl.TRIANGLES, 0, 3);
+	};
+
+	const setLanternView = ({ clock, camera, bursts }: World) => {
+		gl.useProgram(lanternProgram);
+		gl.uniformMatrix4fv(lantern.viewMatrix, false, camera.view);
+		gl.uniformMatrix4fv(lantern.projectionMatrix, false, camera.projection);
+		setVec3(lantern.uRight, camera.right);
+		gl.uniform1f(lantern.uDrift, clock.drift);
+		gl.uniform1f(lantern.uSway, phase(clock.time, 0.6));
+		gl.uniform1f(lantern.uFlick, phase(clock.time, 1.7));
+		gl.uniform1f(lantern.uRipA, phase(clock.time, 0.5));
+		for (let i = 0; i < BURSTS; i++) {
+			burstData[i * 4] = bursts[i].x;
+			burstData[i * 4 + 1] = bursts[i].z;
+			burstData[i * 4 + 2] = bursts[i].age;
+			burstData[i * 4 + 3] = bursts[i].lit;
+		}
+		gl.uniform4fv(lantern.uBursts, burstData);
+	};
+
+	const drawLanterns = (pass: number, total: number) => {
+		gl.uniform1f(lantern.uPass, pass);
+		gl.drawArraysInstanced(gl.TRIANGLES, 0, QUAD.length / 2, total);
+	};
+
+	return {
+		canvas,
+		state() {
+			if (state !== "compiling" || gl.isContextLost()) return state;
+			for (const program of programs) {
+				if (parallel && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) return state;
+			}
+			for (const program of programs) {
+				if (gl.getProgramParameter(program, gl.LINK_STATUS)) continue;
+				if (gl.isContextLost()) return state;
+				const shaders = gl.getAttachedShaders(program) ?? [];
+				console.warn(gl.getProgramInfoLog(program), ...shaders.map((shader) => gl.getShaderInfoLog(shader)));
+				state = "failed";
+				return state;
+			}
+			sky = uniformsOf(gl, skyProgram);
+			lantern = uniformsOf(gl, lanternProgram);
+			state = "ready";
+			return state;
+		},
+		draw(world: World, flock: Flock, settings: Settings) {
+			if (settings !== look) setLook(settings);
+			upload(flock);
+			gl.viewport(0, 0, canvas.width, canvas.height);
+			gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+			drawSky(world);
+
+			setLanternView(world);
+			gl.bindVertexArray(lanterns);
+			gl.enable(gl.DEPTH_TEST);
+			gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+			drawLanterns(SHELL, flock.total);
+			gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+
+			gl.depthMask(false);
+			gl.enable(gl.BLEND);
+			if (settings.reflection > 0.001) drawLanterns(MIRROR, flock.total);
+			drawLanterns(HALO, flock.total);
+			gl.disable(gl.BLEND);
+			gl.depthMask(true);
+			gl.disable(gl.DEPTH_TEST);
+			gl.bindVertexArray(null);
+		},
+		dispose() {
+			gl.getExtension("WEBGL_lose_context")?.loseContext();
+		},
+	};
+}
+
+type Scene = NonNullable<ReturnType<typeof createScene>>;
+
 const SkyLanterns = memo(
 	({
 		title,
@@ -525,771 +1331,120 @@ const SkyLanterns = memo(
 		className,
 	}: SkyLanternsProps) => {
 		const containerRef = useRef<HTMLDivElement>(null);
-		const drawRef = useRef<((dt: number) => void | false) | null>(null);
-		const measureRef = useRef<((m: Metrics) => void) | null>(null);
-		const rebuildRef = useRef<((next: SkyLanternsCount) => void) | null>(null);
-		const glRef = useRef<WebGLRenderingContext | WebGL2RenderingContext | null>(null);
+		const sceneRef = useRef<Scene | null>(null);
+		const flockRef = useRef<Flock | null>(null);
 		// Orbit, hover and press live in refs written by the handlers and read by
 		// the loop. React state here would re-render on every pointer tick.
-		const orbit = useRef({
-			yaw: 0.5,
-			elev: ELEV_REST,
-			vYaw: 0,
-			vElev: 0,
-			dragging: false,
-			lastX: 0,
-			lastY: 0,
-			lastT: 0,
-		});
-		const hover = useRef({ inside: false, nx: 0, ny: 0, leanX: 0, leanY: 0 });
-		const press = useRef({
-			down: false,
-			moved: false,
-			pointerId: -1,
-			startX: 0,
-			startY: 0,
-			nx: 0,
-			ny: 0,
-			tap: null as null | { nx: number; ny: number },
-		});
+		const worldRef = useRef(createWorld());
 		const [fallback, setFallback] = useState(false);
+		const [running, setRunning] = useState(false);
 		const [entered, setEntered] = useState(false);
-		const pausedRef = useRef(paused);
-		pausedRef.current = paused;
 
-		useEffect(() => setEntered(true), []);
+		const settings = useMemo(
+			() =>
+				toSettings({
+					lanternColor, glowColor, skyColor, waterColor, rise, flicker, wind, haze,
+					reflection, autoRotate, parallax, paused, reducedMotion,
+				}),
+			[
+				lanternColor, glowColor, skyColor, waterColor, rise, flicker, wind, haze,
+				reflection, autoRotate, parallax, paused, reducedMotion,
+			],
+		);
+
+		const draw = (dt: number): void | false => {
+			const scene = sceneRef.current;
+			const flock = flockRef.current;
+			if (!scene || !flock) return false;
+			const state = scene.state();
+			if (state === "compiling") return;
+			if (state === "failed") {
+				setFallback(true);
+				return false;
+			}
+			const settled = advance(worldRef.current, flock, settings, dt);
+			scene.draw(worldRef.current, flock, settings);
+			if (!running) {
+				scene.canvas.style.transition = reducedMotion ? "none" : "";
+				scene.canvas.style.opacity = "1";
+				setRunning(true);
+				setEntered(true);
+			}
+			return settled ? false : undefined;
+		};
 
 		const loop = useAnimationLoop({
 			target: containerRef,
-			halted: paused,
+			halted: running && paused,
+			haltOffscreen: true,
 			dpr: "auto",
-			onResize: (m) => measureRef.current?.(m),
-			onFrame: ({ dt }) => (drawRef.current ? drawRef.current(dt) : false),
-			gl: () => glRef.current,
+			onResize: ({ width, height, bufferWidth, bufferHeight }: Metrics) => {
+				const scene = sceneRef.current;
+				if (!scene) return;
+				setLens(worldRef.current.camera, width, height);
+				scene.canvas.width = bufferWidth;
+				scene.canvas.height = bufferHeight;
+				if (running) draw(0);
+			},
+			onFrame: ({ dt }) => draw(dt),
 		});
 
-		const live = useRef({
-			lanternColor, glowColor, skyColor, waterColor, rise, flicker, wind, haze,
-			reflection, autoRotate, parallax, reducedMotion,
-		});
-		live.current = {
-			lanternColor, glowColor, skyColor, waterColor, rise, flicker, wind, haze,
-			reflection, autoRotate, parallax, reducedMotion,
-		};
-
 		useEffect(() => {
-			const container = containerRef.current;
-			if (fallback || !container) return;
-
-			let renderer: Renderer;
-			try {
-				renderer = new Renderer({
-					webgl: 2,
-					// Alpha to coverage on the shells needs a multisampled buffer.
-					antialias: true,
-					alpha: false,
-					powerPreference: "high-performance",
-					dpr: Math.min(window.devicePixelRatio || 1, 2),
-				});
-				if (!renderer.isWebgl2) {
-					// The shaders are GLSL 3.00; a WebGL1 context cannot run them.
-					renderer.gl.getExtension("WEBGL_lose_context")?.loseContext();
-					throw new Error("SkyLanterns needs WebGL2");
-				}
-			} catch {
-				setFallback(true);
-				return;
-			}
-			const glc = renderer.gl;
-
-			const skyProgram = new Program(glc, {
-				vertex: SKY_VERT,
-				fragment: SKY_FRAG,
-				cullFace: false,
-				depthTest: false,
-				depthWrite: false,
-				uniforms: {
-					uCamPos: { value: new Float32Array(3) },
-					uRight: { value: new Float32Array([1, 0, 0]) },
-					uUp: { value: new Float32Array([0, 1, 0]) },
-					uFwd: { value: new Float32Array([0, 0, -1]) },
-					uTanHalf: { value: 0.4 },
-					uAspect: { value: 1 },
-					uShift: { value: new Float32Array(2) },
-					uSky: { value: new Float32Array(3) },
-					uWater: { value: new Float32Array(3) },
-					uLantern: { value: new Float32Array(3) },
-					uHorizon: { value: new Float32Array(3) },
-					uTwinkle: { value: 0 },
-					uRipA: { value: 0 },
-					uRipB: { value: 0 },
-					uHaze: { value: 0.4 },
-					uReflect: { value: 0.6 },
-					uFogK: { value: FOG_K },
-				},
-			});
-
-			// One set of values for all three lantern passes: the programs differ
-			// only in `uPass` and in their GL state.
-			const shared: U = {
-				uRight: { value: new Float32Array([1, 0, 0]) },
-				uDrift: { value: 0 },
-				uSway: { value: 0 },
-				uFlick: { value: 0 },
-				uRipA: { value: 0 },
-				uWind: { value: new Float32Array(3) },
-				// ogl drops a typed array on an array uniform; it must be plain.
-				uBursts: { value: new Array<number>(BURSTS * 4).fill(0) },
-				uFogK: { value: FOG_K },
-				uFlicker: { value: 0.5 },
-				uLantern: { value: new Float32Array(3) },
-				uGlow: { value: new Float32Array(3) },
-				uHalo: { value: 1 },
-				uReflect: { value: 0.6 },
-			};
-			const shellProgram = new Program(glc, {
-				vertex: LANTERN_VERT,
-				fragment: LANTERN_FRAG,
-				cullFace: false,
-				uniforms: { ...shared, uPass: { value: 0 } },
-			});
-			const haloProgram = new Program(glc, {
-				vertex: LANTERN_VERT,
-				fragment: LANTERN_FRAG,
-				cullFace: false,
-				transparent: true,
-				depthWrite: false,
-				uniforms: { ...shared, uPass: { value: 1 } },
-			});
-			const mirrorProgram = new Program(glc, {
-				vertex: LANTERN_VERT,
-				fragment: LANTERN_FRAG,
-				cullFace: false,
-				transparent: true,
-				depthWrite: false,
-				uniforms: { ...shared, uPass: { value: 2 } },
-			});
-			// Light only adds: a glow can brighten what is behind it, never stain it.
-			haloProgram.setBlendFunc(glc.ONE, glc.ONE);
-			mirrorProgram.setBlendFunc(glc.ONE, glc.ONE);
-
-			const programs = [skyProgram, shellProgram, haloProgram, mirrorProgram];
-			// ogl only logs a failed link. A broken program would draw nothing on
-			// a black canvas, so a failed link goes to the poster instead.
-			if (!programs.every((p) => glc.getProgramParameter(p.program, glc.LINK_STATUS))) {
-				programs.forEach((p) => p.remove());
-				glc.getExtension("WEBGL_lose_context")?.loseContext();
-				setFallback(true);
-				return;
-			}
-			glRef.current = glc;
-
-			const canvas = glc.canvas;
-			canvas.style.display = "block";
-			canvas.style.position = "absolute";
-			canvas.style.top = "0";
-			canvas.style.left = "0";
-			container.appendChild(canvas);
-
-			const camera = new Camera(glc, { fov: 44, near: 0.1, far: 160 });
-			const scene = new Transform();
-
-			const sky = new Mesh(glc, {
-				geometry: new Triangle(glc),
-				program: skyProgram,
-				renderOrder: -1,
-				frustumCulled: false,
-			});
-			sky.setParent(scene);
-
-			// Fresh attribute objects every time: ogl writes the GL buffer onto the
-			// object it is given, so sharing one between two geometries would let
-			// the old one's remove() delete the new one's buffer.
-			//
-			// `kick` is the one buffer that changes: the offset from the path and
-			// the tilt, per lantern. `vel` is its rate of change, `pos` is this
-			// frame's place in the world, and `awake` marks the ones still moving.
-			const makeLanterns = (n: number) => {
-				const data = buildLanterns(n);
-				const total = data.home.length / 4;
-				const kick = new Float32Array(total * 4);
-				const geometry = new Geometry(glc, {
-					position: { size: 2, data: new Float32Array([-1, -1, 1, -1, 1, 1, -1, 1]) },
-					index: { data: new Uint16Array([0, 1, 2, 0, 2, 3]) },
-					aHome: { size: 4, data: data.home, instanced: 1 },
-					aSeed: { size: 4, data: data.seed, instanced: 1 },
-					aKick: { size: 4, data: kick, instanced: 1, usage: glc.DYNAMIC_DRAW },
-				});
-				return {
-					geometry,
-					total,
-					home: data.home,
-					seed: data.seed,
-					kick,
-					vel: new Float32Array(total * 4),
-					pos: new Float32Array(total * 4),
-					awake: new Uint8Array(total),
-				};
-			};
-			let built = count;
-			let flock = makeLanterns(COUNTS[built] ?? 300);
-
-			const shells = new Mesh(glc, {
-				geometry: flock.geometry,
-				program: shellProgram,
-				frustumCulled: false,
-			});
-			shells.onBeforeRender(() => glc.enable(glc.SAMPLE_ALPHA_TO_COVERAGE));
-			shells.onAfterRender(() => glc.disable(glc.SAMPLE_ALPHA_TO_COVERAGE));
-			shells.setParent(scene);
-			const mirror = new Mesh(glc, {
-				geometry: flock.geometry,
-				program: mirrorProgram,
-				renderOrder: 1,
-				frustumCulled: false,
-			});
-			mirror.setParent(scene);
-			const halos = new Mesh(glc, {
-				geometry: flock.geometry,
-				program: haloProgram,
-				renderOrder: 2,
-				frustumCulled: false,
-			});
-			halos.setParent(scene);
-
-			// The count swaps the instance buffers only. The renderer, the context
-			// and every program survive, so the change lands on the next frame.
-			rebuildRef.current = (next) => {
-				if (next === built) return;
-				built = next;
-				const old = flock;
-				flock = makeLanterns(COUNTS[next] ?? 300);
-				shells.geometry = flock.geometry;
-				mirror.geometry = flock.geometry;
-				halos.geometry = flock.geometry;
-				old.geometry.remove();
-			};
-
-			const su = skyProgram.uniforms as U;
-			const vec = (u: U, key: string) => u[key].value as Float32Array;
-			const num = (u: U, key: string, v: number) => {
-				(u[key] as { value: number }).value = v;
-			};
-			const burstUniform = shared.uBursts.value as number[];
-
-			// Wrapped phases. Each one is bounded, so nothing drifts in float32.
-			let drift = 0;
-			let sway = 0;
-			let flick = 0;
-			let ripA = 0;
-			let ripB = 0;
-			let twinkle = 0;
-
-			// Projection state, written by measure and shared with the ray caster.
-			let aspect = 1;
-			let tanHalf = Math.tan((44 * Math.PI) / 360);
-			const shift: [number, number] = [0, 0];
-
-			// This frame's camera, kept for the pointer rays.
-			const eye = [0, 2, DIST];
-			const right = [1, 0, 0];
-			const up = [0, 1, 0];
-			const fwd = [0, 0, -1];
-
-			const bursts = Array.from({ length: BURSTS }, () => ({ x: 0, z: 0, age: 0, s: 0 }));
-
-			// A ray through a point of the frame, with the exact projection the
-			// scene renders with (basis, aspect, field of view, lens shift).
-			const rayAt = (nx: number, ny: number): Vec3 => {
-				const dx = (nx - shift[0]) * aspect * tanHalf;
-				const dy = (ny - shift[1]) * tanHalf;
-				const rx = fwd[0] + right[0] * dx + up[0] * dy;
-				const ry = fwd[1] + right[1] * dx + up[1] * dy;
-				const rz = fwd[2] + right[2] * dx + up[2] * dy;
-				const len = Math.hypot(rx, ry, rz) || 1;
-				return [rx / len, ry / len, rz / len];
-			};
-
-			// Where the pointer was on the last frame, for the sweep.
-			let tipX = 0;
-			let tipY = 0;
-			let tipLive = false;
-			// Lanterns still moving. The reduced-motion halt waits for zero.
-			let moving = 0;
-			// This frame's hits, nine numbers each: lantern, depth, the point of
-			// contact, the normal there, the middle of the disc and its radius.
-			const hits: number[] = [];
-
-			const simulate = (step: number, dt: number, windAmt: number, calm: boolean, hitting: boolean) => {
-				const { total, home, seed, kick, vel, pos, awake } = flock;
-				const hv = hover.current;
-				let dirty = false;
-
-				// 1. Every lantern's place this frame: the shader's path, plus
-				// its own offset. One that has faded out goes back on its path.
-				for (let i = 0; i < total; i++) {
-					const j = i * 4;
-					const cluster = seed[j + 3];
-					let x: number;
-					let y: number;
-					let z: number;
-					let fade: number;
-					if (cluster < 0) {
-						const raw = seed[j] + drift * home[j + 3];
-						const t = raw - Math.floor(raw);
-						const lean = t * 7 * windAmt;
-						const meander = Math.sin(t * TAU * 3 + seed[j + 1] * TAU) * 0.7;
-						x = home[j] + WIND_X * lean - WIND_Z * meander;
-						y = 0.4 + t * TOP;
-						z = home[j + 1] + WIND_Z * lean + WIND_X * meander;
-						fade = smoothstep(0, 0.03, t) * (1 - smoothstep(0.82, 1, t));
-					} else {
-						const b = bursts[cluster];
-						const mine = b.age - seed[j] * 2.5;
-						const risen = Math.max(mine, 0);
-						const climbed = (0.5 + 0.4 * seed[j + 1]) * (risen - 1.5 * (1 - Math.exp(-risen / 1.5)));
-						const spread = 0.3 + 0.7 * smoothstep(0, 9, risen);
-						const lean = climbed * 0.27 * windAmt;
-						x = b.x + home[j] * spread + WIND_X * lean;
-						y = 0.35 + climbed;
-						z = b.z + home[j + 1] * spread + WIND_Z * lean;
-						fade = b.s * smoothstep(0, 0.7, mine) * (1 - smoothstep(BURST_LIFE - 9, BURST_LIFE, b.age));
-					}
-					if (fade < 0.02 && (awake[i] || kick[j] !== 0 || kick[j + 1] !== 0 || kick[j + 2] !== 0)) {
-						kick.fill(0, j, j + 4);
-						vel.fill(0, j, j + 4);
-						awake[i] = 0;
-						dirty = true;
-					}
-					pos[j] = x + kick[j];
-					pos[j + 1] = y + kick[j + 1];
-					pos[j + 2] = z + kick[j + 2];
-					pos[j + 3] = fade;
-				}
-
-				// 2. The pointer. Its travel since the last frame is a segment on
-				// the screen, and each lantern is a disc there, so a fast pointer
-				// cannot step over one between two frames. The first frame after
-				// a halt has no elapsed time to take a speed from.
-				if (!hitting) {
-					tipLive = false;
-				} else if (!tipLive || dt <= 0) {
-					tipLive = true;
-					tipX = hv.nx;
-					tipY = hv.ny;
-				} else {
-					// Screen units: half frame heights, measured from the lens axis.
-					const ax = (tipX - shift[0]) * aspect;
-					const ay = tipY - shift[1];
-					const mx = (hv.nx - shift[0]) * aspect - ax;
-					const my = hv.ny - shift[1] - ay;
-					const len2 = mx * mx + my * my;
-					tipX = hv.nx;
-					tipY = hv.ny;
-					hits.length = 0;
-					if (len2 > 1e-9) {
-						for (let i = 0; i < total; i++) {
-							const j = i * 4;
-							if (pos[j + 3] < SOLID) continue;
-							const rx = pos[j] - eye[0];
-							const ry = pos[j + 1] - eye[1];
-							const rz = pos[j + 2] - eye[2];
-							const depth = rx * fwd[0] + ry * fwd[1] + rz * fwd[2];
-							if (depth < NEAR) continue;
-							const inv = 1 / (depth * tanHalf);
-							const cx = (rx * right[0] + ry * right[1] + rz * right[2]) * inv;
-							const cy = (rx * up[0] + ry * up[1] + rz * up[2]) * inv;
-							const radius = BODY * home[j + 2] * inv + TIP;
-							// Where the segment first meets the disc. A pointer that
-							// began the frame inside is in contact where it stands.
-							const fx = ax - cx;
-							const fy = ay - cy;
-							const c = fx * fx + fy * fy - radius * radius;
-							let t = 0;
-							if (c > 0) {
-								const b = fx * mx + fy * my;
-								if (b >= 0) continue;
-								const disc = b * b - len2 * c;
-								if (disc < 0) continue;
-								t = (-b - Math.sqrt(disc)) / len2;
-								if (t > 1) continue;
-							}
-							const ex = ax + mx * t;
-							const ey = ay + my * t;
-							let nx = cx - ex;
-							let ny = cy - ey;
-							let nl = Math.hypot(nx, ny);
-							if (nl < 1e-6) {
-								nx = mx;
-								ny = my;
-								nl = Math.sqrt(len2);
-							}
-							hits.push(i, depth, ex, ey, nx / nl, ny / nl, cx, cy, radius);
-						}
-					}
-					const rate = 1 / Math.max(dt, 1 / 120);
-					for (let h = 0; h < hits.length; h += 9) {
-						const depth = hits[h + 1];
-						const ex = hits[h + 2];
-						const ey = hits[h + 3];
-						// The pointer touches what is in front. A lantern whose
-						// point of contact is behind a nearer one is left alone.
-						let covered = false;
-						for (let g = 0; g < hits.length && !covered; g += 9) {
-							if (g === h || hits[g + 1] >= depth) continue;
-							const dx = ex - hits[g + 6];
-							const dy = ey - hits[g + 7];
-							covered = dx * dx + dy * dy < hits[g + 8] * hits[g + 8];
-						}
-						if (covered) continue;
-
-						const i = hits[h];
-						const j = i * 4;
-						const nx = hits[h + 4];
-						const ny = hits[h + 5];
-						// The pointer's speed in the world at this lantern's depth.
-						const scale = depth * tanHalf * rate;
-						let pr = mx * scale;
-						let pu = my * scale;
-						const speed = Math.hypot(pr, pu);
-						if (speed > MAX_HIT) {
-							pr *= MAX_HIT / speed;
-							pu *= MAX_HIT / speed;
-						}
-						// Against the lantern's own speed across the view: only the
-						// speed the two are closing at counts.
-						const relR = pr - (vel[j] * right[0] + vel[j + 1] * right[1] + vel[j + 2] * right[2]);
-						const relU = pu - (vel[j] * up[0] + vel[j + 1] * up[1] + vel[j + 2] * up[2]);
-						const closing = relR * nx + relU * ny;
-						if (closing <= 0) continue;
-						const size = home[j + 2];
-						const give = ((1 + RESTITUTION) * HAND_MASS) / (HAND_MASS + size * size);
-						const along = closing * give * (calm ? 0.45 : 1);
-						// Friction carries some of the sideways speed across too,
-						// never more than the blow itself can grip.
-						const slide = clamp((-relR * ny + relU * nx) * give, -FRICTION * along, FRICTION * along);
-						const dr = along * nx - slide * ny;
-						const du = along * ny + slide * nx;
-						// A hit also carries the lantern away from the eye a little.
-						const rx = pos[j] - eye[0];
-						const ry = pos[j + 1] - eye[1];
-						const rz = pos[j + 2] - eye[2];
-						const away = (DEPTH_PUSH * along) / (Math.hypot(rx, ry, rz) || 1);
-						vel[j] += right[0] * dr + up[0] * du + rx * away;
-						vel[j + 1] += right[1] * dr + up[1] * du + ry * away;
-						vel[j + 2] += right[2] * dr + up[2] * du + rz * away;
-						// Only the sideways part turns it: a blow through the middle
-						// has no lever.
-						if (!calm) vel[j + 3] -= slide * SPIN;
-						awake[i] = 1;
-					}
-				}
-
-				// 3. A moving lantern that runs into another one hands over some
-				// of its speed, by their weights.
-				for (let i = 0; i < total; i++) {
-					if (!awake[i]) continue;
-					const j = i * 4;
-					if (pos[j + 3] < SOLID) continue;
-					if (vel[j] * vel[j] + vel[j + 1] * vel[j + 1] + vel[j + 2] * vel[j + 2] < 0.09) continue;
-					const si = home[j + 2];
-					for (let o = 0; o < total; o++) {
-						const k = o * 4;
-						if (o === i || pos[k + 3] < SOLID) continue;
-						const dx = pos[j] - pos[k];
-						const dy = pos[j + 1] - pos[k + 1];
-						const dz = pos[j + 2] - pos[k + 2];
-						const reach = BODY * (si + home[k + 2]);
-						const d2 = dx * dx + dy * dy + dz * dz;
-						if (d2 > reach * reach || d2 < 1e-6) continue;
-						const d = Math.sqrt(d2);
-						const closing =
-							((vel[j] - vel[k]) * dx + (vel[j + 1] - vel[k + 1]) * dy + (vel[j + 2] - vel[k + 2]) * dz) / d;
-						if (closing >= 0) continue;
-						const mi = si * si;
-						const mo = home[k + 2] * home[k + 2];
-						const impulse = (-(1 + RESTITUTION) * closing) / (1 / mi + 1 / mo) / d;
-						vel[j] += (impulse / mi) * dx;
-						vel[j + 1] += (impulse / mi) * dy;
-						vel[j + 2] += (impulse / mi) * dz;
-						vel[k] -= (impulse / mo) * dx;
-						vel[k + 1] -= (impulse / mo) * dy;
-						vel[k + 2] -= (impulse / mo) * dz;
-						awake[o] = 1;
-					}
-				}
-
-				// 4. Move the ones that are awake.
-				moving = 0;
-				for (let i = 0; i < total; i++) {
-					if (!awake[i]) continue;
-					const j = i * 4;
-					const speed = Math.hypot(vel[j], vel[j + 1], vel[j + 2]);
-					const keep = Math.exp(-(DRAG + DRAG_FAST * speed) * step);
-					vel[j] *= keep;
-					vel[j + 1] *= keep;
-					vel[j + 2] *= keep;
-					const pathY = pos[j + 1] - kick[j + 1];
-					kick[j] += vel[j] * step;
-					kick[j + 1] += vel[j + 1] * step;
-					kick[j + 2] += vel[j + 2] * step;
-					if (pathY + kick[j + 1] < WATER) {
-						kick[j + 1] = WATER - pathY;
-						if (vel[j + 1] < 0) vel[j + 1] *= -RESTITUTION;
-					}
-					// The swing: the top trails the way the lantern is going, and
-					// a loose spring stands it back up with a few wobbles.
-					const across = vel[j] * right[0] + vel[j + 1] * right[1] + vel[j + 2] * right[2];
-					const lean = calm ? 0 : clamp(across * SWING_LEAN, -0.45, 0.45);
-					vel[j + 3] += (SWING_STIFFNESS * (lean - kick[j + 3]) - SWING_DAMPING * vel[j + 3]) * step;
-					kick[j + 3] = clamp(kick[j + 3] + vel[j + 3] * step, -0.9, 0.9);
-					if (speed * keep < 0.02 && Math.abs(kick[j + 3]) < 0.003 && Math.abs(vel[j + 3]) < 0.02) {
-						// At rest it stays where it was knocked to, upright.
-						vel.fill(0, j, j + 4);
-						kick[j + 3] = 0;
-						awake[i] = 0;
-					} else {
-						moving++;
-					}
-					dirty = true;
-				}
-
-				if (dirty) flock.geometry.attributes.aKick.needsUpdate = true;
-			};
-
-			drawRef.current = (dt) => {
-				const l = live.current;
-				const o = orbit.current;
-				const hv = hover.current;
-				const pr = press.current;
-				const step = Math.min(dt, 1 / 30);
-				const frozen = pausedRef.current;
-				// Still: nothing climbs, wavers or ripples. Paused freezes the
-				// pointer too; reduced motion lets it ease, since it answers the
-				// visitor's own hand.
-				const still = frozen || l.reducedMotion;
-				const ease = frozen ? 0 : step;
-
-				if (!still) {
-					drift = (drift + (step * Math.max(0, l.rise)) / CYCLE) % 1;
-					sway = (sway + step * 0.6) % TAU;
-					flick = (flick + step * 1.7) % TAU;
-					ripA = (ripA + step * 0.5) % TAU;
-					ripB = (ripB + step * 0.31) % TAU;
-					twinkle = (twinkle + step * 0.8) % TAU;
-				}
-
-				// Orbit: the fling coasts first, then the idle turn takes over as
-				// the coast dies away, so a release hands off instead of fighting.
-				if (l.reducedMotion) {
-					o.vYaw = 0;
-					o.vElev = 0;
-				}
-				if (!still && !o.dragging) {
-					o.yaw += o.vYaw * step;
-					o.elev += o.vElev * step;
-					const decay = Math.pow(0.92, step * 60);
-					o.vYaw *= decay;
-					o.vElev *= decay;
-					if (l.autoRotate && !pr.down) {
-						o.yaw += IDLE_SPIN * step * (1 - Math.min(1, Math.abs(o.vYaw) / 0.06));
-					}
-					o.yaw %= TAU;
-				}
-				o.elev = clamp(o.elev, ELEV_MIN, ELEV_MAX);
-
-				// Parallax: a small lean toward the pointer, eased both ways.
-				const leaning = l.parallax && hv.inside && !o.dragging;
-				const leanK = 1 - Math.exp(-ease * 3.5);
-				const leanToX = leaning ? -hv.nx * 0.05 : 0;
-				const leanToY = leaning ? -hv.ny * 0.03 : 0;
-				hv.leanX += (leanToX - hv.leanX) * leanK;
-				hv.leanY += (leanToY - hv.leanY) * leanK;
-
-				const yaw = o.yaw + hv.leanX;
-				const elev = clamp(o.elev + hv.leanY, ELEV_MIN, ELEV_MAX);
-				const ce = Math.cos(elev);
-				eye[0] = DIST * ce * Math.sin(yaw);
-				eye[1] = Math.max(0.6, TARGET_Y + DIST * Math.sin(elev));
-				eye[2] = DIST * ce * Math.cos(yaw);
-				camera.position.set(eye[0], eye[1], eye[2]);
-				camera.lookAt([0, TARGET_Y, 0]);
-				camera.updateMatrixWorld();
-				const m = camera.worldMatrix;
-				right[0] = m[0]; right[1] = m[1]; right[2] = m[2];
-				up[0] = m[4]; up[1] = m[5]; up[2] = m[6];
-				fwd[0] = -m[8]; fwd[1] = -m[9]; fwd[2] = -m[10];
-
-				// A release that never became a drag: a cluster lets go from the
-				// water under the pointer, or under the ray where it passes the
-				// middle of the lake if it never meets the water.
-				if (pr.tap) {
-					const tap = pr.tap;
-					pr.tap = null;
-					if (!l.reducedMotion) {
-						const d = rayAt(tap.nx, tap.ny);
-						let t = d[1] < -0.02 ? -eye[1] / d[1] : DIST;
-						t = Math.min(t, DIST * 2.2);
-						let slot = 0;
-						for (let i = 1; i < BURSTS; i++) {
-							const a = bursts[i];
-							const b = bursts[slot];
-							if (b.s > 0 && (a.s <= 0 || a.age > b.age)) slot = i;
-						}
-						const b = bursts[slot];
-						b.x = eye[0] + d[0] * t;
-						b.z = eye[2] + d[2] * t;
-						b.age = 0;
-						b.s = 1;
-					}
-				}
-				for (let i = 0; i < BURSTS; i++) {
-					const b = bursts[i];
-					if (b.s > 0) {
-						if (!still) b.age += step * Math.max(0.25, l.rise);
-						if (b.age > BURST_LIFE) b.s = 0;
-					}
-					const j = i * 4;
-					burstUniform[j] = b.x;
-					burstUniform[j + 1] = b.z;
-					burstUniform[j + 2] = b.age;
-					burstUniform[j + 3] = b.s;
-				}
-
-				const lantern = hexToRgb01(l.lanternColor);
-				const glow = hexToRgb01(l.glowColor);
-				const skyC = hexToRgb01(l.skyColor);
-				const water = hexToRgb01(l.waterColor);
-				const hazeAmt = clamp(l.haze, 0, 1);
-				// The horizon: the sky lifted, with some of the lantern light the
-				// mist holds. The far water fogs toward it, so the two meet.
-				const horizon = mixRgb(
-					[skyC[0] * 1.9 + 0.012, skyC[1] * 1.9 + 0.014, skyC[2] * 1.9 + 0.02],
-					lantern,
-					0.05 + 0.13 * hazeAmt,
-				);
-				const fogK = FOG_K * (0.45 + 1.1 * hazeAmt);
-				// Wind blows across the lake at a fixed bearing.
-				const windAmt = Math.max(0, l.wind);
-
-				// The pointer only hits while it hovers: a press is a click or an
-				// orbit. Paused holds every lantern where it is. Reduced motion
-				// still answers the hand, with a softer blow and no swing.
-				if (frozen) tipLive = false;
-				else simulate(step, dt, windAmt, l.reducedMotion, hv.inside && !pr.down && !o.dragging);
-
-				vec(su, "uCamPos").set(eye);
-				vec(su, "uRight").set(right);
-				vec(su, "uUp").set(up);
-				vec(su, "uFwd").set(fwd);
-				vec(su, "uShift").set(shift);
-				vec(su, "uSky").set(skyC);
-				vec(su, "uWater").set(water);
-				vec(su, "uLantern").set(lantern);
-				vec(su, "uHorizon").set(horizon);
-				num(su, "uTanHalf", tanHalf);
-				num(su, "uAspect", aspect);
-				num(su, "uTwinkle", twinkle);
-				num(su, "uRipA", ripA);
-				num(su, "uRipB", ripB);
-				num(su, "uHaze", hazeAmt);
-				num(su, "uReflect", clamp(l.reflection, 0, 1));
-				num(su, "uFogK", fogK);
-
-				vec(shared, "uRight").set(right);
-				vec(shared, "uWind").set([WIND_X, WIND_Z, windAmt]);
-				vec(shared, "uLantern").set(lantern);
-				vec(shared, "uGlow").set(glow);
-				num(shared, "uDrift", drift);
-				num(shared, "uSway", sway);
-				num(shared, "uFlick", flick);
-				num(shared, "uRipA", ripA);
-				num(shared, "uFogK", fogK);
-				num(shared, "uFlicker", clamp(l.flicker, 0, 1));
-				num(shared, "uHalo", 0.55 + 1.3 * hazeAmt);
-				num(shared, "uReflect", clamp(l.reflection, 0, 1));
-				mirror.visible = l.reflection > 0.001;
-
-				glc.clearColor(horizon[0], horizon[1], horizon[2], 1);
-				renderer.render({ scene, camera, frustumCull: false });
-
-				// Reduced motion settles to one painted pose, then halts until a
-				// hand arrives (every handler restarts the loop).
-				if (l.reducedMotion && !frozen) {
-					const busy =
-						pr.down ||
-						o.dragging ||
-						moving > 0 ||
-						Math.abs(leanToX - hv.leanX) + Math.abs(leanToY - hv.leanY) > 0.0005;
-					if (!busy) return false;
-				}
-			};
-
-			measureRef.current = ({ width, height, dpr }: Metrics) => {
-				const w = Math.max(1, Math.floor(width));
-				const h = Math.max(1, Math.floor(height));
-				renderer.dpr = dpr;
-				renderer.setSize(w, h);
-				aspect = w / h;
-				// Landscape pushes the middle of the cloud to the right of the copy
-				// with a lens shift, which moves the picture without turning the
-				// camera, so the lanterns stay upright. Portrait widens the lens (a
-				// narrow frame otherwise sees a sliver of lake) and lifts the
-				// horizon above the copy. Same split as the container query on the
-				// copy, so the two never disagree.
-				const landscape = aspect >= 1;
-				const fov = landscape ? 44 : Math.min(64, 44 + (1 - aspect) * 36);
-				tanHalf = Math.tan((fov * Math.PI) / 360);
-				shift[0] = landscape ? 0.2 : 0;
-				shift[1] = landscape ? 0 : 0.22;
-				camera.perspective({ fov, aspect, near: 0.1, far: 160 });
-				// An off-axis frustum. ogl rebuilds the matrix in perspective(), so
-				// the shift is reapplied after it.
-				camera.projectionMatrix[8] = -shift[0];
-				camera.projectionMatrix[9] = -shift[1];
-				drawRef.current?.(0.016);
-			};
-
-			loop.resize();
-			loop.start();
-
-			return () => {
-				drawRef.current = null;
-				measureRef.current = null;
-				rebuildRef.current = null;
-				flock.geometry.remove();
-				sky.geometry.remove();
-				programs.forEach((p) => p.remove());
-				if (container.contains(canvas)) container.removeChild(canvas);
-			};
-			// Built once. The count swaps buffers through rebuildRef; every other
-			// prop reaches the shaders as a uniform through the live ref.
-			// eslint-disable-next-line react-hooks/exhaustive-deps
-		}, [fallback]);
-
-		useEffect(() => {
-			rebuildRef.current?.(count);
+			flockRef.current = createFlock(COUNTS[count] ?? 300);
 			loop.paint();
 		}, [count, loop]);
 
 		useEffect(() => {
 			loop.paint();
-		}, [
-			lanternColor, glowColor, skyColor, waterColor, rise, flicker, wind, haze,
-			reflection, autoRotate, parallax, loop,
-		]);
+		}, [settings, loop]);
 
-		// Reduced motion halts itself once settled; turning it off restarts.
 		useEffect(() => {
-			if (!reducedMotion) loop.start();
-		}, [reducedMotion, loop]);
+			const container = containerRef.current;
+			if (fallback || !container) return;
 
-		const toNdc = (e: React.PointerEvent<HTMLDivElement>): [number, number] => {
+			const canvas = document.createElement("canvas");
+			canvas.className =
+				"absolute inset-0 size-full opacity-0 transition-opacity duration-500 motion-reduce:transition-none";
+			container.appendChild(canvas);
+			const build = () => {
+				const scene = createScene(canvas);
+				sceneRef.current = scene;
+				if (scene) loop.resize();
+				else setFallback(true);
+			};
+			const onLost = (e: Event) => {
+				e.preventDefault();
+				sceneRef.current = null;
+				canvas.style.transition = "none";
+				canvas.style.opacity = "0";
+				setRunning(false);
+			};
+			canvas.addEventListener("webglcontextlost", onLost);
+			canvas.addEventListener("webglcontextrestored", build);
+			build();
+
+			return () => {
+				canvas.removeEventListener("webglcontextlost", onLost);
+				canvas.removeEventListener("webglcontextrestored", build);
+				sceneRef.current?.dispose();
+				sceneRef.current = null;
+				canvas.remove();
+				setRunning(false);
+			};
+		}, [fallback, loop]);
+
+		useEffect(() => {
+			if (entered) return;
+			const late = setTimeout(() => setEntered(true), TEXT_WAIT_MS);
+			return () => clearTimeout(late);
+		}, [entered]);
+
+		const hoverAt = (e: React.PointerEvent<HTMLDivElement>) => {
+			const { hover } = worldRef.current;
 			const r = e.currentTarget.getBoundingClientRect();
-			return [
-				((e.clientX - r.left) / Math.max(r.width, 1)) * 2 - 1,
-				1 - ((e.clientY - r.top) / Math.max(r.height, 1)) * 2,
-			];
+			hover.inside = true;
+			hover.nx = ((e.clientX - r.left) / Math.max(r.width, 1)) * 2 - 1;
+			hover.ny = 1 - ((e.clientY - r.top) / Math.max(r.height, 1)) * 2;
 		};
 
 		const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -1297,95 +1452,86 @@ const SkyLanterns = memo(
 			// here, the click would land on this element instead.
 			if ((e.target as HTMLElement).closest("button, a")) return;
 			if (e.pointerType === "mouse" && e.button !== 0) return;
-			const [nx, ny] = toNdc(e);
-			const hv = hover.current;
-			hv.inside = true;
-			hv.nx = nx;
-			hv.ny = ny;
-			const pr = press.current;
-			pr.down = true;
-			pr.moved = false;
-			pr.pointerId = e.pointerId;
-			pr.startX = e.clientX;
-			pr.startY = e.clientY;
-			pr.nx = nx;
-			pr.ny = ny;
-			const o = orbit.current;
-			o.lastX = e.clientX;
-			o.lastY = e.clientY;
-			o.lastT = e.timeStamp;
-			o.vYaw = 0;
-			o.vElev = 0;
+			const { orbit, hover, press } = worldRef.current;
+			hoverAt(e);
+			press.down = true;
+			press.moved = false;
+			press.pointerId = e.pointerId;
+			press.startX = e.clientX;
+			press.startY = e.clientY;
+			press.nx = hover.nx;
+			press.ny = hover.ny;
+			orbit.lastX = e.clientX;
+			orbit.lastY = e.clientY;
+			orbit.lastT = e.timeStamp;
+			orbit.vYaw = 0;
+			orbit.vElev = 0;
 			e.currentTarget.setPointerCapture(e.pointerId);
 			loop.start();
 		};
 
 		const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-			const [nx, ny] = toNdc(e);
-			const hv = hover.current;
-			const pr = press.current;
-			const o = orbit.current;
+			const { orbit, hover, press } = worldRef.current;
 			// A touch only hovers while the finger is down.
-			if (e.pointerType === "mouse" || pr.down) {
-				hv.inside = true;
-				hv.nx = nx;
-				hv.ny = ny;
-			}
-			if (pr.down && e.pointerId === pr.pointerId) {
-				pr.nx = nx;
-				pr.ny = ny;
-				if (!pr.moved && Math.hypot(e.clientX - pr.startX, e.clientY - pr.startY) > DRAG_PX) {
+			if (e.pointerType === "mouse" || press.down) hoverAt(e);
+			if (press.down && e.pointerId === press.pointerId) {
+				press.nx = hover.nx;
+				press.ny = hover.ny;
+				if (!press.moved && Math.hypot(e.clientX - press.startX, e.clientY - press.startY) > DRAG_PX) {
 					// Past the slop the press becomes an orbit, starting from this
 					// point so the view does not jump.
-					pr.moved = true;
-					o.dragging = true;
+					press.moved = true;
+					orbit.dragging = true;
 				}
-				if (o.dragging) {
-					const dx = e.clientX - o.lastX;
-					const dy = e.clientY - o.lastY;
-					const dt = (e.timeStamp - o.lastT) / 1000;
+				if (orbit.dragging) {
+					const dx = e.clientX - orbit.lastX;
+					const dy = e.clientY - orbit.lastY;
+					const dt = (e.timeStamp - orbit.lastT) / 1000;
 					// The camera moves, not the lanterns, so the vertical is the
 					// opposite of a geometry rotation: drag down raises the eye and
 					// the top of the cloud comes toward you.
 					const dYaw = -dx * 0.005;
 					const dElev = dy * 0.003;
-					o.yaw += dYaw;
-					o.elev = clamp(o.elev + dElev, ELEV_MIN, ELEV_MAX);
+					orbit.yaw += dYaw;
+					orbit.elev = clamp(orbit.elev + dElev, ELEV_MIN, ELEV_MAX);
 					// Speed from the last segment only: an average over the whole
 					// drag would fling a slow, careful release.
 					if (dt > 0.001) {
-						o.vYaw = dYaw / dt;
-						o.vElev = dElev / dt;
+						orbit.vYaw = dYaw / dt;
+						orbit.vElev = dElev / dt;
 					}
 				}
-				o.lastX = e.clientX;
-				o.lastY = e.clientY;
-				o.lastT = e.timeStamp;
+				orbit.lastX = e.clientX;
+				orbit.lastY = e.clientY;
+				orbit.lastT = e.timeStamp;
 			}
 			loop.start();
 		};
 
 		const endPress = (e: React.PointerEvent<HTMLDivElement>, cancelled: boolean) => {
-			const pr = press.current;
-			if (e.pointerId !== pr.pointerId) return;
+			const { orbit, hover, press } = worldRef.current;
+			if (e.pointerId !== press.pointerId) return;
 			if (e.currentTarget.hasPointerCapture(e.pointerId)) {
 				e.currentTarget.releasePointerCapture(e.pointerId);
 			}
-			if (!cancelled && pr.down && !pr.moved) pr.tap = { nx: pr.nx, ny: pr.ny };
-			pr.down = false;
-			pr.moved = false;
-			pr.pointerId = -1;
-			orbit.current.dragging = false;
+			if (!cancelled && press.down && !press.moved) press.tap = { nx: press.nx, ny: press.ny };
+			press.down = false;
+			press.moved = false;
+			press.pointerId = -1;
+			orbit.dragging = false;
 			// The finger left the glass, so nothing hovers any more.
-			if (e.pointerType !== "mouse") hover.current.inside = false;
+			if (e.pointerType !== "mouse") hover.inside = false;
 			loop.start();
 		};
 
 		const onPointerLeave = (e: React.PointerEvent<HTMLDivElement>) => {
-			if (press.current.down) return;
-			if (e.pointerType === "mouse") hover.current.inside = false;
+			const { hover, press } = worldRef.current;
+			if (press.down) return;
+			if (e.pointerType === "mouse") hover.inside = false;
 			loop.start();
 		};
+
+		const shown = entered || fallback;
 
 		// Copy rises in with a stagger; reduced motion renders the final state
 		// at once. Inline styles keep the entrance inside the pasted file.
@@ -1393,8 +1539,8 @@ const SkyLanterns = memo(
 			reducedMotion
 				? {}
 				: {
-						opacity: entered ? 1 : 0,
-						transform: entered ? "none" : "translateY(14px)",
+						opacity: shown ? 1 : 0,
+						transform: shown ? "none" : "translateY(14px)",
 						transition: `opacity 700ms cubic-bezier(0.22,1,0.36,1) ${i * 110}ms, transform 700ms cubic-bezier(0.22,1,0.36,1) ${i * 110}ms`,
 					};
 
@@ -1480,6 +1626,11 @@ const SkyLanterns = memo(
 				onPointerLeave={onPointerLeave}
 			>
 				{overlay}
+				<div
+					aria-hidden
+					className="absolute inset-0"
+					style={{ ["--sky-lanterns-horizon" as string]: CSS_HORIZON, backgroundImage: sceneAsCss(settings) }}
+				/>
 			</div>
 		);
 	},

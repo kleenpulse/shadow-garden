@@ -27,8 +27,7 @@ import { useAnimationLoop, type Metrics } from "@/hooks/use-animation-loop";
 // waking up, for the price of one small masked blit.
 //
 // THE LIGHT. A pulse is a distance along one trace. Its tail is drawn as a few
-// chunks of the trace at rising opacity, and all pulses share one path per
-// chunk, so the stroke count per frame does not grow with the pulse count. A
+// chunks of the trace at rising opacity. A
 // pulse that reaches a chip may leave again from another pin, which is what
 // makes the board look like it is passing a signal along.
 
@@ -69,6 +68,7 @@ interface Trace {
 	pts: number[];
 	/** Distance from the start to each vertex. */
 	cum: number[];
+	dirs: number[];
 	len: number;
 	padA: number;
 	padB: number;
@@ -117,6 +117,24 @@ interface Pulse {
 	hops: number;
 }
 
+interface Rows {
+	count: number;
+	data: Float32Array;
+}
+
+interface TrailChunk {
+	straight: Rows;
+	diagonal: Rows;
+	bends: Rows;
+}
+
+interface Trails {
+	chunks: TrailChunk[];
+	count: number;
+	backAndFront: Float64Array;
+	runs: Float64Array;
+}
+
 const DX = [1, 1, 0, -1, -1, -1, 0, 1];
 const DY = [0, 1, 1, 1, 0, -1, -1, -1];
 
@@ -125,6 +143,12 @@ const MAX_PULSES = 260;
 const CHUNKS = 5;
 /** How far the body of a chip reaches past its outer nodes, in cells. */
 const BODY = 0.45;
+const GLOW_WIDTH = 4;
+const CORE_WIDTH = 1.3;
+const ROW = 8;
+const TURNS = [-2, -1, 1, 2];
+const BEND_COLUMNS = 8;
+const BEND_ROWS = 4;
 
 export default function Circuit({
 	cellSize = 22,
@@ -179,6 +203,7 @@ export default function Circuit({
 	const loop = useAnimationLoop({
 		target: rootRef,
 		halted: paused || still,
+		haltOffscreen: true,
 		dpr: "auto",
 		// A new size is a new board. Waiting for the drag to settle keeps the
 		// layout from reshuffling on every pixel of it.
@@ -202,11 +227,13 @@ export default function Circuit({
 		spark.width = 64;
 		spark.height = 64;
 		const kctx = spark.getContext("2d");
+		const bends = document.createElement("canvas");
+		const ectx = bends.getContext("2d");
 		const probe = document.createElement("canvas");
 		probe.width = 1;
 		probe.height = 1;
 		const pctx = probe.getContext("2d", { willReadFrequently: true });
-		if (!ctx || !bctx || !lctx || !sctx || !kctx || !pctx) return;
+		if (!ctx || !bctx || !lctx || !sctx || !kctx || !ectx || !pctx) return;
 
 		let width = 0;
 		let height = 0;
@@ -220,6 +247,9 @@ export default function Circuit({
 		let padHeat = new Float32Array(0);
 		let chipHeat = new Float32Array(0);
 		const pulses: Pulse[] = [];
+		const spares: Pulse[] = [];
+		const trails = createTrails();
+		const head = { x: 0, y: 0 };
 		const relays: { at: number; tr: number; hops: number }[] = [];
 		let clock = 0;
 		let spawnDebt = 0;
@@ -228,6 +258,7 @@ export default function Circuit({
 		let pulseCss = "#b57bff";
 
 		const pointer = { x: 0, y: 0, inside: false, amt: 0, fresh: 0 };
+		let fade: CanvasGradient | null = null;
 
 		const launch = (
 			tr: number,
@@ -236,15 +267,15 @@ export default function Circuit({
 			hops: number,
 		) => {
 			if (!board || pulses.length >= MAX_PULSES) return;
-			pulses.push({
-				tr,
-				origin,
-				dir,
-				s: 0,
-				v: board.cell * (7 + Math.random() * 5),
-				landed: false,
-				hops,
-			});
+			const pulse = spares.pop() ?? ({} as Pulse);
+			pulse.tr = tr;
+			pulse.origin = origin;
+			pulse.dir = dir;
+			pulse.s = 0;
+			pulse.v = board.cell * (7 + Math.random() * 5);
+			pulse.landed = false;
+			pulse.hops = hops;
+			pulses.push(pulse);
 		};
 
 		const launchFromEnd = (tr: number, hops: number) => {
@@ -418,6 +449,7 @@ export default function Circuit({
 			grad.addColorStop(1, `rgba(${light[0]},${light[1]},${light[2]},0)`);
 			kctx.fillStyle = grad;
 			kctx.fillRect(0, 0, 64, 64);
+			paintBends(ectx, traceW * dpr, pulseCss);
 
 			painted.trace = l.traceColor;
 			painted.pulse = l.pulseColor;
@@ -449,9 +481,9 @@ export default function Circuit({
 			if (width < 2 || height < 2) return;
 			if (
 				!board ||
-				built.cell !== l.cellSize ||
-				built.density !== l.density ||
-				built.seed !== l.seed ||
+				!Object.is(built.cell, l.cellSize) ||
+				!Object.is(built.density, l.density) ||
+				!Object.is(built.seed, l.seed) ||
 				built.w !== width ||
 				built.h !== height
 			) {
@@ -531,6 +563,7 @@ export default function Circuit({
 					if (p.dir > 0 ? tail >= t.len : tail <= 0) {
 						pulses[i] = pulses[pulses.length - 1];
 						pulses.pop();
+						spares.push(p);
 					}
 				}
 
@@ -572,9 +605,20 @@ export default function Circuit({
 			if (pointer.amt > 0.01) {
 				const reach = Math.min(260, b.cell * 5);
 				const size = Math.max(2, Math.ceil(reach * 2 * dpr));
-				if (scratch.width !== size) {
+				if (scratch.width !== size || !fade) {
 					scratch.width = size;
 					scratch.height = size;
+					fade = sctx.createRadialGradient(
+						size / 2,
+						size / 2,
+						0,
+						size / 2,
+						size / 2,
+						size / 2,
+					);
+					fade.addColorStop(0, "rgba(0,0,0,1)");
+					fade.addColorStop(0.4, "rgba(0,0,0,0.55)");
+					fade.addColorStop(1, "rgba(0,0,0,0)");
 				}
 				const sx = Math.round(pointer.x * dpr - size / 2);
 				const sy = Math.round(pointer.y * dpr - size / 2);
@@ -583,17 +627,6 @@ export default function Circuit({
 				sctx.clearRect(0, 0, size, size);
 				sctx.drawImage(lit, -sx, -sy);
 				sctx.globalCompositeOperation = "destination-in";
-				const fade = sctx.createRadialGradient(
-					size / 2,
-					size / 2,
-					0,
-					size / 2,
-					size / 2,
-					size / 2,
-				);
-				fade.addColorStop(0, "rgba(0,0,0,1)");
-				fade.addColorStop(0.4, "rgba(0,0,0,0.55)");
-				fade.addColorStop(1, "rgba(0,0,0,0)");
 				sctx.fillStyle = fade;
 				sctx.fillRect(0, 0, size, size);
 				ctx.globalCompositeOperation = "lighter";
@@ -601,50 +634,33 @@ export default function Circuit({
 				ctx.drawImage(scratch, sx, sy);
 			}
 
-			ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 			ctx.globalCompositeOperation = "lighter";
+			ctx.fillStyle = pulseCss;
 			ctx.strokeStyle = pulseCss;
-			ctx.lineJoin = "round";
-			// Butt caps: the chunks meet end to end, and a round cap would add
-			// a bright bead at every join.
-			ctx.lineCap = "butt";
-
-			for (let k = 0; k < CHUNKS; k++) {
-				ctx.beginPath();
-				for (const p of pulses) {
-					const t = b.traces[p.tr];
-					const head = clamp(p.origin + p.dir * p.s, 0, t.len);
-					const tail = clamp(
-						p.origin + p.dir * Math.max(0, p.s - trailLen),
-						0,
-						t.len,
-					);
-					const from = tail + (head - tail) * (k / CHUNKS);
-					const to = tail + (head - tail) * ((k + 1) / CHUNKS);
-					if (Math.abs(to - from) < 0.01) continue;
-					tracePath(ctx, t, Math.min(from, to), Math.max(from, to));
-				}
-				const f = (k + 1) / CHUNKS;
-				if (glowAmt > 0) {
-					ctx.globalAlpha = Math.min(1, 0.16 * f * f * glowAmt);
-					ctx.lineWidth = traceW * 4;
-					ctx.stroke();
-				}
-				ctx.globalAlpha = f * f;
-				ctx.lineWidth = traceW * 1.3;
-				ctx.stroke();
-			}
+			collectTrails(trails, b.traces, pulses, trailLen, traceW);
+			paintTrails(ctx, trails.chunks, bends, dpr, glowAmt);
 
 			const headR = traceW * 2.2 + b.cell * 0.38 * glowAmt;
-			for (const p of pulses) {
+			for (let i = 0; i < pulses.length; i++) {
+				const p = pulses[i];
 				const t = b.traces[p.tr];
 				const raw = p.origin + p.dir * p.s;
 				const over = p.dir > 0 ? raw - t.len : -raw;
 				const alpha = over > 0 ? 1 - over / trailLen : 1;
 				if (alpha <= 0) continue;
-				const [hx, hy] = pointAt(t, clamp(raw, 0, t.len));
+				pointAt(t, clamp(raw, 0, t.len), head);
 				ctx.globalAlpha = alpha;
-				ctx.drawImage(spark, hx - headR, hy - headR, headR * 2, headR * 2);
+				ctx.drawImage(spark, head.x - headR, head.y - headR, headR * 2, headR * 2);
+			}
+			if (glowAmt > 0) {
+				const glowR = b.cell * 0.7;
+				for (let i = 0; i < padHeat.length; i++) {
+					const heat = padHeat[i];
+					if (heat < 0.02) continue;
+					const pad = b.pads[i];
+					ctx.globalAlpha = Math.min(1, heat * 0.5 * glowAmt);
+					ctx.drawImage(spark, pad.x - glowR, pad.y - glowR, glowR * 2, glowR * 2);
+				}
 			}
 
 			const padR = b.cell * 0.2;
@@ -657,15 +673,9 @@ export default function Circuit({
 				ctx.beginPath();
 				ctx.arc(pad.x, pad.y, padR, 0, Math.PI * 2);
 				ctx.stroke();
-				if (glowAmt > 0) {
-					const gr = b.cell * 0.7;
-					ctx.globalAlpha = Math.min(1, heat * 0.5 * glowAmt);
-					ctx.drawImage(spark, pad.x - gr, pad.y - gr, gr * 2, gr * 2);
-				}
 			}
 
 			const chipR = Math.max(2, b.cell * 0.07);
-			ctx.fillStyle = pulseCss;
 			for (let i = 0; i < chipHeat.length; i++) {
 				const heat = chipHeat[i];
 				if (heat < 0.02) continue;
@@ -674,7 +684,6 @@ export default function Circuit({
 				ctx.globalAlpha = heat * 0.1;
 				ctx.fill();
 				ctx.globalAlpha = heat * 0.9;
-				ctx.lineWidth = traceW * 1.2;
 				ctx.stroke();
 			}
 
@@ -738,7 +747,7 @@ export default function Circuit({
 			doc.removeEventListener("pointerleave", onGone);
 			// Hand the offscreen memory back now rather than at the next GC:
 			// Safari caps total canvas memory per page, and previews come and go.
-			for (const c of [base, lit, scratch, spark, probe]) {
+			for (const c of [base, lit, scratch, spark, bends, probe]) {
 				c.width = 0;
 				c.height = 0;
 			}
@@ -913,9 +922,15 @@ function buildBoard(
 					Math.hypot(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]),
 			);
 		}
+		const dirs: number[] = [];
+		for (let i = 2; i < pts.length; i += 2) {
+			const angle = Math.atan2(pts[i + 1] - pts[i - 1], pts[i] - pts[i - 2]);
+			dirs.push((Math.round((angle * 4) / Math.PI) + 8) & 7);
+		}
 		traces.push({
 			pts,
 			cum,
+			dirs,
 			len: cum[cum.length - 1],
 			padA: chip < 0 ? addPad(path[0], path[1]) : -1,
 			padB: n > 1 || chip < 0 ? addPad(path[path.length - 2], path[path.length - 1]) : -1,
@@ -1071,18 +1086,316 @@ function tracePath(
 }
 
 /** The point at a distance along a trace. */
-function pointAt(t: Trace, at: number): [number, number] {
+function pointAt(t: Trace, at: number, out: { x: number; y: number }) {
 	const { pts, cum } = t;
 	const last = cum.length - 1;
-	if (last < 1) return [pts[0], pts[1]];
+	if (last < 1) {
+		out.x = pts[0];
+		out.y = pts[1];
+		return;
+	}
 	let i = 0;
 	while (i < last - 1 && cum[i + 1] <= at) i++;
 	const span = cum[i + 1] - cum[i] || 1;
 	const k = clamp((at - cum[i]) / span, 0, 1);
-	return [
-		pts[i * 2] + (pts[i * 2 + 2] - pts[i * 2]) * k,
-		pts[i * 2 + 1] + (pts[i * 2 + 3] - pts[i * 2 + 1]) * k,
-	];
+	out.x = pts[i * 2] + (pts[i * 2 + 2] - pts[i * 2]) * k;
+	out.y = pts[i * 2 + 1] + (pts[i * 2 + 3] - pts[i * 2 + 1]) * k;
+}
+
+function createRows(): Rows {
+	return { count: 0, data: new Float32Array(ROW * 64) };
+}
+
+function createTrails(): Trails {
+	return {
+		chunks: Array.from({ length: CHUNKS }, () => ({
+			straight: createRows(),
+			diagonal: createRows(),
+			bends: createRows(),
+		})),
+		count: 0,
+		backAndFront: new Float64Array(MAX_PULSES * 2),
+		runs: new Float64Array(MAX_PULSES * 2),
+	};
+}
+
+function addRow(rows: Rows): number {
+	const at = rows.count * ROW;
+	if (at === rows.data.length) {
+		const grown = new Float32Array(at * 2);
+		grown.set(rows.data);
+		rows.data = grown;
+	}
+	rows.count++;
+	return at;
+}
+
+function collectTrails(
+	trails: Trails,
+	traces: Trace[],
+	pulses: Pulse[],
+	trailLen: number,
+	traceW: number,
+) {
+	for (const { straight, diagonal, bends } of trails.chunks) {
+		straight.count = 0;
+		diagonal.count = 0;
+		bends.count = 0;
+	}
+	for (let i = 0; i < pulses.length; i++) {
+		if (!isFirstOnItsTrace(pulses, i)) continue;
+		const t = traces[pulses[i].tr];
+		gatherTrails(trails, t, pulses, i, trailLen);
+		for (let n = 0; n < CHUNKS; n++) {
+			const runs = mergeRuns(trails, n);
+			for (let run = 0; run < runs; run++) collectRun(trails, n, t, run, traceW);
+		}
+	}
+}
+
+function isFirstOnItsTrace(pulses: Pulse[], i: number): boolean {
+	for (let k = 0; k < i; k++) if (pulses[k].tr === pulses[i].tr) return false;
+	return true;
+}
+
+function gatherTrails(
+	trails: Trails,
+	t: Trace,
+	pulses: Pulse[],
+	first: number,
+	trailLen: number,
+) {
+	const { backAndFront } = trails;
+	trails.count = 0;
+	for (let i = first; i < pulses.length; i++) {
+		const p = pulses[i];
+		if (p.tr !== pulses[first].tr) continue;
+		const front = clamp(p.origin + p.dir * p.s, 0, t.len);
+		const back = clamp(p.origin + p.dir * Math.max(0, p.s - trailLen), 0, t.len);
+		if (Math.abs(front - back) < 0.05) continue;
+		backAndFront[trails.count * 2] = back;
+		backAndFront[trails.count * 2 + 1] = front;
+		trails.count++;
+	}
+}
+
+function mergeRuns({ backAndFront, runs, count }: Trails, n: number): number {
+	for (let i = 0; i < count; i++) {
+		const back = backAndFront[i * 2];
+		const size = (backAndFront[i * 2 + 1] - back) / CHUNKS;
+		const a = back + size * n;
+		const b = back + size * (n + 1);
+		const from = Math.min(a, b);
+		let k = i * 2;
+		for (; k > 0 && runs[k - 2] > from; k -= 2) {
+			runs[k] = runs[k - 2];
+			runs[k + 1] = runs[k - 1];
+		}
+		runs[k] = from;
+		runs[k + 1] = Math.max(a, b);
+	}
+	let merged = 0;
+	for (let i = 0; i < count; i++) {
+		const from = runs[i * 2];
+		const to = runs[i * 2 + 1];
+		if (merged > 0 && from <= runs[merged * 2 - 1]) {
+			runs[merged * 2 - 1] = Math.max(runs[merged * 2 - 1], to);
+			continue;
+		}
+		runs[merged * 2] = from;
+		runs[merged * 2 + 1] = to;
+		merged++;
+	}
+	return merged;
+}
+
+function collectRun(trails: Trails, n: number, t: Trace, run: number, traceW: number) {
+	const { pts, cum, dirs } = t;
+	const { straight, diagonal, bends } = trails.chunks[n];
+	const last = dirs.length - 1;
+	const to = trails.runs[run * 2 + 1];
+	let at = trails.runs[run * 2];
+	let i = 0;
+	while (i < last && cum[i + 1] <= at) i++;
+	while (at < to) {
+		const end = i < last ? Math.min(to, cum[i + 1]) : to;
+		const turn = litTurn(trails, t, i + 1);
+		const bars = dirs[i] & 1 ? diagonal : straight;
+		const row = addRow(bars);
+		bars.data[row] = at;
+		bars.data[row + 1] = end;
+		placeBar(bars.data, row, t, i, litTurn(trails, t, i), turn, traceW);
+		at = end;
+		if (at < cum[i + 1]) continue;
+		if (turn !== 0) {
+			const k = addRow(bends);
+			bends.data[k] = pts[i * 2 + 2];
+			bends.data[k + 1] = pts[i * 2 + 3];
+			bends.data[k + 2] = dirs[i] * 4 + (turn < 0 ? turn + 2 : turn + 1);
+		}
+		i++;
+	}
+}
+
+function litTurn({ backAndFront, count }: Trails, { cum, dirs }: Trace, corner: number): number {
+	if (corner < 1 || corner >= dirs.length) return 0;
+	for (let k = 0; k < count * 2; k += 2) {
+		const back = backAndFront[k] - cum[corner];
+		const front = backAndFront[k + 1] - cum[corner];
+		if (back * front < 0) return ((dirs[corner] - dirs[corner - 1] + 12) & 7) - 4;
+	}
+	return 0;
+}
+
+function placeBar(
+	data: Float32Array,
+	row: number,
+	t: Trace,
+	i: number,
+	before: number,
+	after: number,
+	traceW: number,
+) {
+	const from = data[row];
+	const to = data[row + 1];
+	const d = t.dirs[i];
+	const x = t.pts[i * 2];
+	const y = t.pts[i * 2 + 1];
+	const diagonal = (d & 1) === 1;
+	const flat = (d & 2) === 0;
+	const u = diagonal ? (x + y) * Math.SQRT1_2 : x;
+	const v = diagonal ? (y - x) * Math.SQRT1_2 : y;
+	for (let layer = 0; layer < 2; layer++) {
+		const half = (traceW * (layer === 0 ? GLOW_WIDTH : CORE_WIDTH)) / 2;
+		const low = Math.max(from, t.cum[i] + cutOfTurn(before) * half);
+		const high = Math.min(to, t.cum[i + 1] - cutOfTurn(after) * half);
+		const run = Math.max(0, high - low);
+		const reach = d < 4 ? low - t.cum[i] : t.cum[i] - high;
+		const k = row + layer * 4;
+		data[k] = flat ? u + reach : u - half;
+		data[k + 1] = flat ? v - half : v + reach;
+		data[k + 2] = flat ? run : half * 2;
+		data[k + 3] = flat ? half * 2 : run;
+	}
+}
+
+function cutOfTurn(turn: number): number {
+	if (turn === 0) return 0;
+	return Math.abs(turn) === 1 ? Math.SQRT2 - 1 : 1;
+}
+
+function paintTrails(
+	g: CanvasRenderingContext2D,
+	chunks: TrailChunk[],
+	bends: HTMLCanvasElement,
+	dpr: number,
+	glow: number,
+) {
+	g.setTransform(dpr, 0, 0, dpr, 0, 0);
+	for (let n = 0; n < CHUNKS; n++) fillTrail(g, chunks[n].straight, n, glow);
+	const turned = dpr * Math.SQRT1_2;
+	g.setTransform(turned, turned, -turned, turned, 0, 0);
+	for (let n = 0; n < CHUNKS; n++) fillTrail(g, chunks[n].diagonal, n, glow);
+	g.setTransform(dpr, 0, 0, dpr, 0, 0);
+	for (let n = 0; n < CHUNKS; n++) stampBends(g, chunks[n].bends, bends, n, dpr, glow);
+}
+
+function coreAlpha(n: number): number {
+	const f = (n + 1) / CHUNKS;
+	return f * f;
+}
+
+function glowAlpha(n: number, glow: number): number {
+	return Math.min(1, 0.16 * coreAlpha(n) * glow);
+}
+
+function fillTrail(g: CanvasRenderingContext2D, bars: Rows, n: number, glow: number) {
+	if (bars.count === 0) return;
+	if (glow > 0) {
+		g.globalAlpha = glowAlpha(n, glow);
+		fillBars(g, bars, 0);
+	}
+	g.globalAlpha = coreAlpha(n);
+	fillBars(g, bars, 4);
+}
+
+function fillBars(g: CanvasRenderingContext2D, bars: Rows, layer: number) {
+	const { data, count } = bars;
+	for (let k = layer; k < count * ROW; k += ROW) {
+		g.fillRect(data[k], data[k + 1], data[k + 2], data[k + 3]);
+	}
+}
+
+function stampBends(
+	g: CanvasRenderingContext2D,
+	spots: Rows,
+	sheet: HTMLCanvasElement,
+	n: number,
+	dpr: number,
+	glow: number,
+) {
+	if (spots.count === 0) return;
+	if (glow > 0) {
+		g.globalAlpha = glowAlpha(n, glow);
+		stampSpots(g, spots, sheet, 0, dpr);
+	}
+	g.globalAlpha = coreAlpha(n);
+	stampSpots(g, spots, sheet, BEND_ROWS, dpr);
+}
+
+function stampSpots(
+	g: CanvasRenderingContext2D,
+	spots: Rows,
+	sheet: HTMLCanvasElement,
+	firstRow: number,
+	dpr: number,
+) {
+	const { data, count } = spots;
+	const tile = sheet.width / BEND_COLUMNS;
+	const size = tile / dpr;
+	for (let k = 0; k < count * ROW; k += ROW) {
+		const shape = data[k + 2];
+		const sx = (shape % BEND_COLUMNS) * tile;
+		const sy = (Math.floor(shape / BEND_COLUMNS) + firstRow) * tile;
+		g.drawImage(sheet, sx, sy, tile, tile, data[k] - size / 2, data[k + 1] - size / 2, size, size);
+	}
+}
+
+function paintBends(g: CanvasRenderingContext2D, traceW: number, color: string) {
+	const tile = 2 * Math.ceil(traceW * GLOW_WIDTH * 0.75 + 2);
+	g.canvas.width = tile * BEND_COLUMNS;
+	g.canvas.height = tile * BEND_ROWS * 2;
+	g.fillStyle = color;
+	for (let shape = 0; shape < BEND_COLUMNS * BEND_ROWS; shape++) {
+		const x = ((shape % BEND_COLUMNS) + 0.5) * tile;
+		const y = (Math.floor(shape / BEND_COLUMNS) + 0.5) * tile;
+		paintBend(g, x, y, shape, (traceW * GLOW_WIDTH) / 2);
+		paintBend(g, x, y + tile * BEND_ROWS, shape, (traceW * CORE_WIDTH) / 2);
+	}
+}
+
+function paintBend(
+	g: CanvasRenderingContext2D,
+	x: number,
+	y: number,
+	shape: number,
+	half: number,
+) {
+	const turn = TURNS[shape & 3];
+	const enter = ((shape >> 2) * Math.PI) / 4;
+	const leave = enter + (turn * Math.PI) / 4;
+	const outward = turn > 0 ? -Math.PI / 2 : Math.PI / 2;
+	const cut = cutOfTurn(turn) * half;
+	const inX = x - Math.cos(enter) * cut;
+	const inY = y - Math.sin(enter) * cut;
+	const outX = x + Math.cos(leave) * cut;
+	const outY = y + Math.sin(leave) * cut;
+	g.beginPath();
+	g.moveTo(inX - Math.cos(enter + outward) * half, inY - Math.sin(enter + outward) * half);
+	g.lineTo(inX + Math.cos(enter + outward) * half, inY + Math.sin(enter + outward) * half);
+	g.arc(x, y, half, enter + outward, leave + outward, turn < 0);
+	g.lineTo(outX + Math.cos(leave + outward) * half, outY + Math.sin(leave + outward) * half);
+	g.fill();
 }
 
 /** The distance along a trace that is closest to a point. */

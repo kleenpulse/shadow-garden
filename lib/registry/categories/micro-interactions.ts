@@ -4265,6 +4265,7 @@ export const microInteractions: ComponentEntry[] = [
 			"Perceived performance",
 		],
 		pausable: true,
+		rawWebGL: true,
 		variants: [
 			{
 				lang: "ts",

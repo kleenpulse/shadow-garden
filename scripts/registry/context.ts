@@ -10,6 +10,7 @@ import type { CheckContext, EntryImports, PreviewReads } from "./check";
 import { parsePreviewRegistrations, parseValueReads } from "./read-keys";
 import { parseSourceDefaults, type SourceDefault } from "./source-defaults";
 import { parseLoopUsage, type LoopUsage } from "./loop-usage";
+import { opensWebGL as fileOpensWebGL } from "./webgl-use";
 import { parseFilterRegions, type FilterRegions } from "./filter-region";
 import { parseImports, type Specifier } from "./imports";
 import { stripComments } from "../../lib/registry/strip-comments";
@@ -133,6 +134,15 @@ export function buildContext(): CheckContext {
 
     usageCache.set(slug, result);
     return result;
+  }
+
+  function opensWebGL(slug: string): boolean {
+    const entry = registry.find((e) => e.slug === slug);
+    return (entry?.variants ?? []).some((variant) => {
+      if (variant.lang === "css") return false;
+      const file = abs(toRelative(variant.file));
+      return existsSync(file) && fileOpensWebGL(file, readFileSync(file, "utf8"));
+    });
   }
 
   const filterCache = new Map<string, FilterRegions | null>();
@@ -325,6 +335,7 @@ export function buildContext(): CheckContext {
     previewReads,
     sourceDefaults,
     loopUsage,
+    opensWebGL,
     filterRegions,
     entryImports,
     templateAudit,

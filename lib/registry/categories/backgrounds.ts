@@ -3646,6 +3646,7 @@ export const backgrounds: ComponentEntry[] = [
 		category: "Backgrounds",
 		addedAt: "2026-09-28",
 		pausable: true,
+		rawWebGL: true,
 		description:
 			"Smoky first light rising off a curved horizon. A domain-warped fbm field is sheared along a slow lean, so the noise stretches into strands of smoke, and a thin bright rim pools right on the horizon line the way light gathers at the edge of a planet. Move the pointer over it and the plume leans toward it and climbs to meet it, then drifts home when you leave. The horizon lies along the bottom edge or the top, and sits wherever you put it: right on the edge as a footer or header glow, or moved in with dark ground behind it.",
 		dependencies: [],

@@ -603,7 +603,7 @@
       }
     },
     "stipple": {
-      "description": "A flowing luminance field crushed to ink and paper by error diffusion — each cell's quantization error is pushed onto its unvisited neighbours in a serpentine scan, so mid-tones resolve into the organic scattered grain of a stippled engraving instead of a fixed lattice. Atkinson forwards only three-quarters of the error, which is why the classic-Mac look keeps its blown highlights; Floyd–Steinberg and Sierra spread all of it for a smoother ramp. The field is diffused on the CPU into an ImageData at one cell per CSS pixel-group, then scaled up with smoothing off, so the grid survives retina intact.",
+      "description": "A flowing luminance field crushed to ink and paper by error diffusion. Each cell's quantization error is pushed onto its unvisited neighbours in a serpentine scan, so mid-tones resolve into the organic scattered grain of a stippled engraving instead of a fixed lattice. Atkinson forwards only three-quarters of the error, which is why the classic-Mac look keeps its blown highlights. Floyd–Steinberg and Sierra spread all of it for a smoother ramp. The field is diffused on the CPU into an ImageData at one cell per CSS pixel-group, then scaled up with smoothing off, so the grid survives retina intact.",
       "props": {
         "algorithm": "Error-diffusion kernel. Atkinson drops a quarter of the error for punchy highlights; Floyd–Steinberg is the textbook 4-tap spread; Sierra pushes across three rows for the smoothest grain.",
         "pixelSize": "CSS pixels per dither cell. The grid is measured in CSS pixels so a retina screen doesn't silently halve the cells.",
@@ -616,7 +616,7 @@
       }
     },
     "prism": {
-      "description": "A raymarched glass prism splitting a beam into its spectrum — an SDF solid turned in a hazy volume, a white shaft entering one face and a fan of spectral bands leaving another, each band bent by its own wavelength-dependent deviation so the fan spreads the way dispersion actually spreads. The beams are analytic capsule glows integrated against the view ray, not a second march, which is what keeps sixty-four steps and eight bands inside a frame budget. Drag orbits the solid with momentum; the haze is what makes the shafts readable at all, because light in clean air is invisible until it hits something.",
+      "description": "A raymarched glass prism splitting a beam into its spectrum. An SDF solid turned in a hazy volume, a white shaft entering one face and a fan of spectral bands leaving another, each band bent by its own wavelength-dependent deviation so the fan spreads the way dispersion actually spreads. The beams are analytic capsule glows integrated against the view ray, not a second march, which is what keeps sixty-four steps and eight bands inside a frame budget. Drag orbits the solid with momentum. The haze is what makes the shafts readable at all, because light in clean air is invisible until it hits something.",
       "props": {
         "dispersion": "Wavelength spread across the fan — zero collapses the spectrum back into one refracted shaft.",
         "bands": "Spectral samples in the exit fan.",
@@ -629,7 +629,7 @@
       }
     },
     "ferrofluid": {
-      "description": "A pool of magnetic fluid rendered as a per-pixel metaball field. A handful of blobs orbit on closed integer-harmonic paths and merge wherever their fields overlap; the cursor is a magnet held over the pool — the surface reaches toward it, and inside its influence the iso-edge erupts into the radial spike crown that makes ferrofluid unmistakable. Lighting is free: the metaball gradient is analytic, so the same loop that sums the field also yields the surface normal for the specular sheen and the amethyst rim, with no extra field evaluations.",
+      "description": "A pool of magnetic fluid rendered as a per-pixel metaball field. A handful of blobs orbit on closed integer-harmonic paths and merge wherever their fields overlap. The cursor is a magnet held over the pool: the surface reaches toward it, and inside its influence the iso-edge erupts into the radial spike crown that makes ferrofluid unmistakable. Lighting is free, because the metaball gradient is analytic, so the same loop that sums the field also yields the surface normal for the specular sheen and the amethyst rim, with no extra field evaluations.",
       "props": {
         "blobs": "Metaball count in the ambient orbit.",
         "speed": "Orbit speed of the blob field.",
@@ -643,7 +643,7 @@
       }
     },
     "lissajous": {
-      "description": "A phosphor oscilloscope tracing Lissajous figures. The beam dwells on one frequency ratio, then retunes to the next by sliding both frequencies continuously — the chirp while the figure comes apart and re-locks is the same thing you see turning a real scope's timebase knob. Persistence is data, not paint: instead of the classic translucent-fill fade (which never fully clears and cannot survive a paused repaint), the beam keeps a ring buffer of recent samples and redraws the whole trail from scratch each frame, so the phosphor hold re-grades live when you tune it and a still frame reproduces the exact screen.",
+      "description": "A phosphor oscilloscope tracing Lissajous figures. The beam dwells on one frequency ratio, then retunes to the next by sliding both frequencies continuously, and the chirp while the figure comes apart and re-locks is the same thing you see turning a real scope's timebase knob. Persistence is data, not paint. Instead of the classic translucent-fill fade, which never fully clears and cannot survive a paused repaint, the beam keeps a ring buffer of recent samples and redraws the whole trail from scratch each frame, so the phosphor hold re-grades live when you tune it and a still frame reproduces the exact screen.",
       "props": {
         "speed": "Beam speed along the curve.",
         "persistence": "Phosphor hold — how long the trail stays lit behind the beam.",
@@ -746,10 +746,10 @@
       }
     },
     "horizon-aurora": {
-      "description": "Smoky first light rising off a curved horizon. A domain-warped fbm field is sheared along a slow lean, so the noise stretches into strands of smoke, and a thin bright rim pools right on the horizon line the way light gathers at the edge of a planet. Move the pointer over it and the plume leans toward it and climbs to meet it, then drifts home when you leave. The horizon sits wherever you put it: on the bottom edge as a footer glow, or raised with dark ground below.",
+      "description": "Smoky first light rising off a curved horizon. A domain-warped fbm field is sheared along a slow lean, so the noise stretches into strands of smoke, and a thin bright rim pools right on the horizon line the way light gathers at the edge of a planet. Move the pointer over it and the plume leans toward it and climbs to meet it, then drifts home when you leave. The horizon lies along the bottom edge or the top, and sits wherever you put it: right on the edge as a footer or header glow, or moved in with dark ground behind it.",
       "props": {
         "position": "Which edge the horizon lies along. Bottom rises off a footer; top flips the whole field so the light hangs down from a header, and the pointer pull follows it.",
-        "horizon": "Where the horizon sits, as a fraction of the height above the bottom edge. 0 lays it on the edge itself, so a border or footer hairline reads as the horizon; raise it and dark ground opens up below.",
+        "horizon": "How far the horizon sits from its edge, as a fraction of the height. 0 lays it on the edge itself, so a border or hairline reads as the horizon; move it in and dark ground opens up behind it.",
         "curvature": "How far the horizon bows down toward the corners. The light follows it, so the glow tapers off at the sides.",
         "reach": "How high the smoke climbs off the horizon.",
         "speed": "Drift rate of the smoke. Accumulated per frame, so retuning it never jumps the field.",
@@ -1047,7 +1047,7 @@
       }
     },
     "anaglyph": {
-      "description": "Stereoscopic channel-split type. The real headline stays put — selectable, one announcement to a screen reader — while two aria-hidden copies in opposing ink colors slide against each other under the pointer, and the blend mode resolves their overlap back toward white, so the depth lives entirely in the fringes, exactly as it does on a printed anaglyph. The channels chase the cursor through an exponential lerp written straight to transform, and once the pointer goes quiet a slow bounded-phase sway takes the target over so the split keeps breathing on an idle pane.",
+      "description": "Stereoscopic channel-split type. The real headline stays put, selectable, one announcement to a screen reader, while two aria-hidden copies in opposing ink colors slide against each other under the pointer, and the blend mode resolves their overlap back toward white, so the depth lives entirely in the fringes, exactly as it does on a printed anaglyph. The channels chase the cursor through an exponential lerp written straight to transform, and once the pointer goes quiet a slow bounded-phase sway takes the target over so the split keeps breathing on an idle pane.",
       "props": {
         "maxShift": "Peak channel separation at the pane edge.",
         "response": "How much pointer travel converts into separation.",
@@ -1060,7 +1060,7 @@
       }
     },
     "inscribe": {
-      "description": "Text engraved stroke by stroke. Every character is a real SVG tspan — native kerning, selectable words — wearing the uniform-dash trick, because glyph outlines expose no pathLength and measuring their true perimeter has no API: the chisel simply travels each letter at its own apparent speed. When a stroke closes, its fill carves in after a beat; the engraved finish darkens the fill and adds an inset relief so the word reads as cut into the panel rather than printed on it. The whole timeline runs on the animation-loop clock, so the bench pause freezes the chisel mid-stroke, and with no JavaScript at all the text simply sits there finished.",
+      "description": "Text engraved stroke by stroke. Every character is a real SVG tspan with native kerning and selectable words, wearing the uniform-dash trick, because glyph outlines expose no pathLength and measuring their true perimeter has no API: the chisel simply travels each letter at its own apparent speed. When a stroke closes, its fill carves in after a beat, and the engraved finish darkens the fill and adds an inset relief so the word reads as cut into the panel rather than printed on it. The whole timeline runs on the animation-loop clock, so the bench pause freezes the chisel mid-stroke, and with no JavaScript at all the text simply sits there finished.",
       "props": {
         "duration": "Time for one character's stroke to draw.",
         "stagger": "Delay between one chisel start and the next.",
@@ -1551,7 +1551,7 @@
       }
     },
     "refract": {
-      "description": "A frosted-glass slab you drag across a live scene, refracting it through a real shader optic — a rounded-rect height field whose gradient bends three separately-sampled color channels, with a Fresnel-bright rim, a travelling specular streak, and a frost that is a genuine multi-tap blur of what sits beneath the pane. Where Lens bends its DOM children through an SVG displacement map and magnifies, Refract is a flat pane over a scene texture: true angle-of-incidence refraction, dispersion and glare — and the scene it bends is drawn in the same shader, because no browser lets WebGL read the rendered page. Throw it and it glides on momentum, rubber-banding off the container walls.",
+      "description": "A frosted-glass slab you drag across a live scene, refracting it through a real shader optic. A rounded-rect height field bends three separately-sampled color channels along its gradient, with a Fresnel-bright rim, a travelling specular streak, and a frost that is a genuine multi-tap blur of what sits beneath the pane. Where Lens bends its DOM children through an SVG displacement map and magnifies, Refract is a flat pane over a scene texture with true angle-of-incidence refraction, dispersion and glare, and the scene it bends is drawn in the same shader, because no browser lets WebGL read the rendered page. Throw it and it glides on momentum, rubber-banding off the container walls.",
       "props": {
         "ior": "Refraction strength at the bevel. The flat middle passes almost straight through, exactly like a real pane.",
         "dispersion": "R/G/B sample spread — the chromatic fringe that gathers on the bevel.",
@@ -1564,7 +1564,7 @@
       }
     },
     "lever": {
-      "description": "An industrial breaker lever with a real over-centre mechanism. Displayed travel lags the raw pointer travel by a bump curve peaked at the threshold — approaching it the handle drags heavier, crossing it the lag collapses and the handle races ahead of the finger, which is why a half-hearted push falls back the way a real breaker does. Release projects the flick's velocity past the threshold before choosing a side, so momentum can finish a throw the finger only started, and the keyboard commits through exactly the same spring the hand uses. The throw is a motion value; React holds only the committed side.",
+      "description": "An industrial breaker lever with a real over-centre mechanism. Displayed travel lags the raw pointer travel by a bump curve peaked at the threshold, so approaching it the handle drags heavier, and crossing it the lag collapses and the handle races ahead of the finger. That is why a half-hearted push falls back the way a real breaker does. Release projects the flick's velocity past the threshold before choosing a side, so momentum can finish a throw the finger only started, and the keyboard commits through exactly the same spring the hand uses. The throw is a motion value. React holds only the committed side.",
       "props": {
         "orientation": "Throw axis. Vertical reads as a breaker; horizontal as a transfer switch.",
         "stiffness": "Spring tension on the snap.",
@@ -1578,7 +1578,7 @@
       }
     },
     "tear": {
-      "description": "A ticket with a perforated stub you tear off for real. The ticket is drawn twice and cut from one seeded jag polygon: an attached layer holds everything still connected — the body plus the stub below the tear front — and a flap layer holds only the freed part, rotated about the frontmost attached point, so the torn edges mate tooth for tooth and the swing can never overlap the body. The seam fights back through a resistance curve, a failed tear springs shut, and a completed one lets the stub fall under gravity carrying the release velocity. The jag array comes from a seeded PRNG so the edge never boils between renders.",
+      "description": "A ticket with a perforated stub you tear off for real. The ticket is drawn twice and cut from one seeded jag polygon: an attached layer holds everything still connected, the body plus the stub below the tear front, and a flap layer holds only the freed part, rotated about the frontmost attached point, so the torn edges mate tooth for tooth and the swing can never overlap the body. The seam fights back through a resistance curve, a failed tear springs shut, and a completed one lets the stub fall under gravity carrying the release velocity. The jag array comes from a seeded PRNG so the edge never boils between renders.",
       "props": {
         "perforationAt": "Where the seam sits across the ticket.",
         "jag": "Roughness of the torn edge — 0 is a die-cut, 1 is a bad day.",
@@ -2049,7 +2049,7 @@
       }
     },
     "stream": {
-      "description": "An AI response surface that streams the way live chat UIs stream — a shimmer while the model thinks, tokens arriving on an irregular clock and blurring into place, a generation caret riding the last word, and stop and regenerate controls that actually interrupt. The cadence rides the animation clock rather than timer chains, so pausing the bench freezes generation mid-word. Only the trailing window of tokens are live animated elements — everything older folds into one static text node, so a long answer never accumulates a thousand springs — and an invisible ghost of the full answer holds the final height, so neither the thinking-to-streaming swap nor the stream itself ever moves layout.",
+      "description": "An AI response surface that streams the way live chat UIs stream. A shimmer while the model thinks, tokens arriving on an irregular clock and blurring into place, a generation caret riding the last word, and stop and regenerate controls that actually interrupt. The cadence rides the animation clock rather than timer chains, so pausing the bench freezes generation mid-word. Only the trailing window of tokens are live animated elements, and everything older folds into one static text node, so a long answer never accumulates a thousand springs. An invisible ghost of the full answer holds the final height, so neither the thinking-to-streaming swap nor the stream itself ever moves layout.",
       "props": {
         "tokensPerSecond": "Average emission rate.",
         "jitter": "Cadence irregularity — bursts and occasional stalls that make it read as a live model rather than a metronome.",
@@ -2062,7 +2062,7 @@
       }
     },
     "infinite-canvas": {
-      "description": "A pannable, zoomable infinite board holding real DOM cards — one world element under a single translate-and-scale, so focus survives and nothing ever remounts when the camera moves. Drag the background to pan with inertia; the wheel zooms to the cursor by holding the world point under it fixed; cards drag independently and glide onto the grid on release; the corner minimap mirrors the extent and jumps the camera where you click. Camera state lives in one ref written by handlers and the loop, and every consumer — world transform, backdrop plane, minimap — derives from it in a single write pass per frame, so React never renders a camera frame. Arrow keys pan and plus and minus zoom when the board holds focus.",
+      "description": "A pannable, zoomable infinite board holding real DOM cards. One world element under a single translate-and-scale, so focus survives and nothing ever remounts when the camera moves. Drag the background to pan with inertia. The wheel zooms to the cursor by holding the world point under it fixed, cards drag independently and glide onto the grid on release, and the corner minimap mirrors the extent and jumps the camera where you click. Camera state lives in one ref written by handlers and the loop, and every consumer, from the world transform to the backdrop plane to the minimap, derives from it in a single write pass per frame, so React never renders a camera frame. Arrow keys pan and plus and minus zoom when the board holds focus.",
       "props": {
         "friction": "Glide decay after a thrown pan — low stops dead, high coasts.",
         "zoomSpeed": "Wheel-to-zoom gearing.",
@@ -2075,7 +2075,7 @@
       }
     },
     "patchbay": {
-      "description": "A modular-synth patch bay. The jacks are real DOM buttons — focusable, labelled, keyboard-patchable — and only the cables live on a canvas underneath the pointer's reach, because a cable is pure paint: a quadratic Bézier whose control point hangs below the midpoint by a sprung sag. Drag from any jack and a live cable follows the hand; release near a jack on the opposite bank and it seats with an overshoot-and-settle wobble, elsewhere it retracts. Seated cables carry signal pulses on a bounded phase, grabbing an occupied input picks its cable up to repatch, and resizing the bay shakes every cable — follow-through, cheaply.",
+      "description": "A modular-synth patch bay. The jacks are real DOM buttons, focusable, labelled and keyboard-patchable, and only the cables live on a canvas underneath the pointer's reach, because a cable is pure paint: a quadratic Bézier whose control point hangs below the midpoint by a sprung sag. Drag from any jack and a live cable follows the hand. Release near a jack on the opposite bank and it seats with an overshoot-and-settle wobble, elsewhere it retracts. Seated cables carry signal pulses on a bounded phase, grabbing an occupied input picks its cable up to repatch, and resizing the bay shakes every cable, which is follow-through, cheaply.",
       "props": {
         "droop": "Cable slack at rest — how far the middle hangs.",
         "wobble": "Spring in the sag when a cable seats or the bay resizes.",
@@ -2088,7 +2088,7 @@
       }
     },
     "keycast": {
-      "description": "A streamer-style keyboard HUD: every chord you press appears as a row of keycaps and ages away, with a hammered key folding into one cap wearing a ×n badge. The listener is display-only by contract — it never prevents or stops an event, bails inside editable targets and mid-IME composition, and ignores lone modifiers — so the page underneath keeps every shortcut it had and the HUD merely reports what the hands did. Entry timestamps ride the loop clock rather than the wall clock, so pausing the bench freezes the stack mid-fade instead of evicting it all on resume, and a scripted demo reel keeps the pane alive whenever the real keyboard goes quiet.",
+      "description": "A streamer-style keyboard HUD: every chord you press appears as a row of keycaps and ages away, with a hammered key folding into one cap wearing a ×n badge. The listener is display-only by contract. It never prevents or stops an event, bails inside editable targets and mid-IME composition, and ignores lone modifiers, so the page underneath keeps every shortcut it had and the HUD merely reports what the hands did. Entry timestamps ride the loop clock rather than the wall clock, so pausing the bench freezes the stack mid-fade instead of evicting it all on resume, and a scripted demo reel keeps the pane alive whenever the real keyboard goes quiet.",
       "props": {
         "lifetime": "How long a chord stays on the HUD before it fades out.",
         "maxVisible": "History depth; older entries are evicted early.",
@@ -2264,7 +2264,7 @@
         "sunColor": "Color of the sun and the tint it throws on the slab.",
         "backgroundColor": "Sky and fog color.",
         "spinSpeed": "Idle yaw rate while nothing is held.",
-        "floatAmp": "Vertical bob amplitude.",
+        "floatAmp": "Bob lift-off amplitude — 0.00 rests the slab on the grid.",
         "scale": "Slab size multiplier — grows up from its hover height; 1 is the minimum.",
         "zoom": "Camera distance multiplier.",
         "autoSpin": "Resume idle rotation when the drag ends.",
@@ -2272,17 +2272,17 @@
       }
     },
     "shard-orbit": {
-      "description": "Instanced crystal shards tumbling through a slow belt around a pulsing core, fully GPU-driven.",
+      "description": "A giant crystal monolith turning on its axis in a glitter field, or a halo or helix of instanced shards lit by the pulsing core, drag-orbited beside left-aligned copy, fully GPU-driven.",
       "props": {
         "count": "Shard count, as discrete steps — each value rebuilds the instance buffer.",
-        "formation": "How the shards are arranged: a tumbling belt, one giant stone on its axis, a rigid halo, a rising double helix, or a burst that breathes.",
+        "formation": "How the shards are arranged: one giant stone on its axis, a rigid halo around it, or a rising double helix.",
         "shardColor": "Lit face color of a shard.",
-        "coreColor": "Core glow at the belt's center.",
+        "coreColor": "Core glow at the centre — and the light every shard catches.",
         "backgroundColor": "Scene backdrop.",
-        "orbitRadius": "Belt radius.",
-        "spread": "Vertical thickness of the belt.",
-        "beltSpeed": "Angular speed of the belt.",
-        "ringSpeed": "Halo only: how fast the ring orbits, as a multiple of the belt speed.",
+        "orbitRadius": "Orbit radius, and the monolith's size.",
+        "spread": "Halo only: height of the ripple running through the ring.",
+        "beltSpeed": "Base angular speed of the orbiting shards.",
+        "ringSpeed": "Halo only: how fast the ring orbits, as a multiple of the base speed.",
         "tumbleSpeed": "Per-shard tumbling rate.",
         "corePulse": "Core pulse intensity.",
         "glow": "Core glow brightness — the bloom around the core and its light on the backdrop.",
@@ -2291,7 +2291,7 @@
       }
     },
     "grid-horizon": {
-      "description": "A synthwave horizon in one fragment shader — glowing grid floor, banded sun, parallax ridges and a pulse rolling out of the vanishing point.",
+      "description": "A synthwave horizon in one fragment shader. A glowing grid floor, a banded sun, parallax ridges and a pulse rolling out of the vanishing point.",
       "props": {
         "lineColor": "Grid line color.",
         "sunColor": "Sun disc color.",
@@ -2318,7 +2318,7 @@
       }
     },
     "depth-stage": {
-      "description": "A DOM hero stage where any children become parallax layers — pointer-tracked tilt, spring physics, staggered entrance, zero canvas.",
+      "description": "A DOM hero stage where any children become parallax layers in real 3D. Pointer-tracked tilt, spring physics, a following spotlight, depth of field, staggered entrance, zero canvas.",
       "props": {
         "accentColor": "Accent wash behind the layers.",
         "depth": "Full-stack parallax travel at the deepest layer.",
@@ -2330,21 +2330,21 @@
       }
     },
     "eclipse-flare": {
-      "description": "A rim-lit eclipse disc with volumetric god-rays breathing behind the headline — light scattering marched in one jittered fragment pass.",
+      "description": "A total eclipse under liquid-glass copy: a streamered corona, a diamond-ring flare on the breath, god-rays marched through drifting cirrus in one jittered pass.",
       "props": {
         "coreColor": "The light burning behind the disc.",
         "rimColor": "Edge light grazing the eclipse rim.",
         "backgroundColor": "The dark the rays cut through.",
         "discSize": "Occluder radius, as a fraction of the frame.",
         "rayIntensity": "God-ray strength past the silhouette.",
-        "breathe": "How deeply the corona swells and settles.",
+        "breathe": "How deeply the corona swells and the diamond ring flares.",
         "speed": "Global clock rate for the breathing.",
         "quality": "Scatter sample count per pixel — the jitter hides the banding between steps.",
         "parallax": "The eclipse leans toward the pointer, easing back on leave."
       }
     },
     "tidal": {
-      "description": "A dusk ocean rolling toward the horizon — choppy sine-sum swells, sun-path glitter and foam sparkle, raymarched in one bounded pass.",
+      "description": "A dusk ocean under flat, left-aligned copy: noise-warped swells with wind ripple, sunlit crests, a sun path and breaking foam, raymarched in one bounded pass.",
       "props": {
         "waterColor": "Deep water under the swells.",
         "skyColor": "Dusk overhead, falling to ember at the horizon.",
@@ -2354,7 +2354,7 @@
         "choppiness": "How sharply the crests peak — 0 is glass.",
         "speed": "How fast the sea rolls.",
         "sunHeight": "Sun elevation above the horizon.",
-        "quality": "March step count — each value trades shoreline detail for budget.",
+        "quality": "March step count — more steps resolve finer crests toward the horizon.",
         "parallax": "The horizon leans toward the pointer, easing back on leave."
       }
     },
@@ -2440,7 +2440,7 @@
       }
     },
     "kusanagi": {
-      "description": "A long sword planted in a foggy field of tall grass, with a wide serif title under it and a thin editorial frame on top. Wind rolls through thousands of blades of grass drawn on the GPU, and the fog gets thicker toward the horizon. Click or tap to send a cut out from the sword. The grass in its path is cut short, then grows back. Drag to turn the camera around the sword.",
+      "description": "A long sword planted in a foggy field of tall grass, with a wide, heavy title under it and a thin editorial frame on top. Wind rolls through thousands of blades of grass drawn on the GPU, and the fog gets thicker toward the horizon. On load the fog lifts and the camera glides in to the sword. Click or tap to send a cut out from the sword. The grass in its path is cut short, then grows back. The button draws the sword out of the ground and cuts the whole field in a ring. Drag to turn the camera around the sword.",
       "props": {
         "distance": "How far the camera stands from the sword. Lower is closer.",
         "density": "How many blades of grass, in fixed steps. Each step rebuilds the blade buffer.",
@@ -2696,11 +2696,11 @@
   "collections": {
     "react-micro-interactions": {
       "title": "Componentes de Micro-interacciones en React",
-      "intro": "The small responses that make an interface feel like it answered you. Forty components covering hover states, cursor effects, card transforms, dialogs, menus and machined controls. Nobody notices this layer until it is missing. Every one runs off a real pointer event, not a CSS transition alone, so the behaviour holds up under a fast cursor, a slow drag, and a touch screen."
+      "intro": "The small responses that make an interface feel like it answered you. Forty-five components covering hover states, cursor effects, card transforms, dialogs, menus and machined controls. Nobody notices this layer until it is missing. Every one runs off a real pointer event, not a CSS transition alone, so the behaviour holds up under a fast cursor, a slow drag, and a touch screen."
     },
     "react-background-components": {
       "title": "Componentes de Fondo en React",
-      "intro": "Motion for the layer that sits behind everything else. Thirty-two backgrounds that run at the back of a hero, a section, or a whole page: WebGL shader fields, canvas particle systems, drifting contour maps, and pure-CSS grids. Each one sizes itself to its container instead of the viewport, so it drops into a section as easily as a page. Palette and speed are props, and you can tune them in the browser before you copy anything."
+      "intro": "Motion for the layer that sits behind everything else. Thirty-eight backgrounds that run at the back of a hero, a section, or a whole page: WebGL shader fields, canvas particle systems, drifting contour maps, and pure-CSS grids. Each one sizes itself to its container instead of the viewport, so it drops into a section as easily as a page. Palette and speed are props, and you can tune them in the browser before you copy anything."
     },
     "react-power-user-components": {
       "title": "Componentes para Usuarios Avanzados en React",
@@ -2708,7 +2708,7 @@
     },
     "react-text-animations": {
       "title": "Componentes de Animación de Texto en React",
-      "intro": "Type that moves for a reason. Twenty-four components for the moment a headline lands, a number counts, or a word swaps: scramble, split-flap, variable-font proximity, marquee, redaction, neon ignition, frost and shadow effects. Each one animates real text nodes, not an image or a canvas copy, so the words stay selectable, searchable, and readable to a screen reader while they move."
+      "intro": "Type that moves for a reason. Twenty-seven components for the moment a headline lands, a number counts, or a word swaps: scramble, split-flap, variable-font proximity, marquee, redaction, neon ignition, frost and shadow effects. Each one animates real text nodes, not an image or a canvas copy, so the words stay selectable, searchable, and readable to a screen reader while they move."
     },
     "react-landing-page-templates": {
       "title": "React Landing Page Templates",
@@ -2716,11 +2716,11 @@
     },
     "react-hover-effects": {
       "title": "Efectos de Hover en React",
-      "intro": "Forty-two components whose main state change is the pointer arriving. Glows that follow the cursor, cards that tilt toward it, lists that dim every row but one, surfaces that dissolve or shift underneath it. Hover is the cheapest interaction in the browser and the easiest to overdo, so each of these picks one property to move and commits to it instead of animating everything at once."
+      "intro": "Fifty components whose main state change is the pointer arriving. Glows that follow the cursor, cards that tilt toward it, lists that dim every row but one, surfaces that dissolve or shift underneath it. Hover is the cheapest interaction in the browser and the easiest to overdo, so each of these picks one property to move and commits to it instead of animating everything at once."
     },
     "react-stagger-animation": {
       "title": "Animación Escalonada en React",
-      "intro": "Stagger is the delay you put between siblings so a group arrives as a sequence instead of a block. Thirty-four components here use it: letters peeling off a word, rows entering a list, cells lighting across a grid, neon tubes striking one at a time, particles seeded out of phase. The interesting number is never the duration. It is the offset between items, and every one of these exposes it as a control you can drag."
+      "intro": "Stagger is the delay you put between siblings so a group arrives as a sequence instead of a block. Thirty-eight components here use it: letters peeling off a word, rows entering a list, cells lighting across a grid, neon tubes striking one at a time, particles seeded out of phase. The interesting number is never the duration. It is the offset between items, and every one of these exposes it as a control you can drag."
     },
     "react-drag-animations": {
       "title": "Animaciones de Arrastre en React",
@@ -2728,11 +2728,11 @@
     },
     "react-reveal-animations": {
       "title": "Animaciones de Revelación en React",
-      "intro": "Content that is uncovered instead of faded in. Twenty-three components animate a mask, a clip-path, or a wipe, so the element is exposed a piece at a time rather than only changing opacity: pixel dissolves, curtain wipes, thawing frost, scroll-triggered entrances. A reveal reads as deliberate where a fade reads as a page still loading. That is why the extra property is worth animating."
+      "intro": "Content that is uncovered instead of faded in. Twenty-five components animate a mask, a clip-path, or a wipe, so the element is exposed a piece at a time rather than only changing opacity: pixel dissolves, curtain wipes, thawing frost, scroll-triggered entrances. A reveal reads as deliberate where a fade reads as a page still loading. That is why the extra property is worth animating."
     },
     "react-spring-animation": {
       "title": "Animación de Resorte en React",
-      "intro": "Motion described by physics instead of a curve. A spring has stiffness, damping and mass rather than a duration, so it settles on its own when something interrupts it and overshoots the way a real object does. Twenty-five components here are spring-driven: magnetic buttons, bouncing dialogs, thrown lists, follow-through on a cursor, a scrubbing history head, a knob settling into its detent. Pull the damping toward zero on any of them and watch where the overshoot stops being charming."
+      "intro": "Motion described by physics instead of a curve. A spring has stiffness, damping and mass rather than a duration, so it settles on its own when something interrupts it and overshoots the way a real object does. Thirty-one components here are spring-driven: magnetic buttons, bouncing dialogs, thrown lists, follow-through on a cursor, a scrubbing history head, a knob settling into its detent. Pull the damping toward zero on any of them and watch where the overshoot stops being charming."
     },
     "react-blur-effects": {
       "title": "Efectos de Desenfoque en React",
@@ -2744,23 +2744,23 @@
     },
     "react-clip-path-mask-effects": {
       "title": "Efectos de Clip-Path y Máscara en React",
-      "intro": "Thirteen components that animate the shape of what you can see instead of the element itself. Clip-path wipes, gradient masks, spotlight cutouts, torchlight that reveals a layer beneath. Masking composites on the GPU and never triggers layout, so it is the cheapest way to make something appear from nowhere. It is also the only way to show one layer through another without copying the content."
+      "intro": "Fifteen components that animate the shape of what you can see instead of the element itself. Clip-path wipes, gradient masks, spotlight cutouts, torchlight that reveals a layer beneath. Masking composites on the GPU and never triggers layout, so it is the cheapest way to make something appear from nowhere. It is also the only way to show one layer through another without copying the content."
     },
     "react-layout-animation": {
       "title": "Animación de Layout en React",
-      "intro": "Twelve components that animate between two layouts, not between two styles. A card that expands into a dialog, a grid that reflows when an item leaves, a panel that resizes without its contents jumping. Layout animation means measuring the before and after positions and interpolating the difference. Done right it keeps the element continuous, so the user follows one object instead of watching one disappear and another appear."
+      "intro": "Fifteen components that animate between two layouts, not between two styles. A card that expands into a dialog, a grid that reflows when an item leaves, a panel that resizes without its contents jumping. Layout animation means measuring the before and after positions and interpolating the difference. Done right it keeps the element continuous, so the user follows one object instead of watching one disappear and another appear."
     },
     "react-3d-tilt-effects": {
       "title": "Efectos de Inclinación 3D en React",
-      "intro": "Twelve components that put an element in perspective and rotate it against the pointer. Tilting cards, holofoil surfaces, orbital layouts, depth that reacts to where you are looking. What decides whether this reads as expensive or cheap is the perspective distance, not the rotation angle. Too near and a small tilt distorts violently. Too far and the whole effect flattens into a slide."
+      "intro": "Fourteen components that put an element in perspective and rotate it against the pointer. Tilting cards, holofoil surfaces, orbital layouts, depth that reacts to where you are looking. What decides whether this reads as expensive or cheap is the perspective distance, not the rotation angle. Too near and a small tilt distorts violently. Too far and the whole effect flattens into a slide."
     },
     "framer-motion-components": {
       "title": "Componentes de Framer Motion para React",
-      "intro": "Fifty components built on Motion, the animation library that used to be published as Framer Motion. It ships as the motion package now, and these lean on what it does best: layout animation, gesture handling, and springs that survive an interruption. Every one installs with a single dependency beyond React, and the source is plain idiomatic Motion, so it reads like code you would have written instead of a wrapper you have to learn."
+      "intro": "Fifty-five components built on Motion, the animation library that used to be published as Framer Motion. It ships as the motion package now, and these lean on what it does best: layout animation, gesture handling, and springs that survive an interruption. Every one installs with a single dependency beyond React, and the source is plain idiomatic Motion, so it reads like code you would have written instead of a wrapper you have to learn."
     },
     "react-webgl-backgrounds": {
       "title": "Fondos WebGL en React",
-      "intro": "Forty-four components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Thirty-eight use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Six use Three.js, where the scene really does need a scene graph. All of them size to their container and halt the render loop when the tab is hidden."
+      "intro": "Forty-eight components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Thirty-six use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Six use Three.js, where the scene really does need a scene graph. Six more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden."
     }
   },
   "collectionGroups": {
