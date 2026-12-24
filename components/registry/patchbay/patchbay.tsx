@@ -116,6 +116,7 @@ const Patchbay = ({
   const loop = useAnimationLoop({
     target: containerRef,
     halted: paused || reducedMotion,
+    haltOffscreen: true,
     dpr: "auto",
     onResize: (m) => measureRef.current?.(m),
     onFrame: ({ dt }) => (drawRef.current ? drawRef.current(dt) : false),

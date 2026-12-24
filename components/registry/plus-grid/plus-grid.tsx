@@ -109,6 +109,7 @@ export default function PlusGrid({
 	const loop = useAnimationLoop({
 		target: containerRef,
 		halted: paused,
+		haltOffscreen: true,
 		dpr: "auto",
 		onResize: (metrics) => measureRef.current?.(metrics),
 		onFrame: () => (drawRef.current ? drawRef.current() : false),

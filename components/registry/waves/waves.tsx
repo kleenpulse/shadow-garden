@@ -208,6 +208,7 @@ const Waves: React.FC<WavesProps> = ({
 	const loop = useAnimationLoop({
 		target: containerRef,
 		halted: false,
+		haltOffscreen: true,
 		dpr: maxDpr,
 		onResize: (metrics) => measureRef.current?.(metrics),
 		onFrame: ({ dt }) => (drawRef.current ? drawRef.current(dt) : false),

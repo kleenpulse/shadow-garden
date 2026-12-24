@@ -268,6 +268,7 @@ export default function Chladni({
   const loop = useAnimationLoop({
     target: rootRef,
     halted: paused || still,
+    haltOffscreen: true,
     dpr: "auto",
     resizeDebounceMs: 100,
     onResize: (m) => measureRef.current?.(m),

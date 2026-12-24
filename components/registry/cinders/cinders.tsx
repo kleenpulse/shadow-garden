@@ -4,6 +4,7 @@ import { useEffect, useRef, memo } from "react";
 import { useAnimationLoop, type Metrics } from "@/hooks/use-animation-loop";
 
 const TWO_PI = Math.PI * 2;
+const SPEED_SAMPLE = 0.02;
 
 interface Ember {
   x: number;
@@ -71,16 +72,17 @@ const Cinders = memo(
     const restingRef = useRef(1); // 0 = fully running, 1 = fully settled (dim)
     const rebuildSpriteRef = useRef<(() => void) | null>(null);
     const containerRef = useRef<HTMLDivElement>(null);
-    const drawRef = useRef<(() => void | false) | null>(null);
+    const drawRef = useRef<((dt: number) => void | false) | null>(null);
     const measureRef = useRef<((m: Metrics) => void) | null>(null);
 
     const loop = useAnimationLoop({
       target: containerRef,
       halted: paused,
+      haltOffscreen: true,
       dpr: 2,
       resizeDebounceMs: 100,
       onResize: (metrics) => measureRef.current?.(metrics),
-      onFrame: () => (drawRef.current ? drawRef.current() : false),
+      onFrame: ({ dt }) => (drawRef.current ? drawRef.current(dt) : false),
     });
 
     const propsRef = useRef<Record<string, unknown>>({});
@@ -209,19 +211,26 @@ const Cinders = memo(
         mouseRef.current.y = -9999;
       }
 
-      function updateMouseSpeed() {
-        if (propsRef.current.paused) return;
+      let unsampled = 0;
+      function updateMouseSpeed(dt: number) {
         const m = mouseRef.current;
-        const dx = m.prevX - m.x;
-        const dy = m.prevY - m.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        m.speed += (dist - m.speed) * 0.4;
-        if (m.speed < 0.001) m.speed = 0;
-        m.prevX = m.x;
-        m.prevY = m.y;
+        const resumed = dt === 0;
+        if (resumed) {
+          m.prevX = m.x;
+          m.prevY = m.y;
+        }
+        unsampled += dt;
+        while (unsampled >= SPEED_SAMPLE) {
+          unsampled -= SPEED_SAMPLE;
+          const dx = m.prevX - m.x;
+          const dy = m.prevY - m.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          m.speed += (dist - m.speed) * 0.4;
+          if (m.speed < 0.001) m.speed = 0;
+          m.prevX = m.x;
+          m.prevY = m.y;
+        }
       }
-
-      const speedInterval = setInterval(updateMouseSpeed, 20);
 
       let frameCount = 0;
       function paintBackground() {
@@ -231,9 +240,10 @@ const Cinders = memo(
         ctx!.fillRect(0, 0, w, h);
       }
 
-      function tick() {
+      function tick(dt: number) {
         frameCount++;
         const p = propsRef.current;
+        if (!p.paused) updateMouseSpeed(dt);
         const { w, h } = sizeRef.current;
         const embers = embersRef.current;
         const sprite = spriteRef.current;
@@ -364,7 +374,6 @@ const Cinders = memo(
       return () => {
         drawRef.current = null;
         measureRef.current = null;
-        clearInterval(speedInterval);
         window.removeEventListener("mousemove", onMouseMove);
         window.removeEventListener("touchstart", onTouchMove);
         window.removeEventListener("touchmove", onTouchMove);

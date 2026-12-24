@@ -112,6 +112,7 @@ const Lissajous = ({
   const loop = useAnimationLoop({
     target: containerRef,
     halted: paused || reducedMotion,
+    haltOffscreen: true,
     dpr: "auto",
     resizeDebounceMs: 100,
     onResize: (m) => measureRef.current?.(m),

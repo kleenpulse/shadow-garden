@@ -281,6 +281,7 @@ export default function Teletype({
   const runtime = useAnimationLoop({
     target: rootRef,
     halted,
+    haltOffscreen: true,
     // Literal ternary, never `?? false`. `drawRef.current?.(dt) ?? false` reads
     // as a null-guard and is not one: a frame that draws successfully returns
     // undefined, `undefined ?? false` is false, and false is this host's halt

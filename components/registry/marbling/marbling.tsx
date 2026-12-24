@@ -248,6 +248,7 @@ export default function Marbling({
   const loop = useAnimationLoop({
     target: containerRef,
     halted: paused || still,
+    haltOffscreen: true,
     dpr: 1,
     onResize: (m) => measureRef.current?.(m),
     onFrame: ({ dt }) => (drawRef.current ? drawRef.current(dt) : false),

@@ -307,6 +307,7 @@ export default function Strands({
 	const loop = useAnimationLoop({
 		target: ctnDom,
 		halted: paused,
+		haltOffscreen: true,
 		dpr: 2,
 		onResize: (metrics) => measureRef.current?.(metrics),
 		onFrame: ({ now }) => (drawRef.current ? drawRef.current(now) : false),

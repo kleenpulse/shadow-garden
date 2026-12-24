@@ -8,6 +8,7 @@ import { openCells, packCards } from "../../lib/pack-cards";
 import { cardSize, DENSITY } from "../posters/frame";
 import { COOKBOOK_TERMS } from "../../lib/cookbook";
 import { collectionTerms, resolveCollection, WEBGL_WRAPPERS } from "../../lib/collections";
+import { STAYS_AWAKE } from "../../lib/registry/stays-awake";
 import { TEMPLATE_TOKEN_NAMES } from "../../lib/registry/template-tokens";
 
 // The cheap rules — pure data plus one readdir and one package.json read. Each
@@ -640,6 +641,29 @@ const displacementFilterRegionPinned: Rule = {
           slug: entry.slug,
           detail: `<filter> wrapping an feDisplacementMap omits ${missing} — the default region reaches 10% past the element, where the map is transparent black and reads as MAXIMUM displacement. Pin it: x="0" y="0" width="100%" height="100%"`,
         });
+      }
+    }
+    return out;
+  },
+};
+
+const loopRestsOffScreen: Rule = {
+  id: "loop-rests-off-screen",
+  severity: "error",
+  what: "a frame loop passes haltOffscreen, or STAYS_AWAKE says why not",
+  run(ctx) {
+    const out: Finding[] = [];
+    for (const entry of ctx.registry) {
+      const awake = ctx.awakeLoops(entry.slug);
+      const reason = STAYS_AWAKE.get(entry.slug);
+      if (awake > 0 && !reason) {
+        out.push({
+          slug: entry.slug,
+          detail: `${awake} useAnimationLoop call(s) without \`haltOffscreen\`: the loop keeps drawing while the component is scrolled away. Pass \`haltOffscreen: true\`, or add the slug to STAYS_AWAKE (lib/registry/stays-awake.ts) with a reason`,
+        });
+      }
+      if (awake === 0 && reason) {
+        out.push({ slug: entry.slug, detail: "rests off screen now, so take it out of STAYS_AWAKE" });
       }
     }
     return out;
@@ -1336,6 +1360,7 @@ export const RULES: Rule[] = [
   pausableMatchesPreview,
   noHandRolledLoop,
   noNullishHalt,
+  loopRestsOffScreen,
   displacementFilterRegionPinned,
   loopHostShipsTheHook,
   rawWebGLDeclared,

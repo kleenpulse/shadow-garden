@@ -1,0 +1,17 @@
+export const STAYS_AWAKE = new Map<string, string>([
+  ["live-activity", "its clock and its progress go on while nobody looks"],
+  ["timeline-scrubber", "playback goes on while it is out of view"],
+  ["keycast", "a shown key fades out on the clock of the loop"],
+  ["intro-animation", "the page behind it waits for `onComplete`"],
+  ["infinite-canvas", "it runs only while the canvas glides, then it stops by itself"],
+  ["kanban", "it runs only while a card is held"],
+  ["tear", "it runs only after a pull, then it stops by itself"],
+  ["prism-sweep", "it runs only for the length of one sweep"],
+  ["visualizer", "it only counts a number up, once and for 0.7 s"],
+  ["grainient", "it rests through an observer of its own"],
+  ["aurora", "it rests through an observer of its own"],
+  ["shadowflame", "it rests through an observer of its own"],
+  ["light-rays", "it rests through an observer of its own"],
+  ["side-rays", "it rests through an observer of its own"],
+  ["physics-engine", "it rests through an observer of its own"],
+]);

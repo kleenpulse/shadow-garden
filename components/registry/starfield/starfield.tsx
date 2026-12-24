@@ -119,6 +119,7 @@ export default function Starfield({
 	const loop = useAnimationLoop({
 		target: containerRef,
 		halted: paused || reducedMotion,
+		haltOffscreen: true,
 		dpr: 2,
 		resizeDebounceMs: 100,
 		onResize: (metrics) => measureRef.current?.(metrics),

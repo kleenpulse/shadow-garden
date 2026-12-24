@@ -640,6 +640,7 @@ export default function Annotate({
 
 	const loop = useAnimationLoop({
 		target: rootRef,
+		haltOffscreen: true,
 		onResize: () => remeasure(),
 		onFrame: ({ dt }) => (drawRef.current ? drawRef.current(dt) : false),
 	});

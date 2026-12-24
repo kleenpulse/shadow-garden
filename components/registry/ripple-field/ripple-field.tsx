@@ -260,6 +260,7 @@ const RippleField: React.FC<RippleFieldProps> = ({
 	const loop = useAnimationLoop({
 		target: containerRef,
 		halted: paused || reducedMotion,
+		haltOffscreen: true,
 		dpr: "auto",
 		onResize: (metrics) => measureRef.current?.(metrics),
 		onFrame: () => (drawRef.current ? drawRef.current() : false),

@@ -477,6 +477,7 @@ const Submerge = memo(
     const loop = useAnimationLoop({
       target: containerRef,
       halted: paused || reducedMotion,
+      haltOffscreen: true,
       onResize: (m: Metrics) => {
         const changed =
           Math.abs(m.width - box.current.w) > 1 ||

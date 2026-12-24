@@ -301,6 +301,7 @@ const Anima = memo(
     const loop = useAnimationLoop({
       target: containerRef,
       halted,
+      haltOffscreen: true,
       dpr: "auto",
       onResize: (metrics) => measureRef.current?.(metrics),
       onFrame: ({ dt }) => (drawRef.current ? drawRef.current(dt) : false),

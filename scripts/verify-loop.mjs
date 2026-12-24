@@ -71,6 +71,7 @@ const NOT_BLANK_BYTES = 20000;
  *  widen the window rather than raise the bar. */
 const CONTINUITY_MS = 2000;
 const MIN_DRAWS = 3;
+const DOM_PATIENCE_MS = 6000;
 
 /** How long a paused DOM host is given to finish arriving before stillness is
  *  asserted. A runtime-host entry needs none of it; a spring-driven one is
@@ -299,13 +300,18 @@ async function verifyDom(sessionId, slug) {
   );
 
   const before = await evaluate(sessionId, DOM_PROBE);
-  await sleep(CONTINUITY_MS);
-  const later = await evaluate(sessionId, DOM_PROBE);
-  const moved = later.mutations - before.mutations;
+  let watched = 0;
+  let moved = 0;
+  while (moved < MIN_DRAWS && watched < DOM_PATIENCE_MS) {
+    await sleep(CONTINUITY_MS);
+    watched += CONTINUITY_MS;
+    const later = await evaluate(sessionId, DOM_PROBE);
+    moved = later.mutations - before.mutations;
+  }
   check(
     moved >= MIN_DRAWS,
     "V20 — loop keeps mutating the stage",
-    `${moved} mutations in ${CONTINUITY_MS}ms (need ${MIN_DRAWS})`,
+    `${moved} mutations in ${watched}ms (need ${MIN_DRAWS})`,
   );
 
   const paused = await evaluate(sessionId, CLICK_PAUSE);

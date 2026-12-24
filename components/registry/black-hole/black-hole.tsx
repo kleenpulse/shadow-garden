@@ -503,6 +503,7 @@ const BlackHole: React.FC<BlackHoleProps> = ({
 	const loop = useAnimationLoop({
 		target: containerRef,
 		halted: false,
+		haltOffscreen: true,
 		dpr: maxDpr,
 		onResize: (metrics) => measureRef.current?.(metrics),
 		onFrame: ({ now }) => (drawRef.current ? drawRef.current(now) : false),

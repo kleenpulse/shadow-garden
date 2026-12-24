@@ -221,6 +221,7 @@ export default function Treemap({
 	useAnimationLoop({
 		target: mapRef,
 		halted: paused || still || !live,
+		haltOffscreen: true,
 		dpr: 1,
 		onResize: (m) => {
 			setSize((s) =>

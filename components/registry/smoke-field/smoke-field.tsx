@@ -308,6 +308,7 @@ const SmokeField: React.FC<SmokeFieldProps> = ({
 	const loop = useAnimationLoop({
 		target: containerRef,
 		halted: paused || reducedMotion,
+		haltOffscreen: true,
 		dpr: "auto",
 		onResize: (metrics) => measureRef.current?.(metrics),
 		onFrame: ({ dt }) => (drawRef.current ? drawRef.current(dt) : false),

@@ -6,6 +6,7 @@ import { useEffect, useRef, memo } from 'react'
 import { useAnimationLoop, type Metrics } from '@/hooks/use-animation-loop'
 
 const TWO_PI = Math.PI * 2
+const SPEED_SAMPLE = 0.02
 
 interface Dot {
   ax: number
@@ -86,16 +87,17 @@ const DotField = memo(
     }
     const rebuildRef = useRef<(() => void) | null>(null)
     const containerRef = useRef<HTMLDivElement>(null)
-    const drawRef = useRef<(() => void | false) | null>(null)
+    const drawRef = useRef<((dt: number) => void | false) | null>(null)
     const measureRef = useRef<((m: Metrics) => void) | null>(null)
 
     const loop = useAnimationLoop({
       target: containerRef,
       halted: paused,
+      haltOffscreen: true,
       dpr: 2,
       resizeDebounceMs: 100,
       onResize: (metrics) => measureRef.current?.(metrics),
-      onFrame: () => (drawRef.current ? drawRef.current() : false),
+      onFrame: ({ dt }) => (drawRef.current ? drawRef.current(dt) : false),
     })
 
     const glowIdRef = useRef(
@@ -174,24 +176,33 @@ const DotField = memo(
         mouseRef.current.y = -9999
       }
 
-      function updateMouseSpeed() {
-        if (propsRef.current.paused) return
-        const m = mouseRef.current
-        const dx = m.prevX - m.x
-        const dy = m.prevY - m.y
-        const dist = Math.sqrt(dx * dx + dy * dy)
-        m.speed += (dist - m.speed) * 0.5
-        if (m.speed < 0.001) m.speed = 0
-        m.prevX = m.x
-        m.prevY = m.y
-      }
+      let unsampled = 0
 
-      const speedInterval = setInterval(updateMouseSpeed, 20)
+      function updateMouseSpeed(dt: number) {
+        const m = mouseRef.current
+        const resumed = dt === 0
+        if (resumed) {
+          m.prevX = m.x
+          m.prevY = m.y
+        }
+        unsampled += dt
+        while (unsampled >= SPEED_SAMPLE) {
+          unsampled -= SPEED_SAMPLE
+          const dx = m.prevX - m.x
+          const dy = m.prevY - m.y
+          const dist = Math.sqrt(dx * dx + dy * dy)
+          m.speed += (dist - m.speed) * 0.5
+          if (m.speed < 0.001) m.speed = 0
+          m.prevX = m.x
+          m.prevY = m.y
+        }
+      }
 
       let frameCount = 0
 
-      function tick() {
+      function tick(dt: number) {
         frameCount++
+        if (!propsRef.current.paused) updateMouseSpeed(dt)
         const dots = dotsRef.current
         const m = mouseRef.current
         const { w, h } = sizeRef.current
@@ -310,7 +321,6 @@ const DotField = memo(
       return () => {
         drawRef.current = null
         measureRef.current = null
-        clearInterval(speedInterval)
         if (moveTimeoutRef.current) clearTimeout(moveTimeoutRef.current)
         window.removeEventListener('mousemove', onMouseMove)
         window.removeEventListener('touchstart', onTouchMove)

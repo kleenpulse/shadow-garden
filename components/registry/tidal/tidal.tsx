@@ -330,6 +330,7 @@ const Tidal = memo(
 		const loop = useAnimationLoop({
 			target: containerRef,
 			halted: paused,
+			haltOffscreen: true,
 			dpr: "auto",
 			onResize: (metrics) => measureRef.current?.(metrics),
 			onFrame: ({ dt }) => (drawRef.current ? drawRef.current(dt) : false),

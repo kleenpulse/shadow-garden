@@ -9,7 +9,7 @@ import { sizeOfPicture } from "../posters/webp";
 import type { CheckContext, EntryImports, PreviewReads } from "./check";
 import { parsePreviewRegistrations, parseValueReads } from "./read-keys";
 import { parseSourceDefaults, type SourceDefault } from "./source-defaults";
-import { parseLoopUsage, type LoopUsage } from "./loop-usage";
+import { countAwakeLoops, parseLoopUsage, type LoopUsage } from "./loop-usage";
 import { opensWebGL as fileOpensWebGL } from "./webgl-use";
 import { parseFilterRegions, type FilterRegions } from "./filter-region";
 import { parseImports, type Specifier } from "./imports";
@@ -134,6 +134,16 @@ export function buildContext(): CheckContext {
 
     usageCache.set(slug, result);
     return result;
+  }
+
+  function awakeLoops(slug: string): number {
+    let count = 0;
+    for (const variant of registry.find((e) => e.slug === slug)?.variants ?? []) {
+      if (variant.lang === "css" || variant.role === "hook") continue;
+      const file = abs(toRelative(variant.file));
+      if (existsSync(file)) count += countAwakeLoops(file, readFileSync(file, "utf8"));
+    }
+    return count;
   }
 
   function opensWebGL(slug: string): boolean {
@@ -335,6 +345,7 @@ export function buildContext(): CheckContext {
     previewReads,
     sourceDefaults,
     loopUsage,
+    awakeLoops,
     opensWebGL,
     filterRegions,
     entryImports,

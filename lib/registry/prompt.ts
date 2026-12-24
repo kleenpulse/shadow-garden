@@ -5,6 +5,7 @@ import { getSource, type SourceFile } from "./source";
 import { installCommand } from "./install";
 import { formatDefault, typeLabel } from "./kinds";
 import { ROLE_TABLE, rolesPresent } from "./roles";
+import { STAYS_AWAKE } from "./stays-awake";
 import { tokenCss, tokensUsed, usesDisplayFont, usesTokens } from "./bench-tokens";
 import type { ComponentEntry, PropSchema } from "./types";
 import { SITE_URL } from "@/lib/site";
@@ -144,8 +145,14 @@ function rules(entry: ComponentEntry, files: SourceFile[]): string[] {
     );
   }
   if (entry.pausable) {
+    const awake = STAYS_AWAKE.get(entry.slug);
+    const loop = all.includes("haltOffscreen: ")
+      ? "It runs an animation loop that rests by itself while the component is off screen (see `haltOffscreen` in the call of the loop hook). Do not add an observer of your own for that."
+      : "It runs a free-running animation loop. Halt it when off-screen or backgrounded if you care about battery.";
     out.push(
-      "It runs a free-running animation loop. Halt it when off-screen or backgrounded if you care about battery.",
+      awake
+        ? `Its animation loop has no \`haltOffscreen\`, and that is on purpose: ${awake}. Leave it that way.`
+        : loop,
     );
   }
   if (all.includes("touch-pan-y")) {
