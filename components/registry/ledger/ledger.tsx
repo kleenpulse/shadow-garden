@@ -279,6 +279,7 @@ export default function Ledger({
   const runtime = useAnimationLoop({
     target: rootRef,
     halted,
+    haltOffscreen: true,
     // Literal ternary, never `?? false`. `drawRef.current?.(dt) ?? false` reads
     // as a null-guard and is not one: a frame that draws successfully returns
     // undefined, `undefined ?? false` is false, and false is this host's halt
@@ -373,7 +374,7 @@ export default function Ledger({
         <motion.span
           className="size-1.5 rounded-full"
           style={{ backgroundColor: running ? accentColor : "var(--sg-ink-mute)" }}
-          animate={running ? { opacity: [1, 0.25, 1], scale: [1, 0.72, 1] } : { opacity: 1, scale: 1 }}
+          animate={running ? { opacity: [1, 0.25, 1], transform: ["scale(1)", "scale(0.72)", "scale(1)"] } : { opacity: 1, transform: "scale(1)" }}
           transition={
             running
               ? { duration: 1.6, repeat: Infinity, ease: "easeInOut" }

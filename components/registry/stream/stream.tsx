@@ -103,6 +103,7 @@ const Stream = ({
     // Pausing the bench freezes generation mid-word — cadence rides the rAF
     // clock, never timer chains. Reduced motion strips decoration, not content.
     halted: paused,
+    haltOffscreen: autoReplay,
     onFrame: ({ dt }) => {
       const c = clock.current;
       const L = live.current;
@@ -240,15 +241,15 @@ const Stream = ({
                 className="relative h-3.5 overflow-hidden rounded bg-raised"
                 style={{ width: `${w * 100}%` }}
               >
-                {!reducedMotion && (
+                {!reducedMotion && !paused && (
                   <motion.div
                     className="absolute inset-y-0 w-1/2"
                     style={{
                       background:
                         "linear-gradient(105deg, transparent, color-mix(in oklab, var(--sg-ink) 12%, transparent), transparent)",
                     }}
-                    initial={{ x: "-110%" }}
-                    animate={{ x: "310%" }}
+                    initial={{ transform: "translateX(-110%)" }}
+                    animate={{ transform: "translateX(310%)" }}
                     transition={{
                       duration: 1.3,
                       repeat: Infinity,
