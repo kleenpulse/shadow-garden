@@ -88,7 +88,7 @@ const UTILITY_NAMES = ROLE_TOKENS.filter((token) => token.utility)
   .sort((a, b) => b.length - a.length)
   .join("|");
 /** `text-ink`, `border-hairline/60`, `hover:bg-accent!` — any utility ending in a role. */
-const UTILITY_USE = new RegExp(`(?<![\\w-])[a-z-]+-(${UTILITY_NAMES})(?![\\w-])`, "g");
+const UTILITY_USE = new RegExp(`(?<![\\w-])(?:--color|[a-z][a-z-]*)-(${UTILITY_NAMES})(?![\\w-])`, "g");
 /** A runtime variable read directly, e.g. `var(--sg-ink)` in an inline style. */
 const VAR_USE = /--sg-([a-z-]+)/g;
 
