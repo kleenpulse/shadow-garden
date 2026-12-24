@@ -609,6 +609,7 @@ const Penumbra = memo(
 		const loop = useAnimationLoop({
 			target: containerRef,
 			halted: paused,
+			haltOffscreen: true,
 			dpr: "auto",
 			onResize: (m) => measureRef.current?.(m),
 			onFrame: ({ dt }) => (drawRef.current ? drawRef.current(dt) : false),

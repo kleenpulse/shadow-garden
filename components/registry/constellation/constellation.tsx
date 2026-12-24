@@ -108,6 +108,7 @@ const Constellation = memo(
 		const loop = useAnimationLoop({
 			target: containerRef,
 			halted: paused,
+			haltOffscreen: true,
 			dpr: 2,
 			resizeDebounceMs: 100,
 			onResize: (metrics) => measureRef.current?.(metrics),

@@ -165,6 +165,7 @@ export default function Pathfinder({
   const loop = useAnimationLoop({
     target: wrapRef,
     halted: paused || reduce,
+    haltOffscreen: true,
     dpr: "auto",
     resizeDebounceMs: 120,
     onResize: (m) => measureRef.current?.(m),

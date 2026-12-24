@@ -52,6 +52,7 @@ const Ribbons: React.FC<RibbonsOptions> = (options) => {
   const loop = useAnimationLoop({
     target: containerRef,
     halted: options.paused ?? false,
+    haltOffscreen: true,
     // Ribbon geometry is computed in CSS pixels, so the backing store stays 1:1.
     dpr: 1,
     onResize: (metrics) => measureRef.current?.(metrics),

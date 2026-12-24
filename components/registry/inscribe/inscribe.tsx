@@ -140,6 +140,7 @@ const Inscribe = ({
   const loop = useAnimationLoop({
     target: containerRef,
     halted: paused,
+    haltOffscreen: true,
     onFrame: ({ dt }) => {
       const cfg = live.current;
       const c = clock.current;

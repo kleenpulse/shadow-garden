@@ -118,6 +118,7 @@ const Holofoil = memo(
     const loop = useAnimationLoop({
       target: containerRef,
       halted: paused,
+      haltOffscreen: true,
       onFrame: ({ dt }) => {
         const l = live.current;
         const s = state.current;

@@ -192,6 +192,7 @@ export default function HolidaySnowfall({
 	const loop = useAnimationLoop({
 		target: rootRef,
 		halted: paused || still,
+		haltOffscreen: true,
 		dpr: "auto",
 		onResize: (m) => resizeRef.current?.(m),
 		onFrame: ({ dt }) => (drawRef.current ? drawRef.current(dt) : false),

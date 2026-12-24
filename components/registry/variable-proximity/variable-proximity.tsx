@@ -138,6 +138,7 @@ const VariableProximity = forwardRef<HTMLSpanElement, VariableProximityProps>(
     useAnimationLoop({
       target: containerRef,
       halted: paused,
+      haltOffscreen: true,
       paintWhenHalted: false,
       onFrame: () => {
         if (!containerRef?.current) return

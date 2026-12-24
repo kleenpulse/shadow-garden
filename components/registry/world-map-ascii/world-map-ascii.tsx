@@ -71,6 +71,7 @@ export default function WorldMapAscii({
 	const loop = useAnimationLoop({
 		target: containerRef,
 		halted: paused,
+		haltOffscreen: true,
 		dpr: 1,
 		resizeDebounceMs: 150,
 		onResize: (metrics) => measureRef.current?.(metrics),

@@ -130,6 +130,7 @@ export default function SplitFlap({
   const loop = useAnimationLoop({
     target: containerRef,
     halted: paused,
+    haltOffscreen: true,
     onFrame: ({ dt }) => (drawRef.current ? drawRef.current(dt) : false),
   });
 

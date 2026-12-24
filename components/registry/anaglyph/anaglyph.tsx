@@ -83,6 +83,7 @@ const Anaglyph = ({
   const loop = useAnimationLoop({
     target: containerRef,
     halted: paused || reducedMotion,
+    haltOffscreen: true,
     onFrame: ({ dt }) => {
       const s = state.current;
       const cfg = live.current;

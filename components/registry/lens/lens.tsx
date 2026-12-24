@@ -351,6 +351,7 @@ const Lens = memo(
     const loop = useAnimationLoop({
       target: containerRef,
       halted: paused,
+      haltOffscreen: bounded,
       onResize: (metrics: Metrics) => {
         box.current = { w: metrics.width, h: metrics.height };
         // The shorter side, so the glass keeps its proportion in a wide hero and

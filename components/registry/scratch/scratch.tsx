@@ -189,6 +189,7 @@ export default function Scratch({
 
 	const loop = useAnimationLoop({
 		target: rootRef,
+		haltOffscreen: true,
 		dpr: "auto",
 		onResize: (m) => measureRef.current?.(m),
 		onFrame: ({ dt }) => (drawRef.current ? drawRef.current(dt) : false),

@@ -151,6 +151,7 @@ export default function HorizonAurora({
   const loop = useAnimationLoop({
     target: ref,
     halted: paused || reducedMotion,
+    haltOffscreen: true,
     dpr: 1, // A soft field: device pixels would cost fill-rate for nothing.
     onResize: ({ bufferWidth, bufferHeight }) => sized.current?.(bufferWidth, bufferHeight),
     onFrame: ({ dt }) => (draw.current ? draw.current(reducedMotion ? 0 : dt) : false),

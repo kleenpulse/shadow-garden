@@ -262,6 +262,7 @@ const Refract = ({
   const loop = useAnimationLoop({
     target: containerRef,
     halted: false,
+    haltOffscreen: true,
     dpr: "auto",
     onResize: (metrics) => measureRef.current?.(metrics),
     onFrame: ({ now }) => (drawRef.current ? drawRef.current(now) : false),

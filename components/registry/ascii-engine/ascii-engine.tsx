@@ -291,6 +291,7 @@ const AsciiEngine = memo(
     const loop = useAnimationLoop({
       target: containerRef,
       halted: paused || reducedMotion,
+      haltOffscreen: true,
       dpr: 1,
       onResize: (metrics) => measureRef.current?.(metrics),
       onFrame: ({ dt }) => (drawRef.current ? drawRef.current(dt) : false),
