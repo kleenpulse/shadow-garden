@@ -74,6 +74,7 @@ export const TAKES: Record<string, Take> = {
 	"live-activity": { after: 1600 },
 	masonry: { after: 800 },
 	molten: { after: 1700 },
+	monolith: { after: 3200 },
 	"metallic-text": { after: 750 },
 	"morphing-text": { after: 1550 },
 	mycelium: { after: 1600 },
