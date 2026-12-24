@@ -1491,7 +1491,7 @@ const SkyLanterns = memo(
 					// opposite of a geometry rotation: drag down raises the eye and
 					// the top of the cloud comes toward you.
 					const dYaw = -dx * 0.005;
-					const dElev = dy * 0.003;
+					const dElev = e.pointerType === "mouse" ? dy * 0.003 : 0;
 					orbit.yaw += dYaw;
 					orbit.elev = clamp(orbit.elev + dElev, ELEV_MIN, ELEV_MAX);
 					// Speed from the last segment only: an average over the whole
@@ -1515,6 +1515,11 @@ const SkyLanterns = memo(
 				e.currentTarget.releasePointerCapture(e.pointerId);
 			}
 			if (!cancelled && press.down && !press.moved) press.tap = { nx: press.nx, ny: press.ny };
+			const rested = e.timeStamp - orbit.lastT > 90;
+			if (cancelled || rested) {
+				orbit.vYaw = 0;
+				orbit.vElev = 0;
+			}
 			press.down = false;
 			press.moved = false;
 			press.pointerId = -1;
@@ -1588,7 +1593,7 @@ const SkyLanterns = memo(
 		);
 
 		const rootClass = [
-			"relative h-full w-full cursor-default overflow-hidden select-none @container-size [&_canvas]:touch-none",
+			"relative h-full w-full cursor-default overflow-hidden select-none @container-size [&_canvas]:touch-pan-y",
 			className,
 		]
 			.filter(Boolean)
