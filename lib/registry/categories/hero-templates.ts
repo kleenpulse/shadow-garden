@@ -286,15 +286,30 @@ export const heroTemplates: ComponentEntry[] = [
 		category: "Hero Templates",
 		addedAt: ADDED,
 		pausable: true,
+		rawWebGL: true,
 		description:
-			"A synthwave horizon in one fragment shader. A glowing grid floor, a banded sun, parallax ridges and a pulse rolling out of the vanishing point.",
-		dependencies: ["ogl"],
-		cookbook: ["Loop", "Parallax", "Pulse", "Hover effect"],
+			"Warm air breaks a low sun into slices over an endless floor of wet stone slabs. Your headline rises over the horizon and stands there, mirrored in the floor. Press the button and light runs out through the joints until the sun answers.",
+		dependencies: [],
+		cookbook: ["Loop", "Reveal", "Hover effect", "Ripple", "Rubber-banding"],
 		variants: [
 			{
 				lang: "ts",
 				style: "tailwind",
 				file: "components/registry/grid-horizon/grid-horizon.tsx",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/grid-horizon/grid-horizon-scene.ts",
+				role: "peer",
+				label: "grid-horizon-scene.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/grid-horizon/grid-horizon-shaders.ts",
+				role: "peer",
+				label: "grid-horizon-shaders.ts",
 			},
 			LOOP_HOOK,
 		],
@@ -302,26 +317,29 @@ export const heroTemplates: ComponentEntry[] = [
 			{
 				name: "lineColor",
 				kind: "color",
-				default: "#a855f7",
-				description: "Grid line color.",
+				default: "#ffd9a8",
+				description:
+					"The metal in the joints of the floor and the light that runs through it. It shines where the sun lies on it, stays quiet beside it, and turns bright when a wave of light comes.",
 			},
 			{
 				name: "sunColor",
 				kind: "color",
-				default: "#f0abfc",
-				description: "Sun disc color.",
+				default: "#ff5a2c",
+				description:
+					"The sun, its glow and its reflection. The top of the disc comes out lighter, the foot redder.",
 			},
 			{
 				name: "hazeColor",
 				kind: "color",
-				default: "#2e1065",
-				description: "Horizon haze band.",
+				default: "#f0a17c",
+				description: "The air at the horizon. The far hills fade into it.",
 			},
 			{
 				name: "backgroundColor",
 				kind: "color",
-				default: "#070312",
-				description: "Sky gradient base.",
+				default: "#0b2229",
+				description:
+					"The top of the sky and the stone. A dark color makes it dusk or night, a light one makes it a pale square in the morning. The text turns light or dark with it.",
 			},
 			{
 				name: "scrollSpeed",
@@ -330,7 +348,8 @@ export const heroTemplates: ComponentEntry[] = [
 				min: 0,
 				max: 1.5,
 				step: 0.05,
-				description: "How fast the floor streams underfoot.",
+				description:
+					"How fast you walk over the floor. The people ahead keep your pace.",
 			},
 			{
 				name: "gridDensity",
@@ -339,16 +358,30 @@ export const heroTemplates: ComponentEntry[] = [
 				min: 0.4,
 				max: 2.4,
 				step: 0.05,
-				description: "Grid spacing multiplier.",
+				unit: "x",
+				description:
+					"How many slabs fit on the floor. Higher means smaller slabs.",
 			},
 			{
 				name: "sunSize",
 				kind: "number",
-				default: 0.22,
+				default: 0.18,
 				min: 0.08,
-				max: 0.45,
+				max: 0.22,
 				step: 0.01,
-				description: "Sun disc angular radius.",
+				description:
+					"How big the sun is. It shrinks by itself where the frame is too narrow or too low for it.",
+			},
+			{
+				name: "mirage",
+				kind: "number",
+				default: 1,
+				min: 0,
+				max: 2,
+				step: 0.05,
+				unit: "x",
+				description:
+					"How strongly the warm air breaks the sun into slices. At 0 it stays round, at 2 it falls apart.",
 			},
 			{
 				name: "horizonGlow",
@@ -357,13 +390,35 @@ export const heroTemplates: ComponentEntry[] = [
 				min: 0,
 				max: 2,
 				step: 0.05,
-				description: "Haze and ridge-rim strength.",
+				unit: "x",
+				description: "How much light hangs in the air around the sun.",
+			},
+			{
+				name: "wetness",
+				kind: "number",
+				default: 0.65,
+				min: 0,
+				max: 1,
+				step: 0.05,
+				description:
+					"How much water lies on the slabs. More water means a clearer reflection.",
+			},
+			{
+				name: "walkers",
+				kind: "number",
+				default: 7,
+				min: 0,
+				max: 7,
+				step: 1,
+				description:
+					"How many people walk ahead of you, right after the last letter.",
 			},
 			{
 				name: "enableMouseInteraction",
 				kind: "boolean",
 				default: true,
-				description: "Let the cursor steer the vanishing point.",
+				description:
+					"The view banks toward the pointer, a drag looks around, and a click on the floor lights the joints there.",
 			},
 		],
 	},

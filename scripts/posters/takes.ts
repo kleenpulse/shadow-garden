@@ -60,6 +60,7 @@ export const TAKES: Record<string, Take> = {
 	flipdot: { after: 1600 },
 	"flock-field": { after: 1500 },
 	"focus-grid": { after: 800 },
+	"grid-horizon": { after: 9500 },
 	hold: { after: 1900 },
 	inlay: { after: 3500 },
 	"inline-edit": { after: 1950 },
