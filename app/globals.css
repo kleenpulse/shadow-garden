@@ -10,6 +10,10 @@
 /* A preview that plays on a catalog card. A square card gives it about 320 x 230
    pixels, a wide one 650 x 230, a tall one 320 x 400 (lib/card-shape.ts). */
 @custom-variant on-card (&:where([data-live] *));
+/* While no component counts as new: hides the All / New tabs in the sidebar. They
+   are always in the markup, because React reads the clock only after the first
+   paint. lib/catalog-filter-script.ts sets the attribute before it. */
+@custom-variant nothing-new (&:where(html:not([data-catalog-has-new]) *));
 
 /*
   Motion Garden — an instrument-bench identity.
@@ -600,17 +604,6 @@ html[data-sg-intro] {
 	   — without them the sidebar paints all 35 rows and then snaps.
 	   Sidebar removes the attribute once its own filtering has committed, so
 	   every rule below is dead weight for all but the first frames. */
-
-	/* Only the New tab is clock-dependent (All/Pro always mean something), so it
-	   alone ships hidden and the script reveals it. Rendering it conditionally in
-	   React instead made it pop in a frame late, which is the same jump one level
-	   up. Sidebar re-syncs the attribute post-mount, so the tab follows React's
-	   clock from then on. */
-	html:not([data-catalog-has-new])
-		.sg-catalog-tabs
-		[role="tab"][data-value="new"] {
-		display: none;
-	}
 
 	/* React still thinks "all" is selected this early, so its indicator is in the
 	   wrong tab — hide it and draw a stand-in on the persisted one. Same fill as
