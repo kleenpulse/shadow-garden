@@ -5,8 +5,8 @@ import { NEW_WINDOW_DAYS } from "@/lib/registry/freshness";
  *  filter off it, and Sidebar removes it once React owns the list for real. */
 export const CATALOG_FILTER_ATTR = "data-catalog-filter";
 
-/** Stamped when at least one entry is inside the New window. Reveals the New tab
- *  (rendered hidden by default) so it doesn't pop in after hydration. */
+/** Stamped when at least one entry is inside the New window. Reveals the All and
+ *  New tabs (hidden without it) so they don't pop in after hydration. */
 export const CATALOG_HAS_NEW_ATTR = "data-catalog-has-new";
 
 /**

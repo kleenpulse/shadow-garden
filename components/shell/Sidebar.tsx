@@ -70,8 +70,6 @@ export default function Sidebar() {
 	// the fill below is black in both themes — the stock one's mid stop reads 2.9:1
 	// there. Punch-out fill: the amethyst tint every other tab uses muddies gradient
 	// glyphs.
-	// Both tabs always render; CSS hides the New tab (not the strip) while
-	// nothing is fresh, keyed off the has-new attribute — see globals.css.
 	const filterTabs: PillTabItem<CatalogFilter>[] = useMemo(
 		() => [
 			{ value: "all", label: t("filterTabs.all") },
@@ -183,8 +181,8 @@ export default function Sidebar() {
 
 	// The persisted filter rehydrates synchronously, so using it on the first
 	// client render would disagree with the SSR markup and blow up hydration for a
-	// 35-link nav. Render the SSR default until mounted; CSS covers the gap.
-	const effectiveFilter: CatalogFilter = mounted ? catalogFilter : "all";
+	// 35-link nav. Render the SSR default until the clock is read; CSS covers the gap.
+	const effectiveFilter: CatalogFilter = hasNew ? catalogFilter : "all";
 
 	// Only once the real filter has committed — otherwise the CSS crutch would be
 	// pulled a frame before React's own filtering landed, and the full list would
@@ -404,7 +402,7 @@ export default function Sidebar() {
 						layoutId="sidebar-catalog-filter"
 						fullWidth
 						size="md"
-						className="sg-catalog-tabs mt-2 bg-surface"
+						className="sg-catalog-tabs mt-2 bg-surface nothing-new:hidden"
 					/>
 				</div>
 
