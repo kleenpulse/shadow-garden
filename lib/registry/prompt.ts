@@ -148,6 +148,11 @@ function rules(entry: ComponentEntry, files: SourceFile[]): string[] {
       "It runs a free-running animation loop. Halt it when off-screen or backgrounded if you care about battery.",
     );
   }
+  if (all.includes("touch-pan-y")) {
+    out.push(
+      "The `touch-action: pan-y` on the hit target is load-bearing: a finger that moves up or down scrolls the page, and one that moves sideways drives the effect. Do not strip it, and do not change it to `none`, or a visitor on a phone cannot scroll past the component.",
+    );
+  }
   if (all.includes("touch-none") || all.includes("touch-action")) {
     out.push(
       "The `touch-action: none` on the hit target is load-bearing — without it a finger drag scrolls the page instead of driving the effect. Do not strip it as a stray utility class.",

@@ -1912,7 +1912,7 @@ const Kusanagi = memo(
 					// The camera moves, so drag down raises the eye and the top
 					// of the sword tips toward the viewer.
 					const dYaw = -dx * 0.0055;
-					const dElev = dy * 0.0032;
+					const dElev = e.pointerType === "mouse" ? dy * 0.0032 : 0;
 					orbit.yaw += dYaw;
 					orbit.elev = clamp(orbit.elev + dElev, orbit.elevMin, ELEV_MAX);
 					// Velocity from the last segment only: an average over the
@@ -1939,7 +1939,7 @@ const Kusanagi = memo(
 				press.tap = { nx: press.nx, ny: press.ny };
 			}
 			// A pointer that rested before it let go throws nothing.
-			if (e.timeStamp - orbit.lastT > 90) {
+			if (cancelled || e.timeStamp - orbit.lastT > 90) {
 				orbit.vYaw = 0;
 				orbit.vElev = 0;
 			}
@@ -2154,7 +2154,7 @@ const Kusanagi = memo(
 		);
 
 		const rootClass = [
-			"relative h-full w-full cursor-default overflow-hidden select-none @container-size [&_canvas]:touch-none",
+			"relative h-full w-full cursor-default overflow-hidden select-none @container-size [&_canvas]:touch-pan-y",
 			className,
 		]
 			.filter(Boolean)
