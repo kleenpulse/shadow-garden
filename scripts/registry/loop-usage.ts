@@ -92,3 +92,35 @@ export function parseLoopUsage(fileName: string, text: string): LoopUsage {
   visit(source);
   return { rafCalls, resizeObservers, usesHost, nullishHalts };
 }
+
+export function countAwakeLoops(fileName: string, text: string): number {
+  if (!text.includes("useAnimationLoop")) return 0;
+  const source = ts.createSourceFile(
+    fileName,
+    text,
+    ts.ScriptTarget.Latest,
+    true,
+    fileName.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
+  );
+  let awake = 0;
+  const visit = (node: ts.Node): void => {
+    if (
+      ts.isCallExpression(node) &&
+      ts.isIdentifier(node.expression) &&
+      node.expression.text === "useAnimationLoop"
+    ) {
+      const options = node.arguments.find(ts.isObjectLiteralExpression);
+      const given = (name: string) =>
+        options?.properties.find((option) => option.name?.getText(source) === name);
+      const rest = given("haltOffscreen");
+      const never =
+        rest &&
+        ts.isPropertyAssignment(rest) &&
+        rest.initializer.kind === ts.SyntaxKind.FalseKeyword;
+      if (given("onFrame") && (!rest || never)) awake++;
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return awake;
+}

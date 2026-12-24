@@ -25,7 +25,15 @@ Canvas, WebGL and rAF components used to each write their own frame loop, Resize
 - `paint()` and a resize still draw their one frame while the target is off screen.
 - A component that polls inside `onFrame`, for example until its shaders are compiled, does not poll while it rests. A component that mounts below the fold draws two frames, rests, and goes on when it is scrolled into view. So a compile must never be called a failure because of time on the wall clock.
 - The option can be switched while the component is mounted, like the others. The observer is made again when `deps` change, because a rebuild may bring a new target element. Left on the old element, it would report that element's removal and put the loop to rest in plain view.
-- It is off by default. Of the 88 entries that used the host on the day it was added, about 80 had nothing that rests them while they are scrolled away. Each of them has to be looked at before the default changes.
+- Only the loop of the hook rests. A timer does not, so a value that is sampled at a fixed rate is sampled in the frame from `dt`, never with `setInterval` (Dot Field and Cinders did that 50 times a second, in view or not). An endless `motion` animation beside the loop does not rest either: with `scale` or `x` it asks for a frame on the main thread all the time, with `opacity` and a `transform` string the browser's compositor runs it. Ledger's status dot and Stream's shimmer are the examples.
+
+**In the catalog, resting is the rule.** The option is off by default in the hook, because the hook also lives in other people's projects, but every catalog entry decides. `check:registry` (`loop-rests-off-screen`) fails on a `useAnimationLoop` call that has an `onFrame` and no `haltOffscreen`, or with a literal `false`, unless `STAYS_AWAKE` in `lib/registry/stays-awake.ts` names the entry with a reason. Copy for Agent hands the same reason to the agent, so that nobody halts the loop of Intro Animation while a page waits for it. On 2026-12-24, 88 entries ship the hook:
+
+- 72 rest, two of them under a condition. Stream rests only while it replays in a loop (`haltOffscreen: autoReplay`): an answer that is written once goes on, so that it is complete when the reader comes back. Lens rests only while it is bounded (`haltOffscreen: bounded`): without bounds its glass is fixed to the window, so it is still in view when the element that the loop watches has left.
+- 6 rest through an observer of their own that is older than the option: Grainient, Aurora, Shadowflame, Light Rays, Side Rays and Physics Engine.
+- 4 stay awake because something goes on or waits while they are out of view: Live Activity, Timeline Scrubber, Keycast and Intro Animation.
+- 5 run only for a moment and then stop by themselves: Infinite Canvas, Kanban, Tear, Prism Sweep and the numbers in Visualizer.
+- Data Grid uses the hook only to measure its size.
 
 **The halt signal is a literal `false`.** Returning nothing from `onFrame` means keep going. When the draw call sits behind a ref, never write `drawRef.current?.(dt) ?? false`: when the ref is set the call returns `undefined`, `undefined ?? false` is `false`, and the component freezes after one frame. This happened to 19 entries once. Write `drawRef.current ? drawRef.current(dt) : false`. The `no-nullish-halt` rule in `scripts/registry/rules.ts` fails the registry check on both the `??` and `||` forms.
 
@@ -50,5 +58,5 @@ Canvas, WebGL and rAF components used to each write their own frame loop, Resize
 ## Consequences
 
 - Raw `requestAnimationFrame` or `new ResizeObserver` inside `components/registry/` fails `check:registry` unless the slug is in `NOT_A_LOOP` with a reason.
-- `bun run verify:loop <slug…>` is the only check that sees a canvas really moving. Run it after any change here.
+- `bun run verify:loop <slug…>` is the only check that sees a canvas really moving. Run it after any change here. A component without a canvas is judged by its DOM mutations, and the check waits up to 6 s for them, because such a component may be quiet for a while: Stream does nothing for 2.6 s after its last word. A frozen loop has none after 6 s either.
 - The hook ships to customers, so a change here is a change to every entry that declares it as a variant.

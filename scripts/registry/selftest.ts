@@ -118,6 +118,7 @@ function context(registry: ComponentEntry[], over: Partial<CheckContext> = {}): 
     previewReads: readsAll(registry),
     sourceDefaults: () => new Map(),
     loopUsage: () => ({ rafCalls: 0, resizeObservers: 0, usesHost: false, nullishHalts: 0 }),
+    awakeLoops: () => 0,
     opensWebGL: () => false,
     filterRegions: () => ({ displacementFilters: 0, unpinned: [] }),
     // null = not a template. Every template case below supplies its own.
@@ -417,6 +418,17 @@ const cases: Array<{ rule: string; ctx: CheckContext }> = [
     rule: "no-hand-rolled-loop",
     ctx: context([entry()], {
       loopUsage: () => ({ rafCalls: 3, resizeObservers: 1, usesHost: false, nullishHalts: 0 }),
+    }),
+  },
+  {
+    rule: "loop-rests-off-screen",
+    ctx: context([entry()], { awakeLoops: () => 1 }),
+  },
+  {
+    rule: "loop-rests-off-screen",
+    ctx: context([entry({ slug: "keycast" })], {
+      dirs: new Set(["keycast"]),
+      previewKeys: new Set(["keycast"]),
     }),
   },
   {
