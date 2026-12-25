@@ -71,6 +71,24 @@ export const profiles = pgTable("profiles", {
 		.notNull(),
 }).enableRLS();
 
+export const adminAudit = pgTable(
+	"admin_audit",
+	{
+		id: uuid("id").primaryKey().defaultRandom(),
+		actorEmail: text("actor_email").notNull(),
+		action: text("action").notNull(),
+		target: text("target").notNull(),
+		payload: jsonb("payload"),
+		createdAt: timestamp("created_at", { withTimezone: true })
+			.defaultNow()
+			.notNull(),
+	},
+	(t) => [
+		index("admin_audit_created_idx").on(t.createdAt),
+		index("admin_audit_action_target_idx").on(t.action, t.target, t.createdAt),
+	],
+).enableRLS();
+
 // Single row per user — the resolved source of truth for the `pro` flag. `pro` is
 // DERIVED, never stored: status='active' AND (current_period_end IS NULL OR > now()).
 export const entitlements = pgTable("entitlements", {
