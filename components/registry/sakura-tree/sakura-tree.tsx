@@ -590,6 +590,7 @@ function CameraRig({ paused, distance }: { paused: boolean; distance: number }) 
   const invalidate = useThree((s) => s.invalidate);
   const azimuth = useRef({ current: 0, target: 0 });
   const radius = useRef(distance);
+  const byMouse = useRef(false);
 
   // Wake the demand frameloop when the tuned distance changes.
   useEffect(() => invalidate(), [distance, invalidate]);
@@ -598,19 +599,29 @@ function CameraRig({ paused, distance }: { paused: boolean; distance: number }) 
     const el = gl.domElement;
     let dragging = false;
     let lastX = 0;
+    let startTarget = 0;
     const down = (e: PointerEvent) => {
+      if (!e.isPrimary) return;
+      byMouse.current = e.pointerType === "mouse";
+      startTarget = azimuth.current.target;
       dragging = true;
       lastX = e.clientX;
       el.setPointerCapture(e.pointerId);
     };
     const move = (e: PointerEvent) => {
-      if (!dragging) return;
+      byMouse.current = e.pointerType === "mouse";
+      if (!dragging || !e.isPrimary) return;
       azimuth.current.target -= (e.clientX - lastX) * 0.006;
       lastX = e.clientX;
       invalidate();
     };
     const up = (e: PointerEvent) => {
+      if (!e.isPrimary) return;
       dragging = false;
+      if (e.type === "pointercancel") {
+        azimuth.current.target = startTarget;
+        invalidate();
+      }
       if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
     };
     // Cursor + touch-action are styled via classes on the wrapper (CSS, not
@@ -636,7 +647,7 @@ function CameraRig({ paused, distance }: { paused: boolean; distance: number }) 
       invalidate();
     }
     const a = ORBIT_BASE + az.current;
-    const y = 1.9 + (paused ? 0 : state.pointer.y * 0.09);
+    const y = 1.9 + (paused || !byMouse.current ? 0 : state.pointer.y * 0.09);
     state.camera.position.set(PIVOT.x + radius.current * Math.sin(a), y, radius.current * Math.cos(a));
     state.camera.lookAt(PIVOT.x, PIVOT.y, 0);
   });
@@ -863,7 +874,7 @@ export default function SakuraTree({ className, weather = "clear", paused = fals
       className={cn(
         // The CSS transition keeps the root's sky backdrop in step with the
         // WeatherRig's in-canvas blend when the weather changes.
-        "relative h-full w-full select-none transition-[background-color] duration-700 [&_canvas]:cursor-grab [&_canvas]:touch-none [&_canvas:active]:cursor-grabbing",
+        "relative h-full w-full select-none transition-[background-color] duration-700 [&_canvas]:cursor-grab [&_canvas]:touch-pan-y [&_canvas:active]:cursor-grabbing",
         className,
       )}
       style={{ backgroundColor: WEATHER[weather].sky }}

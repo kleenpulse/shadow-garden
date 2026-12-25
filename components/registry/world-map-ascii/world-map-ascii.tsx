@@ -218,8 +218,7 @@ export default function WorldMapAscii({
 
 	return (
 		<div ref={containerRef} className="absolute inset-0 overflow-hidden">
-			{/* touch-none: a finger drag reveals the map instead of scrolling the page. */}
-			<canvas ref={canvasRef} className="block h-full w-full touch-none" />
+			<canvas ref={canvasRef} className="block h-full w-full touch-pan-y" />
 		</div>
 	);
 }

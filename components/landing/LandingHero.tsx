@@ -303,18 +303,9 @@ export default function LandingHero({
 
 			{/* Phones and small tablets get the field instead — the cube is 81 meshes
           plus an environment bake, and it swallows a narrow viewport. Waves
-          bakes `[&_canvas]:touch-none` in ahead of its own className, so the
-          same `touch-pan-y` override is required here; full-bleed, it would
-          otherwise stop a finger drag from scrolling anywhere in the hero.
-          Waves has no `reducedMotion` prop — it folds into `paused`. */}
+          has no `reducedMotion` prop — it folds into `paused`. */}
 			{isMobile ? (
-				<div
-					className={cn(
-						"absolute inset-0",
-						"[&_canvas]:touch-pan-y!",
-						fade("opacity-70"),
-					)}
-				>
+				<div className={cn("absolute inset-0", fade("opacity-70"))}>
 					<PreviewBoundary slug="waves" label="Waves" variant="silent">
 						<Waves
 							color={hero.waves.color}

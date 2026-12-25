@@ -944,9 +944,7 @@ export default function Chladni({
   return (
     <div
       ref={rootRef}
-      // touch-none while the bow is on: a finger dragging across the plate
-      // bows the sand instead of scrolling the page.
-      className={`relative h-full w-full overflow-hidden ${bowRadius > 0 ? "touch-none " : ""}${className}`.trim()}
+      className={`relative h-full w-full overflow-hidden ${bowRadius > 0 ? "touch-pan-y " : ""}${className}`.trim()}
       style={{ backgroundColor: plateColor }}
     >
       <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 block size-full" />

@@ -314,7 +314,7 @@
         "pulsating": "使光线强度产生脉动。",
         "fadeDistance": "光线淡出所经过的距离。",
         "saturation": "色彩饱和度。",
-        "followMouse": "让光线朝向指针。开启后，该叠层会接管触控输入（手指拖动用于操控光线而非滚动页面），因此会拦截其下方的点击；关闭后恢复点击穿透。",
+        "followMouse": "让光线朝向指针。开启后，该叠层会接收指针，因此也会拦截其下方的点击；关闭后恢复点击穿透。手指横向拖动可操控光线，上下滑动仍会滚动页面。",
         "mouseInfluence": "光标对光线的操控幅度。",
         "noiseAmount": "叠加在光线上的噪声纹理。",
         "distortion": "光线的波状畸变。"
@@ -782,7 +782,7 @@
         "combStrength": "How far each comb pass drags the ink. 0 stops the combing.",
         "tineSpacing": "The gap between the teeth of the comb.",
         "sharpness": "How fast a tooth's pull fades with distance. Small values make thin, sharp feathers.",
-        "stylus": "Let a drag pull the ink. Turn it off to keep touch scrolling on phones.",
+        "stylus": "Let a drag pull the ink. On a phone a sideways drag pulls it, and a swipe up or down scrolls the page.",
         "inkColor1": "The first ink.",
         "inkColor2": "The second ink.",
         "inkColor3": "The third ink.",

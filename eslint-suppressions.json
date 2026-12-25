@@ -866,12 +866,12 @@
   },
   "components/registry/chladni/chladni.tsx": {
     "local/no-comments": {
-      "count": 131
+      "count": 129
     }
   },
   "components/registry/cinders/cinders.tsx": {
     "local/no-comments": {
-      "count": 29
+      "count": 28
     }
   },
   "components/registry/circuit/circuit.tsx": {
@@ -896,7 +896,7 @@
   },
   "components/registry/constellation/constellation.tsx": {
     "local/no-comments": {
-      "count": 26
+      "count": 25
     }
   },
   "components/registry/contour/contour.tsx": {
@@ -1030,7 +1030,7 @@
   },
   "components/registry/dot-field/dot-field.tsx": {
     "local/no-comments": {
-      "count": 8
+      "count": 6
     }
   },
   "components/registry/eclipse-flare/eclipse-flare-preview.tsx": {
@@ -1287,7 +1287,7 @@
   },
   "components/registry/flock-field/flock-field.tsx": {
     "local/no-comments": {
-      "count": 41
+      "count": 40
     },
     "prefer-const": {
       "count": 3
@@ -1756,7 +1756,7 @@
   },
   "components/registry/light-rays/light-rays.tsx": {
     "local/no-comments": {
-      "count": 47
+      "count": 42
     }
   },
   "components/registry/liquid-chrome/liquid-chrome-preview.tsx": {
@@ -1827,7 +1827,7 @@
   },
   "components/registry/marbling/marbling.tsx": {
     "local/no-comments": {
-      "count": 124
+      "count": 123
     }
   },
   "components/registry/marquee-text/auto-mask-horizontal.tsx": {
@@ -1944,7 +1944,7 @@
   },
   "components/registry/mycelium/mycelium.tsx": {
     "local/no-comments": {
-      "count": 118
+      "count": 116
     }
   },
   "components/registry/neon/neon.tsx": {
@@ -2222,7 +2222,7 @@
   },
   "components/registry/plus-grid/plus-grid.tsx": {
     "local/no-comments": {
-      "count": 50
+      "count": 48
     },
     "react-hooks/refs": {
       "count": 2
@@ -2251,7 +2251,7 @@
   },
   "components/registry/prism/prism.tsx": {
     "local/no-comments": {
-      "count": 17
+      "count": 16
     },
     "react-hooks/refs": {
       "count": 1
@@ -3263,7 +3263,7 @@
   },
   "components/registry/waves/waves.tsx": {
     "local/no-comments": {
-      "count": 26
+      "count": 24
     },
     "react-hooks/refs": {
       "count": 1
@@ -3289,7 +3289,7 @@
   },
   "components/registry/world-map-ascii/world-map-ascii.tsx": {
     "local/no-comments": {
-      "count": 15
+      "count": 14
     }
   },
   "components/seo/JsonLd.tsx": {

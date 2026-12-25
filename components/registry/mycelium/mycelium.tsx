@@ -781,12 +781,10 @@ const Mycelium = memo(
       );
     }
 
-    // The canvas is appended by ogl, so the touch lock is scoped to it through
-    // the container: a finger drag steers the swarm and the page stays put.
     return (
       <div
         ref={containerRef}
-        className={`[&_canvas]:touch-none ${className ?? "relative h-full w-full overflow-hidden"}`}
+        className={`[&_canvas]:touch-pan-y ${className ?? "relative h-full w-full overflow-hidden"}`}
         onPointerMove={track}
         onPointerLeave={release}
         onPointerCancel={release}

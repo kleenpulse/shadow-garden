@@ -381,8 +381,11 @@ const Prism = ({
     drawRef.current = frame;
 
     // ── orbit gestures: geometry rotation, so the raw delta keeps its sign ──
+    let startYaw = 0;
     const onPointerDown = (e: PointerEvent) => {
+      if (!e.isPrimary) return;
       const o = orbit.current;
+      startYaw = o.yaw;
       o.dragging = true;
       o.velYaw = 0;
       o.velPitch = 0;
@@ -392,9 +395,9 @@ const Prism = ({
     };
     const onPointerMove = (e: PointerEvent) => {
       const o = orbit.current;
-      if (!o.dragging) return;
+      if (!o.dragging || !e.isPrimary) return;
       const dx = e.clientX - o.lastX;
-      const dy = e.clientY - o.lastY;
+      const dy = e.pointerType === "mouse" ? e.clientY - o.lastY : 0;
       o.lastX = e.clientX;
       o.lastY = e.clientY;
       o.yaw += dx * 0.006;
@@ -408,8 +411,13 @@ const Prism = ({
     };
     const endDrag = (e: PointerEvent) => {
       const o = orbit.current;
-      if (!o.dragging) return;
+      if (!o.dragging || !e.isPrimary) return;
       o.dragging = false;
+      if (e.type === "pointercancel") {
+        o.yaw = startYaw;
+        o.velYaw = 0;
+        o.velPitch = 0;
+      }
       try {
         container.releasePointerCapture(e.pointerId);
       } catch {
@@ -467,8 +475,7 @@ const Prism = ({
   return (
     <div
       ref={containerRef}
-      // touch-none on the canvas: a finger drag orbits instead of scrolling.
-      className={`relative h-full w-full cursor-grab overflow-hidden active:cursor-grabbing [&_canvas]:touch-none ${className}`.trim()}
+      className={`relative h-full w-full cursor-grab overflow-hidden active:cursor-grabbing [&_canvas]:touch-pan-y ${className}`.trim()}
     />
   );
 };

@@ -656,6 +656,7 @@ function createWorld() {
 			pointerId: -1,
 			startX: 0,
 			startY: 0,
+			startYaw: 0,
 			nx: 0,
 			ny: 0,
 			tap: null as null | { nx: number; ny: number },
@@ -1451,7 +1452,7 @@ const SkyLanterns = memo(
 			// A press on the button is a click, never an orbit: with capture taken
 			// here, the click would land on this element instead.
 			if ((e.target as HTMLElement).closest("button, a")) return;
-			if (e.pointerType === "mouse" && e.button !== 0) return;
+			if (!e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
 			const { orbit, hover, press } = worldRef.current;
 			hoverAt(e);
 			press.down = true;
@@ -1459,6 +1460,7 @@ const SkyLanterns = memo(
 			press.pointerId = e.pointerId;
 			press.startX = e.clientX;
 			press.startY = e.clientY;
+			press.startYaw = orbit.yaw;
 			press.nx = hover.nx;
 			press.ny = hover.ny;
 			orbit.lastX = e.clientX;
@@ -1515,6 +1517,7 @@ const SkyLanterns = memo(
 				e.currentTarget.releasePointerCapture(e.pointerId);
 			}
 			if (!cancelled && press.down && !press.moved) press.tap = { nx: press.nx, ny: press.ny };
+			if (cancelled) orbit.yaw = press.startYaw;
 			const rested = e.timeStamp - orbit.lastT > 90;
 			if (cancelled || rested) {
 				orbit.vYaw = 0;
