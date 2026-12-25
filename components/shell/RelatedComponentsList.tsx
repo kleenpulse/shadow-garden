@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useDataCopy } from "@/lib/i18n/data-copy";
 import { displayName } from "@/lib/display-name";
+import DirectionalText from "./DirectionalText";
 import GlowCard from "./GlowCard";
 
 // Client leaf for RelatedComponents: scoring stays server-side, this carries
@@ -38,9 +39,9 @@ export default function RelatedComponentsList({
 							<h3 className="flex items-center gap-1.5 font-title text-sm font-medium uppercase tracking-[0.04em] text-ink group-hover:text-accent">
 								{displayName(item.name)}
 							</h3>
-							<p className="line-clamp-5 font-sans text-xs leading-relaxed text-ink-dim">
+							<DirectionalText className="line-clamp-5 font-sans text-xs leading-relaxed text-ink-dim">
 								{copy(`catalog.${item.slug}.description`, item.description)}
-							</p>
+							</DirectionalText>
 						</Link>
 					</GlowCard>
 				))}

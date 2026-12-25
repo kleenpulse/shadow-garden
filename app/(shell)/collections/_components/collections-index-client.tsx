@@ -8,6 +8,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import DirectionalText from "@/components/shell/DirectionalText";
 import { useDataCopy } from "@/lib/i18n/data-copy";
 
 // Mirrors scripts/i18n/gen-catalog.ts — the slug the generated
@@ -75,13 +76,15 @@ export default function CollectionsIndexClient({
 												{item.count}
 											</span>
 										</div>
-										<p className="font-sans text-xs leading-relaxed text-ink-dim">
+										<DirectionalText className="font-sans text-xs leading-relaxed text-ink-dim rtl:text-right">
 											{/* First sentence only — same split the English ran. */}
-											{copy(`collections.${item.slug}.intro`, item.intro).split(
-												/(?<=\.)\s/,
-												1,
-											)}
-										</p>
+											{
+												copy(`collections.${item.slug}.intro`, item.intro).split(
+													/(?<=\.)\s/,
+													1,
+												)[0]
+											}
+										</DirectionalText>
 									</Link>
 								</li>
 							))}

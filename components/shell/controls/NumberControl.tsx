@@ -27,7 +27,7 @@ export default function NumberControl({
         <label htmlFor={`ctl-${schema.name}`} className="text-xs text-ink-dim">
           {schema.name}
         </label>
-        <output className="font-display text-xs tabular-nums text-accent">
+        <output dir="ltr" className="font-display text-xs tabular-nums text-accent">
           {formatValue(value, schema)}
         </output>
       </div>

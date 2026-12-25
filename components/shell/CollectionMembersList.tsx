@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useDataCopy } from "@/lib/i18n/data-copy";
 import { displayName } from "@/lib/display-name";
+import DirectionalText from "./DirectionalText";
 
 export interface CollectionMemberRow {
 	slug: string;
@@ -38,9 +39,9 @@ export default function CollectionMembersList({
 						<h3 className="flex items-center gap-1.5 font-title text-sm font-medium uppercase tracking-[0.04em] text-ink">
 							{displayName(row.name)}
 						</h3>
-						<p className="font-sans text-xs leading-relaxed text-ink-dim">
+						<DirectionalText className="font-sans text-xs leading-relaxed text-ink-dim rtl:text-right">
 							{copy(`catalog.${row.slug}.description`, row.description)}
-						</p>
+						</DirectionalText>
 						{(row.builtWith || row.reason) && (
 							<p className="mt-auto pt-1 font-display text-[9px] uppercase tracking-[0.18em] text-ink-mute">
 								{row.builtWith

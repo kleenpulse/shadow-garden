@@ -8,6 +8,7 @@ import { firstColor } from "@/lib/registry/first-color";
 import { defaultsFromSchema } from "@/lib/registry";
 import { displayName } from "@/lib/display-name";
 import { previews } from "@/components/registry/previews";
+import DirectionalText from "./DirectionalText";
 import PreviewBoundary from "./PreviewBoundary";
 import FavoriteButton from "./FavoriteButton";
 import { useThumbnailSlot } from "./thumbnail-slots";
@@ -87,9 +88,9 @@ export default function FavoriteThumbnailCard({
           >
             {displayName(entry.name)}
           </Link>
-          <p className="mt-1 line-clamp-2 font-sans text-xs leading-relaxed text-ink-dim">
+          <DirectionalText className="mt-1 line-clamp-2 font-sans text-xs leading-relaxed text-ink-dim">
             {entry.description}
-          </p>
+          </DirectionalText>
         </div>
       </div>
     </article>

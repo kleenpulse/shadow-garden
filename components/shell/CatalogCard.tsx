@@ -9,6 +9,7 @@ import { displayName } from "@/lib/display-name";
 import { useDataCopy } from "@/lib/i18n/data-copy";
 import { cn } from "@/lib/utils";
 import CatalogLive from "./CatalogLive";
+import DirectionalText from "./DirectionalText";
 import FavoriteButton from "./FavoriteButton";
 
 function hideIfBroken(image: HTMLImageElement | null) {
@@ -96,12 +97,9 @@ export default function CatalogCard({
 					<h3 className="font-title text-[clamp(1rem,calc(var(--card-column)*0.08),1.625rem)] leading-[1.05] font-medium tracking-tight">
 						{displayName(name)}
 					</h3>
-					<p
-						dir={/\p{Script=Arabic}/u.test(about) ? "rtl" : "ltr"}
-						className="line-clamp-2 max-w-md text-pretty text-[clamp(0.6875rem,calc(var(--card-column)*0.038),0.8125rem)] leading-snug text-ink-dim"
-					>
+					<DirectionalText className="line-clamp-2 max-w-md text-pretty text-[clamp(0.6875rem,calc(var(--card-column)*0.038),0.8125rem)] leading-snug text-ink-dim">
 						{about}
-					</p>
+					</DirectionalText>
 				</div>
 			</div>
 			<Link

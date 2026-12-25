@@ -12,6 +12,7 @@ import { anchorFor } from "@/components/landing/data";
 import type { ComponentEntry } from "@/lib/registry/types";
 import { cn } from "@/lib/utils";
 import { displayName } from "@/lib/display-name";
+import DirectionalText from "@/components/shell/DirectionalText";
 import NewBadge from "@/components/shell/NewBadge";
 import FavoriteButton from "@/components/shell/FavoriteButton";
 
@@ -41,9 +42,9 @@ export function ComponentHeader({ entry }: { entry: ComponentEntry }) {
 					className="bg-panel"
 				/>
 			</div>
-			<p className="mt-3 max-w-2xl font-sans text-sm text-ink-dim">
+			<DirectionalText className="mt-3 max-w-2xl font-sans text-sm text-ink-dim rtl:text-right">
 				{copy(`catalog.${entry.slug}.description`, entry.description)}
-			</p>
+			</DirectionalText>
 
 			{entry.attribution && (
 				<p className="mt-2 text-[11px] text-ink-mute">
