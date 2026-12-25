@@ -36,7 +36,7 @@ It talks to WebGL2 itself ([ADR 0011](0011-raw-webgl-compiled-in-the-background.
 
 **A phone keeps its scroll** ([ADR 0013](0013-a-finger-can-scroll-past-a-hero.md)). A finger or a pen walks around the stone but does not rise. Only a mouse raises the view, because the view does not come back by itself when `autoSpin` is off.
 
-**`[&:dir(rtl)]` and not `rtl:`.** The variant of Tailwind also matches a left-to-right part of a right-to-left page. On the Arabic pages that mirrored the scene under a text that was not mirrored.
+**`[&:dir(rtl)]` and not `rtl:`.** The variant of Tailwind also matches a left-to-right part of a right-to-left page. On the Arabic pages that mirrored the scene under a text that was not mirrored. The selector alone is not enough either: Next compiles `:dir(rtl)` into a list of languages, and a left-to-right part of an Arabic page is still Arabic. So `next.config.ts` keeps `dir-selector` out of that step. In somebody else's Next app the list is right as long as the page sets both `lang` and `dir`. A part that runs the other way needs the same line there, or its own `lang`.
 
 **On the landing page it is night.** The plate there has its own light text, so `HeroExhibit` passes empty texts, a dark fog and a pale moon.
 

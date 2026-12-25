@@ -14,6 +14,9 @@ const nextConfig: NextConfig = {
 	cacheComponents: true,
 	partialPrefetching: true,
 	devIndicators: false,
+	experimental: {
+		lightningCssFeatures: { exclude: ["dir-selector"] },
+	},
 	// Let .mdx files act as pages/imports alongside the TS app.
 	pageExtensions: ["ts", "tsx", "mdx"],
 	// lib/registry/source.ts joins its two roots (components/registry, hooks) with a

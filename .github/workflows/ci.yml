@@ -83,6 +83,13 @@ jobs:
         run: bun run build
       - name: Every page is a file
         run: bun run check:static
+      # next.config.ts keeps the compiler away from :dir(rtl). Without that it
+      # becomes a list of languages, and previews flip on the Arabic pages
+      # (docs/adr/0014). The option is experimental, so an upgrade may drop it.
+      - name: Direction selectors survive the build
+        run: |
+          grep -rq --include='*.css' ':dir(rtl)' .next/static
+          if grep -rl --include='*.css' ':lang(ar)' .next/static; then exit 1; fi
 
   # Production deploys start here: once per push to main, and only after the
   # checks above pass. The step calls a Netlify build hook, which builds main.
