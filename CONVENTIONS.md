@@ -78,12 +78,12 @@ A component whose **drag or finger-track drives the effect** sets `touch-action:
 - `[&_canvas]:touch-none` on the container when the canvas is appended imperatively,
 - `touch-none` on the root when the surface is DOM.
 
-**A new or remade hero template uses `pan-y` instead of `none`** (`touch-pan-y`, `[&_canvas]:touch-pan-y`). It fills the screen, so with `none` a visitor on a phone cannot scroll past it. Up and down then belongs to the page and sideways drives the scene. Two things follow, and [ADR 0013](docs/adr/0013-a-finger-can-scroll-past-a-hero.md) has the reasons and the list of old heroes that still use `none`:
+**A background, and a new or remade hero template, uses `pan-y` instead of `none`** (`touch-pan-y`, `[&_canvas]:touch-pan-y`). It can fill the screen, so with `none` a visitor on a phone cannot scroll past it. Up and down then belongs to the page and sideways drives the scene. Two things follow, and [ADR 0013](docs/adr/0013-a-finger-can-scroll-past-a-hero.md) has the reasons and the list of old heroes that still use `none`:
 
-- A swipe leaves the view as it was. The browser needs a few pixels before it takes a gesture over, and a view that tilts on those pixels stays crooked. So only a mouse tilts the view, or the tilt goes back by itself.
-- The take-over arrives as `pointercancel`. End the gesture there without a throw.
+- A swipe leaves no trace. The browser needs a few pixels before it takes a gesture over, and a view that tilts on those pixels stays crooked. So only a mouse tilts the view, or the tilt goes back by itself. A scene that keeps what a stroke did to it, like the ink of Marbling, waits until the finger has moved more sideways than up or down.
+- The take-over arrives as `pointercancel`. End the gesture there without a throw, and put the view back to where the press found it. Nobody swipes in a straight line, and a few pixels sideways add up with every swipe.
 
-Without a `touch-action`, a finger drag scrolls the page instead of driving the effect. Bind `pointermove`, never `mousemove` — a touch drag emits no mouse events, so a mouse-only binding is inert on a phone.
+Without a `touch-action`, a finger drag scrolls the page instead of driving the effect. Bind `pointermove`, never `mousemove` — a touch drag emits no mouse events, so a mouse-only binding is inert on a phone. Do not bind `touchmove` for it either: it goes on while the page scrolls, after `pointercancel` has ended the gesture.
 
 If the drag surface holds **text**, it also needs `select-none`: a drag across text selects it, a press that starts on selected text starts a native drag-and-drop, and the browser answers with `pointercancel` — motion abandons the gesture mid-throw and the element stops dead under a still-moving cursor.
 
@@ -94,7 +94,7 @@ A rotating solid you cannot turn is a video. Every component that renders a 3D s
 Two things are always wrong the first time, and both are silent:
 
 - **The vertical sign.** Screen `y` grows downward while pitch grows upward. Which way to correct it depends on what you rotate: negate when the shader moves the **camera** (`ro.yz *= rot(pitch)`), do **not** negate when it moves the **geometry** (`p.yz *= rot(pitch)`). Verify by dragging down: the top of the object should come toward you.
-- **The drag needs `touch-action: none`** (`pan-y` in a new or remade hero template, see above), or a finger scrolls the page.
+- **The drag needs `touch-action: none`** (`pan-y` in a background and in a new or remade hero template, see above), or a finger scrolls the page.
 
 Auto-rotation resumes only when nothing is held. Orbit state lives in a **ref** written from the loop, never in React state. Where the pointer already drives something else (e.g. hover repels particles), bind the orbit to **drag** and leave hover to the effect — sharing one gesture means every attempt to look around also disturbs what you are looking at. References: `ascii-engine`, `swarm`.
 
