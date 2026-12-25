@@ -7,6 +7,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import DirectionalText from "@/components/shell/DirectionalText";
 import { useDataCopy } from "@/lib/i18n/data-copy";
 
 export function CollectionHeader({
@@ -28,9 +29,9 @@ export function CollectionHeader({
 			<h1 className="font-title font-black uppercase leading-none tracking-[0.02em] text-balance text-4xl text-ink sm:text-5xl">
 				{copy(`collections.${slug}.title`, title)}
 			</h1>
-			<p className="mt-4 max-w-2xl font-sans text-sm leading-relaxed text-ink-dim">
+			<DirectionalText className="mt-4 max-w-2xl font-sans text-sm leading-relaxed text-ink-dim rtl:text-right">
 				{copy(`collections.${slug}.intro`, intro)}
-			</p>
+			</DirectionalText>
 			<p className="mt-4 font-display text-[10px] uppercase tracking-[0.22em] text-ink-mute">
 				{t("countMeta", { count })}
 			</p>

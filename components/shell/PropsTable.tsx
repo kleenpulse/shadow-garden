@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useDataCopy } from "@/lib/i18n/data-copy";
 import type { ComponentEntry } from "@/lib/registry/types";
 import { formatDefault, typeLabel } from "@/lib/registry/kinds";
+import DirectionalText from "./DirectionalText";
 
 // Generated from the SAME schema that drives the Controls panel — one source of
 // truth. How each kind prints is the kind table's business, not this table's.
@@ -36,12 +37,16 @@ export default function PropsTable({ entry }: { entry: ComponentEntry }) {
           {entry.props.map((prop) => (
             <tr key={prop.name} className="align-top even:bg-surface/40">
               <td className="whitespace-nowrap px-4 py-2.5 text-xs text-accent">{prop.name}</td>
-              <td className="px-4 py-2.5 text-xs text-ink-dim">{typeLabel(prop)}</td>
+              <td className="px-4 py-2.5 text-xs text-ink-dim">
+                <bdi>{typeLabel(prop)}</bdi>
+              </td>
               <td className="whitespace-nowrap px-4 py-2.5 text-xs text-ink-dim">
-                {formatDefault(prop)}
+                <bdi>{formatDefault(prop)}</bdi>
               </td>
               <td className="px-4 py-2.5 font-sans text-xs text-ink-dim">
-                {copy(`catalog.${entry.slug}.props.${prop.name}`, prop.description)}
+                <DirectionalText className="rtl:text-right">
+                  {copy(`catalog.${entry.slug}.props.${prop.name}`, prop.description)}
+                </DirectionalText>
               </td>
             </tr>
           ))}

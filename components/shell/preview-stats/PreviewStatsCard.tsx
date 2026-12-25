@@ -519,6 +519,7 @@ export default function PreviewStatsCard({
 	return (
 		<div
 			ref={cardRef}
+			dir="ltr"
 			role="group"
 			aria-label={t("groupAria")}
 			aria-describedby={noteId}
