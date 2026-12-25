@@ -187,7 +187,8 @@ const Cinders = memo(
         mouseRef.current.inside = inside;
       }
 
-      function onMouseMove(e: MouseEvent) {
+      function onPointerMove(e: PointerEvent) {
+        if (!e.isPrimary) return;
         const s = sizeRef.current;
         const lx = e.pageX - s.offsetX;
         const ly = e.pageY - s.offsetY;
@@ -195,17 +196,8 @@ const Cinders = memo(
         updatePointer(e.pageX, e.pageY, inside);
       }
 
-      function onTouchMove(e: TouchEvent) {
-        const touch = e.touches[0];
-        if (!touch) return;
-        const s = sizeRef.current;
-        const lx = touch.pageX - s.offsetX;
-        const ly = touch.pageY - s.offsetY;
-        const inside = lx >= 0 && lx <= s.w && ly >= 0 && ly <= s.h;
-        updatePointer(touch.pageX, touch.pageY, inside);
-      }
-
-      function onLeave() {
+      function onPointerOut(e: PointerEvent) {
+        if (!e.isPrimary) return;
         mouseRef.current.inside = false;
         mouseRef.current.x = -9999;
         mouseRef.current.y = -9999;
@@ -362,24 +354,18 @@ const Cinders = memo(
       buildSprite();
       loop.resize();
 
-      window.addEventListener("mousemove", onMouseMove, { passive: true });
-      window.addEventListener("touchstart", onTouchMove, { passive: true });
-      window.addEventListener("touchmove", onTouchMove, { passive: true });
-      window.addEventListener("touchend", onLeave, { passive: true });
-      window.addEventListener("touchcancel", onLeave, { passive: true });
-      window.addEventListener("mouseout", onLeave, { passive: true });
+      window.addEventListener("pointerdown", onPointerMove, { passive: true });
+      window.addEventListener("pointermove", onPointerMove, { passive: true });
+      window.addEventListener("pointerout", onPointerOut, { passive: true });
 
       loop.start();
 
       return () => {
         drawRef.current = null;
         measureRef.current = null;
-        window.removeEventListener("mousemove", onMouseMove);
-        window.removeEventListener("touchstart", onTouchMove);
-        window.removeEventListener("touchmove", onTouchMove);
-        window.removeEventListener("touchend", onLeave);
-        window.removeEventListener("touchcancel", onLeave);
-        window.removeEventListener("mouseout", onLeave);
+        window.removeEventListener("pointerdown", onPointerMove);
+        window.removeEventListener("pointermove", onPointerMove);
+        window.removeEventListener("pointerout", onPointerOut);
       };
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
@@ -394,8 +380,7 @@ const Cinders = memo(
       <div ref={containerRef} className="relative h-full w-full" {...rest}>
         <canvas
           ref={canvasRef}
-          // touch-none: a finger drag stirs the embers instead of scrolling the page.
-          className="touch-none"
+          className="touch-pan-y"
           style={{
             position: "absolute",
             inset: 0,

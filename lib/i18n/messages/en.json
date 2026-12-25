@@ -314,7 +314,7 @@
         "pulsating": "Pulse the ray intensity.",
         "fadeDistance": "Distance over which rays fade.",
         "saturation": "Color saturation.",
-        "followMouse": "Aim the rays toward the pointer. While on, the overlay claims touch input (a finger drag steers the rays instead of scrolling) and so intercepts clicks beneath it; off restores click-through.",
+        "followMouse": "Aim the rays toward the pointer. While on, the overlay takes the pointer, so it also intercepts clicks beneath it; off restores click-through. A finger steers sideways, and a swipe up or down still scrolls the page.",
         "mouseInfluence": "How much the cursor steers the rays.",
         "noiseAmount": "Noise texture over the rays.",
         "distortion": "Wavy distortion of the rays."
@@ -782,7 +782,7 @@
         "combStrength": "How far each comb pass drags the ink. 0 stops the combing.",
         "tineSpacing": "The gap between the teeth of the comb.",
         "sharpness": "How fast a tooth's pull fades with distance. Small values make thin, sharp feathers.",
-        "stylus": "Let a drag pull the ink. Turn it off to keep touch scrolling on phones.",
+        "stylus": "Let a drag pull the ink. On a phone a sideways drag pulls it, and a swipe up or down scrolls the page.",
         "inkColor1": "The first ink.",
         "inkColor2": "The second ink.",
         "inkColor3": "The third ink.",

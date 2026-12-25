@@ -311,7 +311,7 @@ export const backgrounds: ComponentEntry[] = [
 				kind: "boolean",
 				default: true,
 				description:
-					"Aim the rays toward the pointer. While on, the overlay claims touch input (a finger drag steers the rays instead of scrolling) and so intercepts clicks beneath it; off restores click-through.",
+					"Aim the rays toward the pointer. While on, the overlay takes the pointer, so it also intercepts clicks beneath it; off restores click-through. A finger steers sideways, and a swipe up or down still scrolls the page.",
 			},
 			{
 				name: "mouseInfluence",
@@ -3941,7 +3941,7 @@ export const backgrounds: ComponentEntry[] = [
 				kind: "boolean",
 				default: true,
 				description:
-					"Let a drag pull the ink. Turn it off to keep touch scrolling on phones.",
+					"Let a drag pull the ink. On a phone a sideways drag pulls it, and a swipe up or down scrolls the page.",
 			},
 			{
 				name: "inkColor1",

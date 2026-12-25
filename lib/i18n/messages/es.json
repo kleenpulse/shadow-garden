@@ -314,7 +314,7 @@
         "pulsating": "Hace pulsar la intensidad de los rayos.",
         "fadeDistance": "Distancia en la que los rayos se desvanecen.",
         "saturation": "Saturación de color.",
-        "followMouse": "Apunta los rayos hacia el puntero. Mientras está activo, la capa captura la entrada táctil (arrastrar con el dedo dirige los rayos en vez de desplazar la página) y por eso intercepta los clics debajo de ella; al desactivarlo se restaura el paso de clics.",
+        "followMouse": "Apunta los rayos hacia el puntero. Mientras está activo, la capa recibe el puntero y por eso también intercepta los clics debajo de ella; al desactivarlo se restaura el paso de clics. Un dedo dirige los rayos hacia los lados, y un deslizamiento hacia arriba o hacia abajo sigue desplazando la página.",
         "mouseInfluence": "Cuánto influye el cursor en la dirección de los rayos.",
         "noiseAmount": "Textura de ruido sobre los rayos.",
         "distortion": "Distorsión ondulada de los rayos."
@@ -782,7 +782,7 @@
         "combStrength": "How far each comb pass drags the ink. 0 stops the combing.",
         "tineSpacing": "The gap between the teeth of the comb.",
         "sharpness": "How fast a tooth's pull fades with distance. Small values make thin, sharp feathers.",
-        "stylus": "Let a drag pull the ink. Turn it off to keep touch scrolling on phones.",
+        "stylus": "Let a drag pull the ink. On a phone a sideways drag pulls it, and a swipe up or down scrolls the page.",
         "inkColor1": "The first ink.",
         "inkColor2": "The second ink.",
         "inkColor3": "The third ink.",

@@ -314,7 +314,7 @@
         "pulsating": "Faire pulser l’intensité des rayons.",
         "fadeDistance": "Distance sur laquelle les rayons s’estompent.",
         "saturation": "Saturation des couleurs.",
-        "followMouse": "Diriger les rayons vers le pointeur. Une fois activé, la surcouche capte les entrées tactiles (un glissement du doigt oriente les rayons au lieu de faire défiler la page) et intercepte donc les clics en dessous ; désactivé, le clic traverse à nouveau la surcouche.",
+        "followMouse": "Diriger les rayons vers le pointeur. Une fois activé, la surcouche reçoit le pointeur et intercepte donc aussi les clics en dessous ; désactivé, le clic traverse à nouveau la surcouche. Un doigt oriente les rayons latéralement, et un glissement vers le haut ou vers le bas fait toujours défiler la page.",
         "mouseInfluence": "Intensité avec laquelle le curseur oriente les rayons.",
         "noiseAmount": "Texture de bruit appliquée aux rayons.",
         "distortion": "Distorsion ondulante des rayons."
@@ -782,7 +782,7 @@
         "combStrength": "How far each comb pass drags the ink. 0 stops the combing.",
         "tineSpacing": "The gap between the teeth of the comb.",
         "sharpness": "How fast a tooth's pull fades with distance. Small values make thin, sharp feathers.",
-        "stylus": "Let a drag pull the ink. Turn it off to keep touch scrolling on phones.",
+        "stylus": "Let a drag pull the ink. On a phone a sideways drag pulls it, and a swipe up or down scrolls the page.",
         "inkColor1": "The first ink.",
         "inkColor2": "The second ink.",
         "inkColor3": "The third ink.",

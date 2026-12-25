@@ -314,7 +314,7 @@
         "pulsating": "光条の強度を脈動させます。",
         "fadeDistance": "光条がフェードするまでの距離。",
         "saturation": "彩度。",
-        "followMouse": "光条をポインターに向けます。オンの間はオーバーレイがタッチ入力を占有し(指のドラッグはスクロールではなく光条の操作になります)、下にあるクリックを遮ります。オフにするとクリックは通過するようになります。",
+        "followMouse": "光条をポインターに向けます。オンの間はオーバーレイがポインターを受け取るため、下にあるクリックも遮ります。オフにするとクリックは通過するようになります。指では横方向のドラッグで光条を操作し、上下のスワイプは引き続きページをスクロールします。",
         "mouseInfluence": "カーソルが光条をどれだけ操作するか。",
         "noiseAmount": "光条にかかるノイズテクスチャ。",
         "distortion": "光条の波打つ歪み。"
@@ -782,7 +782,7 @@
         "combStrength": "How far each comb pass drags the ink. 0 stops the combing.",
         "tineSpacing": "The gap between the teeth of the comb.",
         "sharpness": "How fast a tooth's pull fades with distance. Small values make thin, sharp feathers.",
-        "stylus": "Let a drag pull the ink. Turn it off to keep touch scrolling on phones.",
+        "stylus": "Let a drag pull the ink. On a phone a sideways drag pulls it, and a swipe up or down scrolls the page.",
         "inkColor1": "The first ink.",
         "inkColor2": "The second ink.",
         "inkColor3": "The third ink.",

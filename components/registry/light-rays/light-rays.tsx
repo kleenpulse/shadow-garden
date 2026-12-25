@@ -512,22 +512,30 @@ void main() {
       const y = (e.clientY - rect.top) / rect.height
       mouseRef.current = { x, y }
     }
+    let before = mouseRef.current
+    const handlePointerDown = (e: PointerEvent) => {
+      if (e.isPrimary) before = mouseRef.current
+    }
+    const handlePointerCancel = () => {
+      mouseRef.current = before
+    }
 
     if (followMouse) {
       window.addEventListener('pointermove', handlePointerMove)
-      return () => window.removeEventListener('pointermove', handlePointerMove)
+      window.addEventListener('pointerdown', handlePointerDown)
+      window.addEventListener('pointercancel', handlePointerCancel)
+      return () => {
+        window.removeEventListener('pointermove', handlePointerMove)
+        window.removeEventListener('pointerdown', handlePointerDown)
+        window.removeEventListener('pointercancel', handlePointerCancel)
+      }
     }
   }, [followMouse])
 
   return (
     <div
       ref={containerRef}
-      // An element with `pointer-events: none` is never the hit target, so
-      // `touch-action` on it would be a no-op. With followMouse on, the overlay
-      // claims the gesture (touch-none) so a finger drag steers the rays instead
-      // of scrolling the page — the trade is that it then intercepts clicks on
-      // whatever sits beneath it. With followMouse off it stays click-through.
-      className={`${followMouse ? 'touch-none' : 'pointer-events-none'} relative z-[3] h-full w-full overflow-hidden ${className}`.trim()}
+      className={`${followMouse ? 'touch-pan-y' : 'pointer-events-none'} relative z-[3] h-full w-full overflow-hidden ${className}`.trim()}
     />
   )
 }

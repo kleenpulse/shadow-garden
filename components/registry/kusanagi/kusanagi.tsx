@@ -1262,6 +1262,7 @@ const createScene = (dist: number) => ({
 		pointerId: -1,
 		startX: 0,
 		startY: 0,
+		startYaw: 0,
 		nx: 0,
 		ny: 0,
 		tap: null as null | { nx: number; ny: number },
@@ -1868,7 +1869,7 @@ const Kusanagi = memo(
 			// A press on the CTA is a click, never a cut or an orbit: with capture
 			// taken here, the click would land on this element instead.
 			if ((e.target as HTMLElement).closest("button, a")) return;
-			if (e.pointerType === "mouse" && e.button !== 0) return;
+			if (!e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
 			const [nx, ny] = toNdc(e);
 			const { orbit, press } = sceneRef.current;
 			press.down = true;
@@ -1876,6 +1877,7 @@ const Kusanagi = memo(
 			press.pointerId = e.pointerId;
 			press.startX = e.clientX;
 			press.startY = e.clientY;
+			press.startYaw = orbit.yaw;
 			press.nx = nx;
 			press.ny = ny;
 			orbit.lastX = e.clientX;
@@ -1938,6 +1940,7 @@ const Kusanagi = memo(
 			if (!cancelled && press.down && !press.moved) {
 				press.tap = { nx: press.nx, ny: press.ny };
 			}
+			if (cancelled) orbit.yaw = press.startYaw;
 			// A pointer that rested before it let go throws nothing.
 			if (cancelled || e.timeStamp - orbit.lastT > 90) {
 				orbit.vYaw = 0;

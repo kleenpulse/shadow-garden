@@ -1841,7 +1841,7 @@ export default function Monolith({
 	};
 
 	const onDown = (event: PointerEvent) => {
-		if (!awake || event.button !== 0 || (event.target as Element).closest("button, a")) return;
+		if (!awake || !event.isPrimary || event.button !== 0 || (event.target as Element).closest("button, a")) return;
 		const visit = visitRef.current;
 		event.currentTarget.setPointerCapture(event.pointerId);
 		dragRef.current = {
@@ -1870,6 +1870,10 @@ export default function Monolith({
 		if (event.type !== "pointerup" || event.timeStamp - drag.time > 90) {
 			visit.yawSpeed = 0;
 			visit.climbSpeed = 0;
+		}
+		if (event.type === "pointercancel") {
+			visit.yaw = drag.yaw;
+			loop.start();
 		}
 		if (!drag.far && event.type === "pointerup" && !reducedMotion) tap(event);
 	};

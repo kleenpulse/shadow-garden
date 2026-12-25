@@ -40,7 +40,6 @@ export interface MarblingProps {
   tineSpacing?: number;
   /** How fast a tooth's pull fades with distance, in CSS pixels. */
   sharpness?: number;
-  /** Let a drag pull the ink. Off keeps touch scrolling on phones. */
   stylus?: boolean;
   /** The first ink in the drop cycle. */
   inkColor1?: string;
@@ -108,6 +107,7 @@ const STYLUS_FALLOFF_PX = 18;
 const STYLUS_STEP = 0.8;
 const STYLUS_REACH = 9;
 const STROKE_CAP = 128;
+const FINGER_INTENT_PX = 10;
 
 /** First paint is already marbled: a ground of drops, one comb pass, then
  *  fresh drops on top (18 / comb / 10 at thumbnail size). A big stage gets
@@ -311,7 +311,7 @@ export default function Marbling({
     let paper = "#f3ecdf";
     const colorInputs = ["", "", "", ""];
 
-    const pointer = { id: -1, x: 0, y: 0 };
+    const pointer = { id: -1, x: 0, y: 0, pulls: false };
 
     const resolveColor = (value: string, fallback: string): string => {
       const hex = normalizeHex(value);
@@ -847,6 +847,7 @@ export default function Marbling({
       if (e.pointerType === "mouse" && e.button !== 0) return;
       const box = canvas.getBoundingClientRect();
       pointer.id = e.pointerId;
+      pointer.pulls = e.pointerType === "mouse";
       pointer.x = (e.clientX - box.left - offX) / scale;
       pointer.y = (e.clientY - box.top - offY) / scale;
       try {
@@ -867,6 +868,12 @@ export default function Marbling({
       const box = canvas.getBoundingClientRect();
       const left = box.left + offX;
       const top = box.top + offY;
+      if (!pointer.pulls) {
+        const across = Math.abs(e.clientX - left - pointer.x * scale);
+        const along = Math.abs(e.clientY - top - pointer.y * scale);
+        if (across < FINGER_INTENT_PX || across <= along) return;
+        pointer.pulls = true;
+      }
       const batch =
         typeof e.getCoalescedEvents === "function" ? e.getCoalescedEvents() : [];
       if (batch.length > 0) {
@@ -1077,12 +1084,11 @@ export default function Marbling({
       style={{ backgroundColor: paperColor }}
     >
       {/* Out of flow, so the backing-store size never feeds back into the
-          container's layout. touch-none only while the stylus is on: then a
-          finger drag pulls ink instead of scrolling the page. */}
+          container's layout. */}
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        className={`absolute inset-0 block size-full${stylus ? " touch-none" : ""}`}
+        className={`absolute inset-0 block size-full${stylus ? " touch-pan-y" : ""}`}
       />
     </div>
   );

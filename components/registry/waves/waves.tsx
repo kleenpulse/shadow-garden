@@ -395,12 +395,10 @@ const Waves: React.FC<WavesProps> = ({
 		);
 	}
 
-	// The canvas is appended imperatively by OGL, so the touch lock is scoped to it
-	// through the container: a finger drag distorts the waves, page stays put.
 	return (
 		<div
 			ref={containerRef}
-			className={`[&_canvas]:touch-none ${className ?? "relative h-full w-full"}`}
+			className={`[&_canvas]:touch-pan-y ${className ?? "relative h-full w-full"}`}
 		/>
 	);
 };

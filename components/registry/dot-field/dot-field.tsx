@@ -161,17 +161,12 @@ const DotField = memo(
         }, 500)
       }
 
-      function onMouseMove(e: MouseEvent) {
-        updatePointer(e.pageX, e.pageY)
+      function onPointerMove(e: PointerEvent) {
+        if (e.isPrimary) updatePointer(e.pageX, e.pageY)
       }
 
-      function onTouchMove(e: TouchEvent) {
-        const touch = e.touches[0]
-        if (touch) updatePointer(touch.pageX, touch.pageY)
-      }
-
-      function onTouchEnd() {
-        // Let the field relax: drop the pointer offscreen so engagement decays.
+      function onPointerOut(e: PointerEvent) {
+        if (!e.isPrimary || e.pointerType === 'mouse') return
         mouseRef.current.x = -9999
         mouseRef.current.y = -9999
       }
@@ -307,11 +302,9 @@ const DotField = memo(
 
       loop.resize()
       loop.start()
-      window.addEventListener('mousemove', onMouseMove, { passive: true })
-      window.addEventListener('touchstart', onTouchMove, { passive: true })
-      window.addEventListener('touchmove', onTouchMove, { passive: true })
-      window.addEventListener('touchend', onTouchEnd, { passive: true })
-      window.addEventListener('touchcancel', onTouchEnd, { passive: true })
+      window.addEventListener('pointerdown', onPointerMove, { passive: true })
+      window.addEventListener('pointermove', onPointerMove, { passive: true })
+      window.addEventListener('pointerout', onPointerOut, { passive: true })
 
       rebuildRef.current = () => {
         const { w, h } = sizeRef.current
@@ -322,11 +315,9 @@ const DotField = memo(
         drawRef.current = null
         measureRef.current = null
         if (moveTimeoutRef.current) clearTimeout(moveTimeoutRef.current)
-        window.removeEventListener('mousemove', onMouseMove)
-        window.removeEventListener('touchstart', onTouchMove)
-        window.removeEventListener('touchmove', onTouchMove)
-        window.removeEventListener('touchend', onTouchEnd)
-        window.removeEventListener('touchcancel', onTouchEnd)
+        window.removeEventListener('pointerdown', onPointerMove)
+        window.removeEventListener('pointermove', onPointerMove)
+        window.removeEventListener('pointerout', onPointerOut)
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
@@ -339,8 +330,7 @@ const DotField = memo(
       <div ref={containerRef} className="relative h-full w-full" {...rest}>
         <canvas
           ref={canvasRef}
-          // touch-none: a finger drag pushes the dots instead of scrolling the page.
-          className="touch-none"
+          className="touch-pan-y"
           style={{
             position: 'absolute',
             inset: 0,

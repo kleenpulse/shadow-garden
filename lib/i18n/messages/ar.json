@@ -314,7 +314,7 @@
         "pulsating": "نبض شدة الأشعة.",
         "fadeDistance": "المسافة التي تتلاشى عبرها الأشعة.",
         "saturation": "تشبّع اللون.",
-        "followMouse": "وجّه الأشعة نحو المؤشر. عند التفعيل، تستحوذ الطبقة العلوية على إدخال اللمس (سحب الإصبع يوجّه الأشعة بدلًا من التمرير) وبالتالي تعترض النقرات أسفلها؛ التعطيل يعيد إمكانية النقر عبرها.",
+        "followMouse": "وجّه الأشعة نحو المؤشر. عند التفعيل، تستقبل الطبقة العلوية المؤشر، ولذلك تعترض أيضًا النقرات أسفلها؛ التعطيل يعيد إمكانية النقر عبرها. يوجّه الإصبع الأشعة بالسحب أفقيًا، ويظل السحب لأعلى أو لأسفل يمرّر الصفحة.",
         "mouseInfluence": "مدى تأثير المؤشر في توجيه الأشعة.",
         "noiseAmount": "نسيج الضوضاء فوق الأشعة.",
         "distortion": "تشويه متموّج للأشعة."
@@ -782,7 +782,7 @@
         "combStrength": "How far each comb pass drags the ink. 0 stops the combing.",
         "tineSpacing": "The gap between the teeth of the comb.",
         "sharpness": "How fast a tooth's pull fades with distance. Small values make thin, sharp feathers.",
-        "stylus": "Let a drag pull the ink. Turn it off to keep touch scrolling on phones.",
+        "stylus": "Let a drag pull the ink. On a phone a sideways drag pulls it, and a swipe up or down scrolls the page.",
         "inkColor1": "The first ink.",
         "inkColor2": "The second ink.",
         "inkColor3": "The third ink.",
