@@ -609,7 +609,7 @@ type MapName = (typeof MAPS)[number];
 type PassName = keyof typeof SHADERS;
 type Target = { unit: number; texture: WebGLTexture; frame: WebGLFramebuffer; width: number; height: number; mips: boolean };
 type Mesh = WebGLVertexArrayObject | null;
-type Pass = { program: WebGLProgram; vertex: string; fragment: string; mesh: Mesh; tryOn: Target; mode: WebGLUniformLocation | null; asked: boolean };
+type Pass = { program: WebGLProgram; vertex: string; fragment: string; mesh: Mesh; tryOn: Target; mode: WebGLUniformLocation | null; asked: boolean; fence: WebGLSync | null };
 
 const CLEAR = new Float32Array(4);
 const SEE_THROUGH = new Float32Array([0, 0, 0, 1]);
@@ -688,7 +688,7 @@ export function createScene(canvas: HTMLCanvasElement, firstBox: Metrics, firstL
 
 	const plan = (name: PassName, on: Mesh = mesh.bare, tryOn = map.dot): Pass => {
 		const [vertex, fragment] = SHADERS[name];
-		return { program: gl.createProgram(), vertex, fragment, mesh: on, tryOn, mode: null, asked: false };
+		return { program: gl.createProgram(), vertex, fragment, mesh: on, tryOn, mode: null, asked: false, fence: null };
 	};
 	const pass = {
 		stone: plan("stone", mesh.hull),
@@ -880,6 +880,9 @@ export function createScene(canvas: HTMLCanvasElement, firstBox: Metrics, firstL
 		}
 		gl.linkProgram(next.program);
 		next.asked = true;
+		if (parallel) return;
+		next.fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+		gl.flush();
 	};
 	const complain = ({ program }: Pass) => {
 		const shaders = gl.getAttachedShaders(program) ?? [];
@@ -906,7 +909,9 @@ export function createScene(canvas: HTMLCanvasElement, firstBox: Metrics, firstL
 		waiting.splice(waiting.indexOf(next), 1);
 		if (waiting.length === 0) phase = "ready";
 	};
-	const compiled = ({ program, asked }: Pass) => asked && (!parallel || gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR));
+	const compiled = ({ program, asked, fence }: Pass) =>
+		asked &&
+		(fence ? gl.getSyncParameter(fence, gl.SYNC_STATUS) === gl.SIGNALED : !parallel || gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR));
 	const prepare = () => {
 		if (corners.hull === 0) return buildMeshes();
 		const wanted = waiting.find(({ asked }) => !asked);

@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useAnimationLoop, type Metrics } from "@/hooks/use-animation-loop";
 
 // A night lake with paper lanterns rising off it, beside left-aligned copy.
@@ -1153,6 +1153,8 @@ function createScene(canvas: HTMLCanvasElement) {
 	const skyProgram = link(gl, SKY_VERT, SKY_FRAG);
 	const lanternProgram = link(gl, LANTERN_VERT, LANTERN_FRAG);
 	const programs = [skyProgram, lanternProgram];
+	const fence = parallel ? null : gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+	if (fence) gl.flush();
 	let state: "compiling" | "ready" | "failed" = "compiling";
 	let sky: Uniforms = {};
 	let lantern: Uniforms = {};
@@ -1262,6 +1264,7 @@ function createScene(canvas: HTMLCanvasElement) {
 		canvas,
 		state() {
 			if (state !== "compiling" || gl.isContextLost()) return state;
+			if (fence && gl.getSyncParameter(fence, gl.SYNC_STATUS) !== gl.SIGNALED) return state;
 			for (const program of programs) {
 				if (parallel && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) return state;
 			}
@@ -1309,6 +1312,8 @@ function createScene(canvas: HTMLCanvasElement) {
 
 type Scene = NonNullable<ReturnType<typeof createScene>>;
 
+const neverChanges = () => () => {};
+
 const SkyLanterns = memo(
 	({
 		title,
@@ -1339,7 +1344,8 @@ const SkyLanterns = memo(
 		const worldRef = useRef(createWorld());
 		const [fallback, setFallback] = useState(false);
 		const [running, setRunning] = useState(false);
-		const [entered, setEntered] = useState(false);
+		const cameFromServer = useSyncExternalStore(neverChanges, () => false, () => true);
+		const [entered, setEntered] = useState(cameFromServer);
 
 		const settings = useMemo(
 			() =>

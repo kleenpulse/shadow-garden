@@ -585,7 +585,9 @@ export function createScene(canvas: HTMLCanvasElement, box: Box): Scene | null {
 		if (block !== gl.INVALID_INDEX) gl.uniformBlockBinding(program, block, 0);
 	};
 
+	let built: WebGLSync | null = null;
 	const isLinking = ({ program }: Pass) => parallel !== null && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR);
+	const areLinking = (passes: Pass[]) => (built ? gl.getSyncParameter(built, gl.SYNC_STATUS) !== gl.SIGNALED : passes.some(isLinking));
 	const compile = function* (passes: Pass[]): Generator<void, void> {
 		const shaders = new Map<string, WebGLShader>();
 		const attach = (program: WebGLProgram, kind: number, source: string) => {
@@ -600,7 +602,7 @@ export function createScene(canvas: HTMLCanvasElement, box: Box): Scene | null {
 		};
 		let linking: Pass[] = [];
 		for (const each of passes) {
-			while (linking.length === MOST_LINKING) {
+			while (parallel && linking.length === MOST_LINKING) {
 				yield;
 				linking = linking.filter(isLinking);
 			}
@@ -610,6 +612,9 @@ export function createScene(canvas: HTMLCanvasElement, box: Box): Scene | null {
 			linking.push(each);
 		}
 		for (const shader of shaders.values()) gl.deleteShader(shader);
+		if (parallel) return;
+		built = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+		gl.flush();
 	};
 	const isBroken = ({ program }: Pass) => {
 		if (gl.getProgramParameter(program, gl.LINK_STATUS) || gl.isContextLost()) return false;
@@ -618,7 +623,7 @@ export function createScene(canvas: HTMLCanvasElement, box: Box): Scene | null {
 		return true;
 	};
 	const link = function* (passes: Pass[]): Generator<void, boolean> {
-		while (passes.some(isLinking)) yield;
+		while (areLinking(passes)) yield;
 		if (passes.some(isBroken)) return false;
 		let until = performance.now() + LOOKUP_MS;
 		for (const each of passes) {
