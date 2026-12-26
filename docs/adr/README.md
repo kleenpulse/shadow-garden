@@ -41,3 +41,4 @@ A known hack or bug is not a decision. File it as a GitHub issue with the `tech-
 | [0014](0014-monolith-light-from-formulas.md) | Monolith works out its light with formulas; a picture instead of a CSS gradient behind the canvas | `components/registry/monolith/monolith.tsx`, `components/landing/exhibits/HeroExhibit.tsx` |
 | [0015](0015-grid-horizon-bends-the-air.md) | Grid Horizon bends the air and pays for every line once; small PNG pictures instead of CSS gradients | `components/registry/grid-horizon/` |
 | [0016](0016-admin-audit-log.md) | The admin console's audit log is declared and migrated here, though nothing in this app uses it | `lib/db/schema.ts`, `lib/db/migrations/0006_admin-audit.sql` |
+| [0017](0017-shard-orbit-bends-light-through-planes.md) | Shard Orbit bends light through a stone made of planes; one ray carries the whole rainbow, and the light on the table is real | `components/registry/shard-orbit/` |
