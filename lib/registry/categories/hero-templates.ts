@@ -973,43 +973,77 @@ export const heroTemplates: ComponentEntry[] = [
 		category: "Hero Templates",
 		addedAt: ADDED_VOL,
 		pausable: true,
+		rawWebGL: true,
 		description:
-			"A liquid-chrome form of fused spheres over a black mirror floor: rectangular studio softboxes, one mirror bounce and soft occlusion, sphere-traced in one pass beside left-aligned copy.",
-		dependencies: ["ogl"],
-		cookbook: ["Loop", "Morph", "Float", "Hover effect", "Hardware acceleration"],
+			"A pool of mercury on a white table, lit like a product shot. Drops climb out of it on threads, snap free, hang in the air, wobble and sink back in. The metal reflects a whole photo studio: softboxes, black cards, an orange tube light, the photographer in the doorway and the page's own headline. The pool rises toward the mouse and the threads swing when it passes. Pull a drop, throw it, or spin the table. The button lets everything fall, burst into beads, hold still for one flash and run together again.",
+		dependencies: ["clsx", "tailwind-merge"],
+		cookbook: [
+			"Morph",
+			"Drag",
+			"Momentum",
+			"Spring",
+			"Squash & stretch",
+			"Ripple",
+			"Idle animation",
+		],
 		variants: [
 			{
 				lang: "ts",
 				style: "tailwind",
 				file: "components/registry/liquid-chrome/liquid-chrome.tsx",
 			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/liquid-chrome/liquid-chrome-physics.ts",
+				role: "peer",
+				label: "liquid-chrome-physics.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/liquid-chrome/liquid-chrome-scene.ts",
+				role: "peer",
+				label: "liquid-chrome-scene.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/liquid-chrome/liquid-chrome-shaders.ts",
+				role: "peer",
+				label: "liquid-chrome-shaders.ts",
+			},
 			LOOP_HOOK,
+			UTILS_VARIANT,
 		],
 		props: [
 			{
 				name: "chromeColor",
 				kind: "color",
-				default: "#dfe4ee",
-				description: "Metal tint on the reflections.",
+				default: "#eef0f3",
+				description: "Tint of the metal. Warm ones turn it to gold or copper.",
 			},
 			{
 				name: "accentColor",
 				kind: "color",
-				default: "#a855f7",
-				description: "The second softbox — the colored glint in the chrome.",
+				default: "#ff5a1f",
+				description:
+					"Color of the tube light that draws one thin line on the metal, and of the ring around the button.",
 			},
 			{
 				name: "backgroundColor",
 				kind: "color",
-				default: "#0a0a12",
-				description: "Studio void behind the blob.",
+				default: "#e9e6e1",
+				description:
+					"Color of the room and the table, and of what they add to the metal. A dark one turns the lights down and the text to light.",
 			},
 			{
 				name: "blobCount",
 				kind: "enum",
 				default: "4",
 				options: ["2", "3", "4", "5"],
-				description: "How many spheres melt into the form.",
+				description:
+					"How many pieces the metal divides into: the pool and the drops that climb out of it.",
 			},
 			{
 				name: "morphSpeed",
@@ -1018,7 +1052,8 @@ export const heroTemplates: ComponentEntry[] = [
 				min: 0,
 				max: 2.5,
 				step: 0.05,
-				description: "How fast the form breathes and reflows.",
+				description:
+					"How fast the drops climb, hang and sink. At 0 the opening still plays, then the drops that are up stay up. You can still pull and throw them.",
 			},
 			{
 				name: "smoothness",
@@ -1028,7 +1063,7 @@ export const heroTemplates: ComponentEntry[] = [
 				max: 0.7,
 				step: 0.01,
 				description:
-					"Blend radius where the blobs fuse — low is lumpy, high is one mass.",
+					"How far the metal stretches. Low gives thin threads that snap early, high gives thick ones that hold on.",
 			},
 			{
 				name: "gloss",
@@ -1038,21 +1073,13 @@ export const heroTemplates: ComponentEntry[] = [
 				max: 2,
 				step: 0.05,
 				description:
-					"Softbox sharpness — below 1 the metal goes to pewter, above 1 the studio lights harden.",
-			},
-			{
-				name: "quality",
-				kind: "enum",
-				default: "64",
-				options: ["40", "64", "96"],
-				description:
-					"March step ceiling — the mirror bounce and the floor reflection run at half of it.",
+					"Polish of the metal. Below 1 it turns to satin, above 1 the lights get harder.",
 			},
 			{
 				name: "parallax",
 				kind: "boolean",
 				default: true,
-				description: "The camera sways toward the pointer, easing back on leave.",
+				description: "Lean the view a little toward the pointer.",
 			},
 		],
 	},
