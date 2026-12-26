@@ -247,10 +247,19 @@ const DOM_PROBE = `(() => {
   const stage = document.querySelector('[data-preview-stage]');
   if (!stage) return null;
   const r = stage.getBoundingClientRect();
+  const CHANNELS = ['transform', 'translate', 'rotate', 'scale'];
+  const poses = stage
+    .getAnimations({ subtree: true })
+    .filter(({ playState, effect }) => playState === 'running' && effect.getKeyframes().some((key) => CHANNELS.some((name) => name in key)))
+    .map(({ effect }) => {
+      const style = getComputedStyle(effect.target, effect.pseudoElement);
+      return CHANNELS.map((name) => style[name]).join(' ');
+    });
   return {
     w: Math.round(r.width),
     h: Math.round(r.height),
     mutations: window.__sgDom || 0,
+    poses,
     text: (stage.innerText || '').trim().length,
   };
 })()`;
@@ -302,16 +311,23 @@ async function verifyDom(sessionId, slug) {
   const before = await evaluate(sessionId, DOM_PROBE);
   let watched = 0;
   let moved = 0;
+  let gliding = 0;
+  let last = before;
   while (moved < MIN_DRAWS && watched < DOM_PATIENCE_MS) {
     await sleep(CONTINUITY_MS);
     watched += CONTINUITY_MS;
     const later = await evaluate(sessionId, DOM_PROBE);
     moved = later.mutations - before.mutations;
+    gliding = Math.max(gliding, later.poses.filter((pose, i) => pose !== last.poses[i]).length);
+    last = later;
   }
+  const browserMoves = moved < MIN_DRAWS && gliding > 0;
   check(
-    moved >= MIN_DRAWS,
-    "V20 — loop keeps mutating the stage",
-    `${moved} mutations in ${watched}ms (need ${MIN_DRAWS})`,
+    moved >= MIN_DRAWS || browserMoves,
+    browserMoves ? "V20 — the browser keeps moving the stage" : "V20 — loop keeps mutating the stage",
+    browserMoves
+      ? `${gliding} of ${last.poses.length} animated poses changed within ${CONTINUITY_MS}ms, ${moved} mutations`
+      : `${moved} mutations in ${watched}ms (need ${MIN_DRAWS})`,
   );
 
   const paused = await evaluate(sessionId, CLICK_PAUSE);
@@ -333,6 +349,7 @@ async function verifyDom(sessionId, slug) {
     "pause brings the component to rest",
     `${pausedTo.mutations - pausedFrom.mutations} mutations in 700ms, ${SETTLE_MS}ms after the click`,
   );
+  if (browserMoves) check(pausedTo.poses.length === 0, "pause stops the browser's animations", `${pausedTo.poses.length} still running`);
 
   await send(
     "Emulation.setDeviceMetricsOverride",
