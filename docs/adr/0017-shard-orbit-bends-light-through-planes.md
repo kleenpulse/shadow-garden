@@ -32,9 +32,9 @@ It talks to WebGL2 itself ([ADR 0011](0011-raw-webgl-compiled-in-the-background.
 
 **The words come first.** Canvas and scene are made after three frames (`FRAMES_FOR_WORDS`), when the page is painted. After that one program per frame goes to the compiler, and one that is ready is tried on a small target (`tryOn`), because a graphics driver finishes a program at its first draw. Two programs per frame showed the stone 0.16 seconds earlier, but the page stood still for longer.
 
-**An engraving waits in the place of the stone.** On a first visit the three large programs compile for one to two seconds. After half a second without a stone the drawing for browsers without WebGL fades in at the same place and the same size, and the stone fades in over it. It is cut from the same planes, so nothing moves when they change places. Do not make the wait shorter: on a second visit the stone is there after 0.42 to 0.5 seconds, and with 0.25 the drawing flashed up first. On paper (`print:`) it is the drawing that shows.
+**An engraving waits in the place of the stone.** On a first visit the three large programs compile for one to two seconds. After half a second without a stone the drawing for browsers without WebGL fades in at the same place and the same size, and the stone fades in over it. It is cut from the same planes, so nothing moves when they change places. Do not make the wait shorter: on a second visit the stone is there after 0.42 to 0.5 seconds, and with 0.25 the drawing flashed up first. On paper it is the drawing that shows, in black lines ([ADR 0026](0026-a-hero-on-paper-and-on-a-page-that-turns.md)).
 
-**No gradient in CSS on a first visit.** In a browser that has never seen the page Chrome compiles a shader for the first gradient. In an upright box a gradient behind the words held the page for 217 to 383 ms on an NVIDIA card, with 4 stops as well as with 11. So the soft edge behind the words is a mask of 1 x 32 pixels, which costs nothing that can be measured, and the rainbow under the button is a picture of 7 x 1 pixels, both inside of the source. The glow in the heart of the engraving is a mask of 32 x 32. That one cost about 80 ms on the same card, so it is painted only without WebGL and on paper.
+**No gradient in CSS on a first visit.** In a browser that has never seen the page Chrome compiles a shader for the first gradient. In an upright box a gradient behind the words held the page for 217 to 383 ms on an NVIDIA card, with 4 stops as well as with 11. So the soft edge behind the words is a mask of 1 x 32 pixels, which costs nothing that can be measured, and the rainbow under the button is a picture of 7 x 1 pixels, both inside of the source. The glow in the heart of the engraving is a mask of 32 x 32. That one cost about 80 ms on the same card, so it is painted only without WebGL.
 
 **No splinter crosses the words.** `placeShard` lets a splinter shrink before it comes to the text (`onWords`), and grow again behind it.
 
@@ -56,7 +56,7 @@ It talks to WebGL2 itself ([ADR 0011](0011-raw-webgl-compiled-in-the-background.
 
 **A title without spaces is not one long word.** `titleSize` fits the longest word into its column. Chinese, Japanese, Korean, Thai, Lao, Khmer and Burmese can break inside a word, so `narrowest` asks for less room there, and a letter of the first three counts as 1.9 letters. Scripts with marks above and below the line get more line height (`TALL_SCRIPT`).
 
-**On a right-to-left page the whole stage is mirrored** (`--side`), and drag, lamp and arrow keys are turned around with it. The sign comes from the computed direction and not from `rtl:` of Tailwind, which also matches a left-to-right part of a right-to-left page.
+**On a right-to-left page the whole stage is mirrored** (`--side`), and drag, lamp and arrow keys are turned around with it. The sign comes from the computed direction and not from `rtl:` of Tailwind, which also matches a left-to-right part of a right-to-left page. It is read again when the page turns ([ADR 0026](0026-a-hero-on-paper-and-on-a-page-that-turns.md)).
 
 ## Numbers that belong together
 

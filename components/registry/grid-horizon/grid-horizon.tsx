@@ -183,9 +183,9 @@ type SlabProps = { light: React.Ref<HTMLSpanElement>; face: string; still: boole
 function StoneSlab({ light, face, still, children }: SlabProps) {
 	return (
 		<>
-			<span aria-hidden className="absolute -inset-1 bg-(--shade) opacity-70" />
+			<span aria-hidden className="absolute -inset-1 bg-(--shade) opacity-70 print:hidden" />
 			<span aria-hidden className="absolute -inset-[3px] shadow-[inset_0_0_0_1px_var(--brass)]" />
-			<span aria-hidden className="absolute inset-0" style={{ backgroundImage: face }} />
+			<span aria-hidden className="absolute inset-0 print:hidden" style={{ backgroundImage: face }} />
 			<span aria-hidden className="absolute inset-0 bg-(--mist) opacity-0 transition-opacity duration-700 group-active/slab:opacity-35 group-active/slab:duration-0" />
 			<span
 				aria-hidden
@@ -243,6 +243,7 @@ export default function GridHorizon({
 	className,
 }: GridHorizonProps) {
 	const host = useRef<HTMLDivElement>(null);
+	const gauge = useRef<HTMLDivElement>(null);
 	const heading = useRef<HTMLHeadingElement>(null);
 	const copy = useRef<HTMLDivElement>(null);
 	const slabLight = useRef<HTMLSpanElement>(null);
@@ -321,7 +322,7 @@ export default function GridHorizon({
 	};
 
 	const loop = useAnimationLoop({
-		target: host,
+		target: gauge,
 		halted: phase !== "compiling" && paused,
 		haltOffscreen: true,
 		dpr: 2,
@@ -609,11 +610,12 @@ export default function GridHorizon({
 			onPointerCancel={release}
 			onLostPointerCapture={release}
 			onPointerLeave={onPointerLeave}
-			className={["[:where(&)]:relative [:where(&)]:h-full [:where(&)]:w-full cursor-default overflow-hidden select-none @container-size print:bg-none! [&_canvas]:touch-pan-y", className]
+			className={["[:where(&)]:relative [:where(&)]:h-full [:where(&)]:w-full cursor-default overflow-hidden select-none @container-size print:bg-white! print:bg-none! [&_canvas]:touch-pan-y", className]
 				.filter(Boolean)
 				.join(" ")}
 			style={{ ...palette.page, background: palette.standIn } as React.CSSProperties}
 		>
+			<div ref={gauge} aria-hidden className="pointer-events-none absolute inset-0 [&:dir(rtl)]:p-px" />
 			{phase === "failed" ? <PrintedSunset sunSize={discSize} mirage={folded} palette={palette} /> : null}
 			<div className="pointer-events-none absolute inset-0 px-[max(20px,4.4cqi)] whitespace-nowrap">
 				<span aria-hidden className="inline-block w-0 align-baseline" style={{ height: `${HORIZON * 100}cqh` }} />
@@ -621,14 +623,14 @@ export default function GridHorizon({
 					<h1
 						ref={heading}
 						style={titleSize}
-						className={`-mr-[0.1em] -mb-[0.2em] inline-block max-w-[70cqi] bg-(--ink) bg-clip-text pr-[0.1em] pb-[0.2em] align-baseline text-(length:--wide) leading-[0.92] font-black tracking-[-0.045em] text-balance whitespace-normal text-transparent forced-colors:text-[CanvasText] [@container(max-aspect-ratio:9/10)]:max-w-[92cqi] [@container(max-aspect-ratio:9/10)]:text-(length:--tall) print:bg-transparent! print:bg-none! print:text-black ${TITLE_FONT}`}
+						className={`-mr-[0.1em] -mb-[0.2em] inline-block max-w-[70cqi] bg-(--ink) bg-clip-text pr-[0.1em] pb-[0.2em] align-baseline text-(length:--wide) leading-[0.92] font-black tracking-[-0.045em] text-balance whitespace-normal text-transparent forced-colors:text-[CanvasText] [@container(max-aspect-ratio:9/10)]:max-w-[92cqi] [@container(max-aspect-ratio:9/10)]:text-(length:--tall) print:transform-none! print:bg-transparent! print:bg-none! print:text-black print:[clip-path:none]! ${TITLE_FONT}`}
 					>
 						{title}
 					</h1>
 				) : null}
 				<div
 					ref={copy}
-					className="absolute inset-x-[max(20px,4.4cqi)] bottom-[max(24px,min(4.4cqi,7cqh))] flex flex-col items-start gap-[max(16px,min(1.9cqi,3cqh))] whitespace-normal"
+					className="absolute inset-x-[max(20px,4.4cqi)] bottom-[max(24px,min(4.4cqi,7cqh))] flex flex-col items-start gap-[max(16px,min(1.9cqi,3cqh))] whitespace-normal print:transform-none! print:opacity-100!"
 				>
 					{subtitle ? (
 						<p className="max-w-[34ch] text-[clamp(0.875rem,min(1.4cqi,2.4cqh),2.1rem)] leading-[1.45] [@container(max-aspect-ratio:9/10)]:text-[clamp(0.875rem,min(4.2cqi,1.75cqh),2.1rem)] text-balance text-(--copy) print:text-black [@container(max-height:350px)]:hidden">{subtitle}</p>

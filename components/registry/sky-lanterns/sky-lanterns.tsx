@@ -1405,7 +1405,7 @@ const SkyLanterns = memo(
 
 			const canvas = document.createElement("canvas");
 			canvas.className =
-				"absolute inset-0 size-full opacity-0 transition-opacity duration-500 motion-reduce:transition-none";
+				"absolute inset-0 size-full opacity-0 transition-opacity duration-500 motion-reduce:transition-none print:hidden";
 			container.appendChild(canvas);
 			const build = () => {
 				const scene = createScene(canvas);
@@ -1555,10 +1555,10 @@ const SkyLanterns = memo(
 		// The button is a lit paper pill: a warm edge on a smoked fill that takes
 		// the lantern's color on hover or focus.
 		const overlay = (
-			<div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-start justify-end bg-[linear-gradient(0deg,rgba(3,4,12,0.72),rgba(3,4,12,0)_58%)] px-[max(20px,5.5cqi)] pb-[max(20px,6cqi)] text-left [@container(orientation:landscape)]:justify-center [@container(orientation:landscape)]:bg-[linear-gradient(90deg,rgba(3,4,12,0.62),rgba(3,4,12,0)_56%)] [@container(orientation:landscape)]:pb-0">
+			<div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-start justify-end bg-[linear-gradient(0deg,rgba(3,4,12,0.72),rgba(3,4,12,0)_58%)] px-[max(20px,5.5cqi)] pb-[max(20px,6cqi)] text-left [@container(orientation:landscape)]:justify-center [@container(orientation:landscape)]:bg-[linear-gradient(90deg,rgba(3,4,12,0.62),rgba(3,4,12,0)_56%)] [@container(orientation:landscape)]:pb-0 print:bg-none! print:*:transform-none! print:*:opacity-100! print:*:transition-none!">
 				{title ? (
 					<h1
-						className="max-w-[max(260px,44cqi)] text-[max(28px,5.4cqi)] leading-[1.02] font-semibold tracking-tight text-white"
+						className="max-w-[max(260px,44cqi)] text-[max(28px,5.4cqi)] leading-[1.02] font-semibold tracking-tight text-white print:text-black"
 						style={enter(0)}
 					>
 						{title}
@@ -1566,7 +1566,7 @@ const SkyLanterns = memo(
 				) : null}
 				{subtitle ? (
 					<p
-						className="mt-[max(10px,1.4cqi)] max-w-[max(220px,38cqi)] text-[max(12px,1.7cqi)] leading-snug text-white/70"
+						className="mt-[max(10px,1.4cqi)] max-w-[max(220px,38cqi)] text-[max(12px,1.7cqi)] leading-snug text-white/70 print:text-black"
 						style={enter(1)}
 					>
 						{subtitle}
@@ -1581,7 +1581,7 @@ const SkyLanterns = memo(
 						<button
 							type="button"
 							onClick={onCtaClick}
-							className="__sg_sl_cta pointer-events-auto cursor-pointer rounded-full border border-(--sky-lanterns-edge) bg-[rgba(8,7,18,0.4)] px-[max(26px,3.3cqi)] py-[max(10px,1.25cqi)] text-[max(11px,1.25cqi)] font-medium tracking-[0.22em] text-white uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-[3px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white/70"
+							className="__sg_sl_cta pointer-events-auto cursor-pointer rounded-full border border-(--sky-lanterns-edge) bg-[rgba(8,7,18,0.4)] px-[max(26px,3.3cqi)] py-[max(10px,1.25cqi)] text-[max(11px,1.25cqi)] font-medium tracking-[0.22em] text-white uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-[3px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white/70 print:border-black print:bg-transparent print:text-black print:shadow-none print:backdrop-blur-none print:transition-none!"
 							style={{
 								["--sky-lanterns-edge" as string]: `color-mix(in srgb, ${glowColor} 55%, transparent)`,
 								["--sky-lanterns-glow" as string]: glowColor,
@@ -1596,7 +1596,7 @@ const SkyLanterns = memo(
 		);
 
 		const rootClass = [
-			"relative h-full w-full cursor-default overflow-hidden select-none @container-size [&_canvas]:touch-pan-y",
+			"relative h-full w-full cursor-default overflow-hidden select-none @container-size [&_canvas]:touch-pan-y print:bg-white! print:bg-none!",
 			className,
 		]
 			.filter(Boolean)
@@ -1636,7 +1636,7 @@ const SkyLanterns = memo(
 				{overlay}
 				<div
 					aria-hidden
-					className="absolute inset-0"
+					className="absolute inset-0 print:hidden"
 					style={{ ["--sky-lanterns-horizon" as string]: CSS_HORIZON, backgroundImage: sceneAsCss(settings) }}
 				/>
 			</div>

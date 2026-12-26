@@ -344,7 +344,7 @@ export default function Hanami({
 								onPointerDown={onPress}
 								onClick={onCta}
 								onPointerEnter={() => !paused && !reducedMotion && scene.current?.tremble()}
-								className="pointer-events-auto inline-flex min-h-12 max-w-full cursor-pointer items-center bg-[#9e1f27] px-[1.7em] py-[0.6em] text-center text-[clamp(0.9375rem,1.15cqi,1.3125rem)] leading-snug font-medium text-balance [overflow-wrap:anywhere] text-[#fff4f1] border-b-4 border-[#7f161d] outline-offset-4 transition-[background-color,translate] duration-300 hover:bg-[#b5262f] focus-visible:outline-2 active:translate-y-0.5 active:duration-75 motion-reduce:transition-none"
+								className="pointer-events-auto inline-flex min-h-12 max-w-full cursor-pointer items-center bg-[#9e1f27] px-[1.7em] py-[0.6em] text-center text-[clamp(0.9375rem,1.15cqi,1.3125rem)] leading-snug font-medium text-balance [overflow-wrap:anywhere] text-[#fff4f1] border-b-4 border-[#7f161d] outline-offset-4 transition-[background-color,translate] duration-300 hover:bg-[#b5262f] focus-visible:outline-2 print:[print-color-adjust:exact] active:translate-y-0.5 active:duration-75 motion-reduce:transition-none"
 								style={{ outlineColor: ink }}
 							>
 								{ctaLabel}

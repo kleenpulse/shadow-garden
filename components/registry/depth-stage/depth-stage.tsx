@@ -617,9 +617,9 @@ export default function DepthStage({
 					const blur = inSteps(gap * SHADOW_BLUR);
 					const settled = index >= SETTLES_AFTER || absent === 0;
 					return (
-						<div key={node.key ?? index} className="absolute inset-0 [will-change:transform,opacity]" style={{ opacity: hidden && (delay > 0 || !frontIsUp) ? 0.004 : 1, ...swayOf(sheet) }}>
+						<div key={node.key ?? index} className="absolute inset-0 [will-change:transform,opacity] print:opacity-100!" style={{ opacity: hidden && (delay > 0 || !frontIsUp) ? 0.004 : 1, ...swayOf(sheet) }}>
 							<div
-								className="absolute inset-0 will-change-transform"
+								className={cn("absolute inset-0 will-change-transform", enter !== "flare" && "print:transform-none!")}
 								style={{
 									...(enter === "flare" ? poseOf(enter, 0) : hidden && delay === 0 && enter !== "still" ? poseOf(enter, 1) : {}),
 									transformOrigin: sheet.pivot,

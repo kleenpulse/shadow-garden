@@ -836,7 +836,7 @@ function Title({ children }: { children: string }) {
 				"absolute bottom-[calc(var(--paper-apron)+var(--paper-u)*124-0.182em+var(--lift))] left-[calc(50%-var(--paper-room)/2)] w-(--paper-room) text-center leading-[0.92] font-black tracking-[-0.01em] text-balance wrap-break-word hyphens-auto uppercase",
 				blur > 0
 					? "opacity-[calc(var(--stage-shade)*var(--veil))]"
-					: "text-(--letters) after:absolute after:inset-0 after:-bottom-(--lift) after:bg-[image:var(--paper),var(--dusk)] after:bg-size-[calc(var(--paper-u)*256),var(--letter-light)] after:bg-position-[0_0,50%_-14%] after:bg-clip-text after:text-transparent after:content-[attr(data-title)_/_''] after:text-shadow-none print:text-(--hill) print:after:hidden",
+					: "text-(--letters) after:absolute after:inset-0 after:-bottom-(--lift) after:bg-[image:var(--paper),var(--dusk)] after:bg-size-[calc(var(--paper-u)*256),var(--letter-light)] after:bg-position-[0_0,50%_-14%] after:bg-clip-text after:text-transparent after:content-[attr(data-title)_/_''] after:text-shadow-none",
 			)}
 			data-title={children}
 			style={{ "--lift": `${liftOf(children)}em`, fontSize: typeSize(children), ...(blur > 0 ? shadow : paint) } as CSSProperties}
@@ -1199,7 +1199,7 @@ export default function PaperTheater({
 				<DepthStage
 					{...stage}
 					ref={theater}
-					className={cn("paper-theater bg-(--frame)", HOUR[hour] ?? HOUR.auto, className)}
+					className={cn("paper-theater bg-(--frame) print:[print-color-adjust:exact]", HOUR[hour] ?? HOUR.auto, className)}
 					style={
 						{
 							...PALETTE,
