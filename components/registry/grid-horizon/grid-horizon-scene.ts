@@ -772,6 +772,8 @@ export function createEngine(canvas: HTMLCanvasElement): Engine | null {
 	const scene = build(SCENE);
 	const walker = build(WALKER, WALK);
 	const programs = [grain, cloud, mirror, soften, scene, walker];
+	const fence = parallel ? null : gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+	if (fence) gl.flush();
 
 	const textures: WebGLTexture[] = [];
 	const targets: WebGLFramebuffer[] = [];
@@ -854,7 +856,10 @@ export function createEngine(canvas: HTMLCanvasElement): Engine | null {
 		for (const [name, unit] of Object.entries(units)) gl.uniform1i(gl.getUniformLocation(program, name), unit);
 		for (const name of ["uSource", "uRows"]) at[name] = gl.getUniformLocation(program, name);
 	};
-	const linked = ({ program }: Program) => !parallel || gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR);
+	const linked = (...asked: Program[]) =>
+		fence
+			? gl.getSyncParameter(fence, gl.SYNC_STATUS) === gl.SIGNALED
+			: !parallel || asked.every(({ program }) => gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR));
 	const works = ({ program }: Program) => gl.getProgramParameter(program, gl.LINK_STATUS);
 	const bake = ({ program }: Program, unit: number, width: number, height: number) => {
 		gl.bindFramebuffer(gl.FRAMEBUFFER, targetFor(unit));
@@ -969,8 +974,8 @@ export function createEngine(canvas: HTMLCanvasElement): Engine | null {
 		state() {
 			if (state !== "compiling" || gl.isContextLost()) return state;
 			if (oneChorePerFrame.length > 0) {
-				if (oneChorePerFrame.length > 2 || (linked(grain) && linked(cloud))) oneChorePerFrame.shift()?.();
-			} else if (programs.every(linked)) {
+				if (oneChorePerFrame.length > 2 || linked(grain, cloud)) oneChorePerFrame.shift()?.();
+			} else if (linked(...programs)) {
 				const broken = programs.filter((one) => !works(one));
 				if (broken.length > 0 && gl.isContextLost()) return state;
 				for (const { program } of broken) {

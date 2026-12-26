@@ -1205,7 +1205,8 @@ function createEngine(canvas: HTMLCanvasElement, scene: Scene) {
 		{ program: grain, run: () => bake(grain, 1, 512, 1024, gl.MIRRORED_REPEAT, 4) },
 		...passes.map((program) => ({ program, run: () => warmUp(program) })),
 	];
-	let fence: WebGLSync | null = null;
+	let fence = parallel ? null : gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+	if (fence) gl.flush();
 
 	const drawNext = () => {
 		const next = firstDraws[0];

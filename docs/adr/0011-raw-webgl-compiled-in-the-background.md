@@ -17,7 +17,16 @@ Both scenes have three or four draw calls. They need very little from a library.
 
 Kusanagi and Sky Lanterns talk to WebGL2 themselves. `ogl` and `three` stay in the stack, and no other entry changes.
 
-**Compile without waiting.** All programs are created, compiled and linked at once, and nothing is read from them. With `KHR_parallel_shader_compile` the frame loop asks each one for `COMPLETION_STATUS_KHR` once per frame and draws nothing while the answer is no. Only then does it read the link status and the uniform locations. A read before that brings the freeze back. Vertex inputs carry `layout(location = N)`, so buffers and vertex arrays can be made while the shaders still compile. Without the extension the first read blocks, as it always did.
+**Compile without waiting.** All programs are created, compiled and linked at once, and nothing is read from them. With `KHR_parallel_shader_compile` the frame loop asks each one for `COMPLETION_STATUS_KHR` once per frame and draws nothing while the answer is no. Only then does it read the link status and the uniform locations. A read before that brings the freeze back. Vertex inputs carry `layout(location = N)`, so buffers and vertex arrays can be made while the shaders still compile. Without the extension a fence stands in for it (next paragraph).
+
+**Firefox has no such extension, in any version.** There the first read of a link status holds the page until the program is done, and the next program holds it again. On a first visit to Shard Orbit, with an empty shader cache, that came to 3.3 to 8.1 seconds in all, in pieces of up to 2.4. So a scene puts a fence behind its last `linkProgram` (`fenceSync`, then `flush`) and asks for its `SYNC_STATUS` once per frame. That question never waits, and once the answer is yes, the link status is there without a wait as well. The extension comes first and the fence only stands in for it. WebKit has both, and there a fence says yes long before a program is linked.
+
+Two things to know about that fence, both measured with Firefox 155 (Playwright's build):
+
+- **Hand over all programs, then wait once.** While the page draws nothing, Firefox looks at its fences only about once a second, so every wait ends 1 to 1.5 seconds late. Hanami hands over four programs at a time where the extension exists. With a wait for each batch it paid that price five times, so without the extension it hands over all of them. Shard Orbit has a fence behind each of its sixteen programs, all set in the first frames, and Firefox answers them together at the end. One single fence was not faster there.
+- **Draw nothing to the canvas while you wait.** Even an empty `clear` makes the fence answer within a frame, but while a program is being built it holds the page until that program is done, which is the freeze the fence is there to avoid. Small first draws afterwards may keep their own fences: there the work itself keeps Firefox awake.
+
+The price is that second. Six of the seven heroes show their first picture about as early as before, because the page no longer has to wait for itself. Shard Orbit, with the most to build, shows it 2 to 4 seconds later. Until then the words stand on the still picture, and the page stands still for 2.6 seconds in all instead of 6.0 (mean of six visits each). All of this was measured on Windows. Where a fence answers before a program is linked, as in WebKit, the first read waits as it did before.
 
 **One heavy step per frame.** The compile is not the only work at the start. Kusanagi builds the sword, plants the field and reads the finished programs in three different frames. The loop hook reports a size right after it starts to watch, and a draw at that moment would be one more step in the first frame, so `onResize` draws only while the scene runs.
 
@@ -57,7 +66,7 @@ Kusanagi and Sky Lanterns talk to WebGL2 themselves. `ogl` and `three` stay in t
 
 A new entry that draws with WebGL talks to WebGL2 itself, in the way described above, and sets `rawWebGL: true`. The owner decided this on 2026-12-24.
 
-- What it gives: the page never stands still, the customer installs one package less, and a frame makes almost no garbage.
+- What it gives: in a browser with the extension the page never stands still, the customer installs one package less, and a frame makes almost no garbage.
 - What it costs: more lines in every component.
 - `ogl` stays in the stack for the entries that already use it, and so does `three`. Moving those entries over is not part of this decision.
 - The rule has no exception for a scene that would be easier with `three`. If one really needs it, ask the owner about that one.

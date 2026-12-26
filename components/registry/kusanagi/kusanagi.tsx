@@ -1127,6 +1127,8 @@ function createEngine(uniforms: Uniforms, metrics: Metrics): Engine | null {
 	const grass = createPass(gl, BLADE_VERT, BLADE_FRAG);
 	const sword = createPass(gl, KATANA_VERT, KATANA_FRAG);
 	const passes = [sky, grass, sword];
+	const fence = parallel ? null : gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+	if (fence) gl.flush();
 
 	const attribute = (location: number, size: number, data: Float32Array | null, divisor = 0) => {
 		const buffer = gl.createBuffer();
@@ -1172,10 +1174,9 @@ function createEngine(uniforms: Uniforms, metrics: Metrics): Engine | null {
 
 	const compiled = () =>
 		!gl.isContextLost() &&
-		(!parallel ||
-			passes.every(({ program }) =>
-				gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR),
-			));
+		(fence
+			? gl.getSyncParameter(fence, gl.SYNC_STATUS) === gl.SIGNALED
+			: !parallel || passes.every(({ program }) => gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)));
 
 	const link = () => {
 		const broken = passes.filter(({ program }) => !gl.getProgramParameter(program, gl.LINK_STATUS));

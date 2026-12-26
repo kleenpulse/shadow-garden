@@ -121,6 +121,8 @@ export function createSky(canvas: HTMLCanvasElement): Sky | null {
 	const scene = build(SCENE_VERTEX, SCENE);
 	const stars = build(STAR_VERTEX, STAR_FRAGMENT);
 	const programs = [noise, milkyWay, swarm, scene, stars];
+	const fence = parallel ? null : gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+	if (fence) gl.flush();
 	let state: SkyState = "compiling";
 
 	const block = gl.createBuffer();
@@ -207,7 +209,10 @@ export function createSky(canvas: HTMLCanvasElement): Sky | null {
 		bake("uSwarm", swarm, SWARM_SIZE, SWARM_SIZE);
 	};
 
-	const compiled = () => !parallel || programs.every((program) => gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR));
+	const compiled = () =>
+		fence
+			? gl.getSyncParameter(fence, gl.SYNC_STATUS) === gl.SIGNALED
+			: !parallel || programs.every((program) => gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR));
 	const chores = [loadChart, sowSeed, connect, bakeNoise, bakeGalaxy, bakeSwarm];
 
 	return {
