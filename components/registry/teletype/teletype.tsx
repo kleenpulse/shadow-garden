@@ -314,7 +314,7 @@ export default function Teletype({
     <div
       ref={rootRef}
       className={cn(
-        "grid w-full font-mono text-ink *:col-1 *:row-1",
+        "grid w-full font-mono text-ink *:col-[1] *:row-[1]",
         className,
       )}
     >

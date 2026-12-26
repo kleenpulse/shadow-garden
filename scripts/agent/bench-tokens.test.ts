@@ -7,6 +7,11 @@ test("a theme class counts, with or without a variant in front", () => {
 	expect(utilities('className="border-hairline text-ink hover:bg-accent/15"')).toEqual(["hairline", "ink", "accent"]);
 });
 
+test("a name of two words is read whole, not only its end", () => {
+	expect(utilities('className="bg-accent text-on-accent"')).toEqual(["accent", "on-accent"]);
+	expect(utilities('className="border-l-ink-mute hover:bg-on-accent/70"')).toEqual(["ink-mute", "on-accent"]);
+});
+
 test("a theme color that is read directly counts", () => {
 	expect(utilities("linear-gradient(var(--color-accent), transparent)")).toEqual(["accent"]);
 });

@@ -2157,7 +2157,7 @@ const Kusanagi = memo(
 		);
 
 		const rootClass = [
-			"relative h-full w-full cursor-default overflow-hidden select-none @container-size [&_canvas]:touch-pan-y print:bg-white! print:bg-none! print:[&_canvas]:hidden",
+			"relative h-full w-full cursor-default overflow-hidden select-none [container-type:size] [&_canvas]:touch-pan-y print:bg-white! print:bg-none! print:[&_canvas]:hidden",
 			className,
 		]
 			.filter(Boolean)

@@ -712,6 +712,24 @@ const rawWebGLDeclared: Rule = {
   },
 };
 
+const classInEveryV4: Rule = {
+  id: "class-in-every-v4",
+  severity: "error",
+  what: "shipped source uses no class that came after Tailwind 4.0",
+  run(ctx) {
+    const out: Finding[] = [];
+    for (const entry of ctx.registry) {
+      for (const { word, since } of ctx.youngClasses(entry.slug)) {
+        out.push({
+          slug: entry.slug,
+          detail: `\`${word}\` needs Tailwind ${since}, and an older project drops it without a message. Write the property instead, like \`[container-type:size]\` for \`@container-size\``,
+        });
+      }
+    }
+    return out;
+  },
+};
+
 const loopAllowlistCurrent: Rule = {
   id: "loop-allowlist-current",
   severity: "warn",
@@ -1364,6 +1382,7 @@ export const RULES: Rule[] = [
   displacementFilterRegionPinned,
   loopHostShipsTheHook,
   rawWebGLDeclared,
+  classInEveryV4,
   loopAllowlistCurrent,
   collectionSlug,
   collectionFloor,

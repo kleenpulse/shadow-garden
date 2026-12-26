@@ -1020,8 +1020,9 @@ check("shadcn items ship every file with content, tokens in step and no stray pa
 		const { theme = {}, light = {}, dark = {} } = item.cssVars ?? {};
 		assert.deepEqual(Object.keys(light), Object.keys(dark), `${entry.slug}: light and dark keys`);
 		for (const [key, value] of Object.entries(theme)) {
-			const ref = /^var\(--(sg-[a-z-]+)\)$/.exec(value)?.[1];
-			if (ref) assert.ok(ref in light, `${entry.slug}: ${key} points at --${ref}, which the item does not set`);
+			for (const [, ref] of value.matchAll(/--(sg-[a-z-]+)/g)) {
+				assert.ok(ref in light, `${entry.slug}: ${key} points at --${ref}, which the item does not set`);
+			}
 		}
 		assert.equal(item.meta?.brief, `https://example.test/components/${entry.slug}.md`);
 	}
@@ -1044,6 +1045,10 @@ check("shadcn item for a token user carries its theme, and one without tokens ca
 	assert.equal(themed.cssVars?.theme?.["color-ink"], "var(--sg-ink)");
 	assert.match(themed.cssVars?.light?.["sg-ink"] ?? "", /^#[0-9a-f]{6}$/);
 	assert.ok(items.some((item) => !item.cssVars && !item.css), "some component needs no tokens");
+	const explorer = items.find((item) => item.name === "file-explorer");
+	assert.equal(explorer?.cssVars?.theme?.["color-on-accent"], "var(--accent-foreground, var(--sg-on-accent))");
+	assert.match(explorer.cssVars.theme["color-accent-hover"] ?? "", /^color-mix\(in oklab, var\(--accent, .*var\(--accent-foreground, /);
+	assert.match(explorer.docs ?? "", /--color-accent-hover to var\(--sg-accent-hover\) and --color-on-accent to var\(--sg-on-accent\)/);
 	const utility = items.find((item) => item.css);
 	assert.ok(utility && Object.keys(utility.css!).every((key) => key.startsWith("@utility ")));
 });

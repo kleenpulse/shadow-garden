@@ -610,7 +610,7 @@ export default function GridHorizon({
 			onPointerCancel={release}
 			onLostPointerCapture={release}
 			onPointerLeave={onPointerLeave}
-			className={["[:where(&)]:relative [:where(&)]:h-full [:where(&)]:w-full cursor-default overflow-hidden select-none @container-size print:bg-white! print:bg-none! [&_canvas]:touch-pan-y", className]
+			className={["[:where(&)]:relative [:where(&)]:h-full [:where(&)]:w-full cursor-default overflow-hidden select-none [container-type:size] print:bg-white! print:bg-none! [&_canvas]:touch-pan-y", className]
 				.filter(Boolean)
 				.join(" ")}
 			style={{ ...palette.page, background: palette.standIn } as React.CSSProperties}

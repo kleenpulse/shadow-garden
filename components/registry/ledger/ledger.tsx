@@ -469,7 +469,7 @@ export default function Ledger({
                   <p
                     key={row.key}
                     className={cn(
-                      "font-mono leading-relaxed wrap-break-word text-ink-dim",
+                      "font-mono leading-relaxed [overflow-wrap:break-word] text-ink-dim",
                       compact ? "text-[11px]" : "text-[12px]",
                     )}
                   >

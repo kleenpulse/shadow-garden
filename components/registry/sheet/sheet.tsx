@@ -403,7 +403,7 @@ export default function Sheet({
 			// `clip`, not `hidden`: a hidden box can still be scrolled by the
 			// browser, and it will be, to bring a focused control inside a
 			// lowered sheet into view. A clipped box cannot scroll at all.
-			className={`@container-size relative h-full w-full overflow-clip ${className}`.trim()}
+			className={`[container-type:size] relative h-full w-full overflow-clip ${className}`.trim()}
 		>
 			<motion.div
 				className="absolute inset-0 origin-top overflow-hidden"

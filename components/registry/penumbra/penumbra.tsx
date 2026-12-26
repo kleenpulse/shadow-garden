@@ -1213,7 +1213,7 @@ const Penumbra = memo(
 		);
 
 		const rootClass = [
-			"relative h-full w-full cursor-grab overflow-hidden select-none @container-size active:cursor-grabbing [&_canvas]:touch-none",
+			"relative h-full w-full cursor-grab overflow-hidden select-none [container-type:size] active:cursor-grabbing [&_canvas]:touch-none",
 			className,
 		]
 			.filter(Boolean)

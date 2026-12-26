@@ -1630,7 +1630,7 @@ const Silvergrass = memo(
 		);
 
 		const rootClass = [
-			"relative h-full w-full cursor-default overflow-hidden select-none @container-size [&_canvas]:touch-none",
+			"relative h-full w-full cursor-default overflow-hidden select-none [container-type:size] [&_canvas]:touch-none",
 			className,
 		]
 			.filter(Boolean)

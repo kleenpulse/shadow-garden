@@ -490,7 +490,7 @@ export default function WarpRun({
 			onPointerCancel={letGo}
 			onLostPointerCapture={letGo}
 			onPointerLeave={lookAhead}
-			className={["group/ship isolate [:where(&)]:relative [:where(&)]:h-full [:where(&)]:w-full touch-pan-y overflow-hidden select-none @container-size print:bg-white! print:text-black!", className].filter(Boolean).join(" ")}
+			className={["group/ship isolate [:where(&)]:relative [:where(&)]:h-full [:where(&)]:w-full touch-pan-y overflow-hidden select-none [container-type:size] print:bg-white! print:text-black!", className].filter(Boolean).join(" ")}
 			style={{ backgroundColor: palette.hex.space, color: palette.ink, "--air": palette.hex.air } as CSSProperties}
 		>
 			<div ref={gauge} aria-hidden className="pointer-events-none absolute inset-0 [&:dir(rtl)]:p-px" />

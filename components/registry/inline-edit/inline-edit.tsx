@@ -190,13 +190,13 @@ export default function InlineEdit({
         transition={spring}
       >
         {editing ? (
-          <span className="grid *:col-1 *:row-1">
+          <span className="grid *:col-[1] *:row-[1]">
             {/* The sizer. Holds the exact draft so the grid cell is the width
                 the text needs, then the field stretches to fill it. The zero
                 width space keeps the cell from collapsing on an empty draft,
                 and the trailing space keeps a final newline from being the
                 one line the box refuses to reserve. */}
-            <span aria-hidden className={cn(type, "invisible wrap-break-word")}>
+            <span aria-hidden className={cn(type, "invisible [overflow-wrap:break-word]")}>
               {draft.endsWith("\n") ? `${draft} ` : draft || "​"}
             </span>
             {multiline ? (

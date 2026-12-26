@@ -88,7 +88,7 @@ export function DetailPanel({
 								type="button"
 								onDoubleClick={() => setRenaming(true)}
 								title="Double-click to rename"
-								className="block w-full wrap-break-word text-left text-sm font-medium text-ink"
+								className="block w-full [overflow-wrap:break-word] text-left text-sm font-medium text-ink"
 							>
 								{node.name}
 							</button>
