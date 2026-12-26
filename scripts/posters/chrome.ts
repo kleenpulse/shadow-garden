@@ -17,6 +17,10 @@ const CHROME_PATHS = [
 
 const FLAGS = [
 	"--headless=new",
+	"--disable-background-networking",
+	"--disable-component-update",
+	"--disable-sync",
+	"--disable-features=OptimizationHints,OptimizationGuideModelDownloading",
 	"--remote-debugging-port=0",
 	"--no-first-run",
 	"--no-default-browser-check",

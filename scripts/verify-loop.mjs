@@ -95,6 +95,10 @@ const chrome = spawn(
   CHROME,
   [
     "--headless=new",
+    "--disable-background-networking",
+    "--disable-component-update",
+    "--disable-sync",
+    "--disable-features=OptimizationHints,OptimizationGuideModelDownloading",
     `--remote-debugging-port=${PORT}`,
     `--user-data-dir=${join(OUT, "chrome-profile")}`,
     "--no-first-run",
