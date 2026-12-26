@@ -96,6 +96,7 @@ export const TAKES: Record<string, Take> = {
 	"rubiks-cube": { after: 1600 },
 	"scramble-text": { after: 550 },
 	scratch: { after: 1350 },
+	"shard-orbit": { after: 7400 },
 	sheet: { after: 1100 },
 	sigil: { after: 3300 },
 	"smoke-field": { after: 1600 },
