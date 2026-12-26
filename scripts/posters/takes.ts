@@ -54,7 +54,7 @@ export const TAKES: Record<string, Take> = {
 	"approval-flow": { after: 2050 },
 	"blueprint-card": { after: 1600 },
 	"corner-letters": { after: 1100 },
-	"depth-stage": { after: 1600 },
+	"depth-stage": { path: [[0.97, 0.5]], after: 4200 },
 	dissolve: { after: 650 },
 	elastic: { after: 750 },
 	flipdot: { after: 1600 },

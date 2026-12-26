@@ -628,30 +628,54 @@ export const heroTemplates: ComponentEntry[] = [
 		name: "Depth Stage",
 		category: "Hero Templates",
 		addedAt: ADDED,
-		pausable: false,
+		pausable: true,
 		description:
-			"A DOM hero stage where any children become parallax layers in real 3D. Pointer-tracked tilt, spring physics, a following spotlight, depth of field, staggered entrance, zero canvas.",
-		dependencies: ["motion"],
+			"A paper theater in plain DOM. Your headline stands between cut paper sheets in a deep box. Look in from the side and the sheets slide apart, and their shadows fall away from the lamp. Press the button and the whole stage takes a bow. The stage also works alone with your own children: each one becomes a sheet. A sheet with a shadow is drawn a second time as that shadow, so a sheet with form fields needs a shade of its own.",
+		dependencies: ["clsx", "tailwind-merge"],
 		cookbook: [
-			"Parallax",
+			"3D tilt / Flip",
+			"Perspective",
 			"Spring",
 			"Stagger",
 			"Reduced motion",
-			"Hover effect",
 		],
 		variants: [
 			{
 				lang: "ts",
 				style: "tailwind",
-				file: "components/registry/depth-stage/depth-stage.tsx",
+				file: "components/registry/depth-stage/depth-stage-scene.tsx",
 			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/depth-stage/depth-stage.tsx",
+				role: "peer",
+				label: "depth-stage.tsx",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/depth-stage/depth-stage-drawings.ts",
+				role: "peer",
+				label: "depth-stage-drawings.ts",
+			},
+			LOOP_HOOK,
+			UTILS_VARIANT,
 		],
 		props: [
 			{
+				name: "hour",
+				kind: "enum",
+				default: "auto",
+				options: ["auto", "morning", "evening"],
+				description: "The time of day. Auto follows the theme of the page.",
+			},
+			{
 				name: "accentColor",
 				kind: "color",
-				default: "#a855f7",
-				description: "Accent wash behind the layers.",
+				default: "#e2583a",
+				description:
+					"The one strong color: the curtain, the morning sun, the blossoms and the ticket.",
 			},
 			{
 				name: "depth",
@@ -661,7 +685,8 @@ export const heroTemplates: ComponentEntry[] = [
 				max: 120,
 				step: 1,
 				unit: "px",
-				description: "Full-stack parallax travel at the deepest layer.",
+				description:
+					"How deep the box is. In a deep box the sheets slide further and their shadows fall longer and softer.",
 			},
 			{
 				name: "tiltMax",
@@ -671,31 +696,46 @@ export const heroTemplates: ComponentEntry[] = [
 				max: 14,
 				step: 0.5,
 				unit: "deg",
-				description: "Stage tilt at the pointer extremes.",
+				description: "How far the whole stage turns toward the pointer.",
+			},
+			{
+				name: "shadow",
+				kind: "number",
+				default: 1,
+				min: 0,
+				max: 1.5,
+				step: 0.05,
+				unit: "x",
+				description:
+					"How dark the shadows between the sheets are. At 0 there are none.",
 			},
 			{
 				name: "entrance",
 				kind: "boolean",
 				default: true,
-				description: "Stagger the layers up on mount.",
+				description:
+					"The curtain lifts and the sheets fold up one after the other. Switch it on again to replay it.",
 			},
 			{
 				name: "float",
 				kind: "boolean",
 				default: true,
-				description: "Slow CSS drift on every layer while idle.",
+				description:
+					"The view sways a little by itself, the cranes turn on their strings, and in the evening the footlights flicker.",
 			},
 			{
 				name: "spotlight",
 				kind: "boolean",
 				default: true,
-				description: "A pointer-following light across the stage.",
+				description:
+					"The lamp follows the pointer, and every shadow falls away from it.",
 			},
 			{
 				name: "depthOfField",
 				kind: "boolean",
 				default: true,
-				description: "Blur the far layers the way a lens would.",
+				description:
+					"The farthest and the nearest sheets are a little out of focus.",
 			},
 		],
 	},
