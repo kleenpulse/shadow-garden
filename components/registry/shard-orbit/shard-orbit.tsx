@@ -200,7 +200,7 @@ function Drawing({ framing: { distance, right, up }, radius, phase, still, stone
 				<ellipse rx={radius * unit} ry={radius * unit * 0.37} transform="rotate(6)" strokeOpacity={0.35} strokeDasharray="1 6" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
 			</svg>
 			<div
-				className={`absolute top-1/2 left-1/2 aspect-square -translate-x-1/2 -translate-y-1/2 ${phase === "failed" ? "" : "hidden print:block"}`}
+				className={`absolute top-1/2 left-1/2 aspect-square -translate-x-1/2 -translate-y-1/2 print:hidden ${phase === "failed" ? "" : "hidden"}`}
 				style={{ width: `${0.6 * unit}%`, background: lamp, mask: HEART_PIXELS }}
 			/>
 		</div>
@@ -356,14 +356,14 @@ export default function ShardOrbit({
 
 	return (
 		<div
-			className={["[:where(&)]:relative [:where(&)]:h-full [:where(&)]:w-full overflow-hidden select-none @container-size", className].filter(Boolean).join(" ")}
+			className={["[:where(&)]:relative [:where(&)]:h-full [:where(&)]:w-full overflow-hidden select-none @container-size print:bg-white! print:text-black!", className].filter(Boolean).join(" ")}
 			style={{ background: room, color: ink, "--side": side } as CSSProperties}
 			onPointerMove={onPointerMove}
 			onPointerLeave={onPointerLeave}
 		>
 			<div
 				ref={stage}
-				className={`absolute inset-0 isolate scale-x-(--side) touch-pan-y ${awake ? "cursor-grab active:cursor-grabbing" : ""}`}
+				className={`absolute inset-0 isolate scale-x-(--side) touch-pan-y print:bg-none! [&:dir(rtl)]:p-px ${awake ? "cursor-grab active:cursor-grabbing" : ""}`}
 				style={failed ? { background: backlight(rim, room) } : undefined}
 				onPointerDown={onPointerDown}
 				onPointerUp={letGo}
@@ -396,7 +396,7 @@ export default function ShardOrbit({
 				)}
 				{subtitle || ctaLabel ? (
 					<div className="relative px-[max(22px,5cqi)] pt-[3cqb] pb-[max(18px,3.4cqi)] [@container(min-aspect-ratio:5/4)]:max-w-[44cqi]">
-						<div aria-hidden className="absolute inset-x-0 -top-[11cqb] bottom-0 [@container(min-aspect-ratio:5/4)]:hidden" style={{ background: room, mask: SOFT_EDGE_PIXELS }} />
+						<div aria-hidden className="absolute inset-x-0 -top-[11cqb] bottom-0 print:hidden [@container(min-aspect-ratio:5/4)]:hidden" style={{ background: room, mask: SOFT_EDGE_PIXELS }} />
 						<div className={`relative ${enter("delay-200")}`}>
 							<span aria-hidden className="block h-px w-[max(40px,4.4cqi)] bg-current opacity-45" />
 							{subtitle ? <p className="mt-[1.1em] max-w-[33ch] text-[clamp(0.9375rem,1.22cqi,1.375rem)] leading-[1.5] text-pretty opacity-80">{subtitle}</p> : null}

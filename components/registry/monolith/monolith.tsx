@@ -1946,7 +1946,7 @@ export default function Monolith({
 		onFocus: () => setNear(1),
 		onBlur: () => setNear(0),
 		className:
-			"group/cta pointer-events-auto relative flex min-h-11 w-fit max-w-full cursor-pointer items-center overflow-hidden rounded-none bg-(--plate) px-[1.7em] py-[0.55em] text-start text-[clamp(0.875rem,1.05cqi,1.125rem)] leading-snug font-medium text-(--label) outline-offset-4 outline-(--plate) focus-visible:outline-2",
+			"group/cta pointer-events-auto relative flex min-h-11 w-fit max-w-full cursor-pointer items-center overflow-hidden rounded-none bg-(--plate) px-[1.7em] py-[0.55em] text-start text-[clamp(0.875rem,1.05cqi,1.125rem)] leading-snug font-medium text-(--label) outline-offset-4 outline-(--plate) focus-visible:outline-2 print:bg-transparent print:px-0 print:text-black",
 		children: (
 			<>
 				<span
@@ -1967,7 +1967,7 @@ export default function Monolith({
 			onPointerCancel={onUp}
 			onPointerLeave={onLeave}
 			className={cn(
-				"group/hero relative h-full w-full touch-pan-y overflow-hidden select-none @container-size",
+				"group/hero relative h-full w-full touch-pan-y overflow-hidden select-none @container-size print:bg-white! print:text-black!",
 				awake && "cursor-grab active:cursor-grabbing",
 				className,
 			)}
@@ -1985,19 +1985,19 @@ export default function Monolith({
 				} as CSSProperties
 			}
 		>
-			<div aria-hidden className="absolute inset-0 [&:dir(rtl)]:-scale-x-100" style={{ background: fog }}>
+			<div aria-hidden className="absolute inset-0 print:hidden [&:dir(rtl)]:-scale-x-100" style={{ background: fog }}>
 				{drawn ? <Still {...palette} light={light} /> : null}
 			</div>
 			<div ref={filmRef} aria-hidden className="absolute inset-0 [&:dir(rtl)]:-scale-x-100" />
 			{copy && veil > 0.004 ? (
 				<div
 					aria-hidden
-					className="pointer-events-none absolute inset-y-0 start-0 w-[max(66cqi,var(--column)*2.4)] [&:dir(rtl)]:-scale-x-100"
+					className="pointer-events-none absolute inset-y-0 start-0 w-[max(66cqi,var(--column)*2.4)] print:hidden [&:dir(rtl)]:-scale-x-100"
 					style={{ background: `linear-gradient(90deg, ${FADE.map((left) => `rgb(${pale ? "255 255 255" : "0 0 0"} / ${(left * veil).toFixed(3)})`).join(", ")})` }}
 				/>
 			) : null}
 			{copy ? (
-				<div className="pointer-events-none absolute inset-y-0 start-[max(20px,6cqi)] z-10 flex w-(--column) flex-col pt-[max(12px,2cqh)] pb-[27.5cqh] before:basis-[calc(72.5cqh-min(66.5cqh,var(--stone))-max(12px,2cqh))] print:text-black">
+				<div className="pointer-events-none absolute inset-y-0 start-[max(20px,6cqi)] z-10 flex w-(--column) flex-col pt-[max(12px,2cqh)] pb-[27.5cqh] before:basis-[calc(72.5cqh-min(66.5cqh,var(--stone))-max(12px,2cqh))] print:*:transform-none! print:*:opacity-100! print:*:transition-none!">
 					{title ? (
 						<h1
 							className={cn(

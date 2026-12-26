@@ -2036,7 +2036,7 @@ const Kusanagi = memo(
 		const overlay = (
 			<>
 				{grainy ? (
-					<div aria-hidden className="pointer-events-none absolute inset-0 z-10">
+					<div aria-hidden className="pointer-events-none absolute inset-0 z-10 print:hidden">
 						{grainUrl ? (
 							<div
 								className="absolute inset-0 mix-blend-overlay"
@@ -2059,7 +2059,7 @@ const Kusanagi = memo(
 				{frame ? (
 					<div
 						aria-hidden
-						className="pointer-events-none absolute inset-0 z-10 text-[rgba(255,255,255,0.6)]"
+						className="pointer-events-none absolute inset-0 z-10 text-[rgba(255,255,255,0.6)] print:hidden"
 						style={appear}
 					>
 						<div
@@ -2119,10 +2119,10 @@ const Kusanagi = memo(
 					</div>
 				) : null}
 
-				<div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-end bg-[linear-gradient(0deg,rgba(6,10,10,0.5),rgba(6,10,10,0)_44%)] px-[max(20px,5cqi)] pb-[max(20px,4.2cqi)] text-center">
+				<div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-end bg-[linear-gradient(0deg,rgba(6,10,10,0.5),rgba(6,10,10,0)_44%)] px-[max(20px,5cqi)] pb-[max(20px,4.2cqi)] text-center print:bg-none print:*:transform-none! print:*:opacity-100! print:*:transition-none! print:*:filter-none!">
 					{title ? (
 						<h1
-							className="font-[family-name:var(--font-title,ui-sans-serif,system-ui,sans-serif)] text-[max(22px,4.1cqi)] leading-none font-black tracking-[0.5em] text-white/90 uppercase indent-[0.5em] xl:text-[max(22px,5.4cqi)]"
+							className="font-[family-name:var(--font-title,ui-sans-serif,system-ui,sans-serif)] text-[max(22px,4.1cqi)] leading-none font-black tracking-[0.5em] text-white/90 uppercase indent-[0.5em] xl:text-[max(22px,5.4cqi)] print:text-black"
 							style={rise(0)}
 						>
 							{title}
@@ -2130,7 +2130,7 @@ const Kusanagi = memo(
 					) : null}
 					{subtitle ? (
 						<p
-							className="mt-[max(10px,1.5cqi)] max-w-[max(240px,46cqi)] text-[max(9px,1.05cqi)] leading-relaxed tracking-[0.32em] text-white/65 uppercase indent-[0.32em]"
+							className="mt-[max(10px,1.5cqi)] max-w-[max(240px,46cqi)] text-[max(9px,1.05cqi)] leading-relaxed tracking-[0.32em] text-white/65 uppercase indent-[0.32em] print:text-black"
 							style={rise(1)}
 						>
 							{subtitle}
@@ -2146,7 +2146,7 @@ const Kusanagi = memo(
 							<button
 								type="button"
 								onClick={onCta}
-								className="pointer-events-auto relative cursor-pointer border border-white/55 bg-black/15 px-[max(20px,2.8cqi)] py-[max(8px,1cqi)] text-[max(9px,1.05cqi)] font-medium tracking-[0.3em] text-white uppercase indent-[0.3em] transition-colors duration-300 hover:border-white hover:bg-white hover:text-black active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white/80"
+								className="pointer-events-auto relative cursor-pointer border border-white/55 bg-black/15 px-[max(20px,2.8cqi)] py-[max(8px,1cqi)] text-[max(9px,1.05cqi)] font-medium tracking-[0.3em] text-white uppercase indent-[0.3em] transition-colors duration-300 hover:border-white hover:bg-white hover:text-black active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white/80 print:border-black print:bg-transparent print:text-black print:transition-none"
 							>
 								{ctaLabel}
 							</button>
@@ -2157,7 +2157,7 @@ const Kusanagi = memo(
 		);
 
 		const rootClass = [
-			"relative h-full w-full cursor-default overflow-hidden select-none @container-size [&_canvas]:touch-pan-y",
+			"relative h-full w-full cursor-default overflow-hidden select-none @container-size [&_canvas]:touch-pan-y print:bg-white! print:bg-none! print:[&_canvas]:hidden",
 			className,
 		]
 			.filter(Boolean)

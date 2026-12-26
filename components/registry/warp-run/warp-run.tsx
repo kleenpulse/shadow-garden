@@ -41,6 +41,7 @@ const SOFT_HOLD = 22;
 const APPEAR =
 	"group-data-[copy=away]/ship:opacity-0 group-data-[copy=before]/ship:opacity-0 group-data-[copy=before]/ship:transition-none group-data-[copy=away]/ship:duration-350 group-data-[copy=away]/ship:ease-in group-data-[copy=here]/ship:ease-out motion-reduce:transition-none";
 const APPEAR_LAST = `${APPEAR} transition-opacity group-data-[copy=here]/ship:delay-450 group-data-[copy=here]/ship:duration-700`;
+const ON_PAPER = "print:translate-none! print:opacity-100! print:transition-none!";
 const FOLLOW_PAGE = "[text-align:-webkit-match-parent] [text-align:match-parent]";
 
 const SPLITS_INTO_LETTERS = /^[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Lm}\p{N}\p{P}]+$/u;
@@ -92,7 +93,7 @@ function Title({ text }: { text: string }) {
 							<span
 								key={i}
 								data-piece
-								className={`${APPEAR} inline-block transition-[opacity,translate] group-data-[copy=away]/ship:translate-x-[calc(var(--along,0px)*0.33)] group-data-[copy=before]/ship:translate-x-[calc(var(--along,0px)*0.16)] group-data-[copy=here]/ship:duration-1300 group-data-[copy=here]/ship:ease-[cubic-bezier(0.16,1,0.3,1)]`}
+								className={`${APPEAR} ${ON_PAPER} inline-block transition-[opacity,translate] group-data-[copy=away]/ship:translate-x-[calc(var(--along,0px)*0.33)] group-data-[copy=before]/ship:translate-x-[calc(var(--along,0px)*0.16)] group-data-[copy=here]/ship:duration-1300 group-data-[copy=here]/ship:ease-[cubic-bezier(0.16,1,0.3,1)]`}
 							>
 								{piece}
 							</span>
@@ -197,6 +198,7 @@ export default function WarpRun({
 	className,
 }: WarpRunProps) {
 	const host = useRef<HTMLDivElement>(null);
+	const gauge = useRef<HTMLDivElement>(null);
 	const copyBlock = useRef<HTMLDivElement>(null);
 	const canvasRef = useRef<HTMLCanvasElement | null>(null);
 	const sky = useRef<Sky | null | undefined>(undefined);
@@ -293,7 +295,7 @@ export default function WarpRun({
 	};
 
 	const loop = useAnimationLoop({
-		target: host,
+		target: gauge,
 		halted: phase !== "compiling" && paused,
 		haltOffscreen: !pressed,
 		dpr: 2,
@@ -488,9 +490,10 @@ export default function WarpRun({
 			onPointerCancel={letGo}
 			onLostPointerCapture={letGo}
 			onPointerLeave={lookAhead}
-			className={["group/ship isolate [:where(&)]:relative [:where(&)]:h-full [:where(&)]:w-full touch-pan-y overflow-hidden select-none @container-size print:text-black!", className].filter(Boolean).join(" ")}
+			className={["group/ship isolate [:where(&)]:relative [:where(&)]:h-full [:where(&)]:w-full touch-pan-y overflow-hidden select-none @container-size print:bg-white! print:text-black!", className].filter(Boolean).join(" ")}
 			style={{ backgroundColor: palette.hex.space, color: palette.ink, "--air": palette.hex.air } as CSSProperties}
 		>
+			<div ref={gauge} aria-hidden className="pointer-events-none absolute inset-0 [&:dir(rtl)]:p-px" />
 			{painted === null ? null : <Painting palette={palette} place={painted} />}
 			{phase === "failed" || reducedMotion ? null : (
 				<div
@@ -508,7 +511,7 @@ export default function WarpRun({
 			<div ref={copyBlock} className="pointer-events-none absolute start-[55cqi] bottom-[11cqh] w-[41cqi] [overflow-wrap:anywhere] [@container(orientation:portrait)]:start-[7cqi] [@container(orientation:portrait)]:bottom-[9cqh] [@container(orientation:portrait)]:w-[86cqi]">
 				{title ? <Title text={title} /> : null}
 				{subtitle ? (
-					<p dir="auto" aria-live="polite" className={`${APPEAR} ${FOLLOW_PAGE} mt-[1.5em] max-w-[34ch] text-[clamp(0.9375rem,1.3cqi,1.75rem)] leading-normal text-pretty whitespace-pre-line opacity-80 transition-opacity group-data-[copy=here]/ship:delay-300 group-data-[copy=here]/ship:duration-900 [@container(orientation:portrait)]:text-[clamp(1rem,4.2cqi,1.75rem)]`}>{subtitle}</p>
+					<p dir="auto" aria-live="polite" className={`${APPEAR} ${ON_PAPER} ${FOLLOW_PAGE} mt-[1.5em] max-w-[34ch] text-[clamp(0.9375rem,1.3cqi,1.75rem)] leading-normal text-pretty whitespace-pre-line opacity-80 transition-opacity group-data-[copy=here]/ship:delay-300 group-data-[copy=here]/ship:duration-900 [@container(orientation:portrait)]:text-[clamp(1rem,4.2cqi,1.75rem)]`}>{subtitle}</p>
 				) : null}
 				{ctaLabel ? (
 					<Action
@@ -527,10 +530,10 @@ export default function WarpRun({
 						onKeyUp={() => flight.pull(false)}
 						className="group/throttle pointer-events-auto relative [--throttle:0.2em] hover:[--throttle:3.2em] focus-visible:[--throttle:3.2em] active:[--throttle:0.7em] mt-[1.9em] inline-flex min-h-13 max-w-full items-center gap-[1.1em] rounded-full py-[0.7em] ps-[1.7em] pe-[1.5em] text-start text-[clamp(0.9375rem,1.2cqi,1.5rem)] font-medium outline-2 outline-offset-4 outline-transparent transition-[outline-color] duration-300 first:mt-0 group-data-[copy=here]/ship:focus-visible:outline-current [@container(orientation:portrait)]:text-[clamp(1rem,4.2cqi,1.5rem)]"
 					>
-						<span aria-hidden className={`${APPEAR_LAST} absolute inset-0`}>
+						<span aria-hidden className={`${APPEAR_LAST} absolute inset-0 print:hidden`}>
 							<span className="absolute inset-0 rounded-full bg-[color-mix(in_srgb,var(--air)_50%,currentColor)] opacity-18 transition-opacity duration-300 ease-out group-hover/throttle:opacity-28 group-focus-visible/throttle:opacity-28" />
 						</span>
-						<span dir="auto" className={`${APPEAR_LAST} relative leading-tight text-balance`}>{ctaLabel}</span>
+						<span dir="auto" className={`${APPEAR_LAST} ${ON_PAPER} relative leading-tight text-balance`}>{ctaLabel}</span>
 						<StarOnRail />
 					</Action>
 				) : null}

@@ -45,3 +45,4 @@ A known hack or bug is not a decision. File it as a GitHub issue with the `tech-
 | [0018](0018-warp-run-bends-the-sky.md) | Warp Run is a window, and the jump bends the sky; two draws, one shutter, fixed marks for a jump | `components/registry/warp-run/` |
 | [0019](0019-depth-stage-bakes-its-light.md) | Depth Stage bakes its light and its shadows into small pictures and moves only finished pictures; nothing runs at rest | `components/registry/depth-stage/` |
 | [0020](0020-hanami-grows-its-tree.md) | Hanami grows its tree in code; two suns, blossoms cut out with the samples of a pixel, a start that waits for the page | `components/registry/hanami/` |
+| [0026](0026-a-hero-on-paper-and-on-a-page-that-turns.md) | On paper a hero shows its words, black on white; one pixel of padding tells its scene that the page has changed direction | The hero templates |
