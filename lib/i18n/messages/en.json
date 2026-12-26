@@ -2341,17 +2341,17 @@
       }
     },
     "eclipse-flare": {
-      "description": "A total eclipse under liquid-glass copy: a streamered corona, a diamond-ring flare on the breath, god-rays marched through drifting cirrus in one jittered pass.",
+      "description": "A total eclipse, the way a long exposure shows it. Hundreds of fine threads follow the magnetic field of the sun, pink flames of gas stand on its rim, the moon shows its seas in earthshine, and seven cypresses stand on the hills in the last light. Press the button and the sun breaks through the valleys on the rim: a chain of beads, blue in the sky, then night again. Drag to push the moon aside. On a light background the picture turns into a negative print.",
       "props": {
-        "coreColor": "The light burning behind the disc.",
-        "rimColor": "Edge light grazing the eclipse rim.",
-        "backgroundColor": "The dark the rays cut through.",
-        "discSize": "Occluder radius, as a fraction of the frame.",
-        "rayIntensity": "God-ray strength past the silhouette.",
-        "breathe": "How deeply the corona swells and the diamond ring flares.",
-        "speed": "Global clock rate for the breathing.",
-        "quality": "Scatter sample count per pixel — the jitter hides the banding between steps.",
-        "parallax": "The eclipse leans toward the pointer, easing back on leave."
+        "coreColor": "Color of the corona. On a light background it colors the ink.",
+        "rimColor": "Color of the thin rim of the sun and of the flames on it.",
+        "backgroundColor": "Color of the sky. With a light color the picture becomes a negative print, dark threads on paper.",
+        "discSize": "Width of the moon, as a share of the height of the box. In a tall, narrow box the width of the box sets the size. It shrinks by itself when the text needs the room.",
+        "rayIntensity": "How bright the corona is. At 0 it is gone, and the rim with its flames, the moon, the stars and the hills stay.",
+        "breathe": "How far the light of the corona rises and falls. At 0 it stays even.",
+        "speed": "How fast the threads flow, the light breathes and the moon drifts. At 0 all of it stands still, and after the entrance the diamond ring comes only when you call it.",
+        "parallax": "The moon leans away from the pointer, so the rim lights up where you point.",
+        "captions": "Show the notes beside the sun and the small table of facts."
       }
     },
     "tidal": {
@@ -2730,7 +2730,7 @@
     },
     "react-hover-effects": {
       "title": "React Hover Effects",
-      "intro": "Fifty components whose main state change is the pointer arriving. Glows that follow the cursor, cards that tilt toward it, lists that dim every row but one, surfaces that dissolve or shift underneath it. Hover is the cheapest interaction in the browser and the easiest to overdo, so each of these picks one property to move and commits to it instead of animating everything at once."
+      "intro": "Forty-nine components whose main state change is the pointer arriving. Glows that follow the cursor, cards that tilt toward it, lists that dim every row but one, surfaces that dissolve or shift underneath it. Hover is the cheapest interaction in the browser and the easiest to overdo, so each of these picks one property to move and commits to it instead of animating everything at once."
     },
     "react-stagger-animation": {
       "title": "React Stagger Animation",
@@ -2738,7 +2738,7 @@
     },
     "react-drag-animations": {
       "title": "React Drag Animations",
-      "intro": "Forty-four components you move with a finger or a cursor, and that keep moving after you let go. Drag with momentum, rubber-banding at a boundary, reorderable lists, rigid bodies you can fling, cloth you can load until it tears, a knob you can spin through its detents. All of them bind pointer events instead of mouse events and set touch-action on the drag surface. That is the difference between a gesture that works on a phone and one that scrolls the page instead."
+      "intro": "Forty-five components you move with a finger or a cursor, and that keep moving after you let go. Drag with momentum, rubber-banding at a boundary, reorderable lists, rigid bodies you can fling, cloth you can load until it tears, a knob you can spin through its detents. All of them bind pointer events instead of mouse events and set touch-action on the drag surface. That is the difference between a gesture that works on a phone and one that scrolls the page instead."
     },
     "react-reveal-animations": {
       "title": "React Reveal Animations",
@@ -2746,7 +2746,7 @@
     },
     "react-spring-animation": {
       "title": "React Spring Animation",
-      "intro": "Motion described by physics instead of a curve. A spring has stiffness, damping and mass rather than a duration, so it settles on its own when something interrupts it and overshoots the way a real object does. Thirty-two components here are spring-driven: magnetic buttons, bouncing dialogs, thrown lists, follow-through on a cursor, a scrubbing history head, a knob settling into its detent. Pull the damping toward zero on any of them and watch where the overshoot stops being charming."
+      "intro": "Motion described by physics instead of a curve. A spring has stiffness, damping and mass rather than a duration, so it settles on its own when something interrupts it and overshoots the way a real object does. Thirty-three components here are spring-driven: magnetic buttons, bouncing dialogs, thrown lists, follow-through on a cursor, a scrubbing history head, a knob settling into its detent. Pull the damping toward zero on any of them and watch where the overshoot stops being charming."
     },
     "react-blur-effects": {
       "title": "React Blur Effects",
@@ -2774,7 +2774,7 @@
     },
     "react-webgl-backgrounds": {
       "title": "React WebGL Backgrounds",
-      "intro": "Forty-eight components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Thirty-three use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Four use Three.js, where the scene really does need a scene graph. Eleven more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden."
+      "intro": "Forty-eight components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Thirty-two use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Four use Three.js, where the scene really does need a scene graph. Twelve more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden."
     }
   },
   "collectionGroups": {
