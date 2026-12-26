@@ -56,6 +56,7 @@ export const TAKES: Record<string, Take> = {
 	"corner-letters": { after: 1100 },
 	"depth-stage": { path: [[0.97, 0.5]], after: 4200 },
 	dissolve: { after: 650 },
+	"eclipse-flare": { after: 1700 },
 	elastic: { after: 750 },
 	flipdot: { after: 1600 },
 	"flock-field": { after: 1500 },

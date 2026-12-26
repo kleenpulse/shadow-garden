@@ -104,7 +104,7 @@ export const COLLECTIONS: Collection[] = [
     slug: "react-hover-effects",
     title: "React Hover Effects",
     intro:
-      "Fifty components whose main state change is the pointer arriving. Glows that follow the cursor, cards that tilt toward it, lists that dim every row but one, surfaces that dissolve or shift underneath it. Hover is the cheapest interaction in the browser and the easiest to overdo, so each of these picks one property to move and commits to it instead of animating everything at once.",
+      "Forty-nine components whose main state change is the pointer arriving. Glows that follow the cursor, cards that tilt toward it, lists that dim every row but one, surfaces that dissolve or shift underneath it. Hover is the cheapest interaction in the browser and the easiest to overdo, so each of these picks one property to move and commits to it instead of animating everything at once.",
     filter: { kind: "terms", terms: ["Hover effect"] },
   },
   {
@@ -118,7 +118,7 @@ export const COLLECTIONS: Collection[] = [
     slug: "react-drag-animations",
     title: "React Drag Animations",
     intro:
-      "Forty-four components you move with a finger or a cursor, and that keep moving after you let go. Drag with momentum, rubber-banding at a boundary, reorderable lists, rigid bodies you can fling, cloth you can load until it tears, a knob you can spin through its detents. All of them bind pointer events instead of mouse events and set touch-action on the drag surface. That is the difference between a gesture that works on a phone and one that scrolls the page instead.",
+      "Forty-five components you move with a finger or a cursor, and that keep moving after you let go. Drag with momentum, rubber-banding at a boundary, reorderable lists, rigid bodies you can fling, cloth you can load until it tears, a knob you can spin through its detents. All of them bind pointer events instead of mouse events and set touch-action on the drag surface. That is the difference between a gesture that works on a phone and one that scrolls the page instead.",
     filter: { kind: "terms", terms: ["Drag", "Momentum", "Rubber-banding"] },
   },
   {
@@ -132,7 +132,7 @@ export const COLLECTIONS: Collection[] = [
     slug: "react-spring-animation",
     title: "React Spring Animation",
     intro:
-      "Motion described by physics instead of a curve. A spring has stiffness, damping and mass rather than a duration, so it settles on its own when something interrupts it and overshoots the way a real object does. Thirty-two components here are spring-driven: magnetic buttons, bouncing dialogs, thrown lists, follow-through on a cursor, a scrubbing history head, a knob settling into its detent. Pull the damping toward zero on any of them and watch where the overshoot stops being charming.",
+      "Motion described by physics instead of a curve. A spring has stiffness, damping and mass rather than a duration, so it settles on its own when something interrupts it and overshoots the way a real object does. Thirty-three components here are spring-driven: magnetic buttons, bouncing dialogs, thrown lists, follow-through on a cursor, a scrubbing history head, a knob settling into its detent. Pull the damping toward zero on any of them and watch where the overshoot stops being charming.",
     filter: { kind: "terms", terms: ["Spring", "Bounce"] },
   },
   {
@@ -186,7 +186,7 @@ export const COLLECTIONS: Collection[] = [
     slug: "react-webgl-backgrounds",
     title: "React WebGL Backgrounds",
     intro:
-      "Forty-eight components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Thirty-three use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Four use Three.js, where the scene really does need a scene graph. Eleven more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden.",
+      "Forty-eight components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Thirty-two use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Four use Three.js, where the scene really does need a scene graph. Twelve more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden.",
     filter: { kind: "deps", packages: WEBGL_WRAPPERS, rawWebGL: true },
   },
 ];

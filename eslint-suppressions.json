@@ -1023,16 +1023,6 @@
       "count": 6
     }
   },
-  "components/registry/eclipse-flare/eclipse-flare-preview.tsx": {
-    "local/no-comments": {
-      "count": 16
-    }
-  },
-  "components/registry/eclipse-flare/eclipse-flare.tsx": {
-    "local/no-comments": {
-      "count": 51
-    }
-  },
   "components/registry/elastic/elastic-preview.tsx": {
     "local/no-comments": {
       "count": 3
