@@ -356,7 +356,7 @@ export default function ShardOrbit({
 
 	return (
 		<div
-			className={["[:where(&)]:relative [:where(&)]:h-full [:where(&)]:w-full overflow-hidden select-none @container-size print:bg-white! print:text-black!", className].filter(Boolean).join(" ")}
+			className={["[:where(&)]:relative [:where(&)]:h-full [:where(&)]:w-full overflow-hidden select-none [container-type:size] print:bg-white! print:text-black!", className].filter(Boolean).join(" ")}
 			style={{ background: room, color: ink, "--side": side } as CSSProperties}
 			onPointerMove={onPointerMove}
 			onPointerLeave={onPointerLeave}

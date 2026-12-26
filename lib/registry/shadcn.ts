@@ -6,14 +6,14 @@
 // Free of React, Next and `server-only`, relative imports only: app/r serves it
 // and scripts/agent/check-agent.ts checks it under plain bun.
 //
-// How the shadcn CLI treats what is built here (read from its source at 4.23):
+// How the shadcn CLI treats what is built here (read from its source at 4.24):
 // - A typed file with an `@components/` / `@hooks/` / `@ui/` target lands inside
 //   the project's own alias for that kind, and its `@/…` imports are rewritten
 //   to the same aliases, so paths and imports stay in step in any layout.
 // - A file whose content already matches is skipped without a prompt, so the
 //   shared hook can ship inside every item that needs it.
 // - For a component item, theme variables the project already defines are kept.
-//   `--color-accent` exists in every shadcn project, so ours never replaces it.
+//   Every shadcn project has `--color-accent`, so what lies on it asks for theirs first.
 
 import {
 	tokenVars,
@@ -60,6 +60,11 @@ export interface ShadcnItem {
 const PROJECT_OWNED = "lib/utils.ts";
 /** Packages only `lib/utils.ts` needs. Dropped unless a shipped file imports them itself. */
 const UTILS_ONLY = ["clsx", "tailwind-merge"];
+const GOES_WITH_THE_ACCENT: Readonly<Record<string, string>> = {
+	"accent-hover":
+		"color-mix(in oklab, var(--accent, var(--sg-accent-hover)) 90%, var(--accent-foreground, var(--sg-accent-hover)))",
+	"on-accent": "var(--accent-foreground, var(--sg-on-accent))",
+};
 
 /**
  * Landing-page templates are whole pages with their own media and token set;
@@ -149,9 +154,14 @@ export function shadcnItem(
 
 	const use = tokensUsed(shipped.map((source) => source.raw));
 	const vars = tokenVars(use);
+	const withTheAccent = use.utilities.filter((name) => name in GOES_WITH_THE_ACCENT);
+	const theme = {
+		...vars.theme,
+		...Object.fromEntries(withTheAccent.map((name) => [`color-${name}`, GOES_WITH_THE_ACCENT[name]])),
+	};
 	const filled = (record: Record<string, unknown>) => Object.keys(record).length > 0;
 	const cssVars = {
-		...(filled(vars.theme) ? { theme: vars.theme } : {}),
+		...(filled(theme) ? { theme } : {}),
 		...(filled(vars.light) ? { light: vars.light } : {}),
 		...(filled(vars.dark) ? { dark: vars.dark } : {}),
 	};
@@ -159,8 +169,9 @@ export function shadcnItem(
 	const page = absolute(`/components/${entry.slug}`);
 	const docs = [`Tune ${entry.name} live and copy your values: ${page}`];
 	if (use.utilities.includes("accent")) {
+		const also = withTheAccent.map((name) => `--color-${name} to var(--sg-${name})`).join(" and ");
 		docs.push(
-			"Classes such as text-accent follow your project's own --color-accent when it has one. For Motion Garden's amethyst, set it to var(--sg-accent).",
+			`Classes such as text-accent follow your project's own --color-accent when it has one. For Motion Garden's amethyst, set it to var(--sg-accent)${also ? `, and set ${also} too` : ""}.`,
 		);
 	}
 	if (usesDisplayFont(use)) {

@@ -1596,7 +1596,7 @@ const SkyLanterns = memo(
 		);
 
 		const rootClass = [
-			"relative h-full w-full cursor-default overflow-hidden select-none @container-size [&_canvas]:touch-pan-y print:bg-white! print:bg-none!",
+			"relative h-full w-full cursor-default overflow-hidden select-none [container-type:size] [&_canvas]:touch-pan-y print:bg-white! print:bg-none!",
 			className,
 		]
 			.filter(Boolean)

@@ -11,8 +11,10 @@ import { parsePreviewRegistrations, parseValueReads } from "./read-keys";
 import { parseSourceDefaults, type SourceDefault } from "./source-defaults";
 import { countAwakeLoops, parseLoopUsage, type LoopUsage } from "./loop-usage";
 import { opensWebGL as fileOpensWebGL } from "./webgl-use";
+import { youngClasses as fileYoungClasses, type YoungClass } from "./class-age";
 import { parseFilterRegions, type FilterRegions } from "./filter-region";
 import { parseImports, type Specifier } from "./imports";
+import { CUSTOM_UTILITIES } from "../../lib/registry/bench-tokens";
 import { stripComments } from "../../lib/registry/strip-comments";
 import { stripCssComments } from "../../lib/registry/strip-css-comments";
 import {
@@ -152,6 +154,14 @@ export function buildContext(): CheckContext {
       if (variant.lang === "css") return false;
       const file = abs(toRelative(variant.file));
       return existsSync(file) && fileOpensWebGL(file, readFileSync(file, "utf8"));
+    });
+  }
+
+  function youngClasses(slug: string): YoungClass[] {
+    const entry = registry.find((e) => e.slug === slug);
+    return (entry?.variants ?? []).flatMap((variant) => {
+      const file = abs(toRelative(variant.file));
+      return existsSync(file) ? fileYoungClasses(file, readFileSync(file, "utf8"), Object.keys(CUSTOM_UTILITIES)) : [];
     });
   }
 
@@ -347,6 +357,7 @@ export function buildContext(): CheckContext {
     loopUsage,
     awakeLoops,
     opensWebGL,
+    youngClasses,
     filterRegions,
     entryImports,
     templateAudit,

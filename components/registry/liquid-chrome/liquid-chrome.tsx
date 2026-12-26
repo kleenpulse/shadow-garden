@@ -597,7 +597,7 @@ const LiquidChrome = memo(
 		if (fallback) {
 			return (
 				<div
-					className={className ?? "relative h-full w-full overflow-hidden @container-size"}
+					className={className ?? "relative h-full w-full overflow-hidden [container-type:size]"}
 					style={{
 						backgroundColor,
 						backgroundImage: `radial-gradient(circle at 68% 50%, ${chromeColor}55 0%, transparent 30%), radial-gradient(circle at 62% 44%, ${accentColor}44 0%, transparent 42%), linear-gradient(to bottom, ${backgroundColor}, ${backgroundColor})`,
@@ -613,7 +613,7 @@ const LiquidChrome = memo(
 				ref={containerRef}
 				// A size container, not the default inline-size one: the copy's
 				// orientation query needs the block axis, and cqi still resolves.
-				className={className ?? "relative h-full w-full overflow-hidden @container-size"}
+				className={className ?? "relative h-full w-full overflow-hidden [container-type:size]"}
 				onPointerMove={track}
 				onPointerLeave={settle}
 			>

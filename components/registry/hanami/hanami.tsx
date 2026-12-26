@@ -311,7 +311,7 @@ export default function Hanami({
 
 	return (
 		<div
-			className={["[:where(&)]:relative [:where(&)]:h-full [:where(&)]:w-full overflow-hidden select-none @container-size", className].filter(Boolean).join(" ")}
+			className={["[:where(&)]:relative [:where(&)]:h-full [:where(&)]:w-full overflow-hidden select-none [container-type:size]", className].filter(Boolean).join(" ")}
 			style={{ color: ink }}
 			onPointerLeave={() => scene.current?.leave()}
 		>

@@ -15,6 +15,7 @@ import type { Shape } from "../../lib/card-shape";
 import { checkRegistry, type CheckContext } from "./check";
 import { RULES } from "./rules";
 import { opensWebGL } from "./webgl-use";
+import { youngClasses } from "./class-age";
 import { TEMPLATE_TOKENS } from "../../lib/registry/template-tokens";
 import { cardSize, DENSITY } from "../posters/frame";
 
@@ -120,6 +121,7 @@ function context(registry: ComponentEntry[], over: Partial<CheckContext> = {}): 
     loopUsage: () => ({ rafCalls: 0, resizeObservers: 0, usesHost: false, nullishHalts: 0 }),
     awakeLoops: () => 0,
     opensWebGL: () => false,
+    youngClasses: () => [],
     filterRegions: () => ({ displacementFilters: 0, unpinned: [] }),
     // null = not a template. Every template case below supplies its own.
     templateAudit: () => null,
@@ -438,6 +440,10 @@ const cases: Array<{ rule: string; ctx: CheckContext }> = [
   {
     rule: "raw-webgl-declared",
     ctx: context([entry({ rawWebGL: true })]),
+  },
+  {
+    rule: "class-in-every-v4",
+    ctx: context([entry()], { youngClasses: () => [{ word: "@container-size", since: "4.3" }] }),
   },
   {
     rule: "loop-host-ships-the-hook",
@@ -831,6 +837,92 @@ for (const { name, source, opens } of webglSources) {
     console.log(`webgl-use  ${opens ? "finds" : "ignores"} ${name}`);
   } else {
     console.log(`WRONG      webgl-use on ${name}`);
+    failed++;
+  }
+}
+
+const classSources: { name: string; source: string; words: string[]; own?: string[]; file?: string }[] = [
+  {
+    name: "a class behind a variant",
+    source: `<div className="flex max-md:scrollbar-none" />`,
+    words: ["max-md:scrollbar-none"],
+  },
+  {
+    name: "a variant that came later",
+    source: `<div className="pointer-coarse:p-4" />`,
+    words: ["pointer-coarse:p-4"],
+  },
+  {
+    name: "classes in a constant and in cn()",
+    source: `const ROOT = "relative @container-size"; cn(ROOT, open && "wrap-anywhere");`,
+    words: ["@container-size", "wrap-anywhere"],
+  },
+  {
+    name: "classes in a template",
+    source: "const root = `@container-size ${more} wrap-anywhere`;",
+    words: ["@container-size", "wrap-anywhere"],
+  },
+  {
+    name: "classes set in code",
+    source: `canvas.className = "absolute mask-b-from-50%";`,
+    words: ["mask-b-from-50%"],
+  },
+  {
+    name: "a shadow with a modifier",
+    source: `<div className="shadow-lg/50" />`,
+    words: ["shadow-lg/50"],
+  },
+  {
+    name: "classes that a stylesheet applies",
+    file: "probe.css",
+    source: `/* @apply col-1; */ .note { @apply flex wrap-anywhere; } .last { @apply mask-t-from-50% }`,
+    words: ["wrap-anywhere", "mask-t-from-50%"],
+  },
+  {
+    name: "the properties of a stylesheet",
+    file: "probe.css",
+    source: `.note { @apply flex; mask-image: none; content: "wrap-anywhere"; }`,
+    words: [],
+  },
+  {
+    name: "a utility that the brief ships",
+    source: `<div className="max-md:scrollbar-none" />`,
+    own: ["scrollbar-none"],
+    words: [],
+  },
+  {
+    name: "the property written out",
+    source: `<div className="[container-type:size] col-[1] bg-[length:100%_100%]" />`,
+    words: [],
+  },
+  {
+    name: "a class in a comment and in the text of the page",
+    source: `// wrap-anywhere came with 4.1\n<p>Write wrap-anywhere here</p>`,
+    words: [],
+  },
+  {
+    name: "a plain sentence",
+    source: `const note = "Hide the scrollbar, then tab to the text shadow";`,
+    words: [],
+  },
+  {
+    name: "the name of a CSS property",
+    source: `node.style.setProperty("mask-image", picture);`,
+    words: [],
+  },
+  {
+    name: "classes of 4.0 that look alike",
+    source: `<div className="inline-block col-span-2 inset-x-0 scroll-mt-4 drop-shadow-lg shadow-black/50" />`,
+    words: [],
+  },
+];
+
+for (const { name, source, words, own, file } of classSources) {
+  const found = youngClasses(file ?? "probe.tsx", source, own).map(({ word }) => word);
+  if (found.join(" ") === words.join(" ")) {
+    console.log(`class-age  ${words.length > 0 ? "finds" : "ignores"} ${name}`);
+  } else {
+    console.log(`WRONG      class-age on ${name}: ${found.join(" ") || "nothing"}`);
     failed++;
   }
 }

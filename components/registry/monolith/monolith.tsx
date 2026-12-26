@@ -1967,7 +1967,7 @@ export default function Monolith({
 			onPointerCancel={onUp}
 			onPointerLeave={onLeave}
 			className={cn(
-				"group/hero relative h-full w-full touch-pan-y overflow-hidden select-none @container-size print:bg-white! print:text-black!",
+				"group/hero relative h-full w-full touch-pan-y overflow-hidden select-none [container-type:size] print:bg-white! print:text-black!",
 				awake && "cursor-grab active:cursor-grabbing",
 				className,
 			)}

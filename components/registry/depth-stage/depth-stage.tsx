@@ -587,7 +587,7 @@ export default function DepthStage({
 	return (
 		<div
 			ref={root}
-			className={cn("relative isolate size-full touch-pan-y overflow-clip select-none @container-size [contain-intrinsic-height:20rem]", className)}
+			className={cn("relative isolate size-full touch-pan-y overflow-clip select-none [container-type:size] [contain-intrinsic-height:20rem]", className)}
 			style={{ "--stage-accent": accentColor, ...style } as CSSProperties}
 			onPointerDown={onPointerDown}
 			onPointerUp={release}
@@ -654,7 +654,7 @@ export default function DepthStage({
 				<div
 					data-stage-pool
 					aria-hidden
-					className={cn("pointer-events-none absolute -top-[40%] -left-[30%] h-[148%] w-[146%] bg-size-[100%_100%] will-change-transform", hidden && "transition-opacity duration-500")}
+					className={cn("pointer-events-none absolute -top-[40%] -left-[30%] h-[148%] w-[146%] bg-[length:100%_100%] will-change-transform", hidden && "transition-opacity duration-500")}
 					style={{ backgroundImage: lamplight ? `url(${lamplight})` : undefined, opacity: lamplight ? "var(--stage-dark, 0.5)" : 0 }}
 				/>
 			) : null}

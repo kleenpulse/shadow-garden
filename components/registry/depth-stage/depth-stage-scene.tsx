@@ -443,7 +443,7 @@ function FootlightShades() {
 	return (
 		<div className={cn("absolute inset-x-(--paper-side) will-change-transform", DAYLIGHT)} style={{ top: `calc(100% - var(--paper-apron) + var(--paper-u) * ${round(top)})`, height: units(rows * dot), opacity: "calc(var(--stage-shade) * var(--veil))" }}>
 			{SHELLS.map((place) => (
-				<div key={place} className="absolute inset-y-0 bg-size-[100%_100%]" style={{ left: alongSill(place, round(left)), width: units(columns * dot), backgroundImage: pictureOf(picture) }} />
+				<div key={place} className="absolute inset-y-0 bg-[length:100%_100%]" style={{ left: alongSill(place, round(left)), width: units(columns * dot), backgroundImage: pictureOf(picture) }} />
 			))}
 		</div>
 	);
@@ -648,7 +648,7 @@ function Glow({ of, place, sink, reach: [across, down], strength = 1 }: GlowProp
 	const picture = useLight(of);
 	return (
 		<div
-			className={cn("absolute -translate-x-1/2 bg-size-[100%_100%]", LIGHTS[of].hour)}
+			className={cn("absolute -translate-x-1/2 bg-[length:100%_100%]", LIGHTS[of].hour)}
 			style={{
 				left: alongSill(place),
 				bottom: units(-down - sink),
@@ -833,10 +833,10 @@ function Title({ children }: { children: string }) {
 		<Tag
 			className={cn(
 				VOICE,
-				"absolute bottom-[calc(var(--paper-apron)+var(--paper-u)*124-0.182em+var(--lift))] left-[calc(50%-var(--paper-room)/2)] w-(--paper-room) text-center leading-[0.92] font-black tracking-[-0.01em] text-balance wrap-break-word hyphens-auto uppercase",
+				"absolute bottom-[calc(var(--paper-apron)+var(--paper-u)*124-0.182em+var(--lift))] left-[calc(50%-var(--paper-room)/2)] w-(--paper-room) text-center leading-[0.92] font-black tracking-[-0.01em] text-balance [overflow-wrap:break-word] hyphens-auto uppercase",
 				blur > 0
 					? "opacity-[calc(var(--stage-shade)*var(--veil))]"
-					: "text-(--letters) after:absolute after:inset-0 after:-bottom-(--lift) after:bg-[image:var(--paper),var(--dusk)] after:bg-size-[calc(var(--paper-u)*256),var(--letter-light)] after:bg-position-[0_0,50%_-14%] after:bg-clip-text after:text-transparent after:content-[attr(data-title)_/_''] after:text-shadow-none",
+					: "text-(--letters) after:absolute after:inset-0 after:-bottom-(--lift) after:bg-[image:var(--paper),var(--dusk)] after:bg-[length:calc(var(--paper-u)*256),var(--letter-light)] after:bg-[position:0_0,50%_-14%] after:bg-clip-text after:text-transparent after:content-[attr(data-title)_/_''] after:[text-shadow:none]",
 			)}
 			data-title={children}
 			style={{ "--lift": `${liftOf(children)}em`, fontSize: typeSize(children), ...(blur > 0 ? shadow : paint) } as CSSProperties}
@@ -928,7 +928,7 @@ function Ticket({ label, href }: { label: string; href?: string }) {
 					<span className="relative block">
 						<span
 							aria-hidden
-							className="absolute -top-[0.46em] -right-[0.88em] -bottom-[0.92em] -left-[0.5em] bg-size-[100%_100%]"
+							className="absolute -top-[0.46em] -right-[0.88em] -bottom-[0.92em] -left-[0.5em] bg-[length:100%_100%]"
 							style={{ backgroundImage: pictureOf(shadow) }}
 						/>
 						<span

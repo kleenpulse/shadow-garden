@@ -7,6 +7,7 @@ import type { SourceDefault } from "./source-defaults";
 import type { LoopUsage } from "./loop-usage";
 import type { FilterRegions } from "./filter-region";
 import type { TemplateAudit } from "./template-audit";
+import type { YoungClass } from "./class-age";
 
 // The registry check core. Pure: every piece of IO arrives on the context, so
 // the same rules run against the real repo (scripts/check-registry.ts) or against
@@ -89,6 +90,7 @@ export interface CheckContext {
   loopUsage(slug: string): LoopUsage | null;
   awakeLoops(slug: string): number;
   opensWebGL(slug: string): boolean;
+  youngClasses(slug: string): YoungClass[];
   /** SVG filter regions declared by a slug's component source. */
   filterRegions(slug: string): FilterRegions | null;
   /**

@@ -56,7 +56,7 @@ const STATIC_TOKENS: Readonly<Record<string, { value: string; use: RegExp }>> = 
  * customer's project in exactly the same way: there is no scrollbar plugin, so
  * without these blocks the class is a silent no-op.
  */
-const CUSTOM_UTILITIES: Readonly<Record<string, CssRule>> = {
+export const CUSTOM_UTILITIES: Readonly<Record<string, CssRule>> = {
   "scrollbar-thin": { "scrollbar-width": "thin" },
   "scrollbar-none": {
     "scrollbar-width": "none",
@@ -88,7 +88,7 @@ const UTILITY_NAMES = ROLE_TOKENS.filter((token) => token.utility)
   .sort((a, b) => b.length - a.length)
   .join("|");
 /** `text-ink`, `border-hairline/60`, `hover:bg-accent!` — any utility ending in a role. */
-const UTILITY_USE = new RegExp(`(?<![\\w-])(?:--color|[a-z][a-z-]*)-(${UTILITY_NAMES})(?![\\w-])`, "g");
+const UTILITY_USE = new RegExp(`(?<![\\w-])(?:--color|[a-z][a-z-]*?)-(${UTILITY_NAMES})(?![\\w-])`, "g");
 /** A runtime variable read directly, e.g. `var(--sg-ink)` in an inline style. */
 const VAR_USE = /--sg-([a-z-]+)/g;
 
