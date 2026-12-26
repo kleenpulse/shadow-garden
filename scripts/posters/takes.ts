@@ -72,6 +72,7 @@ export const TAKES: Record<string, Take> = {
 	ledger: { after: 6000 },
 	"letters-pull": { after: 1600 },
 	lever: { after: 1000 },
+	"liquid-chrome": { after: 10300 },
 	lissajous: { after: 1600 },
 	"live-activity": { after: 1600 },
 	masonry: { after: 800 },

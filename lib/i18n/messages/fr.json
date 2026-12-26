@@ -2370,17 +2370,16 @@
       }
     },
     "liquid-chrome": {
-      "description": "A liquid-chrome form of fused spheres over a black mirror floor: rectangular studio softboxes, one mirror bounce and soft occlusion, sphere-traced in one pass beside left-aligned copy.",
+      "description": "A pool of mercury on a white table, lit like a product shot. Drops climb out of it on threads, snap free, hang in the air, wobble and sink back in. The metal reflects a whole photo studio: softboxes, black cards, an orange tube light, the photographer in the doorway and the page's own headline. The pool rises toward the mouse and the threads swing when it passes. Pull a drop, throw it, or spin the table. The button lets everything fall, burst into beads, hold still for one flash and run together again.",
       "props": {
-        "chromeColor": "Metal tint on the reflections.",
-        "accentColor": "The second softbox — the colored glint in the chrome.",
-        "backgroundColor": "Studio void behind the blob.",
-        "blobCount": "How many spheres melt into the form.",
-        "morphSpeed": "How fast the form breathes and reflows.",
-        "smoothness": "Blend radius where the blobs fuse — low is lumpy, high is one mass.",
-        "gloss": "Softbox sharpness — below 1 the metal goes to pewter, above 1 the studio lights harden.",
-        "quality": "March step ceiling — the mirror bounce and the floor reflection run at half of it.",
-        "parallax": "The camera sways toward the pointer, easing back on leave."
+        "chromeColor": "Tint of the metal. Warm ones turn it to gold or copper.",
+        "accentColor": "Color of the tube light that draws one thin line on the metal, and of the ring around the button.",
+        "backgroundColor": "Color of the room and the table, and of what they add to the metal. A dark one turns the lights down and the text to light.",
+        "blobCount": "How many pieces the metal divides into: the pool and the drops that climb out of it.",
+        "morphSpeed": "How fast the drops climb, hang and sink. At 0 the opening still plays, then the drops that are up stay up. You can still pull and throw them.",
+        "smoothness": "How far the metal stretches. Low gives thin threads that snap early, high gives thick ones that hold on.",
+        "gloss": "Polish of the metal. Below 1 it turns to satin, above 1 the lights get harder.",
+        "parallax": "Lean the view a little toward the pointer."
       }
     },
     "hanami": {
@@ -2730,7 +2729,7 @@
     },
     "react-hover-effects": {
       "title": "Effets de survol React",
-      "intro": "Forty-nine components whose main state change is the pointer arriving. Glows that follow the cursor, cards that tilt toward it, lists that dim every row but one, surfaces that dissolve or shift underneath it. Hover is the cheapest interaction in the browser and the easiest to overdo, so each of these picks one property to move and commits to it instead of animating everything at once."
+      "intro": "Forty-eight components whose main state change is the pointer arriving. Glows that follow the cursor, cards that tilt toward it, lists that dim every row but one, surfaces that dissolve or shift underneath it. Hover is the cheapest interaction in the browser and the easiest to overdo, so each of these picks one property to move and commits to it instead of animating everything at once."
     },
     "react-stagger-animation": {
       "title": "Animation en cascade React",
@@ -2738,7 +2737,7 @@
     },
     "react-drag-animations": {
       "title": "Animations de glissement React",
-      "intro": "Forty-five components you move with a finger or a cursor, and that keep moving after you let go. Drag with momentum, rubber-banding at a boundary, reorderable lists, rigid bodies you can fling, cloth you can load until it tears, a knob you can spin through its detents. All of them bind pointer events instead of mouse events and set touch-action on the drag surface. That is the difference between a gesture that works on a phone and one that scrolls the page instead."
+      "intro": "Forty-six components you move with a finger or a cursor, and that keep moving after you let go. Drag with momentum, rubber-banding at a boundary, reorderable lists, rigid bodies you can fling, cloth you can load until it tears, a knob you can spin through its detents. All of them bind pointer events instead of mouse events and set touch-action on the drag surface. That is the difference between a gesture that works on a phone and one that scrolls the page instead."
     },
     "react-reveal-animations": {
       "title": "Animations de révélation React",
@@ -2746,7 +2745,7 @@
     },
     "react-spring-animation": {
       "title": "Animation à ressort React",
-      "intro": "Motion described by physics instead of a curve. A spring has stiffness, damping and mass rather than a duration, so it settles on its own when something interrupts it and overshoots the way a real object does. Thirty-three components here are spring-driven: magnetic buttons, bouncing dialogs, thrown lists, follow-through on a cursor, a scrubbing history head, a knob settling into its detent. Pull the damping toward zero on any of them and watch where the overshoot stops being charming."
+      "intro": "Motion described by physics instead of a curve. A spring has stiffness, damping and mass rather than a duration, so it settles on its own when something interrupts it and overshoots the way a real object does. Thirty-four components here are spring-driven: magnetic buttons, bouncing dialogs, thrown lists, follow-through on a cursor, a scrubbing history head, a knob settling into its detent. Pull the damping toward zero on any of them and watch where the overshoot stops being charming."
     },
     "react-blur-effects": {
       "title": "Effets de flou React",
@@ -2774,7 +2773,7 @@
     },
     "react-webgl-backgrounds": {
       "title": "Arrière-plans WebGL React",
-      "intro": "Forty-eight components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Thirty-two use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Four use Three.js, where the scene really does need a scene graph. Twelve more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden."
+      "intro": "Forty-eight components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Thirty-one use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Four use Three.js, where the scene really does need a scene graph. Thirteen more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden."
     }
   },
   "collectionGroups": {

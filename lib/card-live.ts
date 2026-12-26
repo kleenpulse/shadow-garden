@@ -570,6 +570,7 @@ export const CARD_LIVE: Record<string, CardLive> = {
 			fadeDistance: 2,
 		},
 	},
+	"liquid-chrome": { waitFor: "canvas" },
 	lissajous: {
 		values: {
 			beamWidth: 2.4,
