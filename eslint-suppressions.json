@@ -1723,16 +1723,6 @@
       "count": 42
     }
   },
-  "components/registry/liquid-chrome/liquid-chrome-preview.tsx": {
-    "local/no-comments": {
-      "count": 15
-    }
-  },
-  "components/registry/liquid-chrome/liquid-chrome.tsx": {
-    "local/no-comments": {
-      "count": 63
-    }
-  },
   "components/registry/lissajous/lissajous.tsx": {
     "local/no-comments": {
       "count": 46
