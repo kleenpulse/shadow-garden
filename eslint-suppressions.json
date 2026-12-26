@@ -2463,16 +2463,6 @@
       "count": 1
     }
   },
-  "components/registry/shard-orbit/shard-orbit-preview.tsx": {
-    "local/no-comments": {
-      "count": 15
-    }
-  },
-  "components/registry/shard-orbit/shard-orbit.tsx": {
-    "local/no-comments": {
-      "count": 108
-    }
-  },
   "components/registry/sheet/sheet-preview.tsx": {
     "local/no-comments": {
       "count": 3

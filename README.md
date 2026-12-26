@@ -241,7 +241,7 @@ Landing openers with dimension.
 | Component | What it is | Preview | Agent brief |
 |-----------|------------|---------|-------------|
 | **Monolith** | A black stone, eighteen meters tall, stands in still water at first light. | [Preview](https://motion-garden.netlify.app/components/monolith) | [Brief](https://motion-garden.netlify.app/components/monolith.md) |
-| **Shard Orbit** | A giant crystal monolith turning on its axis in a glitter field, or a halo or helix of instanced shards lit by the pulsing core, drag-orbited beside left-aligned copy, fully GPU-driven. | [Preview](https://motion-garden.netlify.app/components/shard-orbit) | [Brief](https://motion-garden.netlify.app/components/shard-orbit.md) |
+| **Shard Orbit** | A quartz point under a jeweler's lamp. | [Preview](https://motion-garden.netlify.app/components/shard-orbit) | [Brief](https://motion-garden.netlify.app/components/shard-orbit.md) |
 | **Grid Horizon** | Warm air breaks a low sun into slices over an endless floor of wet stone slabs. | [Preview](https://motion-garden.netlify.app/components/grid-horizon) | [Brief](https://motion-garden.netlify.app/components/grid-horizon.md) |
 | **Warp Run** | A star-streak tunnel rendered as velocity-stretched lines; the pointer steers, dragging banks the ship. | [Preview](https://motion-garden.netlify.app/components/warp-run) | [Brief](https://motion-garden.netlify.app/components/warp-run.md) |
 | **Depth Stage** | A DOM hero stage where any children become parallax layers in real 3D. | [Preview](https://motion-garden.netlify.app/components/depth-stage) | [Brief](https://motion-garden.netlify.app/components/depth-stage.md) |

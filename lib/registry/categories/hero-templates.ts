@@ -150,52 +150,84 @@ export const heroTemplates: ComponentEntry[] = [
 		category: "Hero Templates",
 		addedAt: ADDED,
 		pausable: true,
+		rawWebGL: true,
 		description:
-			"A giant crystal monolith turning on its axis in a glitter field, or a halo or helix of instanced shards lit by the pulsing core, drag-orbited beside left-aligned copy, fully GPU-driven.",
-		dependencies: ["ogl"],
-		cookbook: ["Orbit", "Stagger", "Float", "Loop", "Hardware acceleration"],
+			"A quartz point under a jeweler's lamp. Light goes into the stone, bounces between its faces and comes out in colors, while splinters of the same stone circle around it. Drag to turn the stone, move the pointer to move the lamp, and press the button to send the lamp once around the stone.",
+		dependencies: [],
+		cookbook: [
+			"Orbit",
+			"Drag",
+			"Momentum",
+			"Stagger",
+			"Idle animation",
+			"Loop",
+		],
 		variants: [
 			{
 				lang: "ts",
 				style: "tailwind",
 				file: "components/registry/shard-orbit/shard-orbit.tsx",
 			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/shard-orbit/shard-orbit-scene.ts",
+				role: "peer",
+				label: "shard-orbit-scene.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/shard-orbit/shard-orbit-shaders.ts",
+				role: "peer",
+				label: "shard-orbit-shaders.ts",
+			},
 			LOOP_HOOK,
 		],
 		props: [
+			{
+				name: "formation",
+				kind: "enum",
+				default: "halo",
+				options: ["halo", "helix", "monolith"],
+				description:
+					"How the splinters travel. halo is a flat ring, helix winds two strands around the stone, monolith keeps a few small ones close.",
+			},
 			{
 				name: "count",
 				kind: "enum",
 				default: "48",
 				options: ["16", "32", "48", "96", "192"],
 				description:
-					"Shard count, as discrete steps — each value rebuilds the instance buffer.",
-			},
-			{
-				name: "formation",
-				kind: "enum",
-				default: "monolith",
-				options: ["monolith", "halo", "helix"],
-				description:
-					"How the shards are arranged: one giant stone on its axis, a rigid halo around it, or a rising double helix.",
+					"Number of splinters. The fine dust between them grows with it.",
 			},
 			{
 				name: "shardColor",
 				kind: "color",
-				default: "#e9d5ff",
-				description: "Lit face color of a shard.",
+				default: "#e6ddd2",
+				description:
+					"Tint of the stone and its splinters. White is clear, darker colors give smoky quartz, amethyst or citrine.",
 			},
 			{
 				name: "coreColor",
 				kind: "color",
-				default: "#a855f7",
-				description: "Core glow at the centre — and the light every shard catches.",
+				default: "#ffe9cf",
+				description:
+					"Color of the lamp and of the light it leaves inside the stone.",
+			},
+			{
+				name: "rimColor",
+				kind: "color",
+				default: "#a9d2ff",
+				description:
+					"Color of the second light, a tall cold window at the side.",
 			},
 			{
 				name: "backgroundColor",
 				kind: "color",
-				default: "#04040a",
-				description: "Scene backdrop.",
+				default: "#0a0d10",
+				description:
+					"Color of the room and of the polished table. The words turn dark on a light room.",
 			},
 			{
 				name: "orbitRadius",
@@ -204,7 +236,7 @@ export const heroTemplates: ComponentEntry[] = [
 				min: 0.6,
 				max: 2,
 				step: 0.05,
-				description: "Orbit radius, and the monolith's size.",
+				description: "Width of the ring.",
 			},
 			{
 				name: "spread",
@@ -213,8 +245,8 @@ export const heroTemplates: ComponentEntry[] = [
 				min: 0,
 				max: 1,
 				step: 0.05,
+				description: "How far splinters leave the plane of the ring.",
 				disabledWhen: { prop: "formation", notEquals: "halo" },
-				description: "Halo only: height of the ripple running through the ring.",
 			},
 			{
 				name: "beltSpeed",
@@ -223,7 +255,9 @@ export const heroTemplates: ComponentEntry[] = [
 				min: 0,
 				max: 0.8,
 				step: 0.01,
-				description: "Base angular speed of the orbiting shards.",
+				unit: "rad/s",
+				description:
+					"How fast the splinters go around. Inner ones overtake outer ones.",
 			},
 			{
 				name: "ringSpeed",
@@ -232,8 +266,9 @@ export const heroTemplates: ComponentEntry[] = [
 				min: 0,
 				max: 3,
 				step: 0.05,
+				unit: "x",
+				description: "Extra speed for the ring.",
 				disabledWhen: { prop: "formation", notEquals: "halo" },
-				description: "Halo only: how fast the ring orbits, as a multiple of the base speed.",
 			},
 			{
 				name: "tumbleSpeed",
@@ -242,7 +277,9 @@ export const heroTemplates: ComponentEntry[] = [
 				min: 0,
 				max: 3,
 				step: 0.05,
-				description: "Per-shard tumbling rate.",
+				unit: "x",
+				description:
+					"How fast each splinter turns around itself, so how often it glints.",
 			},
 			{
 				name: "corePulse",
@@ -251,7 +288,8 @@ export const heroTemplates: ComponentEntry[] = [
 				min: 0,
 				max: 2,
 				step: 0.05,
-				description: "Core pulse intensity.",
+				description:
+					"How much the light inside the stone breathes. 0 holds it steady.",
 			},
 			{
 				name: "glow",
@@ -260,23 +298,43 @@ export const heroTemplates: ComponentEntry[] = [
 				min: 0,
 				max: 2,
 				step: 0.05,
+				description: "Strength of the lamp and of the light inside the stone.",
+			},
+			{
+				name: "dispersion",
+				kind: "number",
+				default: 1,
+				min: 0,
+				max: 2,
+				step: 0.05,
 				description:
-					"Core glow brightness — the bloom around the core and its light on the backdrop.",
+					"How far the colors come apart on their way through the stone. 0 keeps all light white.",
+			},
+			{
+				name: "inclusions",
+				kind: "number",
+				default: 1,
+				min: 0,
+				max: 2,
+				step: 0.05,
+				description:
+					"Veils, cracks and the younger crystal inside the stone. 0 is flawless.",
 			},
 			{
 				name: "zoom",
 				kind: "number",
 				default: 1,
-				min: 0.6,
+				min: 0.75,
 				max: 1.8,
 				step: 0.05,
-				description: "Camera distance multiplier.",
+				unit: "x",
+				description: "Distance of the camera.",
 			},
 			{
 				name: "autoSpin",
 				kind: "boolean",
 				default: true,
-				description: "Idle camera drift while nothing is held.",
+				description: "The stone turns by itself.",
 			},
 		],
 	},

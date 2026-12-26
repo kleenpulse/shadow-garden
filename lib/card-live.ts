@@ -589,6 +589,7 @@ export const CARD_LIVE: Record<string, CardLive> = {
 	reflow: { values: { interval: 1400 } },
 	"rubiks-cube": { values: { background: "#11131c" } },
 	shadowflame: { values: { height: 1.5 } },
+	"shard-orbit": { waitFor: "canvas" },
 	"side-rays": {
 		values: { intensity: 3, falloff: 0.5, spread: 1.6, opacity: 1 },
 	},

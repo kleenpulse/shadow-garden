@@ -2272,22 +2272,25 @@
       }
     },
     "shard-orbit": {
-      "description": "A giant crystal monolith turning on its axis in a glitter field, or a halo or helix of instanced shards lit by the pulsing core, drag-orbited beside left-aligned copy, fully GPU-driven.",
+      "description": "A quartz point under a jeweler's lamp. Light goes into the stone, bounces between its faces and comes out in colors, while splinters of the same stone circle around it. Drag to turn the stone, move the pointer to move the lamp, and press the button to send the lamp once around the stone.",
       "props": {
-        "count": "Shard count, as discrete steps — each value rebuilds the instance buffer.",
-        "formation": "How the shards are arranged: one giant stone on its axis, a rigid halo around it, or a rising double helix.",
-        "shardColor": "Lit face color of a shard.",
-        "coreColor": "Core glow at the centre — and the light every shard catches.",
-        "backgroundColor": "Scene backdrop.",
-        "orbitRadius": "Orbit radius, and the monolith's size.",
-        "spread": "Halo only: height of the ripple running through the ring.",
-        "beltSpeed": "Base angular speed of the orbiting shards.",
-        "ringSpeed": "Halo only: how fast the ring orbits, as a multiple of the base speed.",
-        "tumbleSpeed": "Per-shard tumbling rate.",
-        "corePulse": "Core pulse intensity.",
-        "glow": "Core glow brightness — the bloom around the core and its light on the backdrop.",
-        "zoom": "Camera distance multiplier.",
-        "autoSpin": "Idle camera drift while nothing is held."
+        "formation": "How the splinters travel. halo is a flat ring, helix winds two strands around the stone, monolith keeps a few small ones close.",
+        "count": "Number of splinters. The fine dust between them grows with it.",
+        "shardColor": "Tint of the stone and its splinters. White is clear, darker colors give smoky quartz, amethyst or citrine.",
+        "coreColor": "Color of the lamp and of the light it leaves inside the stone.",
+        "rimColor": "Color of the second light, a tall cold window at the side.",
+        "backgroundColor": "Color of the room and of the polished table. The words turn dark on a light room.",
+        "orbitRadius": "Width of the ring.",
+        "spread": "How far splinters leave the plane of the ring.",
+        "beltSpeed": "How fast the splinters go around. Inner ones overtake outer ones.",
+        "ringSpeed": "Extra speed for the ring.",
+        "tumbleSpeed": "How fast each splinter turns around itself, so how often it glints.",
+        "corePulse": "How much the light inside the stone breathes. 0 holds it steady.",
+        "glow": "Strength of the lamp and of the light inside the stone.",
+        "dispersion": "How far the colors come apart on their way through the stone. 0 keeps all light white.",
+        "inclusions": "Veils, cracks and the younger crystal inside the stone. 0 is flawless.",
+        "zoom": "Distance of the camera.",
+        "autoSpin": "The stone turns by itself."
       }
     },
     "grid-horizon": {
@@ -2727,7 +2730,7 @@
     },
     "react-drag-animations": {
       "title": "Animations de glissement React",
-      "intro": "Forty-two components you move with a finger or a cursor, and that keep moving after you let go. Drag with momentum, rubber-banding at a boundary, reorderable lists, rigid bodies you can fling, cloth you can load until it tears, a knob you can spin through its detents. All of them bind pointer events instead of mouse events and set touch-action on the drag surface. That is the difference between a gesture that works on a phone and one that scrolls the page instead."
+      "intro": "Forty-three components you move with a finger or a cursor, and that keep moving after you let go. Drag with momentum, rubber-banding at a boundary, reorderable lists, rigid bodies you can fling, cloth you can load until it tears, a knob you can spin through its detents. All of them bind pointer events instead of mouse events and set touch-action on the drag surface. That is the difference between a gesture that works on a phone and one that scrolls the page instead."
     },
     "react-reveal-animations": {
       "title": "Animations de révélation React",
@@ -2763,7 +2766,7 @@
     },
     "react-webgl-backgrounds": {
       "title": "Arrière-plans WebGL React",
-      "intro": "Forty-eight components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Thirty-five use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Five use Three.js, where the scene really does need a scene graph. Eight more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden."
+      "intro": "Forty-eight components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Thirty-four use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Five use Three.js, where the scene really does need a scene graph. Nine more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden."
     }
   },
   "collectionGroups": {
