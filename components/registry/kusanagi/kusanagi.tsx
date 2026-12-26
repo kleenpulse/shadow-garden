@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useAnimationLoop, type Metrics } from "@/hooks/use-animation-loop";
 
 // A long sword planted in a field of tall grass on an overcast, foggy day, with
@@ -1682,6 +1682,8 @@ function firstFrameBackdrop(look: Look, foggy: boolean): React.CSSProperties {
 	};
 }
 
+const neverChanges = () => () => {};
+
 const Kusanagi = memo(
 	({
 		title = "Kusanagi",
@@ -1732,6 +1734,8 @@ const Kusanagi = memo(
 		const [epoch, setEpoch] = useState(0);
 		const [overdue, setOverdue] = useState(false);
 		const [entered, setEntered] = useState(false);
+		const cameFromServer = useSyncExternalStore(neverChanges, () => false, () => true);
+		const [stands, setStands] = useState(cameFromServer);
 		const [grainUrl, setGrainUrl] = useState<string | null>(null);
 		const failed = phase === "failed";
 		const started = phase !== "compiling" || overdue;
@@ -1846,6 +1850,7 @@ const Kusanagi = memo(
 			return () => {
 				clearTimeout(id);
 				setEntered(false);
+				setStands(false);
 			};
 		}, [intro, started]);
 
@@ -1988,7 +1993,7 @@ const Kusanagi = memo(
 		const animated = intro && !reducedMotion;
 		const EASE = "cubic-bezier(0.22,1,0.36,1)";
 		const rise = (i: number): React.CSSProperties => {
-			if (!animated) return {};
+			if (!animated || stands) return {};
 			const at = 1100 + i * 160;
 			return {
 				opacity: entered ? 1 : 0,

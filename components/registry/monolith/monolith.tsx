@@ -7,6 +7,7 @@ import {
 	useMemo,
 	useRef,
 	useState,
+	useSyncExternalStore,
 	type CSSProperties,
 	type KeyboardEvent,
 	type PointerEvent,
@@ -1630,6 +1631,8 @@ function Still({ slabColor, rimColor, sun, sunColor, backgroundColor, light }: P
 	);
 }
 
+const neverChanges = () => () => {};
+
 export default function Monolith({
 	title = "A door with no handle",
 	subtitle = "Eighteen meters of black basalt in a hand’s depth of water. One seam runs down the middle. At first light, it opens.",
@@ -1666,7 +1669,8 @@ export default function Monolith({
 	const [phase, setPhase] = useState<"compiling" | "running" | "failed">("compiling");
 	const [epoch, setEpoch] = useState(0);
 	const [drawn, setDrawn] = useState(false);
-	const [overdue, setOverdue] = useState(false);
+	const cameFromServer = useSyncExternalStore(neverChanges, () => false, () => true);
+	const [overdue, setOverdue] = useState(cameFromServer);
 	const awake = phase === "running" && !paused;
 	const copy = Boolean(title || subtitle || ctaLabel);
 
@@ -1928,7 +1932,7 @@ export default function Monolith({
 	const rise = (order: number): CSSProperties => ({
 		opacity: started ? 1 : 0,
 		transform: started ? "none" : "translateY(12px)",
-		transitionDelay: started ? `${500 + order * 160}ms` : "0ms",
+		transitionDelay: started && !reducedMotion ? `${500 + order * 160}ms` : "0ms",
 	});
 	const moves =
 		!reducedMotion &&

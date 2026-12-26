@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useAnimationLoop, type Metrics } from "@/hooks/use-animation-loop";
 
 // A night lake with paper lanterns rising off it, beside left-aligned copy.
@@ -1309,6 +1309,8 @@ function createScene(canvas: HTMLCanvasElement) {
 
 type Scene = NonNullable<ReturnType<typeof createScene>>;
 
+const neverChanges = () => () => {};
+
 const SkyLanterns = memo(
 	({
 		title,
@@ -1339,7 +1341,8 @@ const SkyLanterns = memo(
 		const worldRef = useRef(createWorld());
 		const [fallback, setFallback] = useState(false);
 		const [running, setRunning] = useState(false);
-		const [entered, setEntered] = useState(false);
+		const cameFromServer = useSyncExternalStore(neverChanges, () => false, () => true);
+		const [entered, setEntered] = useState(cameFromServer);
 
 		const settings = useMemo(
 			() =>
