@@ -745,15 +745,18 @@ export const heroTemplates: ComponentEntry[] = [
 		category: "Hero Templates",
 		addedAt: ADDED_VOL,
 		pausable: true,
+		rawWebGL: true,
 		description:
-			"A total eclipse under liquid-glass copy: a streamered corona, a diamond-ring flare on the breath, god-rays marched through drifting cirrus in one jittered pass.",
-		dependencies: ["ogl"],
+			"A total eclipse, the way a long exposure shows it. Hundreds of fine threads follow the magnetic field of the sun, pink flames of gas stand on its rim, the moon shows its seas in earthshine, and seven cypresses stand on the hills in the last light. Press the button and the sun breaks through the valleys on the rim: a chain of beads, blue in the sky, then night again. Drag to push the moon aside. On a light background the picture turns into a negative print.",
+		dependencies: ["clsx", "tailwind-merge"],
 		cookbook: [
+			"Drag",
+			"Rubber-banding",
+			"Spring",
+			"Interruptible animation",
+			"Idle animation",
 			"Loop",
-			"Pulse",
-			"Hover effect",
-			"Reduced motion",
-			"Hardware acceleration",
+			"Perceived performance",
 		],
 		variants: [
 			{
@@ -761,35 +764,61 @@ export const heroTemplates: ComponentEntry[] = [
 				style: "tailwind",
 				file: "components/registry/eclipse-flare/eclipse-flare.tsx",
 			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/eclipse-flare/eclipse-flare-plate.ts",
+				role: "peer",
+				label: "eclipse-flare-plate.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/eclipse-flare/eclipse-flare-moon.ts",
+				role: "peer",
+				label: "eclipse-flare-moon.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/eclipse-flare/eclipse-flare-shaders.ts",
+				role: "peer",
+				label: "eclipse-flare-shaders.ts",
+			},
 			LOOP_HOOK,
+			UTILS_VARIANT,
 		],
 		props: [
 			{
 				name: "coreColor",
 				kind: "color",
-				default: "#f6e3b4",
-				description: "The light burning behind the disc.",
+				default: "#f4f1ea",
+				description:
+					"Color of the corona. On a light background it colors the ink.",
 			},
 			{
 				name: "rimColor",
 				kind: "color",
-				default: "#e8b96a",
-				description: "Edge light grazing the eclipse rim.",
+				default: "#ff5c9c",
+				description:
+					"Color of the thin rim of the sun and of the flames on it.",
 			},
 			{
 				name: "backgroundColor",
 				kind: "color",
-				default: "#060409",
-				description: "The dark the rays cut through.",
+				default: "#070b14",
+				description:
+					"Color of the sky. With a light color the picture becomes a negative print, dark threads on paper.",
 			},
 			{
 				name: "discSize",
 				kind: "number",
-				default: 0.28,
+				default: 0.36,
 				min: 0.12,
 				max: 0.5,
 				step: 0.01,
-				description: "Occluder radius, as a fraction of the frame.",
+				description:
+					"Width of the moon, as a share of the height of the box. In a tall, narrow box the width of the box sets the size. It shrinks by itself when the text needs the room.",
 			},
 			{
 				name: "rayIntensity",
@@ -798,7 +827,8 @@ export const heroTemplates: ComponentEntry[] = [
 				min: 0,
 				max: 2,
 				step: 0.05,
-				description: "God-ray strength past the silhouette.",
+				description:
+					"How bright the corona is. At 0 it is gone, and the rim with its flames, the moon, the stars and the hills stay.",
 			},
 			{
 				name: "breathe",
@@ -807,7 +837,8 @@ export const heroTemplates: ComponentEntry[] = [
 				min: 0,
 				max: 1.5,
 				step: 0.05,
-				description: "How deeply the corona swells and the diamond ring flares.",
+				description:
+					"How far the light of the corona rises and falls. At 0 it stays even.",
 			},
 			{
 				name: "speed",
@@ -816,21 +847,22 @@ export const heroTemplates: ComponentEntry[] = [
 				min: 0,
 				max: 3,
 				step: 0.05,
-				description: "Global clock rate for the breathing.",
-			},
-			{
-				name: "quality",
-				kind: "enum",
-				default: "28",
-				options: ["16", "28", "48"],
 				description:
-					"Scatter sample count per pixel — the jitter hides the banding between steps.",
+					"How fast the threads flow, the light breathes and the moon drifts. At 0 all of it stands still, and after the entrance the diamond ring comes only when you call it.",
 			},
 			{
 				name: "parallax",
 				kind: "boolean",
 				default: true,
-				description: "The eclipse leans toward the pointer, easing back on leave.",
+				description:
+					"The moon leans away from the pointer, so the rim lights up where you point.",
+			},
+			{
+				name: "captions",
+				kind: "boolean",
+				default: true,
+				description:
+					"Show the notes beside the sun and the small table of facts.",
 			},
 		],
 	},
