@@ -17,7 +17,7 @@ export const TAKES: Record<string, Take> = {
 	"grow-dialog": { click: "button" },
 	"morph-dialog": { click: "button" },
 	"sakura-tree": { after: 6000 },
-	hanami: { after: 6000 },
+	hanami: { after: 6400 },
 
 	approach: {
 		path: [

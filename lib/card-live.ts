@@ -124,7 +124,6 @@ export const CARD_LIVE: Record<string, CardLive> = {
 	"umbral-orrery": { still: true },
 	"black-hole": { still: true },
 	"sakura-tree": { still: true },
-	hanami: { still: true },
 
 	"ripple-field": { fill: true },
 	"smoke-field": { fill: true },
