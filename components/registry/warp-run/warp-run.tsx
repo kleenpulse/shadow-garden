@@ -1,562 +1,540 @@
 "use client";
 
-import { memo, useEffect, useRef, useState } from "react";
-import { Renderer, Program, Mesh, Geometry, Triangle } from "ogl";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
+import { flushSync } from "react-dom";
 import { useAnimationLoop, type Metrics } from "@/hooks/use-animation-loop";
+import { COLORS, createFlight, paintOf, readPalette, withinRange, type CopySpot, type Look, type Palette, type Stage } from "./warp-run-flight";
+import { createSky, dice, type Sky } from "./warp-run-sky";
 
-// A hyperspace run: streaks flying past the cockpit, each one a thin QUAD
-// whose tail stretches with apparent velocity — real motion blur in the
-// primitive, not a sprite faking it. Points cannot elongate along their
-// motion and GL lines cannot be wider than a pixel or softer than a step, so
-// every streak is four vertices: a hot core, soft edges, a tail that dies.
-//
-// Behind the streaks a backdrop pass paints the tunnel itself — a bloom at
-// the vanishing point (where all the light is coming from) and a faint
-// nebula streaming outward — so the run has walls rather than a black void
-// with scratches on it.
-//
-// Interaction split, house style: hover STEERS (the pointer drags the
-// vanishing point), drag BANKS (roll that springs back once released).
-// Sharing one gesture would make every course correction also rock the ship.
-//
-// Star positions are pure functions of seed + distance flown — the CPU
-// uploads nothing per frame but uniforms. Recycle happens inside fract(), so
-// there is no wrap bookkeeping and no pop at the far plane beyond an alpha
-// ramp that hides it.
+export type WarpDensity = "6000" | "12000" | "24000" | "36000";
+
 export interface WarpRunProps {
-	/** Streak count, as discrete steps. */
-	density?: "150" | "300" | "400" | "700";
-	/** Cruising streak color. */
+	title?: string;
+	subtitle?: string;
+	ctaLabel?: string;
+	ctaHref?: string;
+	onCtaClick?: () => void;
+	place?: number;
+	onArrive?: (place: number) => void;
+	sceneLabel?: string;
+	jumpSeconds?: number;
+	density?: WarpDensity;
 	streakColor?: string;
-	/** Fast-streak burn color. */
 	accentColor?: string;
-	/** Tunnel void. */
+	warmColor?: string;
 	backgroundColor?: string;
-	/** Forward throttle. */
 	speed?: number;
-	/** Motion-blur stretch per streak. */
 	streakLength?: number;
-	/** How hard the pointer bends the tunnel. */
 	steer?: number;
-	/** Bank (roll) while orbit-dragging. */
 	rollOnDrag?: boolean;
-	/** Halt the loop. Mid-flight freeze. */
 	paused?: boolean;
-	/** Settles the scene: one static frame of streaks. */
 	reducedMotion?: boolean;
 	className?: string;
 }
 
-export type WarpDensity = NonNullable<WarpRunProps["density"]>;
+const PATIENCE = 1.5;
+const MOST_PIXELS = 3.6e6;
+const FULL_BANK = 0.48;
+const BANK_BY_KEY = 0.3;
+const SOFT_HOLD = 22;
 
-const COUNTS: Record<string, number> = {
-	"150": 150,
-	"300": 300,
-	"400": 400,
-	"700": 700,
-};
+const APPEAR =
+	"group-data-[copy=away]/ship:opacity-0 group-data-[copy=before]/ship:opacity-0 group-data-[copy=before]/ship:transition-none group-data-[copy=away]/ship:duration-350 group-data-[copy=away]/ship:ease-in group-data-[copy=here]/ship:ease-out motion-reduce:transition-none";
+const APPEAR_LAST = `${APPEAR} transition-opacity group-data-[copy=here]/ship:delay-450 group-data-[copy=here]/ship:duration-700`;
+const FOLLOW_PAGE = "[text-align:-webkit-match-parent] [text-align:match-parent]";
 
-const hexToRgb01 = (hex: string): [number, number, number] => {
-	const h = hex.replace("#", "");
-	const full = h.length === 3 ? h.split("").map((c) => c + c).join("") : h;
-	const n = parseInt(full, 16);
-	if (Number.isNaN(n) || full.length !== 6) return [1, 1, 1];
-	return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
-};
+const SPLITS_INTO_LETTERS = /^[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Lm}\p{N}\p{P}]+$/u;
+const BREAKS_ANYWHERE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+const HAS_WIDE_LETTERS = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
+const LETTER_AND_ITS_MARKS = /[\p{Ps}\p{Pi}]*.[\p{Pe}\p{Pf}\p{Po}\p{Lm}]*/gu;
 
-// Distance flown wraps here. Every star's velocity factor is a multiple of
-// 0.1, so 10 × factor is a whole number and fract() lands exactly where it
-// left off — the wrap is invisible. (Wrapping a raw clock would teleport
-// every star whose factor is not an integer.)
-const DIST_WRAP = 10;
+const piecesOf = (word: string) => (SPLITS_INTO_LETTERS.test(word) && word.match(LETTER_AND_ITS_MARKS)) || [word];
+const widthOf = (word: string) => word.length * (HAS_WIDE_LETTERS.test(word) ? 1.8 : 1);
+const narrowest = (word: string) => (BREAKS_ANYWHERE.test(word) ? Math.min(widthOf(word), 10.8) : widthOf(word));
+const directionOf = (text: string) => (/^\P{L}*[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/u.test(text) ? "rtl" : "ltr");
 
-function buildStars(n: number): {
-	aPoint: Float32Array;
-	aCorner: Float32Array;
-	index: Uint16Array;
-} {
-	// Four vertices per streak: head/tail × left/right. All four share the
-	// seed; the vertex shader separates head from tail along z by apparent
-	// velocity and pushes left/right apart across the streak's screen normal.
-	const aPoint = new Float32Array(n * 4 * 4);
-	const aCorner = new Float32Array(n * 4 * 2);
-	const index = new Uint16Array(n * 6);
-	for (let i = 0; i < n; i++) {
-		// Disc distribution, biased outward: an empty core reads as a hole, a
-		// dense core occludes everything behind it.
-		const a = Math.random() * Math.PI * 2;
-		const r = 0.18 + Math.sqrt(Math.random()) * 1.5;
-		const x = Math.cos(a) * r;
-		const y = Math.sin(a) * r;
-		const z = Math.random();
-		// Seven velocity classes, 0.7 … 1.3 — quantised so DIST_WRAP is exact.
-		const sf = 0.7 + Math.round(Math.random() * 6) * 0.1;
-		for (let v = 0; v < 4; v++) {
-			const j = (i * 4 + v) * 4;
-			aPoint[j] = x;
-			aPoint[j + 1] = y;
-			aPoint[j + 2] = z;
-			aPoint[j + 3] = sf;
-			aCorner[(i * 4 + v) * 2] = v >> 1;
-			aCorner[(i * 4 + v) * 2 + 1] = (v & 1) * 2 - 1;
+function measureLetters(heading: HTMLElement, mirrored: boolean) {
+	const letters = Array.from(heading.querySelectorAll<HTMLElement>("[data-piece]"), (piece) => ({
+		piece,
+		word: piece.parentElement,
+		line: Math.round(piece.offsetTop / piece.offsetHeight),
+		start: mirrored ? heading.offsetWidth - piece.offsetLeft - piece.offsetWidth : piece.offsetLeft,
+		width: piece.offsetWidth,
+	})).sort((a, b) => a.line - b.line || a.start - b.start);
+	let rank = 0;
+	const ranks = letters.map(({ line, word }, i) => {
+		const before = letters[i - 1];
+		rank = before?.line === line ? rank + (before.word === word ? 1 : 2) : 0;
+		return rank;
+	});
+	const widest = Math.max(...letters.map(({ start, width }) => start + width));
+	const step = ((mirrored ? -1 : 1) * widest) / (Math.max(...ranks) + 1);
+	letters.forEach(({ piece }, i) => piece.style.setProperty("--along", `${(ranks[i] * step).toFixed(1)}px`));
+}
+
+function Title({ text }: { text: string }) {
+	const words = text.normalize("NFC").split(/\s+/).filter(Boolean);
+	const longest = Math.max(4, ...words.map(narrowest));
+	const scale = Math.min(1, Math.max(0.5, Math.sqrt(30 / words.reduce((sum, word) => sum + widthOf(word), words.length))));
+
+	return (
+		<h1
+			dir={directionOf(text)}
+			aria-label={text}
+			className={`${FOLLOW_PAGE} relative -ms-[0.055em] font-[family-name:var(--font-title,ui-sans-serif,system-ui,sans-serif)] leading-[1.02] font-medium [&:dir(rtl)]:leading-[1.24] tracking-[-0.012em] text-balance [--column:41cqi] [--high:7.5rem] [--low:min(3rem,10.5cqh,7cqi)] [--want:min(6.6cqi,11.4cqh)] [@container(orientation:portrait)]:[--column:86cqi] [@container(orientation:portrait)]:[--high:6rem] [@container(orientation:portrait)]:[--low:min(2.5rem,9cqh,15cqi)] [@container(orientation:portrait)]:[--want:min(12.6cqi,9cqh)]`}
+			style={{ fontSize: `min(calc(clamp(var(--low), var(--want), var(--high)) * ${scale.toFixed(3)}), calc(var(--column) / ${(longest * 0.56).toFixed(2)}))` }}
+		>
+			{words.map((word, at) => (
+				<span key={at} aria-hidden>
+					{at > 0 ? " " : null}
+					<span dir={directionOf(word)} className={BREAKS_ANYWHERE.test(word) ? undefined : "inline-block whitespace-nowrap"}>
+						{piecesOf(word).map((piece, i) => (
+							<span
+								key={i}
+								data-piece
+								className={`${APPEAR} inline-block transition-[opacity,translate] group-data-[copy=away]/ship:translate-x-[calc(var(--along,0px)*0.33)] group-data-[copy=before]/ship:translate-x-[calc(var(--along,0px)*0.16)] group-data-[copy=here]/ship:duration-1300 group-data-[copy=here]/ship:ease-[cubic-bezier(0.16,1,0.3,1)]`}
+							>
+								{piece}
+							</span>
+						))}
+					</span>
+				</span>
+			))}
+		</h1>
+	);
+}
+
+function Thread({ className }: { className: string }) {
+	return (
+		<svg viewBox="0 0 100 3" preserveAspectRatio="none" fill="currentColor" className={`absolute top-[2px] right-1/2 h-[3px] origin-right opacity-90 ${className}`}>
+			<path d="M0 1.5L100 0.5V2.5Z" />
+		</svg>
+	);
+}
+
+function StarOnRail() {
+	return (
+		<span aria-hidden className="relative block h-[7px] w-[3.4em] shrink-0 [&:dir(rtl)]:-scale-x-100 [@container(max-width:16rem)]:hidden [@container(orientation:landscape)_and_(max-width:32rem)]:hidden">
+			<span className={`${APPEAR_LAST} absolute inset-x-0 top-[3px] h-px bg-current opacity-22`} />
+			<span className="absolute top-0 -left-[3px] size-[7px] translate-x-(--throttle) transition-[translate,opacity] duration-500 ease-out group-active/throttle:duration-200 group-data-[copy=away]/ship:translate-x-[60cqi] group-data-[copy=away]/ship:opacity-0 group-data-[copy=away]/ship:[transition:translate_600ms_cubic-bezier(0.4,0,1,1),opacity_240ms_ease-out_420ms] group-data-[copy=before]/ship:-translate-x-[12em] group-data-[copy=before]/ship:opacity-0 group-data-[copy=before]/ship:transition-none motion-reduce:transition-none">
+				<Thread className="w-[60cqi] scale-x-0 group-data-[copy=away]/ship:scale-x-100 group-data-[copy=away]/ship:[transition:scale_600ms_cubic-bezier(0.4,0,1,1)]" />
+				<Thread className="w-[3.1em] scale-x-25 transition-[scale] duration-500 ease-out group-active/throttle:duration-200 group-hover/throttle:scale-x-100 group-focus-visible/throttle:scale-x-100 group-active/throttle:scale-x-40 group-data-[copy=away]/ship:scale-x-100 group-data-[copy=before]/ship:scale-x-500 motion-reduce:transition-none" />
+				<span className="absolute inset-0 rounded-full bg-current shadow-[0_0_10px_2px_color-mix(in_srgb,var(--air)_60%,transparent)]" />
+			</span>
+		</span>
+	);
+}
+
+const PAINTED_STARS = (() => {
+	const random = dice(29);
+	return Array.from({ length: 150 }, () => {
+		const x = random() * 100;
+		const y = random() * 100;
+		return { x, y, size: 0.5 + 1.1 * random() ** 4, light: 0.25 + 0.65 * random() ** 2 };
+	});
+})();
+
+function Painting({ palette, place }: { palette: Palette; place: number }) {
+	const { hex } = palette;
+	const { air, ground, moonlit } = paintOf(palette, place);
+	const limb = "circle at calc(50% + var(--x)) calc(50% + var(--y) - var(--lift, 0cqh))";
+	return (
+		<div
+			aria-hidden
+			className="absolute inset-0 -z-10 overflow-hidden [--r:296cqh] [--x:124.6cqh] [--y:256.9cqh] [--sun-x:-17.6cqh] [--sun-y:-3cqh] print:hidden [@container(orientation:portrait)]:[--r:263.9cqh] [@container(orientation:portrait)]:[--x:56.9cqh] [@container(orientation:portrait)]:[--y:247.2cqh] [@container(orientation:portrait)]:[--sun-x:-2cqh] [@container(orientation:portrait)]:[--sun-y:-10cqh] [&:dir(rtl)]:-scale-x-100"
+		>
+			<div
+				className="absolute top-[calc(24cqh-var(--lift,0cqh))] left-[calc(50%-60cqh)] h-[54cqh] w-[128cqh] -translate-1/2 rotate-[54deg] opacity-45 [@container(orientation:portrait)]:left-[calc(50%-17cqh)]"
+				style={{ background: "radial-gradient(closest-side, rgb(188 166 128 / 0.6), rgb(178 159 128 / 0.52) 12%, rgb(164 150 128 / 0.38) 26%, rgb(150 143 130 / 0.24) 42%, rgb(141 139 132 / 0.12) 60%, rgb(134 134 132 / 0.04) 80%, transparent)" }}
+			/>
+			<svg className="absolute inset-0 size-full" fill={hex.thread}>
+				{PAINTED_STARS.map(({ x, y, size, light }, i) => (
+					<circle key={i} cx={`${x}%`} cy={`${y}%`} r={size} opacity={light} />
+				))}
+			</svg>
+			<div
+				className="absolute inset-0"
+				style={{
+					background: `radial-gradient(${limb}, transparent var(--r), ${hex.dusk} calc(var(--r) + 0.2cqh), ${hex.thread} calc(var(--r) + 1cqh), rgb(${air} / 0.92) calc(var(--r) + 2.4cqh), rgb(${air} / 0.58) calc(var(--r) + 3.8cqh), rgb(${air} / 0.26) calc(var(--r) + 5.4cqh), rgb(${air} / 0.09) calc(var(--r) + 7.2cqh), rgb(${air} / 0.02) calc(var(--r) + 9cqh), transparent calc(var(--r) + 11cqh))`,
+					maskImage: "radial-gradient(circle at calc(50% + var(--sun-x)) calc(50% + var(--sun-y) - var(--lift, 0cqh)), black 0, rgb(0 0 0 / 0.82) 14cqh, rgb(0 0 0 / 0.5) 32cqh, rgb(0 0 0 / 0.24) 52cqh, rgb(0 0 0 / 0.1) 74cqh, rgb(0 0 0 / 0.03) 96cqh, transparent 120cqh)",
+				}}
+			/>
+			<div className="absolute inset-0" style={{ background: `radial-gradient(${limb}, rgb(${moonlit}) calc(var(--r) - 75cqh), rgb(${ground}) calc(var(--r) - 2cqh), rgb(${ground}) var(--r), transparent calc(var(--r) + 0.12cqh))` }} />
+		</div>
+	);
+}
+
+const neverChanges = () => () => {};
+const refuseFocus = (event: MouseEvent) => event.preventDefault();
+
+function spotOf(copy: HTMLElement, { offsetWidth: width, offsetHeight: height }: HTMLElement, mirrored: boolean): CopySpot | null {
+	if (copy.offsetHeight === 0 || height < 2) return null;
+	const start = mirrored ? width - copy.offsetLeft - copy.offsetWidth : copy.offsetLeft;
+	return { left: (start - width / 2) / height, top: 0.5 - copy.offsetTop / height };
+}
+
+export default function WarpRun({
+	title = "Elsewhere by midnight",
+	subtitle = "The night ship calls at seven worlds. The next one is a few seconds away.",
+	ctaLabel = "Open the throttle",
+	ctaHref,
+	onCtaClick,
+	place = 1,
+	onArrive,
+	sceneLabel = "View from the ship. Use the arrow keys to steer.",
+	jumpSeconds = 4,
+	density = "24000",
+	streakColor = COLORS.thread,
+	accentColor = COLORS.air,
+	warmColor = COLORS.dusk,
+	backgroundColor = COLORS.space,
+	speed = 0.3,
+	streakLength = 0.2,
+	steer = 0.6,
+	rollOnDrag = true,
+	paused = false,
+	reducedMotion = false,
+	className,
+}: WarpRunProps) {
+	const host = useRef<HTMLDivElement>(null);
+	const copyBlock = useRef<HTMLDivElement>(null);
+	const canvasRef = useRef<HTMLCanvasElement | null>(null);
+	const sky = useRef<Sky | null | undefined>(undefined);
+	const box = useRef<Metrics | null>(null);
+	const mirrored = useRef(false);
+	const [flight] = useState(createFlight);
+	const stage = useRef<Stage>("here");
+	const waited = useRef(0);
+	const entered = useRef(false);
+	const asked = useRef(false);
+	const wheel = useRef<number | null>(null);
+	const keys = useRef({ x: 0, y: 0 });
+	const startedFrom = useRef<number | null>(null);
+	const cameFromServer = useSyncExternalStore(neverChanges, () => false, () => true);
+	const [alreadyShown] = useState(cameFromServer);
+	const [phase, setPhase] = useState<"compiling" | "running" | "failed">("compiling");
+	const awake = phase === "running" && !paused;
+	const [copy, setCopy] = useState<"before" | "here" | "away">(alreadyShown || reducedMotion ? "here" : "before");
+	const [painted, setPainted] = useState<number | null>(null);
+	const [pressed, setPressed] = useState(false);
+	const [epoch, setEpoch] = useState(0);
+	const palette = useMemo(() => readPalette(streakColor, accentColor, warmColor, backgroundColor), [streakColor, accentColor, warmColor, backgroundColor]);
+	const look = useRef<Look>(withinRange({ palette, speed, streakLength, steer, seconds: jumpSeconds, stars: density }));
+	const calls = useRef({ onCtaClick, onArrive, ctaHref });
+
+	const ask = () => {
+		asked.current = true;
+		setPressed(true);
+	};
+
+	const answer = () => {
+		const { onCtaClick, ctaHref } = calls.current;
+		asked.current = false;
+		setPressed(false);
+		if (onCtaClick) queueMicrotask(onCtaClick);
+		if (ctaHref) queueMicrotask(() => window.location.assign(ctaHref));
+	};
+
+	const announce = () => {
+		const { place } = flight;
+		queueMicrotask(() => flushSync(() => calls.current.onArrive?.(place)));
+	};
+
+	const showCopy = () =>
+		queueMicrotask(() => {
+			host.current?.getBoundingClientRect();
+			setCopy("here");
+		});
+
+	const cutToNext = () => {
+		flight.next();
+		if (painted !== null) setPainted(flight.place);
+		answer();
+		announce();
+	};
+
+	const leave = () => {
+		flight.leave();
+		stage.current = "leaving";
+		setCopy("away");
+	};
+
+	const reach = (next: Stage) => {
+		const arrives = stage.current !== "arriving";
+		stage.current = next;
+		if (next === "corridor") {
+			setCopy("before");
+			if (asked.current) answer();
+			return;
 		}
-		const b = i * 4;
-		const k = i * 6;
-		index[k] = b;
-		index[k + 1] = b + 1;
-		index[k + 2] = b + 2;
-		index[k + 3] = b + 2;
-		index[k + 4] = b + 1;
-		index[k + 5] = b + 3;
-	}
-	return { aPoint, aCorner, index };
-}
+		if (arrives && entered.current) announce();
+		if (arrives) showCopy();
+		if (next === "arriving") return;
+		entered.current = true;
+		if (asked.current) leave();
+	};
 
-const vert = `#version 300 es
-in vec4 aPoint;
-in vec2 aCorner;
-uniform float uDist;
-uniform float uSpeed;
-uniform float uStreak;
-uniform float uZoom;
-uniform float uAspect;
-uniform float uPx;
-uniform float uRoll;
-uniform vec2 uSteer;
-uniform vec2 uPointer;
-out float vFade;
-out float vFast;
-out float vAlong;
-out float vSide;
-out float vBright;
+	const land = () => {
+		if (asked.current && flight.dipping()) cutToNext();
+		else if (asked.current) answer();
+		flight.settle();
+		if (stage.current !== "here") reach("here");
+	};
 
-vec2 project(vec2 p, float z) {
-  // Isotropic screen units (height = 2); x is divided by aspect at the end,
-  // after the width has been applied, so a streak's thickness is the same on
-  // screen whichever way it points.
-  float persp = 1.0 / max(z, 0.05);
-  return p * persp * 1.6 * uZoom;
-}
+	const standIn = () => {
+		setPainted(flight.place);
+		setCopy("here");
+	};
 
-void main() {
-  // Depth cycles 0 (far) -> 1 (near). fract() IS the recycle.
-  float depth = fract(aPoint.z + uDist * aPoint.w);
-  float zNear = 0.55;
-  float zFar = 13.0;
-  float z = mix(zFar, zNear, depth);
+	const giveUp = () => {
+		land();
+		setPhase("failed");
+		standIn();
+	};
 
-  // Tail lags the head by an amount that GROWS as the star approaches: closer
-  // stars have more apparent velocity, so longer tails are what sell the
-  // acceleration.
-  float len = uStreak * (0.3 + depth * 1.6);
-
-  vec2 p = aPoint.xy;
-
-  // Steering: the whole tunnel shears opposite the pointer, scaled by depth,
-  // so distant streaks converge on the cursor exactly like a camera yawing.
-  p -= uPointer * depth * 1.15;
-
-  // Bank rolls the frame about the view axis.
-  float cr = cos(uRoll), sr = sin(uRoll);
-  p = vec2(p.x * cr - p.y * sr, p.x * sr + p.y * cr);
-
-  vec2 head = project(p, z);
-  vec2 tail = project(p, z + len);
-  vec2 dir = head - tail;
-  float L = length(dir);
-  dir = L > 1e-5 ? dir / L : vec2(0.0, 1.0);
-  vec2 nrm = vec2(-dir.y, dir.x);
-
-  // Width: a thread far away, a bar up close — but never under a pixel and a
-  // half, or the far field aliases into dust.
-  float w = max(uPx * 1.5, 0.003 + depth * depth * 0.024);
-  vec2 pos = mix(head, tail, aCorner.x) + nrm * aCorner.y * w * 0.5;
-  pos.x /= uAspect;
-  pos += uSteer * 0.22;
-  gl_Position = vec4(pos, 0.0, 1.0);
-
-  vAlong = aCorner.x;
-  vSide = aCorner.y;
-
-  // Alpha ramps hide both ends of the cycle: birth pops otherwise, and the
-  // fly-past clip at the near plane otherwise reads as a glitch.
-  float born = smoothstep(0.0, 0.10, depth);
-  float died = 1.0 - smoothstep(0.86, 1.0, depth);
-  vFade = born * died;
-  // Far stars are dim; each star also carries its own magnitude so the field
-  // is not seven hundred identical bulbs.
-  float mag = fract(sin(aPoint.z * 91.7 + aPoint.x * 13.3) * 43758.5453);
-  vBright = mix(0.3, 1.0, depth) * (0.55 + 0.45 * mag);
-  // Velocity readout: only stars genuinely running hot earn the accent.
-  vFast = clamp((uSpeed * aPoint.w - 0.95) * 1.4, 0.0, 1.0);
-}`;
-
-const frag = `#version 300 es
-precision highp float;
-in float vFade;
-in float vFast;
-in float vAlong;
-in float vSide;
-in float vBright;
-out vec4 fragColor;
-uniform vec3 uStreakCol;
-uniform vec3 uAccent;
-void main() {
-  // Across: soft edges, a hot core. Along: head bright, tail dying. The core
-  // goes toward white — a bright enough light source burns out its own hue.
-  float across = 1.0 - vSide * vSide;
-  float along = pow(1.0 - vAlong, 1.6);
-  float core = pow(across, 4.0) * (1.0 - vAlong);
-  vec3 col = mix(uStreakCol, uAccent, vFast);
-  col = mix(col, vec3(1.0), core * 0.55);
-  float a = min(1.0, across * across * along * vFade * vBright * 1.5);
-  fragColor = vec4(col, a);
-}`;
-
-const backVert = `#version 300 es
-in vec2 position;
-in vec2 uv;
-out vec2 vUv;
-void main() { vUv = uv; gl_Position = vec4(position, 0.0, 1.0); }`;
-
-const backFrag = `#version 300 es
-precision highp float;
-in vec2 vUv;
-out vec4 fragColor;
-uniform vec3 uBg;
-uniform vec3 uStreakCol;
-uniform vec3 uAccent;
-uniform vec2 uCenter;
-uniform float uAspect;
-uniform float uGlow;
-uniform float uFlow;
-
-float hash(vec2 p) {
-  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-}
-float vnoise(vec2 p) {
-  vec2 i = floor(p), f = fract(p);
-  vec2 u = f * f * (3.0 - 2.0 * f);
-  return mix(
-    mix(hash(i), hash(i + vec2(1, 0)), u.x),
-    mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x),
-    u.y);
-}
-
-void main() {
-  vec2 uv = vUv * 2.0 - 1.0;
-  vec2 d = (uv - uCenter) * vec2(uAspect, 1.0);
-  float r = length(d);
-  vec3 col = uBg;
-
-  // Nebula in polar coordinates, log-radial so it streams OUT of the
-  // vanishing point at the same perspective rate as the stars — the tunnel
-  // wall going by, not a texture pasted on the glass.
-  float ang = atan(d.y, d.x);
-  vec2 nq = vec2(ang * 1.6, log(r + 0.04) * 2.2 - uFlow);
-  float neb = vnoise(nq) * 0.6 + vnoise(nq * 2.3 + 7.1) * 0.4;
-  neb = smoothstep(0.35, 0.95, neb) * smoothstep(0.0, 0.45, r);
-  col += mix(uAccent, uStreakCol, 0.5) * neb * 0.07 * uGlow;
-
-  // Bloom at the vanishing point: a tight core and a wide skirt.
-  float core = exp(-r * r * 60.0) * 0.6 + exp(-r * 5.0) * 0.1;
-  col += mix(uStreakCol, uAccent, 0.45) * core * uGlow;
-
-  // Vignette: the cockpit frame the eye expects at the edges of a run.
-  col *= 1.0 - 0.3 * smoothstep(0.6, 1.5, length(uv * vec2(uAspect, 1.0)));
-
-  // Dither: eight-bit output bands a dark bloom into rings.
-  col += (hash(gl_FragCoord.xy) - 0.5) / 255.0;
-  fragColor = vec4(col, 1.0);
-}`;
-
-const WarpRun = memo(
-	({
-		density = "700",
-		streakColor = "#e9d5ff",
-		accentColor = "#67e8f9",
-		backgroundColor = "#030308",
-		speed = 0.2,
-		streakLength = 0.1,
-		steer = 0.6,
-		rollOnDrag = true,
-		paused = false,
-		reducedMotion = false,
-		className,
-	}: WarpRunProps) => {
-		const containerRef = useRef<HTMLDivElement>(null);
-		const drawRef = useRef<((dt: number) => void | false) | null>(null);
-		const measureRef = useRef<((m: Metrics) => void) | null>(null);
-		const glRef = useRef<WebGLRenderingContext | WebGL2RenderingContext | null>(
-			null,
-		);
-		// Roll state in a ref, written from the loop — never React state.
-		const roll = useRef({ value: 0, dragging: false, lastX: 0 });
-		const pointer = useRef({ x: 0, y: 0, tx: 0, ty: 0 });
-		const [fallback, setFallback] = useState(false);
-		const pausedRef = useRef(paused);
-		pausedRef.current = paused;
-
-		const loop = useAnimationLoop({
-			target: containerRef,
-			halted: paused,
-			haltOffscreen: true,
-			dpr: "auto",
-			onResize: (metrics) => measureRef.current?.(metrics),
-			onFrame: ({ dt }) => (drawRef.current ? drawRef.current(dt) : false),
-			gl: () => glRef.current,
-		});
-
-		const live = useRef({
-			streakColor, accentColor, backgroundColor,
-			speed, streakLength, steer, rollOnDrag, reducedMotion,
-		});
-		live.current = {
-			streakColor, accentColor, backgroundColor,
-			speed, streakLength, steer, rollOnDrag, reducedMotion,
-		};
-
-		useEffect(() => {
-			const container = containerRef.current;
-			if (fallback || !container) return;
-
-			let renderer: Renderer;
-			try {
-				renderer = new Renderer({
-					alpha: false,
-					dpr: Math.min(window.devicePixelRatio || 1, 2),
-				});
-			} catch {
-				setFallback(true);
+	const loop = useAnimationLoop({
+		target: host,
+		halted: phase !== "compiling" && paused,
+		haltOffscreen: !pressed,
+		dpr: 2,
+		onResize: (metrics) => {
+			const root = host.current;
+			const block = copyBlock.current;
+			if (!root) return;
+			const shrink = Math.min(1, Math.sqrt(MOST_PIXELS / (metrics.bufferWidth * metrics.bufferHeight)));
+			box.current = {
+				...metrics,
+				dpr: metrics.dpr * shrink,
+				bufferWidth: Math.max(1, Math.round(metrics.bufferWidth * shrink)),
+				bufferHeight: Math.max(1, Math.round(metrics.bufferHeight * shrink)),
+			};
+			mirrored.current = getComputedStyle(root).direction === "rtl";
+			const heading = block?.querySelector("h1");
+			if (heading) measureLetters(heading, mirrored.current);
+			flight.layOut(metrics, block && spotOf(block, root, mirrored.current));
+			root.style.setProperty("--lift", `${(flight.firstLift * 100).toFixed(2)}cqh`);
+		},
+		onFrame: ({ dt }) => {
+			const scene = sky.current;
+			if (scene === undefined) return;
+			const canvas = canvasRef.current;
+			const size = box.current;
+			const state = scene ? scene.state() : "failed";
+			if (!scene || !canvas || state === "failed") {
+				giveUp();
+				return false;
+			}
+			if (state === "compiling" || !size || size.width < 2 || size.height < 2) {
+				if (asked.current) land();
+				waited.current += dt;
+				if (waited.current > PATIENCE && painted === null) standIn();
 				return;
 			}
-			const glc = renderer.gl;
-			glRef.current = glc;
-
-			const canvas = glc.canvas as HTMLCanvasElement;
-			canvas.style.display = "block";
-			canvas.style.position = "absolute";
-			canvas.style.top = "0";
-			canvas.style.left = "0";
-			container.appendChild(canvas);
-
-			const n = COUNTS[density] ?? 400;
-			const { aPoint, aCorner, index } = buildStars(n);
-			const geometry = new Geometry(glc, {
-				aPoint: { size: 4, data: aPoint },
-				aCorner: { size: 2, data: aCorner },
-				index: { data: index },
-			});
-
-			const program = new Program(glc, {
-				vertex: vert,
-				fragment: frag,
-				transparent: true,
-				cullFace: false,
-				depthTest: false,
-				depthWrite: false,
-				uniforms: {
-					uStreakCol: { value: new Float32Array(hexToRgb01(streakColor)) },
-					uAccent: { value: new Float32Array(hexToRgb01(accentColor)) },
-					uDist: { value: 0 },
-					uSpeed: { value: speed },
-					uStreak: { value: streakLength },
-					uZoom: { value: 1 },
-					uAspect: { value: 1 },
-					uPx: { value: 2 / 600 },
-					uRoll: { value: 0 },
-					uSteer: { value: new Float32Array([0, 0]) },
-					uPointer: { value: new Float32Array([0, 0]) },
-				},
-			});
-			// Additive: overlapping streaks brighten toward the centre of the run,
-			// which is where the eye should already be.
-			program.setBlendFunc(glc.SRC_ALPHA, glc.ONE);
-			const mesh = new Mesh(glc, { geometry, program });
-			const u = program.uniforms as Record<string, { value: unknown }>;
-
-			const backProgram = new Program(glc, {
-				vertex: backVert,
-				fragment: backFrag,
-				cullFace: false,
-				depthTest: false,
-				depthWrite: false,
-				uniforms: {
-					uBg: { value: new Float32Array(hexToRgb01(backgroundColor)) },
-					uStreakCol: { value: new Float32Array(hexToRgb01(streakColor)) },
-					uAccent: { value: new Float32Array(hexToRgb01(accentColor)) },
-					uCenter: { value: new Float32Array([0, 0]) },
-					uAspect: { value: 1 },
-					uGlow: { value: 1 },
-					uFlow: { value: 0 },
-				},
-			});
-			const back = new Mesh(glc, {
-				geometry: new Triangle(glc),
-				program: backProgram,
-			});
-			const ub = backProgram.uniforms as Record<string, { value: unknown }>;
-
-			// Distance flown, not a clock: integrating speed per frame means a
-			// throttle change accelerates the field instead of teleporting it.
-			let dist = 0;
-			let flow = 0;
-
-			drawRef.current = (dt) => {
-				const l = live.current;
-				const step = Math.min(dt, 1 / 30);
-				const still = pausedRef.current || l.reducedMotion;
-
-				if (!still) {
-					dist = (dist + step * l.speed * 0.09) % DIST_WRAP;
-					flow = (flow + step * l.speed * 0.35) % 1000;
-					if (!roll.current.dragging) {
-						// The bank unwinds on its own: a hero shot self-levels rather than
-						// leaving the visitor cocked forty degrees.
-						roll.current.value *= Math.pow(0.02, step);
-					}
-					const ease = Math.min(1, step * 4.5);
-					pointer.current.x += (pointer.current.tx - pointer.current.x) * ease;
-					pointer.current.y += (pointer.current.ty - pointer.current.y) * ease;
+			const first = canvas.style.opacity !== "1";
+			const returns = first && entered.current;
+			if ((paused || returns) && (stage.current !== "here" || flight.dipping())) land();
+			if (first && !entered.current && !paused && !reducedMotion && painted === null) flight.enter(alreadyShown);
+			if (reducedMotion && asked.current && !flight.dipping()) answer();
+			flight.step(first ? 0 : dt, look.current, reducedMotion);
+			if (asked.current && flight.isDark()) cutToNext();
+			flight.describe(size, look.current, mirrored.current);
+			scene.draw(size, flight.sheet, look.current.stars);
+			if (first) {
+				canvas.style.opacity = "1";
+				setPhase("running");
+				stage.current = flight.stage();
+				if (stage.current === "here") {
+					entered.current = true;
+					setCopy("here");
 				}
+			} else if (flight.stage() !== stage.current) reach(flight.stage());
+			return reducedMotion && !flight.dipping() ? false : undefined;
+		},
+	});
 
-				const steerOn = l.reducedMotion ? 0 : l.steer;
-				const sx = pointer.current.x * steerOn;
-				const sy = pointer.current.y * steerOn;
-				((u.uStreakCol as { value: Float32Array }).value).set(hexToRgb01(l.streakColor));
-				((u.uAccent as { value: Float32Array }).value).set(hexToRgb01(l.accentColor));
-				(u.uDist as { value: number }).value = dist;
-				(u.uSpeed as { value: number }).value = l.speed;
-				(u.uStreak as { value: number }).value = l.streakLength;
-				(u.uRoll as { value: number }).value =
-					l.rollOnDrag ? roll.current.value : 0;
-				// Shift and shear ride the same eased pointer — the raw target on one
-				// and the eased value on the other had them disagree mid-ease.
-				const sv = u.uSteer.value as Float32Array;
-				sv[0] = sx;
-				sv[1] = sy;
-				const pv = u.uPointer.value as Float32Array;
-				pv[0] = sx;
-				pv[1] = sy;
-
-				((ub.uBg as { value: Float32Array }).value).set(hexToRgb01(l.backgroundColor));
-				((ub.uStreakCol as { value: Float32Array }).value).set(hexToRgb01(l.streakColor));
-				((ub.uAccent as { value: Float32Array }).value).set(hexToRgb01(l.accentColor));
-				const cv = ub.uCenter.value as Float32Array;
-				cv[0] = sx * 0.22;
-				cv[1] = sy * 0.22;
-				(ub.uGlow as { value: number }).value = Math.min(1.6, 0.6 + l.speed * 0.4);
-				(ub.uFlow as { value: number }).value = flow;
-
-				const bg = hexToRgb01(l.backgroundColor);
-				glc.clearColor(bg[0], bg[1], bg[2], 1);
-				renderer.render({ scene: back });
-				renderer.render({ scene: mesh, clear: false });
-			};
-
-			measureRef.current = ({ width, height, dpr }: Metrics) => {
-				renderer.dpr = dpr;
-				renderer.setSize(Math.max(1, Math.floor(width)), Math.max(1, Math.floor(height)));
-				const aspect = Math.max(width, 1) / Math.max(height, 1);
-				(u.uAspect as { value: number }).value = aspect;
-				(ub.uAspect as { value: number }).value = aspect;
-				(u.uPx as { value: number }).value = 2 / Math.max(height * dpr, 1);
-				drawRef.current?.(0.016);
-			};
-
-			loop.resize();
-			loop.start();
-
-			return () => {
-				drawRef.current = null;
-				measureRef.current = null;
-				if (container.contains(canvas)) container.removeChild(canvas);
-			};
-			// Rebuilds on a density change only — the enum reallocates the quad
-			// buffer; every other prop flows through uniforms above.
-			// eslint-disable-next-line react-hooks/exhaustive-deps
-		}, [fallback, density]);
-
-		useEffect(() => {
-			loop.paint();
-		}, [
-			streakColor, accentColor, backgroundColor, speed,
-			streakLength, steer, rollOnDrag, loop,
-		]);
-
-		const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-			roll.current.dragging = true;
-			roll.current.lastX = e.clientX;
-			e.currentTarget.setPointerCapture(e.pointerId);
-			loop.start();
-		};
-
-		const track = (e: React.PointerEvent<HTMLDivElement>) => {
-			const r = e.currentTarget.getBoundingClientRect();
-			if (r.width === 0 || r.height === 0) return;
-			pointer.current.tx = ((e.clientX - r.left) / r.width) * 2 - 1;
-			pointer.current.ty = -(((e.clientY - r.top) / r.height) * 2 - 1);
-
-			if (!roll.current.dragging) return;
-			const dx = e.clientX - roll.current.lastX;
-			roll.current.lastX = e.clientX;
-			// Bank INTO the drag: pull left, the horizon tips left, like weight
-			// shifting rather than a picture being turned.
-			if (live.current.rollOnDrag && !pausedRef.current) {
-				roll.current.value = Math.max(
-					-0.55,
-					Math.min(0.55, roll.current.value - dx * 0.003),
-				);
-			}
-			loop.start();
-		};
-
-		const endDrag = (e: React.PointerEvent<HTMLDivElement>) => {
-			if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-				e.currentTarget.releasePointerCapture(e.pointerId);
-			}
-			roll.current.dragging = false;
-			loop.start();
-		};
-
-		// The tunnel recentres once the cursor is gone; a run left steered
-		// toward wherever the pointer last exited reads as a stuck rudder.
-		const leave = () => {
-			if (roll.current.dragging) return;
-			pointer.current.tx = 0;
-			pointer.current.ty = 0;
-			loop.start();
-		};
-
-		if (fallback) {
-			return (
-				<div
-					className={className ?? "relative h-full w-full overflow-hidden"}
-					style={{
-						backgroundColor,
-						backgroundImage: `radial-gradient(circle at 50% 50%, ${accentColor}33 0%, transparent 40%), radial-gradient(circle at 50% 50%, ${streakColor}22 0%, transparent 70%)`,
-					}}
-				/>
-			);
+	useEffect(() => {
+		const root = host.current;
+		if (!root) return;
+		const canvas = document.createElement("canvas");
+		canvas.className = "absolute inset-0 size-full opacity-0 transition-opacity duration-500 motion-reduce:transition-none print:hidden";
+		root.prepend(canvas);
+		if (box.current) {
+			canvas.width = box.current.bufferWidth;
+			canvas.height = box.current.bufferHeight;
 		}
+		const scene = createSky(canvas);
+		sky.current = scene;
+		canvasRef.current = canvas;
+		waited.current = 0;
+		loop.start();
+		if (!scene) {
+			canvas.remove();
+			return;
+		}
+		const onLost = (event: Event) => {
+			event.preventDefault();
+			sky.current = null;
+			canvas.style.transition = "none";
+			canvas.style.opacity = "0";
+			loop.start();
+		};
+		const onRestored = () => setEpoch((count) => count + 1);
+		canvas.addEventListener("webglcontextlost", onLost);
+		canvas.addEventListener("webglcontextrestored", onRestored);
+		return () => {
+			canvas.removeEventListener("webglcontextlost", onLost);
+			canvas.removeEventListener("webglcontextrestored", onRestored);
+			sky.current = undefined;
+			asked.current = false;
+			scene.dispose();
+			canvas.remove();
+			setPressed(false);
+			setPhase("compiling");
+		};
+	}, [epoch, flight, loop]);
 
-		return (
-			<div
-				ref={containerRef}
-				className={
-					className ??
-					"relative h-full w-full cursor-default overflow-hidden [&_canvas]:touch-none select-none"
-				}
-				onPointerDown={onPointerDown}
-				onPointerMove={track}
-				onPointerUp={endDrag}
-				onPointerLeave={leave}
-				onPointerCancel={endDrag}
-			/>
-		);
-	},
-);
+	useLayoutEffect(() => {
+		look.current = withinRange({ palette, speed, streakLength, steer, seconds: jumpSeconds, stars: density });
+		calls.current = { onCtaClick, onArrive, ctaHref };
+		loop.paint();
+	}, [palette, speed, streakLength, steer, jumpSeconds, density, paused, reducedMotion, onCtaClick, onArrive, ctaHref, loop]);
 
-WarpRun.displayName = "WarpRun";
+	useLayoutEffect(() => {
+		if (startedFrom.current === place) return;
+		startedFrom.current = place;
+		flight.goTo(place);
+		loop.paint();
+	}, [place, flight, loop]);
 
-export default WarpRun;
+	useLayoutEffect(() => {
+		loop.resize();
+		document.fonts?.addEventListener("loadingdone", loop.resize);
+		return () => document.fonts?.removeEventListener("loadingdone", loop.resize);
+	}, [title, subtitle, ctaLabel, loop]);
+
+	const openThrottle = (event: MouseEvent) => {
+		if (ctaHref && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) {
+			onCtaClick?.();
+			return;
+		}
+		event.preventDefault();
+		if (!awake) {
+			cutToNext();
+			loop.paint();
+		} else if (reducedMotion) {
+			ask();
+			flight.dip();
+			loop.start();
+		} else if (stage.current !== "corridor" || !entered.current) {
+			ask();
+			if (stage.current === "here") leave();
+		}
+	};
+
+	const steerTo = (event: PointerEvent<HTMLDivElement>) => {
+		const mouse = event.pointerType === "mouse";
+		if (!event.isPrimary || !(mouse || event.buttons)) return;
+		const area = event.currentTarget.getBoundingClientRect();
+		const side = mirrored.current ? -1 : 1;
+		const rise = mouse ? 1 - ((event.clientY - area.top) / area.height) * 2 : 0;
+		flight.aim(side * (((event.clientX - area.left) / area.width) * 2 - 1), rise);
+		if (wheel.current === null) return;
+		if (!(event.buttons & 1)) return letGo(event);
+		const turned = ((event.clientX - wheel.current) / area.height) * 1.1;
+		flight.bankTo(side * FULL_BANK * Math.tanh(turned / FULL_BANK));
+	};
+	const takeWheel = (event: PointerEvent<HTMLDivElement>) => {
+		if (!rollOnDrag || !event.isPrimary || event.button !== 0 || (event.target as Element).closest("a, button")) return;
+		wheel.current = event.clientX;
+		event.currentTarget.setPointerCapture(event.pointerId);
+	};
+	const letGo = (event?: PointerEvent) => {
+		if (event && !event.isPrimary) return;
+		wheel.current = null;
+		flight.bankTo(null);
+		if (event?.type === "pointercancel") flight.stopSwing();
+		if (event && event.pointerType !== "mouse") flight.aim(0, 0);
+	};
+	const lookAhead = (event: PointerEvent) => {
+		if (event.isPrimary) flight.aim(0, 0);
+	};
+
+	const steerByKey = (event: KeyboardEvent) => {
+		const across = (event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0) * (mirrored.current ? -1 : 1);
+		const rise = event.key === "ArrowUp" ? 1 : event.key === "ArrowDown" ? -1 : 0;
+		if (!across && !rise) return;
+		const held = event.type === "keydown" && awake && !event.altKey && !event.ctrlKey && !event.metaKey;
+		if (held) event.preventDefault();
+		if (across) keys.current.x = held ? across : 0;
+		else keys.current.y = held ? rise : 0;
+		flight.aim(keys.current.x, keys.current.y);
+		if (across && rollOnDrag) flight.bankTo(held ? BANK_BY_KEY * across : null, SOFT_HOLD);
+	};
+	const leaveKeys = () => {
+		keys.current = { x: 0, y: 0 };
+		flight.aim(0, 0);
+		letGo();
+	};
+
+	const Action = ctaHref ? "a" : "button";
+
+	return (
+		<div
+			ref={host}
+			data-copy={copy}
+			onPointerMove={steerTo}
+			onPointerDown={takeWheel}
+			onPointerUp={letGo}
+			onPointerCancel={letGo}
+			onLostPointerCapture={letGo}
+			onPointerLeave={lookAhead}
+			className={["group/ship isolate [:where(&)]:relative [:where(&)]:h-full [:where(&)]:w-full touch-pan-y overflow-hidden select-none @container-size print:text-black!", className].filter(Boolean).join(" ")}
+			style={{ backgroundColor: palette.hex.space, color: palette.ink, "--air": palette.hex.air } as CSSProperties}
+		>
+			{painted === null ? null : <Painting palette={palette} place={painted} />}
+			{phase === "failed" || reducedMotion ? null : (
+				<div
+					role="application"
+					aria-label={sceneLabel}
+					aria-disabled={!awake}
+					tabIndex={awake ? 0 : -1}
+					onKeyDown={steerByKey}
+					onKeyUp={steerByKey}
+					onBlur={leaveKeys}
+					onMouseDown={refuseFocus}
+					className="absolute inset-0 -outline-offset-8 outline-current/70 focus-visible:outline-2"
+				/>
+			)}
+			<div ref={copyBlock} className="pointer-events-none absolute start-[55cqi] bottom-[11cqh] w-[41cqi] [overflow-wrap:anywhere] [@container(orientation:portrait)]:start-[7cqi] [@container(orientation:portrait)]:bottom-[9cqh] [@container(orientation:portrait)]:w-[86cqi]">
+				{title ? <Title text={title} /> : null}
+				{subtitle ? (
+					<p dir="auto" aria-live="polite" className={`${APPEAR} ${FOLLOW_PAGE} mt-[1.5em] max-w-[34ch] text-[clamp(0.9375rem,1.3cqi,1.75rem)] leading-normal text-pretty whitespace-pre-line opacity-80 transition-opacity group-data-[copy=here]/ship:delay-300 group-data-[copy=here]/ship:duration-900 [@container(orientation:portrait)]:text-[clamp(1rem,4.2cqi,1.75rem)]`}>{subtitle}</p>
+				) : null}
+				{ctaLabel ? (
+					<Action
+						{...(ctaHref ? { href: ctaHref } : { type: "button" as const })}
+						onClick={openThrottle}
+						onPointerEnter={() => flight.arm(true)}
+						onPointerLeave={() => flight.arm(false)}
+						onFocus={(event) => {
+							if (event.currentTarget.matches(":focus-visible")) flight.arm(true);
+						}}
+						onBlur={() => flight.arm(false)}
+						onPointerDown={(event) => flight.pull(event.button === 0)}
+						onPointerUp={() => flight.pull(false)}
+						onPointerCancel={() => flight.pull(false)}
+						onKeyDown={(event) => flight.pull(event.key === " " && !ctaHref)}
+						onKeyUp={() => flight.pull(false)}
+						className="group/throttle pointer-events-auto relative [--throttle:0.2em] hover:[--throttle:3.2em] focus-visible:[--throttle:3.2em] active:[--throttle:0.7em] mt-[1.9em] inline-flex min-h-13 max-w-full items-center gap-[1.1em] rounded-full py-[0.7em] ps-[1.7em] pe-[1.5em] text-start text-[clamp(0.9375rem,1.2cqi,1.5rem)] font-medium outline-2 outline-offset-4 outline-transparent transition-[outline-color] duration-300 first:mt-0 group-data-[copy=here]/ship:focus-visible:outline-current [@container(orientation:portrait)]:text-[clamp(1rem,4.2cqi,1.5rem)]"
+					>
+						<span aria-hidden className={`${APPEAR_LAST} absolute inset-0`}>
+							<span className="absolute inset-0 rounded-full bg-[color-mix(in_srgb,var(--air)_50%,currentColor)] opacity-18 transition-opacity duration-300 ease-out group-hover/throttle:opacity-28 group-focus-visible/throttle:opacity-28" />
+						</span>
+						<span dir="auto" className={`${APPEAR_LAST} relative leading-tight text-balance`}>{ctaLabel}</span>
+						<StarOnRail />
+					</Action>
+				) : null}
+			</div>
+		</div>
+	);
+}

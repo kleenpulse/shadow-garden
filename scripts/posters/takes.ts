@@ -113,5 +113,6 @@ export const TAKES: Record<string, Take> = {
 	"timeline-scrubber": { after: 1600 },
 	turing: { after: 2400 },
 	visualizer: { after: 2200 },
+	"warp-run": { after: 1000 },
 	"word-reveal": { after: 900 },
 };

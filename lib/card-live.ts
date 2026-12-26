@@ -519,6 +519,9 @@ export const CARD_LIVE: Record<string, CardLive> = {
 		values: { duration: 8 },
 		demo: { once: [{ click: '[aria-label="Play"]' }] },
 	},
+	"warp-run": {
+		demo: { loop: [{ wait: 3000 }, { click: "button" }, { wait: 4600 }] },
+	},
 	"word-reveal": {
 		demo: {
 			once: [{ scroll: SCROLLER, to: 0.09, over: 0 }],
