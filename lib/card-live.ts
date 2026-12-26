@@ -124,7 +124,6 @@ export const CARD_LIVE: Record<string, CardLive> = {
 	"umbral-orrery": { still: true },
 	"black-hole": { still: true },
 	"sakura-tree": { still: true },
-	hanami: { still: true },
 
 	"ripple-field": { fill: true },
 	"smoke-field": { fill: true },
@@ -518,6 +517,9 @@ export const CARD_LIVE: Record<string, CardLive> = {
 	"timeline-scrubber": {
 		values: { duration: 8 },
 		demo: { once: [{ click: '[aria-label="Play"]' }] },
+	},
+	"warp-run": {
+		demo: { loop: [{ wait: 3000 }, { click: "button" }, { wait: 4600 }] },
 	},
 	"word-reveal": {
 		demo: {

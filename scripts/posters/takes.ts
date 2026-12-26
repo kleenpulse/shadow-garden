@@ -17,7 +17,7 @@ export const TAKES: Record<string, Take> = {
 	"grow-dialog": { click: "button" },
 	"morph-dialog": { click: "button" },
 	"sakura-tree": { after: 6000 },
-	hanami: { after: 6000 },
+	hanami: { after: 6400 },
 
 	approach: {
 		path: [
@@ -54,7 +54,7 @@ export const TAKES: Record<string, Take> = {
 	"approval-flow": { after: 2050 },
 	"blueprint-card": { after: 1600 },
 	"corner-letters": { after: 1100 },
-	"depth-stage": { after: 1600 },
+	"depth-stage": { path: [[0.97, 0.5]], after: 4200 },
 	dissolve: { after: 650 },
 	elastic: { after: 750 },
 	flipdot: { after: 1600 },
@@ -113,5 +113,6 @@ export const TAKES: Record<string, Take> = {
 	"timeline-scrubber": { after: 1600 },
 	turing: { after: 2400 },
 	visualizer: { after: 2200 },
+	"warp-run": { after: 1000 },
 	"word-reveal": { after: 900 },
 };

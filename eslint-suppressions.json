@@ -969,16 +969,6 @@
       "count": 6
     }
   },
-  "components/registry/depth-stage/depth-stage-preview.tsx": {
-    "local/no-comments": {
-      "count": 19
-    }
-  },
-  "components/registry/depth-stage/depth-stage.tsx": {
-    "local/no-comments": {
-      "count": 63
-    }
-  },
   "components/registry/dial/dial.tsx": {
     "local/no-comments": {
       "count": 57
@@ -1325,22 +1315,6 @@
     },
     "react-hooks/set-state-in-effect": {
       "count": 1
-    }
-  },
-  "components/registry/hanami/hanami-preview.tsx": {
-    "local/no-comments": {
-      "count": 18
-    }
-  },
-  "components/registry/hanami/hanami.tsx": {
-    "local/no-comments": {
-      "count": 158
-    },
-    "react-hooks/immutability": {
-      "count": 6
-    },
-    "react-hooks/set-state-in-effect": {
-      "count": 2
     }
   },
   "components/registry/hold/hold-preview.tsx": {
@@ -3239,16 +3213,6 @@
   "components/registry/voronoi-shatter/voronoi-shatter.tsx": {
     "local/no-comments": {
       "count": 71
-    }
-  },
-  "components/registry/warp-run/warp-run-preview.tsx": {
-    "local/no-comments": {
-      "count": 8
-    }
-  },
-  "components/registry/warp-run/warp-run.tsx": {
-    "local/no-comments": {
-      "count": 54
     }
   },
   "components/registry/waves/waves.tsx": {
