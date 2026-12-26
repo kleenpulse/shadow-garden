@@ -42,3 +42,6 @@ A known hack or bug is not a decision. File it as a GitHub issue with the `tech-
 | [0015](0015-grid-horizon-bends-the-air.md) | Grid Horizon bends the air and pays for every line once; small PNG pictures instead of CSS gradients | `components/registry/grid-horizon/` |
 | [0016](0016-admin-audit-log.md) | The admin console's audit log is declared and migrated here, though nothing in this app uses it | `lib/db/schema.ts`, `lib/db/migrations/0006_admin-audit.sql` |
 | [0017](0017-shard-orbit-bends-light-through-planes.md) | Shard Orbit bends light through a stone made of planes; one ray carries the whole rainbow, and the light on the table is real | `components/registry/shard-orbit/` |
+| [0018](0018-warp-run-bends-the-sky.md) | Warp Run is a window, and the jump bends the sky; two draws, one shutter, fixed marks for a jump | `components/registry/warp-run/` |
+| [0019](0019-depth-stage-bakes-its-light.md) | Depth Stage bakes its light and its shadows into small pictures and moves only finished pictures; nothing runs at rest | `components/registry/depth-stage/` |
+| [0020](0020-hanami-grows-its-tree.md) | Hanami grows its tree in code; two suns, blossoms cut out with the samples of a pixel, a start that waits for the page | `components/registry/hanami/` |

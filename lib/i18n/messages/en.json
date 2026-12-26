@@ -2311,28 +2311,33 @@
       }
     },
     "warp-run": {
-      "description": "A star-streak tunnel rendered as velocity-stretched lines; the pointer steers, dragging banks the ship.",
+      "description": "A ship glides over the night side of a planet: clouds in the moonlight, city lights, a thin line of air lit from behind, and the Milky Way above it. Press the button and it jumps. The stars crowd together ahead, stretch into threads of light, and you arrive at the next of seven worlds. The pointer and the arrow keys steer, and a drag banks the ship.",
       "props": {
-        "density": "Streak count, as discrete steps — each value rebuilds the line buffer.",
-        "streakColor": "Cruising streak color.",
-        "accentColor": "Fast-streak burn color.",
-        "backgroundColor": "Tunnel void.",
-        "speed": "Forward throttle.",
-        "streakLength": "Motion-blur stretch per streak.",
-        "steer": "How hard the pointer bends the tunnel.",
-        "rollOnDrag": "Bank (roll) while orbit-dragging."
+        "place": "Which of the seven worlds you start at. Every jump goes on to the next one.",
+        "jumpSeconds": "How long one jump takes, from the press of the button to the next world. The button's own action runs near the middle of it.",
+        "density": "How many stars the sky holds, and how thick the faint dust of stars between them is.",
+        "streakColor": "Color of the stars and their threads. Hot stars lean to the accent color, cool ones to the warm color.",
+        "accentColor": "Color of the planet's air, of the light ahead during a jump, and of the button. Each world shifts it a little.",
+        "warmColor": "The warm side: the line of sunset under the air, city lights, cool stars, and the threads you leave behind.",
+        "backgroundColor": "Color of space. With a light color the scene is printed as a negative, dark stars on paper.",
+        "speed": "How fast the ship glides between jumps. From about 2 the sky starts to crowd together in front of you.",
+        "streakLength": "How long the shutter stays open. At 0 every star is a point, even in a jump. From about 0.5 the near stars draw threads at rest, too.",
+        "steer": "How far the ship turns toward the pointer.",
+        "rollOnDrag": "Dragging sideways banks the ship, and so do the left and right arrow keys. It swings back when you let go."
       }
     },
     "depth-stage": {
-      "description": "A DOM hero stage where any children become parallax layers in real 3D. Pointer-tracked tilt, spring physics, a following spotlight, depth of field, staggered entrance, zero canvas.",
+      "description": "A paper theater in plain DOM. Your headline stands between cut paper sheets in a deep box. Look in from the side and the sheets slide apart, and their shadows fall away from the lamp. Press the button and the whole stage takes a bow. The stage also works alone with your own children: each one becomes a sheet. A sheet with a shadow is drawn a second time as that shadow, so a sheet with form fields needs a shade of its own.",
       "props": {
-        "accentColor": "Accent wash behind the layers.",
-        "depth": "Full-stack parallax travel at the deepest layer.",
-        "tiltMax": "Stage tilt at the pointer extremes.",
-        "entrance": "Stagger the layers up on mount.",
-        "float": "Slow CSS drift on every layer while idle.",
-        "spotlight": "A pointer-following light across the stage.",
-        "depthOfField": "Blur the far layers the way a lens would."
+        "hour": "The time of day. Auto follows the theme of the page.",
+        "accentColor": "The one strong color: the curtain, the morning sun, the blossoms and the ticket.",
+        "depth": "How deep the box is. In a deep box the sheets slide further and their shadows fall longer and softer.",
+        "tiltMax": "How far the whole stage turns toward the pointer.",
+        "shadow": "How dark the shadows between the sheets are. At 0 there are none.",
+        "entrance": "The curtain lifts and the sheets fold up one after the other. Switch it on again to replay it.",
+        "float": "The view sways a little by itself, the cranes turn on their strings, and in the evening the footlights flicker.",
+        "spotlight": "The lamp follows the pointer, and every shadow falls away from it.",
+        "depthOfField": "The farthest and the nearest sheets are a little out of focus."
       }
     },
     "eclipse-flare": {
@@ -2379,16 +2384,19 @@
       }
     },
     "hanami": {
-      "description": "A painterly 3D cherry-blossom hero: a toon-shaded tree over an unbroken meadow, wind-driven petals drifting across left-anchored copy, orbitable by drag.",
+      "description": "Under an old cherry tree at nine in the morning, looking into the light. The tree is grown in code and opens its blossoms while you watch. Brush the twigs and petals come loose, press and the branches part, drag to walk around the trunk. The button shakes the whole tree.",
       "props": {
-        "windSpeed": "Branch sway and petal drift speed.",
-        "fallingPetals": "Number of petals drifting through the air. Fades out and disables when bloom is zero.",
-        "bloomAmount": "Canopy fullness, bare branches to full blossom.",
-        "weather": "Bundles ambient light, fog density and a wind multiplier.",
-        "windDirection": "Compass direction the petals drift toward.",
-        "cameraDistance": "Orbit radius — how far the camera sits from the tree.",
-        "parallax": "The camera sways sideways toward the pointer, easing back on leave.",
-        "parallaxStrength": "How far the sway carries, degrees of orbit at the frame edge."
+        "weather": "Sets the sky, the light, the wind and how many petals fall.",
+        "windSpeed": "How hard the wind blows on the twigs and the petals.",
+        "windDirection": "Where the petals go: 0 is left, 90 is toward you, 180 is right.",
+        "fallingPetals": "How many petals are in the air at a time.",
+        "bloomAmount": "How much of the tree is in flower. 0 is a bare tree.",
+        "blossomColor": "Color of the petals, on the tree and on the ground.",
+        "skyColor": "Color of the sky. A dark one turns the scene to night.",
+        "cameraDistance": "How far you stand from the trunk.",
+        "parallax": "The view leans with the pointer.",
+        "parallaxStrength": "How far it leans.",
+        "seed": "Another number grows another tree."
       }
     },
     "silvergrass": {
@@ -2730,7 +2738,7 @@
     },
     "react-drag-animations": {
       "title": "React Drag Animations",
-      "intro": "Forty-three components you move with a finger or a cursor, and that keep moving after you let go. Drag with momentum, rubber-banding at a boundary, reorderable lists, rigid bodies you can fling, cloth you can load until it tears, a knob you can spin through its detents. All of them bind pointer events instead of mouse events and set touch-action on the drag surface. That is the difference between a gesture that works on a phone and one that scrolls the page instead."
+      "intro": "Forty-four components you move with a finger or a cursor, and that keep moving after you let go. Drag with momentum, rubber-banding at a boundary, reorderable lists, rigid bodies you can fling, cloth you can load until it tears, a knob you can spin through its detents. All of them bind pointer events instead of mouse events and set touch-action on the drag surface. That is the difference between a gesture that works on a phone and one that scrolls the page instead."
     },
     "react-reveal-animations": {
       "title": "React Reveal Animations",
@@ -2738,7 +2746,7 @@
     },
     "react-spring-animation": {
       "title": "React Spring Animation",
-      "intro": "Motion described by physics instead of a curve. A spring has stiffness, damping and mass rather than a duration, so it settles on its own when something interrupts it and overshoots the way a real object does. Thirty-one components here are spring-driven: magnetic buttons, bouncing dialogs, thrown lists, follow-through on a cursor, a scrubbing history head, a knob settling into its detent. Pull the damping toward zero on any of them and watch where the overshoot stops being charming."
+      "intro": "Motion described by physics instead of a curve. A spring has stiffness, damping and mass rather than a duration, so it settles on its own when something interrupts it and overshoots the way a real object does. Thirty-two components here are spring-driven: magnetic buttons, bouncing dialogs, thrown lists, follow-through on a cursor, a scrubbing history head, a knob settling into its detent. Pull the damping toward zero on any of them and watch where the overshoot stops being charming."
     },
     "react-blur-effects": {
       "title": "React Blur Effects",
@@ -2746,7 +2754,7 @@
     },
     "react-scroll-animations": {
       "title": "React Scroll Animations",
-      "intro": "Twenty components whose timeline is the scrollbar. Parallax rails, scroll-triggered entrances, sections that scrub a transform against progress. Scroll-driven animation is the one case where the user controls playback, so it has to look right at any speed and in both directions. Every one of these is driven by position, not by a trigger that fires once."
+      "intro": "Nineteen components whose timeline is the scrollbar. Parallax rails, scroll-triggered entrances, sections that scrub a transform against progress. Scroll-driven animation is the one case where the user controls playback, so it has to look right at any speed and in both directions. Every one of these is driven by position, not by a trigger that fires once."
     },
     "react-clip-path-mask-effects": {
       "title": "React Clip-Path & Mask Effects",
@@ -2758,15 +2766,15 @@
     },
     "react-3d-tilt-effects": {
       "title": "React 3D Tilt Effects",
-      "intro": "Fourteen components that put an element in perspective and rotate it against the pointer. Tilting cards, holofoil surfaces, orbital layouts, depth that reacts to where you are looking. What decides whether this reads as expensive or cheap is the perspective distance, not the rotation angle. Too near and a small tilt distorts violently. Too far and the whole effect flattens into a slide."
+      "intro": "Fifteen components that put an element in perspective and rotate it against the pointer. Tilting cards, holofoil surfaces, orbital layouts, depth that reacts to where you are looking. What decides whether this reads as expensive or cheap is the perspective distance, not the rotation angle. Too near and a small tilt distorts violently. Too far and the whole effect flattens into a slide."
     },
     "framer-motion-components": {
       "title": "Framer Motion Components for React",
-      "intro": "Fifty-five components built on Motion, the animation library that used to be published as Framer Motion. It ships as the motion package now, and these lean on what it does best: layout animation, gesture handling, and springs that survive an interruption. Every one installs with a single dependency beyond React, and the source is plain idiomatic Motion, so it reads like code you would have written instead of a wrapper you have to learn."
+      "intro": "Fifty-four components built on Motion, the animation library that used to be published as Framer Motion. It ships as the motion package now, and these lean on what it does best: layout animation, gesture handling, and springs that survive an interruption. Every one installs with a single dependency beyond React, and the source is plain idiomatic Motion, so it reads like code you would have written instead of a wrapper you have to learn."
     },
     "react-webgl-backgrounds": {
       "title": "React WebGL Backgrounds",
-      "intro": "Forty-eight components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Thirty-four use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Five use Three.js, where the scene really does need a scene graph. Nine more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden."
+      "intro": "Forty-eight components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Thirty-three use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Four use Three.js, where the scene really does need a scene graph. Eleven more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden."
     }
   },
   "collectionGroups": {
