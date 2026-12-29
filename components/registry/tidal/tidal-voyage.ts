@@ -31,7 +31,7 @@ const SPLASH = { height: 0.72, rises: 0.2, fades: 1.2, ends: 4.6, again: 1.4, st
 const RING_ROWS = ["ring0", "ring1", "ring2"] as const;
 const FAR_OUT = { x: 0, z: -160, heading: 0.08 };
 const PIXELS = { most: 3.7e6, fewer: 2.4e6, share: 0.45, growth: 1.5 };
-const TEMPO = { starts: 2000, changes: 300, frames: 50, most: 1200, slow: 20, good: 13, slowest: 60, gain: 0.35 };
+const TEMPO = { starts: 2000, changes: 300, frames: 50, most: 1200, slow: 20, good: 13, slowest: 60, gain: 0.35, tries: 4 };
 
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 
@@ -160,7 +160,7 @@ const hit = (ring: Splash, x: number, z: number, age: number) => {
 
 export function createTempo() {
 	const box = { shown: 0, pixels: 0 };
-	const trial = { from: 0, frames: 0, slow: 0, enough: 0, pixels: 0, isProven: false, isOver: false };
+	const trial = { from: 0, frames: 0, slow: 0, enough: 0, pixels: 0, tries: 0, isProven: false, isOver: false };
 	let most = PIXELS.most;
 
 	const measureFrom = (from: number) => {
@@ -173,7 +173,7 @@ export function createTempo() {
 			box.shown = width * height;
 			box.pixels = bufferWidth * bufferHeight;
 			if (trial.pixels > 0 && box.pixels > trial.pixels * PIXELS.growth) {
-				Object.assign(trial, { from: 0, slow: 0, enough: 0, pixels: 0, isProven: false, isOver: false });
+				Object.assign(trial, { from: 0, slow: 0, enough: 0, pixels: 0, tries: 0, isProven: false, isOver: false });
 				most = PIXELS.most;
 			}
 			return Math.min(1, Math.sqrt(most / box.pixels));
@@ -189,7 +189,7 @@ export function createTempo() {
 			measureFrom(now);
 			if (trial.enough > 0) {
 				const helps = frame < trial.enough || frame > TEMPO.slowest;
-				trial.isOver = trial.isProven || !helps;
+				trial.isOver = trial.isProven || !helps || ++trial.tries === TEMPO.tries;
 				if (trial.isOver && helps) return false;
 				trial.isProven = helps;
 				trial.slow = trial.enough = 0;
@@ -199,6 +199,7 @@ export function createTempo() {
 			}
 			const before = Math.min(trial.slow, frame);
 			trial.slow = frame > TEMPO.slow ? frame : 0;
+			trial.isProven &&= trial.slow > 0;
 			if (before <= TEMPO.slow) return false;
 			measureFrom(now + TEMPO.changes);
 			const had = Math.min(most, box.pixels);
