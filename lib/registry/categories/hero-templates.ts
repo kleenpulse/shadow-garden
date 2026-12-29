@@ -1330,23 +1330,81 @@ export const heroTemplates: ComponentEntry[] = [
 		category: "Hero Templates",
 		addedAt: ADDED_NIGHT,
 		pausable: true,
+		rawWebGL: true,
 		description:
-			"A field of silver grass under the moon, beside left-aligned copy. Wind rolls across thousands of blades drawn on the GPU. The grass parts around the pointer, a click sends a ring of wind through it, and a drag turns the view.",
-		dependencies: ["ogl"],
+			"A field of silver grass in front of the harvest moon. The light comes from behind, so the plumes glow from inside and whole areas turn silver when a gust runs through. The grass leans away from the pointer, a click sends a ring of wind across the field, and a drag walks you along it. The button parts the grass up to the moon and puts the wild geese to flight.",
+		dependencies: [],
 		cookbook: [
-			"Loop",
-			"Hover effect",
 			"Ripple",
 			"Drag",
 			"Momentum",
+			"Spring",
+			"Follow-through",
+			"Hover effect",
 			"Idle animation",
-			"Hardware acceleration",
+			"Stagger",
 		],
 		variants: [
 			{
 				lang: "ts",
 				style: "tailwind",
 				file: "components/registry/silvergrass/silvergrass.tsx",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/silvergrass/silvergrass-scene.ts",
+				role: "peer",
+				label: "silvergrass-scene.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/silvergrass/silvergrass-engine.ts",
+				role: "peer",
+				label: "silvergrass-engine.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/silvergrass/silvergrass-shaders.ts",
+				role: "peer",
+				label: "silvergrass-shaders.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/silvergrass/silvergrass-field.ts",
+				role: "peer",
+				label: "silvergrass-field.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/silvergrass/silvergrass-wake.ts",
+				role: "peer",
+				label: "silvergrass-wake.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/silvergrass/silvergrass-geese.ts",
+				role: "peer",
+				label: "silvergrass-geese.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/silvergrass/silvergrass-moon.ts",
+				role: "peer",
+				label: "silvergrass-moon.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/silvergrass/silvergrass-print.ts",
+				role: "peer",
+				label: "silvergrass-print.ts",
 			},
 			LOOP_HOOK,
 		],
@@ -1357,31 +1415,33 @@ export const heroTemplates: ComponentEntry[] = [
 				default: "32000",
 				options: ["16000", "32000", "64000"],
 				description:
-					"How many blades, in fixed steps. Each step rebuilds the blade buffer.",
+					"How thick the field is. 32000 grows 8,000 plumes and 3,500 leaves, 16000 about half of that, 64000 about twice as many.",
 			},
 			{
 				name: "tipColor",
 				kind: "color",
-				default: "#d8d1f0",
-				description: "Color of the moonlit blade tips.",
+				default: "#d3dce8",
+				description: "Color of the plumes when the wind turns them to silver.",
 			},
 			{
 				name: "bladeColor",
 				kind: "color",
-				default: "#2b2540",
-				description: "Color of the blades near the ground.",
+				default: "#1d2a36",
+				description:
+					"Color of the stalks, the leaves and the ground in the dark.",
 			},
 			{
 				name: "glowColor",
 				kind: "color",
-				default: "#a855f7",
-				description: "Light around the pointer and in each ring of wind.",
+				default: "#fbeecb",
+				description: "Color of the moon and of its light in the grass.",
 			},
 			{
 				name: "skyColor",
 				kind: "color",
-				default: "#0a0916",
-				description: "Night sky, and the fog that hides the far field.",
+				default: "#0a1320",
+				description:
+					"Color of the night. A light color is darkened, so the words stay readable.",
 			},
 			{
 				name: "windSpeed",
@@ -1390,7 +1450,8 @@ export const heroTemplates: ComponentEntry[] = [
 				min: 0,
 				max: 3,
 				step: 0.05,
-				description: "How fast the wind rolls across the field.",
+				description:
+					"How fast the gusts run over the field. 0 holds them still.",
 			},
 			{
 				name: "windStrength",
@@ -1399,7 +1460,7 @@ export const heroTemplates: ComponentEntry[] = [
 				min: 0,
 				max: 2,
 				step: 0.05,
-				description: "How far the blades bend in the wind.",
+				description: "How far the wind bends the grass.",
 			},
 			{
 				name: "bladeHeight",
@@ -1408,7 +1469,7 @@ export const heroTemplates: ComponentEntry[] = [
 				min: 0.5,
 				max: 1.6,
 				step: 0.05,
-				description: "Blade height multiplier.",
+				description: "How tall the grass is. Your eyes rise with it.",
 			},
 			{
 				name: "partRadius",
@@ -1418,13 +1479,15 @@ export const heroTemplates: ComponentEntry[] = [
 				max: 3,
 				step: 0.1,
 				unit: "m",
-				description: "How wide the grass parts around the pointer. 0 turns it off.",
+				description:
+					"How much of the grass leans away from the pointer. 0 turns it off.",
 			},
 			{
 				name: "gust",
 				kind: "boolean",
 				default: true,
-				description: "A click or tap sends a ring of wind out through the field.",
+				description:
+					"A click or a tap sends a ring of wind out through the field.",
 			},
 			{
 				name: "moon",
@@ -1436,7 +1499,14 @@ export const heroTemplates: ComponentEntry[] = [
 				name: "motes",
 				kind: "boolean",
 				default: true,
-				description: "Small points of light drifting over the grass.",
+				description: "Loose tufts of grass drift in the wind.",
+			},
+			{
+				name: "geese",
+				kind: "boolean",
+				default: true,
+				description:
+					"Wild geese cross the moon in a line. They break it when the grass parts.",
 			},
 			{
 				name: "zoom",
@@ -1445,13 +1515,15 @@ export const heroTemplates: ComponentEntry[] = [
 				min: 0.6,
 				max: 1.8,
 				step: 0.05,
-				description: "Camera distance multiplier.",
+				description:
+					"How far away you stand. More shows a wider field and a smaller moon.",
 			},
 			{
 				name: "autoSpin",
 				kind: "boolean",
 				default: true,
-				description: "Slow camera drift while nothing is held.",
+				description:
+					"The view sways slowly while nobody holds it. The moon stays in the picture.",
 			},
 		],
 	},

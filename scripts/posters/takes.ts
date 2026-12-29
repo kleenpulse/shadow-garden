@@ -101,6 +101,7 @@ export const TAKES: Record<string, Take> = {
 	"shard-orbit": { after: 7400 },
 	sheet: { after: 1100 },
 	sigil: { after: 3300 },
+	silvergrass: { after: 8200 },
 	"smoke-field": { after: 1600 },
 	"split-flap": { after: 3000 },
 	"stagger-menu": { after: 2100 },
