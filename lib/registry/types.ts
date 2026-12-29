@@ -12,11 +12,11 @@ export type Category =
 
 // Fixed display order for the sidebar / catalog grouping.
 export const CATEGORY_ORDER: Category[] = [
+  "Hero Templates",
   "Backgrounds",
   "Text Animations",
   "Micro-interactions",
   "Power-User Systems",
-  "Hero Templates",
   "Landing Pages",
 ];
 
