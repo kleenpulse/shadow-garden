@@ -55,10 +55,10 @@ The demo copy still nods to _The Eminence in the Shadow_, where the project's fi
 ## Component Catalog
 
 <!-- catalog:start -->
-**164 components** across 6 categories:
+**166 components** across 6 categories:
 
 - [**Backgrounds**](#backgrounds-38) (38) - WebGL and canvas ambience
-- [**Text Animations**](#text-animations-27) (27) - type in motion
+- [**Text Animations**](#text-animations-29) (29) - type in motion
 - [**Micro-interactions**](#micro-interactions-45) (45) - small mechanisms, felt more than seen
 - [**Power-User Systems**](#power-user-systems-32) (32) - command surfaces for operators
 - [**Hero Templates**](#hero-templates-13) (13) - landing openers with dimension
@@ -109,7 +109,7 @@ WebGL and canvas ambience.
 | **Circuit** | A circuit board that draws itself. | [Preview](https://motion-garden.netlify.app/components/circuit) | [Brief](https://motion-garden.netlify.app/components/circuit.md) |
 | **Holiday Snowfall** | Snow falls in layers, with small far flakes and big near ones, and a slow wind moves it sideways. | [Preview](https://motion-garden.netlify.app/components/holiday-snowfall) | [Brief](https://motion-garden.netlify.app/components/holiday-snowfall.md) |
 
-### Text Animations (27)
+### Text Animations (29)
 
 Type in motion.
 
@@ -142,6 +142,8 @@ Type in motion.
 | **Annotate** | Hand-drawn marker notes on a paragraph. | [Preview](https://motion-garden.netlify.app/components/annotate) | [Brief](https://motion-garden.netlify.app/components/annotate.md) |
 | **Flipdot** | A mechanical flip-dot sign. | [Preview](https://motion-garden.netlify.app/components/flipdot) | [Brief](https://motion-garden.netlify.app/components/flipdot.md) |
 | **Reel** | A sentence with one slot that keeps changing. | [Preview](https://motion-garden.netlify.app/components/reel) | [Brief](https://motion-garden.netlify.app/components/reel.md) |
+| **Stitch** | A word sewn onto cloth in satin stitch. | [Preview](https://motion-garden.netlify.app/components/stitch) | [Brief](https://motion-garden.netlify.app/components/stitch.md) |
+| **Lodestone** | A word drawn by magnets: thousands of iron filings on a sheet of paper line up with the letters under it. | [Preview](https://motion-garden.netlify.app/components/lodestone) | [Brief](https://motion-garden.netlify.app/components/lodestone.md) |
 
 ### Micro-interactions (45)
 
