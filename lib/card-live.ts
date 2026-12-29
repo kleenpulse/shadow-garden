@@ -579,6 +579,11 @@ export const CARD_LIVE: Record<string, CardLive> = {
 			backgroundColor: "#14101f",
 		},
 	},
+	lodestone: {
+		waitFor: "canvas",
+		pointer: "only",
+		values: { entrance: false },
+	},
 	marbling: { values: { dropInterval: 0.4 } },
 	"marquee-text": { stage: 240, values: { pause: 0.5 } },
 	neon: { values: { cycle: 4 } },
@@ -599,6 +604,7 @@ export const CARD_LIVE: Record<string, CardLive> = {
 	starfield: {
 		values: { density: 3, glow: 24, driftSpeed: 1.5, shootingStars: 1 },
 	},
+	stitch: { pointer: "also", waitFor: "canvas", values: { duration: 2.4 } },
 	turing: { values: { colorLow: "#11111c", steps: 32 } },
 	"world-map-ascii": { values: { particleSize: 1.5, density: 9 } },
 };

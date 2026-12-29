@@ -83,9 +83,11 @@ export const CARD_SHAPE: Record<string, Shape> = {
 	"sky-lanterns": "tall",
 	kusanagi: "tall",
 
+	lodestone: "large",
 	obscura: "wide",
 	signal: "wide",
 	noctis: "wide",
+	stitch: "large",
 };
 
 export const shapeOf = (slug: string): Shape => CARD_SHAPE[slug] ?? "square";
