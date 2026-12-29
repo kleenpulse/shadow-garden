@@ -2143,16 +2143,6 @@
       "count": 87
     }
   },
-  "components/registry/penumbra/penumbra-preview.tsx": {
-    "local/no-comments": {
-      "count": 11
-    }
-  },
-  "components/registry/penumbra/penumbra.tsx": {
-    "local/no-comments": {
-      "count": 126
-    }
-  },
   "components/registry/physics-engine/physics-engine-preview.tsx": {
     "local/no-comments": {
       "count": 4
@@ -2541,16 +2531,6 @@
       "count": 8
     }
   },
-  "components/registry/silvergrass/silvergrass-preview.tsx": {
-    "local/no-comments": {
-      "count": 17
-    }
-  },
-  "components/registry/silvergrass/silvergrass.tsx": {
-    "local/no-comments": {
-      "count": 193
-    }
-  },
   "components/registry/sky-lanterns/sky-lanterns-preview.tsx": {
     "local/no-comments": {
       "count": 10
@@ -2738,16 +2718,6 @@
   "components/registry/tether/tether.tsx": {
     "local/no-comments": {
       "count": 62
-    }
-  },
-  "components/registry/tidal/tidal-preview.tsx": {
-    "local/no-comments": {
-      "count": 14
-    }
-  },
-  "components/registry/tidal/tidal.tsx": {
-    "local/no-comments": {
-      "count": 51
     }
   },
   "components/registry/tilt/tilt-preview.tsx": {
