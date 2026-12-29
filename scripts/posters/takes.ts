@@ -106,6 +106,7 @@ export const TAKES: Record<string, Take> = {
 	"split-flap": { after: 3000 },
 	"stagger-menu": { after: 2100 },
 	starfield: { after: 1600 },
+	stitch: { after: 1550 },
 	stream: { after: 6000 },
 	"stretch-type": { after: 900 },
 	swarm: { after: 1600 },
