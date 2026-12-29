@@ -2355,18 +2355,19 @@
       }
     },
     "tidal": {
-      "description": "A dusk ocean under flat, left-aligned copy: noise-warped swells with wind ripple, sunlit crests, a sun path and breaking foam, raymarched in one bounded pass.",
+      "description": "The open sea an hour after a storm. Swell rolls in, short chop runs across it, the low sun shines green through the crests, and a small fishing boat rides it out under broken cloud. The headline stands at the waterline: high crests pass in front of it, and the button brings one more big wave that covers it. Drag or use the arrow keys to look around, and click the water to make a splash.",
       "props": {
-        "waterColor": "Deep water under the swells.",
-        "skyColor": "Dusk overhead, falling to ember at the horizon.",
-        "sunColor": "Sun disc and its path on the water.",
-        "foamColor": "Crest sparkle.",
-        "swellHeight": "Amplitude of the rolling swells.",
-        "choppiness": "How sharply the crests peak — 0 is glass.",
-        "speed": "How fast the sea rolls.",
-        "sunHeight": "Sun elevation above the horizon.",
-        "quality": "March step count — more steps resolve finer crests toward the horizon.",
-        "parallax": "The horizon leans toward the pointer, easing back on leave."
+        "waterColor": "Color of the deep water, and of the light that comes through the crests.",
+        "skyColor": "Color of the clouds from below. A bright color makes it noon, a dark one makes it night.",
+        "sunColor": "Color of the sun, of the edges it lights on the clouds, and of its path on the water.",
+        "foamColor": "Color of the foam and the spray.",
+        "swellHeight": "Height of the waves. The view, the boat and the headline ride on them, and the higher they are, the more often a crest covers the headline.",
+        "choppiness": "How sharp the crests are. At 0 they are round and only the big wave breaks, near 2 there is foam everywhere.",
+        "speed": "How fast the sea moves. At 0 it stands still, and you can still look around.",
+        "sunHeight": "Height of the sun over the horizon. The gap in the clouds moves with it.",
+        "clouds": "How much of the sky the clouds cover.",
+        "boat": "The fishing boat. It answers with its lamp when you press the button.",
+        "parallax": "The view leans a little toward the mouse."
       }
     },
     "liquid-chrome": {
@@ -2399,40 +2400,41 @@
       }
     },
     "silvergrass": {
-      "description": "A field of silver grass under the moon, beside left-aligned copy. Wind rolls across thousands of blades drawn on the GPU. The grass parts around the pointer, a click sends a ring of wind through it, and a drag turns the view.",
+      "description": "A field of silver grass in front of the harvest moon. The light comes from behind, so the plumes glow from inside and whole areas turn silver when a gust runs through. The grass leans away from the pointer, a click sends a ring of wind across the field, and a drag walks you along it. The button parts the grass up to the moon and puts the wild geese to flight.",
       "props": {
-        "density": "How many blades, in fixed steps. Each step rebuilds the blade buffer.",
-        "tipColor": "Color of the moonlit blade tips.",
-        "bladeColor": "Color of the blades near the ground.",
-        "glowColor": "Light around the pointer and in each ring of wind.",
-        "skyColor": "Night sky, and the fog that hides the far field.",
-        "windSpeed": "How fast the wind rolls across the field.",
-        "windStrength": "How far the blades bend in the wind.",
-        "bladeHeight": "Blade height multiplier.",
-        "partRadius": "How wide the grass parts around the pointer. 0 turns it off.",
-        "gust": "A click or tap sends a ring of wind out through the field.",
+        "density": "How thick the field is. 32000 grows 8,000 plumes and 3,500 leaves, 16000 about half of that, 64000 about twice as many.",
+        "tipColor": "Color of the plumes when the wind turns them to silver.",
+        "bladeColor": "Color of the stalks, the leaves and the ground in the dark.",
+        "glowColor": "Color of the moon and of its light in the grass.",
+        "skyColor": "Color of the night. A light color is darkened, so the words stay readable.",
+        "windSpeed": "How fast the gusts run over the field. 0 holds them still.",
+        "windStrength": "How far the wind bends the grass.",
+        "bladeHeight": "How tall the grass is. Your eyes rise with it.",
+        "partRadius": "How much of the grass leans away from the pointer. 0 turns it off.",
+        "gust": "A click or a tap sends a ring of wind out through the field.",
         "moon": "Show the moon. Off keeps only its light.",
-        "motes": "Small points of light drifting over the grass.",
-        "zoom": "Camera distance multiplier.",
-        "autoSpin": "Slow camera drift while nothing is held."
+        "motes": "Loose tufts of grass drift in the wind.",
+        "geese": "Wild geese cross the moon in a line. They break it when the grass parts.",
+        "zoom": "How far away you stand. More shows a wider field and a smaller moon.",
+        "autoSpin": "The view sways slowly while nobody holds it. The moon stays in the picture."
       }
     },
     "penumbra": {
-      "description": "A cloud of dark shards hangs between a spotlight and a wall, beside left-aligned copy. From most angles its shadow looks like noise. Turn the cloud to its true angle and the shadow spells a word. Let go and it turns back.",
+      "description": "A word made of shadow. Offcuts of brass and black steel hang on wires between one bare lamp and a concrete wall, and from most angles they throw nothing but noise. Drag to turn them and let go, and they swing back to the one angle that spells your word. The button sets the lamp swinging, and the shadows on the wall swing with it, as do the spots of light that the brass throws back.",
       "props": {
-        "shardCount": "How many shards, in fixed steps. More shards draw a sharper word. Each step rebuilds the cloud.",
-        "lightColor": "Spotlight color, and the pool of light it throws on the wall.",
-        "rimColor": "Edge light on the shards.",
-        "shardColor": "Base color of the shards.",
-        "wallColor": "Color of the back wall.",
-        "shardSize": "Shard size. Small shards leave gaps in the letters.",
-        "scatter": "How far the shards spread along the light. More spread looks more random from the side.",
-        "softness": "How soft the shadow's edge is. 0 is a hard edge.",
-        "lightIntensity": "Spotlight strength.",
-        "haze": "Dust in the light beam. 0 hides the beam.",
-        "drift": "How far the shards float while idle. They float along the light, so the word holds.",
-        "snapBack": "Turn back to the true angle after you let go.",
-        "parallax": "The camera leans toward the pointer, easing back on leave."
+        "shardCount": "How many pieces the word is cut into. A long word reads better with more of them.",
+        "lightColor": "Color of the lamp.",
+        "rimColor": "Color of the faint second light. It fills the dark side of the wall and the letters, and it shows in the metal that faces away from the lamp.",
+        "shardColor": "Color of the metal, of the light it throws back on the wall and of the button. Some of the pieces stay black steel.",
+        "wallColor": "Color of the concrete. The words turn dark by themselves when it gets light enough for that.",
+        "shardSize": "Size of the pieces. Bigger ones make the letters heavier, smaller ones let light through.",
+        "scatter": "How deep the pieces are spread between the lamp and the wall. The word stays the same.",
+        "softness": "How soft the edges of the shadows are, as from a smaller or a bigger lamp.",
+        "lightIntensity": "How bright the lamp burns.",
+        "haze": "Dust in the air around the lamp.",
+        "drift": "How much the pieces and the lamp move by themselves.",
+        "snapBack": "The pieces turn back to the word when you let go.",
+        "parallax": "The view leans with the mouse."
       }
     },
     "sky-lanterns": {
@@ -2729,23 +2731,23 @@
     },
     "react-hover-effects": {
       "title": "React Hover Effects",
-      "intro": "Forty-eight components whose main state change is the pointer arriving. Glows that follow the cursor, cards that tilt toward it, lists that dim every row but one, surfaces that dissolve or shift underneath it. Hover is the cheapest interaction in the browser and the easiest to overdo, so each of these picks one property to move and commits to it instead of animating everything at once."
+      "intro": "Forty-seven components whose main state change is the pointer arriving. Glows that follow the cursor, cards that tilt toward it, lists that dim every row but one, surfaces that dissolve or shift underneath it. Hover is the cheapest interaction in the browser and the easiest to overdo, so each of these picks one property to move and commits to it instead of animating everything at once."
     },
     "react-stagger-animation": {
       "title": "React Stagger Animation",
-      "intro": "Stagger is the delay you put between siblings so a group arrives as a sequence instead of a block. Thirty-eight components here use it: letters peeling off a word, rows entering a list, cells lighting across a grid, neon tubes striking one at a time, particles seeded out of phase. The interesting number is never the duration. It is the offset between items, and every one of these exposes it as a control you can drag."
+      "intro": "Stagger is the delay you put between siblings so a group arrives as a sequence instead of a block. Thirty-nine components here use it: letters peeling off a word, rows entering a list, cells lighting across a grid, neon tubes striking one at a time, particles seeded out of phase. The interesting number is never the duration. It is the offset between items, and every one of these exposes it as a control you can drag."
     },
     "react-drag-animations": {
       "title": "React Drag Animations",
-      "intro": "Forty-six components you move with a finger or a cursor, and that keep moving after you let go. Drag with momentum, rubber-banding at a boundary, reorderable lists, rigid bodies you can fling, cloth you can load until it tears, a knob you can spin through its detents. All of them bind pointer events instead of mouse events and set touch-action on the drag surface. That is the difference between a gesture that works on a phone and one that scrolls the page instead."
+      "intro": "Forty-seven components you move with a finger or a cursor, and that keep moving after you let go. Drag with momentum, rubber-banding at a boundary, reorderable lists, rigid bodies you can fling, cloth you can load until it tears, a knob you can spin through its detents. All of them bind pointer events instead of mouse events and set touch-action on the drag surface. That is the difference between a gesture that works on a phone and one that scrolls the page instead."
     },
     "react-reveal-animations": {
       "title": "React Reveal Animations",
-      "intro": "Content that is uncovered instead of faded in. Twenty-seven components animate a mask, a clip-path, or a wipe, so the element is exposed a piece at a time rather than only changing opacity: pixel dissolves, curtain wipes, thawing frost, scroll-triggered entrances. A reveal reads as deliberate where a fade reads as a page still loading. That is why the extra property is worth animating."
+      "intro": "Content that is uncovered instead of faded in. Twenty-six components animate a mask, a clip-path, or a wipe, so the element is exposed a piece at a time rather than only changing opacity: pixel dissolves, curtain wipes, thawing frost, scroll-triggered entrances. A reveal reads as deliberate where a fade reads as a page still loading. That is why the extra property is worth animating."
     },
     "react-spring-animation": {
       "title": "React Spring Animation",
-      "intro": "Motion described by physics instead of a curve. A spring has stiffness, damping and mass rather than a duration, so it settles on its own when something interrupts it and overshoots the way a real object does. Thirty-four components here are spring-driven: magnetic buttons, bouncing dialogs, thrown lists, follow-through on a cursor, a scrubbing history head, a knob settling into its detent. Pull the damping toward zero on any of them and watch where the overshoot stops being charming."
+      "intro": "Motion described by physics instead of a curve. A spring has stiffness, damping and mass rather than a duration, so it settles on its own when something interrupts it and overshoots the way a real object does. Thirty-six components here are spring-driven: magnetic buttons, bouncing dialogs, thrown lists, follow-through on a cursor, a scrubbing history head, a knob settling into its detent. Pull the damping toward zero on any of them and watch where the overshoot stops being charming."
     },
     "react-blur-effects": {
       "title": "React Blur Effects",
@@ -2757,7 +2759,7 @@
     },
     "react-clip-path-mask-effects": {
       "title": "React Clip-Path & Mask Effects",
-      "intro": "Fifteen components that animate the shape of what you can see instead of the element itself. Clip-path wipes, gradient masks, spotlight cutouts, torchlight that reveals a layer beneath. Masking composites on the GPU and never triggers layout, so it is the cheapest way to make something appear from nowhere. It is also the only way to show one layer through another without copying the content."
+      "intro": "Sixteen components that animate the shape of what you can see instead of the element itself. Clip-path wipes, gradient masks, spotlight cutouts, torchlight that reveals a layer beneath. Masking composites on the GPU and never triggers layout, so it is the cheapest way to make something appear from nowhere. It is also the only way to show one layer through another without copying the content."
     },
     "react-layout-animation": {
       "title": "React Layout Animation",
@@ -2773,7 +2775,7 @@
     },
     "react-webgl-backgrounds": {
       "title": "React WebGL Backgrounds",
-      "intro": "Forty-eight components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Thirty-one use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Four use Three.js, where the scene really does need a scene graph. Thirteen more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden."
+      "intro": "Forty-eight components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Twenty-nine use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Three use Three.js, where the scene really does need a scene graph. Sixteen more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden."
     }
   },
   "collectionGroups": {
