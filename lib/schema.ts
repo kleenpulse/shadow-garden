@@ -1,4 +1,4 @@
-import { registry } from "@/lib/registry";
+import { groupByCategory, registry } from "@/lib/registry";
 import type { ComponentEntry } from "@/lib/registry/types";
 import { COOKBOOK, termAnchor } from "@/lib/cookbook";
 import { displayName } from "@/lib/display-name";
@@ -93,12 +93,14 @@ export function catalogSchema() {
 		mainEntity: {
 			"@type": "ItemList",
 			numberOfItems: registry.length,
-			itemListElement: registry.map((entry, index) => ({
-				"@type": "ListItem",
-				position: index + 1,
-				name: displayName(entry.name),
-				url: absoluteUrl(entryPath(entry)),
-			})),
+			itemListElement: groupByCategory()
+				.flatMap(({ entries }) => entries)
+				.map((entry, index) => ({
+					"@type": "ListItem",
+					position: index + 1,
+					name: displayName(entry.name),
+					url: absoluteUrl(entryPath(entry)),
+				})),
 		},
 	};
 }

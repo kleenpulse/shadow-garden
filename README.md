@@ -57,12 +57,32 @@ The demo copy still nods to _The Eminence in the Shadow_, where the project's fi
 <!-- catalog:start -->
 **164 components** across 6 categories:
 
+- [**Hero Templates**](#hero-templates-13) (13) - landing openers with dimension
 - [**Backgrounds**](#backgrounds-38) (38) - WebGL and canvas ambience
 - [**Text Animations**](#text-animations-27) (27) - type in motion
 - [**Micro-interactions**](#micro-interactions-45) (45) - small mechanisms, felt more than seen
 - [**Power-User Systems**](#power-user-systems-32) (32) - command surfaces for operators
-- [**Hero Templates**](#hero-templates-13) (13) - landing openers with dimension
 - [**Landing Pages**](#landing-pages-9) (9) - whole-page scroll machines
+
+### Hero Templates (13)
+
+Landing openers with dimension.
+
+| Component | What it is | Preview | Agent brief |
+|-----------|------------|---------|-------------|
+| **Monolith** | A black stone, eighteen meters tall, stands in still water at first light. | [Preview](https://motion-garden.netlify.app/components/monolith) | [Brief](https://motion-garden.netlify.app/components/monolith.md) |
+| **Shard Orbit** | A quartz point under a jeweler's lamp. | [Preview](https://motion-garden.netlify.app/components/shard-orbit) | [Brief](https://motion-garden.netlify.app/components/shard-orbit.md) |
+| **Grid Horizon** | Warm air breaks a low sun into slices over an endless floor of wet stone slabs. | [Preview](https://motion-garden.netlify.app/components/grid-horizon) | [Brief](https://motion-garden.netlify.app/components/grid-horizon.md) |
+| **Warp Run** | A ship glides over the night side of a planet: clouds in the moonlight, city lights, a thin line of air lit from behind, and the Milky Way above it. | [Preview](https://motion-garden.netlify.app/components/warp-run) | [Brief](https://motion-garden.netlify.app/components/warp-run.md) |
+| **Depth Stage** | A paper theater in plain DOM. | [Preview](https://motion-garden.netlify.app/components/depth-stage) | [Brief](https://motion-garden.netlify.app/components/depth-stage.md) |
+| **Eclipse Flare** | A total eclipse, the way a long exposure shows it. | [Preview](https://motion-garden.netlify.app/components/eclipse-flare) | [Brief](https://motion-garden.netlify.app/components/eclipse-flare.md) |
+| **Tidal** | The open sea an hour after a storm. | [Preview](https://motion-garden.netlify.app/components/tidal) | [Brief](https://motion-garden.netlify.app/components/tidal.md) |
+| **Liquid Chrome** | A pool of mercury on a white table, lit like a product shot. | [Preview](https://motion-garden.netlify.app/components/liquid-chrome) | [Brief](https://motion-garden.netlify.app/components/liquid-chrome.md) |
+| **Hanami** | Under an old cherry tree at nine in the morning, looking into the light. | [Preview](https://motion-garden.netlify.app/components/hanami) | [Brief](https://motion-garden.netlify.app/components/hanami.md) |
+| **Silvergrass** | A field of silver grass in front of the harvest moon. | [Preview](https://motion-garden.netlify.app/components/silvergrass) | [Brief](https://motion-garden.netlify.app/components/silvergrass.md) |
+| **Penumbra** | A word made of shadow. | [Preview](https://motion-garden.netlify.app/components/penumbra) | [Brief](https://motion-garden.netlify.app/components/penumbra.md) |
+| **Sky Lanterns** | A night lake with hundreds of paper lanterns rising off it, beside left-aligned copy. | [Preview](https://motion-garden.netlify.app/components/sky-lanterns) | [Brief](https://motion-garden.netlify.app/components/sky-lanterns.md) |
+| **Kusanagi** | A long sword planted in a foggy field of tall grass, with a wide, heavy title under it and a thin editorial frame on top. | [Preview](https://motion-garden.netlify.app/components/kusanagi) | [Brief](https://motion-garden.netlify.app/components/kusanagi.md) |
 
 ### Backgrounds (38)
 
@@ -233,26 +253,6 @@ Command surfaces for operators.
 | **Pathfinder** | A pathfinding visualizer on a grid. | [Preview](https://motion-garden.netlify.app/components/pathfinder) | [Brief](https://motion-garden.netlify.app/components/pathfinder.md) |
 | **Kanban** | A kanban board with drag and drop. | [Preview](https://motion-garden.netlify.app/components/kanban) | [Brief](https://motion-garden.netlify.app/components/kanban.md) |
 | **Treemap** | A treemap you can walk into. | [Preview](https://motion-garden.netlify.app/components/treemap) | [Brief](https://motion-garden.netlify.app/components/treemap.md) |
-
-### Hero Templates (13)
-
-Landing openers with dimension.
-
-| Component | What it is | Preview | Agent brief |
-|-----------|------------|---------|-------------|
-| **Monolith** | A black stone, eighteen meters tall, stands in still water at first light. | [Preview](https://motion-garden.netlify.app/components/monolith) | [Brief](https://motion-garden.netlify.app/components/monolith.md) |
-| **Shard Orbit** | A quartz point under a jeweler's lamp. | [Preview](https://motion-garden.netlify.app/components/shard-orbit) | [Brief](https://motion-garden.netlify.app/components/shard-orbit.md) |
-| **Grid Horizon** | Warm air breaks a low sun into slices over an endless floor of wet stone slabs. | [Preview](https://motion-garden.netlify.app/components/grid-horizon) | [Brief](https://motion-garden.netlify.app/components/grid-horizon.md) |
-| **Warp Run** | A ship glides over the night side of a planet: clouds in the moonlight, city lights, a thin line of air lit from behind, and the Milky Way above it. | [Preview](https://motion-garden.netlify.app/components/warp-run) | [Brief](https://motion-garden.netlify.app/components/warp-run.md) |
-| **Depth Stage** | A paper theater in plain DOM. | [Preview](https://motion-garden.netlify.app/components/depth-stage) | [Brief](https://motion-garden.netlify.app/components/depth-stage.md) |
-| **Eclipse Flare** | A total eclipse, the way a long exposure shows it. | [Preview](https://motion-garden.netlify.app/components/eclipse-flare) | [Brief](https://motion-garden.netlify.app/components/eclipse-flare.md) |
-| **Tidal** | The open sea an hour after a storm. | [Preview](https://motion-garden.netlify.app/components/tidal) | [Brief](https://motion-garden.netlify.app/components/tidal.md) |
-| **Liquid Chrome** | A pool of mercury on a white table, lit like a product shot. | [Preview](https://motion-garden.netlify.app/components/liquid-chrome) | [Brief](https://motion-garden.netlify.app/components/liquid-chrome.md) |
-| **Hanami** | Under an old cherry tree at nine in the morning, looking into the light. | [Preview](https://motion-garden.netlify.app/components/hanami) | [Brief](https://motion-garden.netlify.app/components/hanami.md) |
-| **Silvergrass** | A field of silver grass in front of the harvest moon. | [Preview](https://motion-garden.netlify.app/components/silvergrass) | [Brief](https://motion-garden.netlify.app/components/silvergrass.md) |
-| **Penumbra** | A word made of shadow. | [Preview](https://motion-garden.netlify.app/components/penumbra) | [Brief](https://motion-garden.netlify.app/components/penumbra.md) |
-| **Sky Lanterns** | A night lake with hundreds of paper lanterns rising off it, beside left-aligned copy. | [Preview](https://motion-garden.netlify.app/components/sky-lanterns) | [Brief](https://motion-garden.netlify.app/components/sky-lanterns.md) |
-| **Kusanagi** | A long sword planted in a foggy field of tall grass, with a wide, heavy title under it and a thin editorial frame on top. | [Preview](https://motion-garden.netlify.app/components/kusanagi) | [Brief](https://motion-garden.netlify.app/components/kusanagi.md) |
 
 ### Landing Pages (9)
 
