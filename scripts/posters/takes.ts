@@ -75,6 +75,7 @@ export const TAKES: Record<string, Take> = {
 	"liquid-chrome": { after: 10300 },
 	lissajous: { after: 1600 },
 	"live-activity": { after: 1600 },
+	lodestone: { path: [[0.1, 0.52], [0.5, 0.44], [0.86, 0.3]] },
 	masonry: { after: 800 },
 	molten: { after: 1700 },
 	monolith: { after: 3200 },

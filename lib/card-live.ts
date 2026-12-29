@@ -579,6 +579,11 @@ export const CARD_LIVE: Record<string, CardLive> = {
 			backgroundColor: "#14101f",
 		},
 	},
+	lodestone: {
+		waitFor: "canvas",
+		pointer: "only",
+		values: { entrance: false },
+	},
 	marbling: { values: { dropInterval: 0.4 } },
 	"marquee-text": { stage: 240, values: { pause: 0.5 } },
 	neon: { values: { cycle: 4 } },

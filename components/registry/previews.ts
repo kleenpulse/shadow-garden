@@ -182,4 +182,5 @@ export const previews: Record<string, ComponentType<PreviewProps>> = {
   "holiday-snowfall": dynamic(() => import("./holiday-snowfall/holiday-snowfall-preview"), { ssr: false }),
   "prism-sweep": dynamic(() => import("./prism-sweep/prism-sweep-preview"), { ssr: false }),
   stitch: dynamic(() => import("./stitch/stitch-preview"), { ssr: false }),
+  lodestone: dynamic(() => import("./lodestone/lodestone-preview"), { ssr: false }),
 };
