@@ -84,7 +84,7 @@ export const TAKES: Record<string, Take> = {
 	neon: { after: 1500 },
 	passcode: { after: 480 },
 	pathfinder: { after: 1600 },
-	penumbra: { after: 2600 },
+	penumbra: { after: 4200 },
 	"physics-engine": { after: 4000 },
 	preloader: { after: 1200 },
 	"prism-sweep": { after: 350 },

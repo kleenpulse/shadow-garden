@@ -1533,23 +1533,58 @@ export const heroTemplates: ComponentEntry[] = [
 		category: "Hero Templates",
 		addedAt: ADDED_NIGHT,
 		pausable: true,
+		rawWebGL: true,
 		description:
-			"A cloud of dark shards hangs between a spotlight and a wall, beside left-aligned copy. From most angles its shadow looks like noise. Turn the cloud to its true angle and the shadow spells a word. Let go and it turns back.",
-		dependencies: ["three"],
-		cookbook: [
-			"Loop",
-			"Drag",
-			"Momentum",
-			"Spring",
-			"Reveal",
-			"Float",
-			"Hardware acceleration",
-		],
+			"A word made of shadow. Offcuts of brass and black steel hang on wires between one bare lamp and a concrete wall, and from most angles they throw nothing but noise. Drag to turn them and let go, and they swing back to the one angle that spells your word. The button sets the lamp swinging, and the shadows on the wall swing with it, as do the spots of light that the brass throws back.",
+		dependencies: [],
+		cookbook: ["Drag", "Momentum", "Spring", "Idle animation"],
 		variants: [
 			{
 				lang: "ts",
 				style: "tailwind",
 				file: "components/registry/penumbra/penumbra.tsx",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/penumbra/penumbra-cloud.ts",
+				role: "peer",
+				label: "penumbra-cloud.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/penumbra/penumbra-motion.ts",
+				role: "peer",
+				label: "penumbra-motion.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/penumbra/penumbra-print.ts",
+				role: "peer",
+				label: "penumbra-print.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/penumbra/penumbra-scene.ts",
+				role: "peer",
+				label: "penumbra-scene.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/penumbra/penumbra-shaders.ts",
+				role: "peer",
+				label: "penumbra-shaders.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/penumbra/penumbra-word.ts",
+				role: "peer",
+				label: "penumbra-word.ts",
 			},
 			LOOP_HOOK,
 		],
@@ -1557,34 +1592,37 @@ export const heroTemplates: ComponentEntry[] = [
 			{
 				name: "shardCount",
 				kind: "enum",
-				default: "800",
+				default: "400",
 				options: ["400", "800", "1600"],
 				description:
-					"How many shards, in fixed steps. More shards draw a sharper word. Each step rebuilds the cloud.",
+					"How many pieces the word is cut into. A long word reads better with more of them.",
 			},
 			{
 				name: "lightColor",
 				kind: "color",
-				default: "#f3eeff",
-				description: "Spotlight color, and the pool of light it throws on the wall.",
+				default: "#ffe0ba",
+				description: "Color of the lamp.",
 			},
 			{
 				name: "rimColor",
 				kind: "color",
-				default: "#a855f7",
-				description: "Edge light on the shards.",
+				default: "#86a6cf",
+				description:
+					"Color of the faint second light. It fills the dark side of the wall and the letters, and it shows in the metal that faces away from the lamp.",
 			},
 			{
 				name: "shardColor",
 				kind: "color",
-				default: "#17141f",
-				description: "Base color of the shards.",
+				default: "#c08f4f",
+				description:
+					"Color of the metal, of the light it throws back on the wall and of the button. Some of the pieces stay black steel.",
 			},
 			{
 				name: "wallColor",
 				kind: "color",
-				default: "#77728a",
-				description: "Color of the back wall.",
+				default: "#8e8d8e",
+				description:
+					"Color of the concrete. The words turn dark by themselves when it gets light enough for that.",
 			},
 			{
 				name: "shardSize",
@@ -1593,7 +1631,9 @@ export const heroTemplates: ComponentEntry[] = [
 				min: 0.6,
 				max: 1.6,
 				step: 0.05,
-				description: "Shard size. Small shards leave gaps in the letters.",
+				unit: "x",
+				description:
+					"Size of the pieces. Bigger ones make the letters heavier, smaller ones let light through.",
 			},
 			{
 				name: "scatter",
@@ -1603,7 +1643,7 @@ export const heroTemplates: ComponentEntry[] = [
 				max: 1,
 				step: 0.05,
 				description:
-					"How far the shards spread along the light. More spread looks more random from the side.",
+					"How deep the pieces are spread between the lamp and the wall. The word stays the same.",
 			},
 			{
 				name: "softness",
@@ -1612,7 +1652,8 @@ export const heroTemplates: ComponentEntry[] = [
 				min: 0,
 				max: 1,
 				step: 0.05,
-				description: "How soft the shadow's edge is. 0 is a hard edge.",
+				description:
+					"How soft the edges of the shadows are, as from a smaller or a bigger lamp.",
 			},
 			{
 				name: "lightIntensity",
@@ -1621,7 +1662,8 @@ export const heroTemplates: ComponentEntry[] = [
 				min: 0.4,
 				max: 2.5,
 				step: 0.05,
-				description: "Spotlight strength.",
+				unit: "x",
+				description: "How bright the lamp burns.",
 			},
 			{
 				name: "haze",
@@ -1630,7 +1672,7 @@ export const heroTemplates: ComponentEntry[] = [
 				min: 0,
 				max: 1,
 				step: 0.05,
-				description: "Dust in the light beam. 0 hides the beam.",
+				description: "Dust in the air around the lamp.",
 			},
 			{
 				name: "drift",
@@ -1639,20 +1681,19 @@ export const heroTemplates: ComponentEntry[] = [
 				min: 0,
 				max: 1,
 				step: 0.05,
-				description:
-					"How far the shards float while idle. They float along the light, so the word holds.",
+				description: "How much the pieces and the lamp move by themselves.",
 			},
 			{
 				name: "snapBack",
 				kind: "boolean",
 				default: true,
-				description: "Turn back to the true angle after you let go.",
+				description: "The pieces turn back to the word when you let go.",
 			},
 			{
 				name: "parallax",
 				kind: "boolean",
 				default: true,
-				description: "The camera leans toward the pointer, easing back on leave.",
+				description: "The view leans with the mouse.",
 			},
 		],
 	},
