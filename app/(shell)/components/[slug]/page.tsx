@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import type { Metadata } from "next";
+import type { Metadata, ParamMatching } from "next";
 import { notFound } from "next/navigation";
 import { getAllSlugs, getEntry } from "@/lib/registry";
 import { displayName } from "@/lib/display-name";
@@ -39,6 +39,10 @@ import {
 // root `true` keeps it on. Do not remove one without the other.
 export const instant = false;
 
+export const unstable_paramMatching = {
+	slug: "blocking",
+} satisfies ParamMatching;
+
 export function generateStaticParams() {
 	return getAllSlugs().map((slug) => ({ slug }));
 }
@@ -50,7 +54,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
 	const { slug } = await params;
 	const entry = getEntry(slug);
-	if (!entry) return {};
+	if (!entry) notFound();
 
 	const title = entryTitle(entry);
 	const description = entryDescription(entry);

@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import type { Metadata } from "next";
+import type { Metadata, ParamMatching } from "next";
 import { notFound } from "next/navigation";
 import { getEntry, registry } from "@/lib/registry";
 import { metaText } from "@/lib/seo";
@@ -16,6 +16,10 @@ import TokenBridge from "@/components/shell/token-bridge";
 
 type Params = Promise<{ slug: string }>;
 type Search = Promise<Record<string, string | string[] | undefined>>;
+
+export const unstable_paramMatching = {
+	slug: "blocking",
+} satisfies ParamMatching;
 
 export function generateStaticParams() {
 	const params = registry
@@ -35,7 +39,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
 	const { slug } = await params;
 	const entry = getEntry(slug);
-	if (!entry) return {};
+	if (!entry) notFound();
 	return {
 		title: `${entry.name} :: Template`,
 		description: metaText(entry.description),

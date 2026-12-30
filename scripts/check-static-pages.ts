@@ -18,7 +18,12 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-type Route = { routeType?: string; compute?: string; initialRevalidateSeconds?: number | false };
+type Route = {
+	routeType?: string;
+	compute?: string;
+	initialRevalidateSeconds?: number | false;
+	isExplicitlyBlocking?: boolean;
+};
 
 const file = path.join(process.cwd(), ".next", "prerender-manifest.json");
 if (!existsSync(file)) {
@@ -26,9 +31,11 @@ if (!existsSync(file)) {
 	process.exit(1);
 }
 
-const routes = Object.entries(
-	(JSON.parse(readFileSync(file, "utf8")) as { routes: Record<string, Route> }).routes,
-);
+const record = JSON.parse(readFileSync(file, "utf8")) as {
+	routes: Record<string, Route>;
+	dynamicRoutes: Record<string, Route>;
+};
+const routes = Object.entries(record.routes);
 const pages = routes.filter(([, route]) => route.routeType === "page");
 const computed = pages.filter(([, route]) => typeof route.compute === "string");
 
@@ -84,6 +91,26 @@ if (timed.length > 0) {
 	process.exit(1);
 }
 
+const addresses = JSON.parse(
+	readFileSync(path.join(process.cwd(), ".next", "app-path-routes-manifest.json"), "utf8"),
+) as Record<string, string>;
+const named = Object.entries(addresses)
+	.filter(([source, address]) => source.endsWith("/page") && address.includes("["))
+	.map(([, address]) => address);
+if (named.length === 0) {
+	console.error(
+		"check:static: no page with a name in its address is on record. The build record's shape has changed; update scripts/check-static-pages.ts.",
+	);
+	process.exit(1);
+}
+const guessing = named.filter((address) => record.dynamicRoutes[address]?.isExplicitlyBlocking !== true);
+if (guessing.length > 0) {
+	console.error(
+		`check:static: ${guessing.length} of ${named.length} pages with a name in their address start to answer before they look the name up, so an unknown name gets no 404 (${guessing.join(", ")}). Export unstable_paramMatching = { slug: "blocking" } from the page (docs/adr/0034).`,
+	);
+	process.exit(1);
+}
+
 console.log(
-	`check:static: ${pages.length} prebuilt pages and ${handlers.length} prebuilt route handlers, all served as files that never revalidate`,
+	`check:static: ${pages.length} prebuilt pages and ${handlers.length} prebuilt route handlers, all served as files that never revalidate; an unknown name gets a 404 on ${named.length} kinds of page`,
 );
