@@ -2880,6 +2880,7 @@
     "landing": {
       "unitsMeta": "{count, plural, one {# unit} other {# units}}",
       "allInCategory": "All {count} {category} →",
+      "inspect": "Inspect →",
       "openCommand": "Open {name}",
       "blurbs": {
         "backgrounds": "Full-screen animated backgrounds. They sit behind your content and set the tone.",

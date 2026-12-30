@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { SpotlightShell } from "@/components/registry/spotlight-shell/spotlight-shell";
+import DirectionalText from "@/components/shell/DirectionalText";
 import PreviewBoundary from "@/components/shell/PreviewBoundary";
 import type { LandingEntry } from "@/components/landing/data";
 
@@ -15,6 +17,7 @@ export default function GammaExhibit({
   items: LandingEntry[];
   accentColor: string;
 }) {
+  const t = useTranslations("pages.landing");
   return (
     // `exhibit-cards`: globals.css thins the cards' panel in the scroll hero
     // variants so the traveling cube reads through them.
@@ -34,12 +37,14 @@ export default function GammaExhibit({
               <span className="font-display text-sm uppercase tracking-[0.18em] text-ink">
                 {item.name}
               </span>
-              <p className="font-sans text-xs leading-relaxed text-ink-dim">{item.description}</p>
+              <DirectionalText className="font-sans text-xs leading-relaxed text-ink-dim rtl:text-right">
+                {item.description}
+              </DirectionalText>
               <span
                 aria-hidden
                 className="mt-auto font-display text-[10px] uppercase tracking-[0.22em] text-accent"
               >
-                Inspect →
+                {t("inspect")}
               </span>
             </Link>
           </SpotlightShell>

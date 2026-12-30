@@ -2879,7 +2879,8 @@
     },
     "landing": {
       "unitsMeta": "{count, plural, one {# وحدة} other {# وحدات}}",
-      "allInCategory": "كل {count} من {category} →",
+      "allInCategory": "كل {count} من {category} ←",
+      "inspect": "عرض التفاصيل ←",
       "openCommand": "فتح {name}",
       "blurbs": {
         "backgrounds": "خلفيات متحركة بملء الشاشة. تجلس خلف المحتوى وتحدد الأجواء.",
@@ -2912,7 +2913,7 @@
       "eyebrow": "الفهرس",
       "title": "المكوّنات",
       "intro": "كل مكوّن حيّ وقابل للضبط. اضبط المعلمات، شارك الرابط، انسخ المصدر — أو الموجز الكامل لوكيل البرمجة لديك.",
-      "aboutCategory": "عن {category} →"
+      "aboutCategory": "عن {category} ←"
     },
     "componentDetail": {
       "adaptedFrom": "مُقتبَس من",
