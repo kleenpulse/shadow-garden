@@ -2,7 +2,7 @@
 
 - **Status:** Accepted. Two decisions of the owner, both on 2026-12-24: first the heroes, then the backgrounds
 - **Date:** 2026-12-24
-- **Applies to:** `components/registry/kusanagi/kusanagi.tsx`, `components/registry/sky-lanterns/sky-lanterns.tsx`, `components/registry/monolith/monolith.tsx`, every hero template that is new or remade, every background, `lib/registry/prompt.ts` (the touch rules of the agent brief). Six backgrounds do more than set the class: `components/registry/light-rays/light-rays.tsx`, `components/registry/marbling/marbling.tsx`, `components/registry/prism/prism.tsx`, `components/registry/sakura-tree/sakura-tree.tsx`, `components/registry/dot-field/dot-field.tsx` and `components/registry/cinders/cinders.tsx`
+- **Applies to:** `components/registry/kusanagi/kusanagi.tsx`, `components/registry/sky-lanterns/sky-lanterns.tsx`, `components/registry/monolith/monolith.tsx`, every other hero template, every background, `lib/registry/prompt.ts` (the touch rules of the agent brief), `scripts/registry/rules.ts` (`finger-can-scroll-past`). Six backgrounds do more than set the class: `components/registry/light-rays/light-rays.tsx`, `components/registry/marbling/marbling.tsx`, `components/registry/prism/prism.tsx`, `components/registry/sakura-tree/sakura-tree.tsx`, `components/registry/dot-field/dot-field.tsx` and `components/registry/cinders/cinders.tsx`
 
 ## Context
 
@@ -22,6 +22,7 @@ A background often fills the screen as well. Thirteen of them held every finger 
 - **Light Rays puts its aim back.** With `followMouse` on, the rays turn toward a finger anywhere on the page, and they stay there. So the component remembers the aim at the press, and a `pointercancel` restores it.
 - **Dot Field and Cinders listen to pointer events, not to touch events.** `touchmove` goes on while the page scrolls, long after `pointercancel` has ended the gesture, so a swipe stirred both of them on its whole way. Now `pointerdown` and `pointermove` bring the pointer to them, and `pointerout` takes it away. The browser sends that one when a finger lifts and when it takes a gesture over. It also ends an old mistake: after a tap, the browser sends a `mousemove`, and the pointer stayed parked on that spot.
 - **A gesture that the browser takes over throws nothing.** The take-over arrives as `pointercancel`. The speed of the drag is set to zero there, or the camera would coast on after a swipe that was meant for the page. A field that follows the pointer needs no code for this: a `pointerleave` comes after every `pointercancel`, and that already lets the field go.
+- **A rule watches it.** `finger-can-scroll-past` in `check:registry` stops at `touch-none` and `touch-pan-x` in a hero or a background. It came after the last two heroes had been remade, so it needs no list of exceptions. It reads the source without its comments, because Moire explains in one why it does not use `none`.
 - **The agent brief says it.** A source with `touch-pan-y` gets its own line, so an agent that adds the component to a project does not "repair" it back to `none`.
 
 Sky Lanterns also threw the camera when the pointer had come to rest before it let go. It now has the check that Kusanagi has: no throw after 90 milliseconds without a move.

@@ -120,6 +120,7 @@ function context(registry: ComponentEntry[], over: Partial<CheckContext> = {}): 
     sourceDefaults: () => new Map(),
     loopUsage: () => ({ rafCalls: 0, resizeObservers: 0, usesHost: false, nullishHalts: 0 }),
     awakeLoops: () => 0,
+    fingerLocks: () => 0,
     opensWebGL: () => false,
     youngClasses: () => [],
     filterRegions: () => ({ displacementFilters: 0, unpinned: [] }),
@@ -432,6 +433,10 @@ const cases: Array<{ rule: string; ctx: CheckContext }> = [
       dirs: new Set(["keycast"]),
       previewKeys: new Set(["keycast"]),
     }),
+  },
+  {
+    rule: "finger-can-scroll-past",
+    ctx: context([entry({ category: "Backgrounds" })], { fingerLocks: () => 1 }),
   },
   {
     rule: "raw-webgl-declared",

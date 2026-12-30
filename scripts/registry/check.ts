@@ -89,6 +89,7 @@ export interface CheckContext {
   /** Hand-rolled runtime primitives in a slug's component source. */
   loopUsage(slug: string): LoopUsage | null;
   awakeLoops(slug: string): number;
+  fingerLocks(slug: string): number;
   opensWebGL(slug: string): boolean;
   youngClasses(slug: string): YoungClass[];
   /** SVG filter regions declared by a slug's component source. */
