@@ -2881,6 +2881,7 @@
     "landing": {
       "unitsMeta": "{count, plural, one {# unité} other {# unités}}",
       "allInCategory": "Tous les {count} {category} →",
+      "inspect": "Inspecter →",
       "openCommand": "Ouvrir {name}",
       "blurbs": {
         "backgrounds": "Des arrière-plans animés en plein écran. Ils se placent derrière votre contenu et donnent le ton.",

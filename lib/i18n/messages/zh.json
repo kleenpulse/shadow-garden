@@ -2881,6 +2881,7 @@
     "landing": {
       "unitsMeta": "{count, plural, one {# 单位} other {# 单位}}",
       "allInCategory": "查看全部 {count} 个{category} →",
+      "inspect": "查看详情 →",
       "openCommand": "打开 {name}",
       "blurbs": {
         "backgrounds": "全屏动画背景。位于内容之后，定下整体基调。",

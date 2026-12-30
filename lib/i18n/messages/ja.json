@@ -2881,6 +2881,7 @@
     "landing": {
       "unitsMeta": "{count, plural, one {# 件} other {# 件}}",
       "allInCategory": "{category} をすべて表示 ({count}) →",
+      "inspect": "詳しく見る →",
       "openCommand": "{name} を開く",
       "blurbs": {
         "backgrounds": "全画面のアニメーション背景。コンテンツの背後に置かれ、雰囲気を決めます。",
