@@ -2402,8 +2402,8 @@ export const powerUserSystems: ComponentEntry[] = [
 		category: "Power-User Systems",
 		addedAt: "2026-08-13",
 		description:
-			"An undo history you can scrub, and that refuses to throw the future away. Drag the head and the interface reverts live under your finger rather than on release. Act from a past point and the abandoned future stays drawn on the rail as a branch you can walk back onto, instead of being silently destroyed the way every real undo stack destroys it. Controlled in the same shape as Ledger: it owns the rail, the gesture and the branch graph, and your reducer owns the states.",
-		dependencies: ["motion", "clsx", "tailwind-merge"],
+			"An undo history you can scrub, and that keeps every future you leave. The history is a yard of engraved tracks with a bead of light on it. Drag the bead back and your work reverts under your finger. Do something new from there, and the old future stays on a track of its own. Drag the bead through the fork, or press the end of that track, to go back into it. It draws the rail and handles the gesture. Your states stay yours, and the hook that comes with it keeps them for you if you want.",
+		dependencies: ["clsx", "tailwind-merge"],
 		cookbook: [
 			"Drag",
 			"Interruptible animation",
@@ -2418,6 +2418,21 @@ export const powerUserSystems: ComponentEntry[] = [
 				style: "tailwind",
 				file: "components/registry/rewind/rewind.tsx",
 			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/rewind/rewind-tracks.ts",
+				role: "peer",
+				label: "rewind-tracks.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/rewind/use-rewind.ts",
+				role: "peer",
+				label: "use-rewind.ts",
+			},
+			LOOP_HOST_VARIANT,
 			UTILS_VARIANT,
 		],
 		props: [
@@ -2427,21 +2442,21 @@ export const powerUserSystems: ComponentEntry[] = [
 				default: "horizontal",
 				options: ["horizontal", "vertical"],
 				description:
-					"Which axis the rail runs on. Horizontal reads as a scrubber; vertical reads as a commit log and stacks better beside a form. The gesture is written against one axis abstraction rather than two handlers, so the modes cannot drift apart.",
+					"Which way the history runs. Horizontal reads like a scrubber. Vertical reads like a commit log, with the name of each step next to it.",
 			},
 			{
 				name: "scrubSnap",
 				kind: "boolean",
 				default: true,
 				description:
-					"Lock the head to the nearest recorded state while dragging. Off, it moves continuously and the surface shows the state at or before it, which makes the density of the history visible — you can feel where you were working fast.",
+					"The bead locks onto the nearest step while you drag. Off, it follows your finger, also between two steps.",
 			},
 			{
 				name: "branching",
 				kind: "boolean",
 				default: true,
 				description:
-					"Draw the futures you abandoned instead of discarding them. Off is the familiar destructive undo; on is the honest model, and the difference between the two is the whole component.",
+					"Draws the futures you left. Off, the rail looks like an ordinary undo stack.",
 			},
 			{
 				name: "branchDepth",
@@ -2452,7 +2467,7 @@ export const powerUserSystems: ComponentEntry[] = [
 				step: 1,
 				disabledWhen: { prop: "branching", equals: false },
 				description:
-					"How many abandoned branches stay drawn beside the trunk before the oldest is folded away. Past about four the rail stops being a timeline and becomes a graph, which is a different component.",
+					"How many futures stay drawn. The oldest one is folded away first.",
 			},
 			{
 				name: "stiffness",
@@ -2461,8 +2476,7 @@ export const powerUserSystems: ComponentEntry[] = [
 				min: 120,
 				max: 900,
 				step: 10,
-				description:
-					"Spring tension on the head. The marker and the reported index come off the same drag, so the surface can never show a state the head has not reached — a readout running ahead of its own scrubber is the single thing that makes time travel feel fake.",
+				description: "How hard the spring pulls the bead to its step.",
 			},
 			{
 				name: "damping",
@@ -2472,7 +2486,7 @@ export const powerUserSystems: ComponentEntry[] = [
 				max: 60,
 				step: 1,
 				description:
-					"Spring friction. Low lets the head ring past a state and come back, which is charming on a scrubber and disastrous on the fields it drives — this is the control that decides which of those you get.",
+					"How quickly the bead calms down. Low values let it roll past a step and come back.",
 			},
 			{
 				name: "tickDensity",
@@ -2480,14 +2494,14 @@ export const powerUserSystems: ComponentEntry[] = [
 				default: "even",
 				options: ["sparse", "even", "all"],
 				description:
-					"How many states the rail actually draws. All is truthful and unreadable past about sixty entries; even samples at a fixed pitch and leaves the true count in the label instead.",
+					"How many steps get a mark of their own. Even shows up to 24, sparse up to 5. Forks and ends are always marked.",
 			},
 			{
 				name: "showLabels",
 				kind: "boolean",
 				default: true,
 				description:
-					"The action name and position under the rail. Without it a scrub is a position; with it, it is a history you can read while dragging.",
+					"Shows the name of the step and its number at the bead, and the name of each future at its end.",
 			},
 			{
 				name: "railHeight",
@@ -2498,21 +2512,20 @@ export const powerUserSystems: ComponentEntry[] = [
 				step: 1,
 				unit: "px",
 				description:
-					"Thickness of the rail, and of every branch beside it. Thin reads as a scrubber under a document; thick reads as the primary control on the screen.",
+					"Thickness of the tracks. The bead and the space between the tracks grow with it.",
 			},
 			{
 				name: "accentColor",
 				kind: "color",
 				default: "#a855f7",
-				description: "The trunk, the head, and the travelled portion.",
+				description: "The bead, the way behind it, and the steps ahead of it.",
 			},
 			{
 				name: "branchColor",
 				kind: "color",
 				default: "#f0a830",
 				disabledWhen: { prop: "branching", equals: false },
-				description:
-					"Abandoned futures. Deliberately a warm off-accent rather than a dimmed trunk — a discarded future is a different kind of thing from a quiet one, not a fainter version of the same thing.",
+				description: "The futures you left.",
 			},
 		],
 	},

@@ -93,7 +93,7 @@ export const TAKES: Record<string, Take> = {
 	"radial-menu": { after: 1600 },
 	redact: { after: 1600 },
 	reorder: { after: 1150 },
-	rewind: { after: 1600 },
+	rewind: { after: 3600 },
 	ribbons: { after: 1500 },
 	rime: { after: 2200 },
 	"ripple-field": { after: 1600 },
