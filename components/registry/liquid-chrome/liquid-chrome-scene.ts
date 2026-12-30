@@ -45,7 +45,7 @@ const DRIVER_NEEDS = 700;
 const FIRST_CALM = 3200;
 const ECHO_FRAMES = 24;
 const PIXELS = { most: 3_700_000, fewer: 2_400_000, share: 0.45, growth: 1.5 };
-const TEMPO = { from: 4, frames: 50, rounds: 3, change: 10, slow: 0.02, good: 0.013, slowest: 0.06 };
+const TEMPO = { from: 4, frames: 50, rounds: 3, change: 10, slow: 0.02, good: 0.013, slowest: 0.06, quick: 0.018, quickRounds: 4, tries: 2 };
 const MESHES = { pool: [80, 30], drop: [48, 28], thread: [24, 48], bead: [14, 8], mirrored: [32, 20] } as const;
 const KINDS = { pool: 0, drop: 1, thread: 2, bead: 3, mirrored: -1 } as const;
 type MeshName = keyof typeof MESHES;
@@ -89,7 +89,7 @@ function gridOf([columns, rows]: readonly [number, number]) {
 
 export function createTempo() {
 	const box = { shown: 0, pixels: 0, drawn: 0 };
-	const trial = { frames: 0, time: 0, slow: 0, before: 0, pixels: 0, isOver: false };
+	const trial = { frames: 0, time: 0, slow: 0, quick: 0, tries: 0, before: 0, pixels: 0, isProven: false, isOver: false };
 	let most = PIXELS.most;
 	let seen = 0;
 
@@ -97,8 +97,8 @@ export function createTempo() {
 		fit({ width, height, bufferWidth, bufferHeight }: Metrics) {
 			box.pixels = bufferWidth * bufferHeight;
 			box.shown = Math.min(width * height, box.pixels);
-			if (trial.before > 0 && box.pixels > trial.pixels * PIXELS.growth) {
-				Object.assign(trial, { frames: -TEMPO.change, time: 0, slow: 0, before: 0, isOver: false });
+			if (trial.pixels > 0 && box.pixels > trial.pixels * PIXELS.growth) {
+				Object.assign(trial, { frames: -TEMPO.change, time: 0, slow: 0, quick: 0, tries: 0, before: 0, pixels: 0, isProven: false, isOver: false });
 				most = PIXELS.most;
 			}
 			box.drawn = Math.min(box.pixels, most);
@@ -111,15 +111,25 @@ export function createTempo() {
 			if (trial.frames < TEMPO.frames) return false;
 			const frame = trial.time / trial.frames;
 			trial.frames = trial.time = 0;
-			if (trial.before > 0) {
-				trial.isOver = true;
-				if (frame < trial.before * 0.9 || frame > TEMPO.slowest) return false;
+			trial.quick = frame < TEMPO.quick ? trial.quick + 1 : 0;
+			const isSmooth = trial.quick >= TEMPO.quickRounds;
+			if (trial.isProven) {
+				if (!isSmooth) return false;
+				Object.assign(trial, { frames: -TEMPO.change, slow: 0, quick: 0, tries: trial.tries + 1, before: 0, isProven: false });
 				most = PIXELS.most;
 				return true;
 			}
+			if (trial.before > 0) {
+				trial.isProven = frame < trial.before * 0.9 || frame > TEMPO.slowest;
+				trial.isOver = !trial.isProven || trial.tries === TEMPO.tries;
+				if (trial.isProven) return false;
+				most = PIXELS.most;
+				return true;
+			}
+			if (isSmooth) trial.tries = 0;
 			trial.slow = frame > TEMPO.slow ? trial.slow + 1 : 0;
 			if (trial.slow < TEMPO.rounds) return false;
-			Object.assign(trial, { frames: -TEMPO.change, before: frame, pixels: box.pixels });
+			Object.assign(trial, { frames: -TEMPO.change, quick: 0, before: frame, pixels: box.pixels });
 			most = Math.min(PIXELS.fewer, Math.max(box.shown * PIXELS.share, (box.drawn * TEMPO.good) / frame));
 			return true;
 		},

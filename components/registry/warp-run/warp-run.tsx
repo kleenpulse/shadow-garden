@@ -33,7 +33,7 @@ export interface WarpRunProps {
 }
 
 const PATIENCE = 1.5;
-const MOST_PIXELS = 3.6e6;
+const MOST_PIXELS = 3.7e6;
 const FULL_BANK = 0.48;
 const BANK_BY_KEY = 0.3;
 const SOFT_HOLD = 22;

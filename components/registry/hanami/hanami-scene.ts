@@ -75,10 +75,15 @@ const GROW_MS = 9;
 const GROW_MS_ALONE = 4;
 const REGROW_MS = 5;
 const TURF_STRIPS = 8;
-const MOST_PIXELS = 3.6e6;
+const MOST_PIXELS = 3.7e6;
 const FEWER_PIXELS = 2.1e6;
 const SLOW_FRAME = 0.02;
+const QUICK_FRAME = 0.018;
+const SLOWEST_FRAME = 0.06;
 const FRAMES_TO_JUDGE = 50;
+const FRAMES_OF_CHANGE = 10;
+const QUICK_ROUNDS = 4;
+const MOST_TRIES = 2;
 const DEGREE = Math.PI / 180;
 const EYE_HEIGHT = 1.6;
 const LOWEST_PITCH = -0.1;
@@ -209,7 +214,7 @@ export function createScene(canvas: HTMLCanvasElement, box: Box): Scene | null {
 	const walk = { yaw: 0, pitch: 0, yawPace: 0, pitchPace: 0, yawGoal: 0, pitchGoal: 0, yawAtPress: 0, pitchAtPress: 0, held: false, leanX: 0, leanY: 0, wishX: 0, wishY: 0 };
 	const hand = { x: 0, y: 0, seenX: 0, seenY: 0, over: false, pressed: false, calm: true, owed: 0, pushX: 0, pushY: 0, paceX: 0, paceY: 0, part: 0, partPace: 0 };
 	const sway = { ...CALM };
-	const tempo = { frames: 0, time: 0, slow: 0, most: MOST_PIXELS };
+	const tempo = { frames: 0, time: 0, slow: 0, quick: 0, tries: 0, before: 0, judged: false, most: MOST_PIXELS };
 	const glow = { glare: 0, flare: 1, flareGoal: 1, mist: 0, mistGoal: 0, calm: false };
 	const weather: Weather = { ...WEATHER.clear, sunlight: [...WEATHER.clear.sunlight], skylight: [...WEATHER.clear.skylight] };
 	const flock = createFlock(view);
@@ -663,15 +668,38 @@ export function createScene(canvas: HTMLCanvasElement, box: Box): Scene | null {
 		fitFar();
 	};
 
+	const drawAt = (most: number) => {
+		tempo.most = most;
+		tempo.frames = -FRAMES_OF_CHANGE;
+		Object.assign(size, fitting(latest, most));
+	};
 	const easeLoad = (dt: number) => {
-		if (tempo.most === FEWER_PIXELS || age < ARRIVAL) return;
-		tempo.time += Math.min(dt, 1 / 30);
-		if (++tempo.frames < FRAMES_TO_JUDGE) return;
-		tempo.slow = tempo.time > SLOW_FRAME * tempo.frames ? tempo.slow + 1 : 0;
+		if (tempo.judged || age < ARRIVAL || latest.bufferWidth * latest.bufferHeight <= FEWER_PIXELS) return;
+		if (++tempo.frames > 0) tempo.time += dt;
+		if (tempo.frames < FRAMES_TO_JUDGE) return;
+		const frame = tempo.time / tempo.frames;
 		tempo.frames = tempo.time = 0;
+		tempo.quick = frame < QUICK_FRAME ? tempo.quick + 1 : 0;
+		const isSmooth = tempo.quick >= QUICK_ROUNDS;
+		if (tempo.before > 0) {
+			const helped = frame <= tempo.before * 0.9 || frame >= SLOWEST_FRAME;
+			tempo.before = 0;
+			tempo.judged = !helped || tempo.tries === MOST_TRIES;
+			if (!helped) drawAt(MOST_PIXELS);
+			return;
+		}
+		if (tempo.most === FEWER_PIXELS) {
+			if (!isSmooth) return;
+			tempo.quick = 0;
+			tempo.tries++;
+			return drawAt(MOST_PIXELS);
+		}
+		if (isSmooth) tempo.tries = 0;
+		tempo.slow = frame > SLOW_FRAME ? tempo.slow + 1 : 0;
 		if (tempo.slow < 2) return;
-		tempo.most = FEWER_PIXELS;
-		Object.assign(size, fitting(latest, FEWER_PIXELS));
+		tempo.slow = tempo.quick = 0;
+		tempo.before = frame;
+		drawAt(FEWER_PIXELS);
 	};
 
 	const paintLight = ({ sky, blossom, bloomAmount }: Look) => {

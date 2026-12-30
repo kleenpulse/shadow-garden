@@ -83,6 +83,9 @@ const SHARE_FEWEST = 0.45;
 const GOOD_FRAME = 0.013;
 const SLOW_FRAME = 0.02;
 const SLOWEST_FRAME = 0.06;
+const QUICK_FRAME = 0.018;
+const QUICK_ROUNDS = 4;
+const MOST_TRIES = 2;
 const FRAMES_TO_JUDGE = 50;
 const FRAMES_OF_CHANGE = 10;
 const MUCH_LARGER = 1.5;
@@ -620,7 +623,7 @@ function bufferFor({ bufferWidth, bufferHeight }: Metrics, most: number) {
 }
 
 export function createScene(canvas: HTMLCanvasElement, firstBox: Metrics, firstLook: Look): Scene | null {
-	const tempo = { frames: 0, time: 0, slow: 0, before: 0, judged: false, area: 0, most: PIXELS_MOST };
+	const tempo = { frames: 0, time: 0, slow: 0, quick: 0, tries: 0, before: 0, judged: false, area: 0, most: PIXELS_MOST };
 	let box = firstBox;
 	let size = bufferFor(box, tempo.most);
 	canvas.width = size.width;
@@ -945,13 +948,26 @@ export function createScene(canvas: HTMLCanvasElement, firstBox: Metrics, firstL
 		if (tempo.frames < FRAMES_TO_JUDGE) return;
 		const frame = tempo.time / tempo.frames;
 		tempo.frames = tempo.time = 0;
+		tempo.quick = frame < QUICK_FRAME ? tempo.quick + 1 : 0;
+		const isSmooth = tempo.quick >= QUICK_ROUNDS;
 		if (tempo.before > 0) {
-			tempo.judged = true;
-			if (frame > tempo.before * 0.9 && frame < SLOWEST_FRAME) drawAt(PIXELS_MOST);
+			const helped = frame <= tempo.before * 0.9 || frame >= SLOWEST_FRAME;
+			tempo.before = 0;
+			tempo.judged = !helped || tempo.tries === MOST_TRIES;
+			if (!helped) drawAt(PIXELS_MOST);
 			return;
 		}
+		if (tempo.most < PIXELS_MOST) {
+			if (!isSmooth) return;
+			tempo.quick = 0;
+			tempo.tries++;
+			tempo.frames = -FRAMES_OF_CHANGE;
+			return drawAt(PIXELS_MOST);
+		}
+		if (isSmooth) tempo.tries = 0;
 		tempo.slow = frame > SLOW_FRAME ? tempo.slow + 1 : 0;
 		if (tempo.slow < 2) return;
+		tempo.slow = tempo.quick = 0;
 		tempo.before = frame;
 		tempo.area = box.bufferWidth * box.bufferHeight;
 		tempo.frames = -FRAMES_OF_CHANGE;
@@ -968,8 +984,8 @@ export function createScene(canvas: HTMLCanvasElement, firstBox: Metrics, firstL
 			return phase;
 		},
 		resize(metrics) {
-			if (tempo.before > 0 && metrics.bufferWidth * metrics.bufferHeight > tempo.area * MUCH_LARGER)
-				Object.assign(tempo, { frames: -FRAMES_OF_CHANGE, time: 0, slow: 0, before: 0, judged: false, most: PIXELS_MOST });
+			if (tempo.area > 0 && metrics.bufferWidth * metrics.bufferHeight > tempo.area * MUCH_LARGER)
+				Object.assign(tempo, { frames: -FRAMES_OF_CHANGE, time: 0, slow: 0, quick: 0, tries: 0, before: 0, judged: false, area: 0, most: PIXELS_MOST });
 			box = metrics;
 			size = bufferFor(box, tempo.most);
 			stale = true;
