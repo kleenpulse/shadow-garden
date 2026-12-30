@@ -425,15 +425,18 @@ export const CARD_LIVE: Record<string, CardLive> = {
 		},
 	},
 	rewind: {
+		values: { showLabels: false, branchDepth: 1 },
 		demo: {
-			once: [2, 4, 1].flatMap((n) =>
-				click(`button[aria-pressed]:nth-of-type(${n})`, 350),
-			),
+			once: [{ wait: 3400 }],
 			loop: [
-				...key("ArrowLeft", SLIDER, 400, 2, 260),
-				...click("button[aria-pressed]:nth-of-type(3)", 700),
-				...key("Home", SLIDER, 700),
-				...key("End", SLIDER, 700),
+				{ press: "[role=slider]", at: [0.5, 0.5], by: [-170, 0], over: 900, hold: 200 },
+				{ wait: 500 },
+				{ key: "End", on: "[role=slider]" },
+				{ wait: 900 },
+				{ key: "ArrowDown", on: "[role=slider]" },
+				{ wait: 1300 },
+				{ key: "ArrowUp", on: "[role=slider]" },
+				{ wait: 1300 },
 			],
 		},
 	},

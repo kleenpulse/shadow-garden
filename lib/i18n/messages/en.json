@@ -2068,19 +2068,19 @@
       }
     },
     "rewind": {
-      "description": "An undo history you can scrub, and that refuses to throw the future away. Drag the head and the interface reverts live under your finger rather than on release. Act from a past point and the abandoned future stays drawn on the rail as a branch you can walk back onto, instead of being silently destroyed the way every real undo stack destroys it. Controlled in the same shape as Ledger: it owns the rail, the gesture and the branch graph, and your reducer owns the states.",
+      "description": "An undo history you can scrub, and that keeps every future you leave. The history is a yard of engraved tracks with a bead of light on it. Drag the bead back and your work reverts under your finger. Do something new from there, and the old future stays on a track of its own. Drag the bead through the fork, or press the end of that track, to go back into it. It draws the rail and handles the gesture. Your states stay yours, and the hook that comes with it keeps them for you if you want.",
       "props": {
-        "orientation": "Which axis the rail runs on. Horizontal reads as a scrubber; vertical reads as a commit log and stacks better beside a form. The gesture is written against one axis abstraction rather than two handlers, so the modes cannot drift apart.",
-        "scrubSnap": "Lock the head to the nearest recorded state while dragging. Off, it moves continuously and the surface shows the state at or before it, which makes the density of the history visible — you can feel where you were working fast.",
-        "branching": "Draw the futures you abandoned instead of discarding them. Off is the familiar destructive undo; on is the honest model, and the difference between the two is the whole component.",
-        "branchDepth": "How many abandoned branches stay drawn beside the trunk before the oldest is folded away. Past about four the rail stops being a timeline and becomes a graph, which is a different component.",
-        "stiffness": "Spring tension on the head. The marker and the reported index come off the same drag, so the surface can never show a state the head has not reached — a readout running ahead of its own scrubber is the single thing that makes time travel feel fake.",
-        "damping": "Spring friction. Low lets the head ring past a state and come back, which is charming on a scrubber and disastrous on the fields it drives — this is the control that decides which of those you get.",
-        "tickDensity": "How many states the rail actually draws. All is truthful and unreadable past about sixty entries; even samples at a fixed pitch and leaves the true count in the label instead.",
-        "showLabels": "The action name and position under the rail. Without it a scrub is a position; with it, it is a history you can read while dragging.",
-        "railHeight": "Thickness of the rail, and of every branch beside it. Thin reads as a scrubber under a document; thick reads as the primary control on the screen.",
-        "accentColor": "The trunk, the head, and the travelled portion.",
-        "branchColor": "Abandoned futures. Deliberately a warm off-accent rather than a dimmed trunk — a discarded future is a different kind of thing from a quiet one, not a fainter version of the same thing."
+        "orientation": "Which way the history runs. Horizontal reads like a scrubber. Vertical reads like a commit log, with the name of each step next to it.",
+        "scrubSnap": "The bead locks onto the nearest step while you drag. Off, it follows your finger, also between two steps.",
+        "branching": "Draws the futures you left. Off, the rail looks like an ordinary undo stack.",
+        "branchDepth": "How many futures stay drawn. The oldest one is folded away first.",
+        "stiffness": "How hard the spring pulls the bead to its step.",
+        "damping": "How quickly the bead calms down. Low values let it roll past a step and come back.",
+        "tickDensity": "How many steps get a mark of their own. Even shows up to 24, sparse up to 5. Forks and ends are always marked.",
+        "showLabels": "Shows the name of the step and its number at the bead, and the name of each future at its end.",
+        "railHeight": "Thickness of the tracks. The bead and the space between the tracks grow with it.",
+        "accentColor": "The bead, the way behind it, and the steps ahead of it.",
+        "branchColor": "The futures you left."
       }
     },
     "stream": {
@@ -2807,7 +2807,7 @@
     },
     "framer-motion-components": {
       "title": "Framer Motion Components for React",
-      "intro": "Fifty-four components built on Motion, the animation library that used to be published as Framer Motion. It ships as the motion package now, and these lean on what it does best: layout animation, gesture handling, and springs that survive an interruption. Every one installs with a single dependency beyond React, and the source is plain idiomatic Motion, so it reads like code you would have written instead of a wrapper you have to learn."
+      "intro": "Fifty-three components built on Motion, the animation library that used to be published as Framer Motion. It ships as the motion package now, and these lean on what it does best: layout animation, gesture handling, and springs that survive an interruption. Every one installs with a single dependency beyond React, and the source is plain idiomatic Motion, so it reads like code you would have written instead of a wrapper you have to learn."
     },
     "react-webgl-backgrounds": {
       "title": "React WebGL Backgrounds",
