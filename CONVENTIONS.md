@@ -96,7 +96,7 @@ A rotating solid you cannot turn is a video. Every component that renders a 3D s
 Two things are always wrong the first time, and both are silent:
 
 - **The vertical sign.** Screen `y` grows downward while pitch grows upward. Which way to correct it depends on what you rotate: negate when the shader moves the **camera** (`ro.yz *= rot(pitch)`), do **not** negate when it moves the **geometry** (`p.yz *= rot(pitch)`). Verify by dragging down: the top of the object should come toward you.
-- **The drag needs `touch-action: none`** (`pan-y` in a background and in a new or remade hero template, see above), or a finger scrolls the page.
+- **The drag needs `touch-action: none`** (`pan-y` in a background and in a hero template, see above), or a finger scrolls the page.
 
 Auto-rotation resumes only when nothing is held. Orbit state lives in a **ref** written from the loop, never in React state. Where the pointer already drives something else (e.g. hover repels particles), bind the orbit to **drag** and leave hover to the effect — sharing one gesture means every attempt to look around also disturbs what you are looking at. References: `ascii-engine`, `swarm`.
 
