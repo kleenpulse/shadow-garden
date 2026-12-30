@@ -72,14 +72,15 @@ Additional rules for specific component types:
 Before opening a PR, run:
 
 ```bash
-bun run check        # tsc --noEmit + check:registry + check:strip
+bun run check        # tsc --noEmit + check:registry + check:strip + check:customer
 ```
 
-That aggregate runs the three gates a PR must pass:
+That aggregate runs the four gates a PR must pass:
 
 - `tsc --noEmit` — TypeScript, strict.
 - `bun run check:registry` — registry invariants `tsc` can't reach: slug/dir/preview identity, variant files on disk, defaults inside their domain, declared dependencies, and more. If you add a rule, add a matching case to `scripts/registry/selftest.ts` too (`bun run check:registry:selftest`).
 - `bun run check:strip` — proves the comment-stripper produces byte-identical tokens for all shipped files.
+- `bun run check:customer`: builds every shipped file as a new Vite project would. No types of Node, no name that nobody reads, nothing newer than ES2022.
 
 `bun run check` also runs `bun run check:readme`, which fails when the component catalog in `README.md` no longer matches the registry. Fix it with `bun run readme`.
 

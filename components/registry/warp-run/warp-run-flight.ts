@@ -114,7 +114,7 @@ const drawNear = (value: number, goal: number, share: number) => (Math.abs(goal 
 
 const readHex = (color: string, fallback: string) => {
 	const digits = HEX.exec(String(color).trim())?.[1];
-	if (!digits && process.env.NODE_ENV !== "production") console.warn(`WarpRun needs a hex color, not "${color}". It uses ${fallback}.`);
+	if (!digits) console.warn(`WarpRun needs a hex color, not "${color}". It uses ${fallback}.`);
 	const given = digits ?? fallback.slice(1);
 	return `#${(given.length < 5 ? given.replace(/./g, "$&$&") : given).slice(0, 6)}`;
 };

@@ -89,7 +89,11 @@ export class IndexedDbFileStore implements FileStore {
 	private db: IDBDatabase | null = null;
 	private opening: Promise<void> | null = null;
 
-	constructor(private readonly namespace: string) {}
+	private readonly namespace: string;
+
+	constructor(namespace: string) {
+		this.namespace = namespace;
+	}
 
 	init(): Promise<void> {
 		// Memoize the in-flight open so a StrictMode double-mount can't race.

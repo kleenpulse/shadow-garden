@@ -24,6 +24,12 @@ The new one is the open sea an hour after a storm, seen from just above the wate
 
 **The headline is HTML that floats.** It stands at the waterline, one spring lifts it, and it follows the nod of the eye, or it would leave the horizon. Drawing the letters into the canvas was refused: they get soft on a 4K screen and on a chip that gets fewer pixels. When a crest can stand in front of the words, the graphics chip traces the line of the crest in 32 columns (`CUTS`), and the words are cut there with a clip path. The copy of the 72 loudest waves that the script keeps for the boat and the eye (`loudest`) is not good enough for that: at a high crest it is too low by half a meter in the middle and by 1.5 at most. The trace runs when `swellHeight` is above 0.5 or the big wave is there. While the sea moves, nothing waits for it: the line comes back through a fence and a pixel buffer. Only a still waits.
 
+The words are cut from `swellHeight` 0.5 on, because no water reached them there in a whole turn of the sea. At the default a crest stands in front of some part of the headline 17.5 % of the time at 1280 x 720, and it hides more than half of the letters four times in 480 seconds, for 2.6 seconds at most.
+
+**A long word makes the letters smaller, not broken.** The longest word of the title decides how large the headline may be (`longestOf`, `--longest`). Its width is a guess from its letters: 0.6 em for one, less for narrow ones, more for broad ones and capitals. A real measurement would come after the first paint. The letters stay at 16 px or more, except when the word would not fit then. Of 684 pairs of a title and a box, 109 cut a word before, and none does now. The guess fits the font of this site, Arial, Segoe UI, Times New Roman and Impact. It is too small for Verdana, and for Georgia in capitals.
+
+**A still looks like a fresh mount with the same values.** When the height or the sharpness of the waves changes in a still or in a pause, the boat, the eye and the foam move to the new sea at once. At speed 0 the scene draws nothing as soon as everything has arrived. When the sea stops while the big wave covers the headline, that wave is sent far out, or the headline would stay under water.
+
 **The button does what it says.** "One more wave" sends a wave of 4.7 m (`BIG_ONE`) through the picture. A second press waits for its turn. It never starts a wave inside another.
 
 **A drag turns the view all the way round, one to one with the hand**, and a throw carries at most one picture width. The view goes home by itself, because the sun, the boat and the words are in front. A finger that goes up or down scrolls the page ([ADR 0013](0013-a-finger-can-scroll-past-a-hero.md)).
@@ -41,6 +47,9 @@ The new one is the open sea an hour after a storm, seen from just above the wate
 | `aimAtScreen()` at the end of a frame and after a read | With another framebuffer left bound, WebKit's Windows build loses the last draw |
 | `uKeepLoops`, always 1 | With a fixed number the Windows compiler unrolls the loops: 608 ms instead of 160 |
 | The `break` in the march through the clouds | The same test in the head of the loop hung the Intel driver |
+| `discard` in `CREST_LINE` and the query around it | The script knows whether water stands in front of the words before it reads the 32 columns. Without them it waits about 2 ms for the read in every frame |
+| The loop over all rings after a recall (`isRecalled`) | A still has one frame only. Without the loop the two outer rings keep the foam of the old sea |
+| `(?!\d)` and `SEAM` in `tidal.tsx` | Firefox does not break at a hyphen before a digit and would cut Zusammenkommen-2030. And each part between two soft hyphens or dashes counts alone, or such a title gets letters that are too small. Both look-behinds need Safari 16.4 |
 | One pixel of padding on a right-to-left page | It lets the observer hear that the page has turned ([ADR 0026](0026-a-hero-on-paper-and-on-a-page-that-turns.md)) |
 | The container is a layer inside the root | Container units are 0 when the height of the container itself comes from `contain-intrinsic-height` |
 | An empty clear of the hidden canvas in browsers without `KHR_parallel_shader_compile` | After a draw, Firefox tells about a fence within a frame. Without one it takes more than a second |

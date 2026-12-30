@@ -25,6 +25,11 @@ jobs:
         run: bun run check:registry:selftest
       - name: Comment-strip parity
         run: bun run check:strip
+      # A visitor copies a component into a project of their own. The build of a
+      # new Vite project starts with tsc, and its settings are stricter than ours.
+      # This builds every shipped file with settings like those (docs/adr/0031).
+      - name: Customer build
+        run: bun run check:customer
       # The README's component catalog is generated from the registry. This
       # fails when a component was added, renamed or removed without
       # `bun run readme` being run and committed.

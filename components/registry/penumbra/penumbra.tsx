@@ -36,7 +36,7 @@ export interface PenumbraProps {
 const HEX = /^#?([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i;
 const toHex = (color: string, instead: string) => {
 	const digits = HEX.exec(String(color).trim())?.[1];
-	if (!digits && process.env.NODE_ENV !== "production") console.warn(`Penumbra needs a hex color, not "${color}". It uses ${instead}.`);
+	if (!digits) console.warn(`Penumbra needs a hex color, not "${color}". It uses ${instead}.`);
 	const given = digits ?? instead.slice(1);
 	return `#${(given.length < 5 ? given.replace(/./g, "$&$&") : given).slice(0, 6)}`;
 };

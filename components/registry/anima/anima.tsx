@@ -73,7 +73,6 @@ interface AnimaProps {
 /** Seconds for one full turn at speed 1. */
 const LOOP = 60;
 const MAX_MOTES = 160;
-const TAU = Math.PI * 2;
 /** No sway, no glow, middle depth — the map used until a real one loads. */
 const NEUTRAL_MAP = new Uint8Array([0, 0, 128, 255]);
 

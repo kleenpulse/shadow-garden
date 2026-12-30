@@ -33,7 +33,7 @@ const contrast = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a
 
 function toLinear(color: string, spare: string): Rgb {
 	const digits = HEX.exec(String(color).trim())?.[1];
-	if (!digits && process.env.NODE_ENV !== "production") console.warn(`Tidal needs a hex color, not "${color}". It uses ${spare}.`);
+	if (!digits) console.warn(`Tidal needs a hex color, not "${color}". It uses ${spare}.`);
 	const given = digits ?? spare.slice(1);
 	const full = given.length < 5 ? given.replace(/./g, "$&$&") : given;
 	return [0, 2, 4].map((at) => {

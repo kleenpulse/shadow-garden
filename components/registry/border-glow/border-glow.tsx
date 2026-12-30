@@ -238,8 +238,8 @@ export function useBorderGlow({
     hasSwept.current = true
 
     // Session-once: skip the sweep if it already played, but still mark it so
-    // the proximity glow stays available. Dev always sweeps, for iteration.
-    if (sessionKey && process.env.NODE_ENV === 'production') {
+    // the proximity glow stays available.
+    if (sessionKey) {
       try {
         if (window.sessionStorage.getItem(sessionKey) === '1') return
         window.sessionStorage.setItem(sessionKey, '1')

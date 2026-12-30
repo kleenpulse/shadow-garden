@@ -73,7 +73,6 @@ const Ribbons: React.FC<RibbonsOptions> = (options) => {
     let width = 0
     let height = 0
     let scroll = 0
-    let rafId = 0
     const ribbons = ribbonsRef.current
 
     const random = (min: number, max: number): number => {

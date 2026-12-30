@@ -148,7 +148,7 @@ const Contour = memo(
     const measureRef = useRef<((m: Metrics) => void) | null>(null);
     const pointer = useRef({ x: 0, y: 0, inside: false });
 
-    const loop = useAnimationLoop({
+    useAnimationLoop({
       target: containerRef,
       halted: paused || reducedMotion,
       haltOffscreen: true,
