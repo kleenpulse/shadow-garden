@@ -63,7 +63,6 @@ It talks to WebGL2 itself ([ADR 0011](0011-raw-webgl-compiled-in-the-background.
 - The ground is always cloth. There is no transparent version, so it cannot sit on a photograph of a shirt.
 - In a letter that is one single stroke, such as U or S, the loose thread leaves at the end of that stroke. In Arabic it can hang from the dots of the last letter.
 - A letter that changes at the front of the text takes the whole word away for about 1.6 seconds.
-- A box of fixed size that moves to a screen of another density keeps its canvas until its size changes.
 - When the text changes, the slider leaves the page for a moment, and a focus on it is lost.
 - Hyphens that the browser adds by itself have no letter in the text, so they are not sewn.
 - At rest nothing is drawn: about 8 seconds after the last stitch when `drift` is 0, else after the lamp has made its two rounds.

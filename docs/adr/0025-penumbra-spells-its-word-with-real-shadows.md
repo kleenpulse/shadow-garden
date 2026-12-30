@@ -64,4 +64,3 @@ The new one keeps the idea and gives it a room: one bare bulb, offcuts of brass 
 - `softness` changes only how soft the edges of the shadows are, not the size of the bulb in the picture.
 - A word of 14 letters or more in the title may be hyphenated, where the browser has a dictionary for the language of the page.
 - With a text size of 200 percent the button can still be cut in boxes of 768 x 500 and smaller.
-- When the hero comes in with a scale, or moves to a screen with another density, the canvas keeps the wrong size until its box changes, and from a scale of 0 the scene does not come at all. The shared loop hook measures that way for every piece.

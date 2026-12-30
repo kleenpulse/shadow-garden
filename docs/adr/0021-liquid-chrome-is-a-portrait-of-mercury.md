@@ -74,7 +74,6 @@ It talks to WebGL2 itself ([ADR 0011](0011-raw-webgl-compiled-in-the-background.
 - With reduced motion a first visitor sees the text at once and the metal after 1.1 to 3.2 seconds, because only the full program draws the pose. Then the loop sleeps.
 - It is a lot of source for one hero: four files with about 3,500 lines.
 - When the graphics context is lost in the first seconds, while Windows still compiles, the page stands still until the compiler is done. Measured in Chrome: 2.3 to 3.6 seconds.
-- When the window moves to a screen with another pixel density, the canvas keeps its old size until its box changes. The shared loop hook measures that way for every piece.
 - On a phone with a room color between #777777 and #7a7a7a, or with #8b5cf6, the darkest spot behind the paragraph has a contrast of 4.37 to 4.50.
 - In boxes under 320 px of height the button can still be cut off.
 - A browser without `:dir()` (before Chrome 120 and Safari 16.4) does not mirror the film. On a page that runs from right to left it still mirrors the pointer and the letters on the card, so both are the wrong way round there.

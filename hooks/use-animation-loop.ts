@@ -40,6 +40,50 @@ export interface AnimationLoopOptions {
 }
 
 const MAX_DT = 1 / 15;
+const LOOKS = 20;
+const LOOK_MS = 100;
+const LOOK_SLOWLY_MS = 500;
+const AT_FIRST = { more: 2, less: 2 };
+const LATER = { more: 5, less: LOOKS };
+const STILL = 0.001;
+
+const differ = (a: number, b: number, by: number) => Math.abs(a - b) > by;
+
+const isTransformed = (now: Metrics, el: HTMLElement) =>
+  differ(now.width, el.offsetWidth, 1) ||
+  differ(now.height, el.offsetHeight, 1);
+
+const isTurned = (now: Metrics, el: HTMLElement) =>
+  differ(
+    now.width * el.offsetHeight,
+    now.height * el.offsetWidth,
+    now.width + now.height,
+  );
+
+const reachInTurn = (has: Metrics, now: Metrics, el: HTMLElement) => {
+  const shape = (now.width * el.offsetHeight) / (now.height * el.offsetWidth);
+  const distortion = Math.max(shape, 1 / shape);
+  return distortion * Math.hypot(has.bufferWidth, has.bufferHeight);
+};
+
+const isBeyondView = (now: Metrics) =>
+  now.width * now.height > 2 * window.innerWidth * window.innerHeight;
+
+const needOf = (has: Metrics, now: Metrics, el: HTMLElement) => {
+  const isNatural = !isTransformed(now, el);
+  if (!isNatural && isBeyondView(now)) return null;
+  const reach =
+    !isNatural && isTurned(now, el) ? reachInTurn(has, now, el) : 0;
+  const needsMore =
+    now.bufferWidth > Math.max(has.bufferWidth, reach) + 1 ||
+    now.bufferHeight > Math.max(has.bufferHeight, reach) + 1;
+  if (needsMore) return "more";
+  const needsLess =
+    isNatural &&
+    (now.bufferWidth < has.bufferWidth - 1 ||
+      now.bufferHeight < has.bufferHeight - 1);
+  return needsLess ? "less" : null;
+};
 
 export function useAnimationLoop(
   options: AnimationLoopOptions,
@@ -51,6 +95,8 @@ export function useAnimationLoop(
 
   const raf = useRef<number | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const look = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const drawn = useRef<Metrics | null>(null);
   const running = useRef(false);
   const disposed = useRef(false);
   const offscreen = useRef(false);
@@ -127,10 +173,40 @@ export function useAnimationLoop(
   const resize = useCallback(() => {
     const metrics = measure();
     if (!metrics) return;
+    drawn.current = metrics;
     opts.current.onResize?.(metrics);
     if (opts.current.paintWhenHalted !== false) paint();
     else if (!opts.current.halted) start();
   }, [measure, paint, start]);
+
+  const follow = useCallback(() => {
+    let looks = 0;
+    let rest = AT_FIRST;
+    let before = drawn.current;
+    const again = () => {
+      look.current = null;
+      const el = opts.current.target.current;
+      const now = measure();
+      const sized = drawn.current;
+      if (disposed.current || !el || !now || !before || !sized) return;
+      const isStill =
+        !differ(now.width, before.width, STILL) &&
+        !differ(now.height, before.height, STILL);
+      const need = needOf(sized, now, el);
+      const isDebouncing = timer.current !== null;
+      looks = isStill ? looks + 1 : 0;
+      before = now;
+      if (need && looks >= rest[need] && !isDebouncing) {
+        resize();
+        rest = LATER;
+      }
+      if (looks < LOOKS) look.current = setTimeout(again, LOOK_MS);
+      else if (isTransformed(now, el))
+        look.current = setTimeout(again, LOOK_SLOWLY_MS);
+    };
+    if (look.current !== null) clearTimeout(look.current);
+    look.current = setTimeout(again, LOOK_MS);
+  }, [measure, resize]);
 
   const deps = options.deps ?? [];
 
@@ -142,6 +218,7 @@ export function useAnimationLoop(
     const run = () => {
       if (disposed.current) return;
       resize();
+      follow();
     };
 
     const observer = new ResizeObserver(() => {
@@ -158,7 +235,18 @@ export function useAnimationLoop(
     });
     observer.observe(el);
 
+    let density: MediaQueryList | undefined;
+    const hearDensity = () => {
+      density?.removeEventListener("change", hearDensity);
+      density = window.matchMedia?.(
+        `(resolution: ${window.devicePixelRatio}dppx)`,
+      );
+      density?.addEventListener("change", hearDensity);
+      follow();
+    };
+
     resize();
+    hearDensity();
     if (!opts.current.halted) start();
 
     return () => {
@@ -172,6 +260,11 @@ export function useAnimationLoop(
         clearTimeout(timer.current);
         timer.current = null;
       }
+      if (look.current !== null) {
+        clearTimeout(look.current);
+        look.current = null;
+      }
+      density?.removeEventListener("change", hearDensity);
       observer.disconnect();
       resting.current = false;
       opts.current.onDispose?.();
