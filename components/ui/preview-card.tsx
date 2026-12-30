@@ -12,9 +12,10 @@ import { cn } from "@/lib/utils";
 //
 // Enter/exit is opacity + a short slide, never scale: live previews measure
 // their box with getBoundingClientRect on mount, which reads the transformed
-// size — a scale-95 entrance sizes every canvas to 95% and nothing re-measures
-// when the scale settles (ResizeObserver ignores transforms). A translate
-// moves the box without changing its measured size.
+// size. After a scale-95 entrance the loop hook measures again (ADR 0002), but
+// a preview that starts over on a new size would then start twice, and one
+// made with three.js does not use the hook. A translate moves the box without
+// changing its measured size.
 
 const PreviewCard = PreviewCardPrimitive.Root;
 

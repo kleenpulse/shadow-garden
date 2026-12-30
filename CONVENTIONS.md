@@ -63,6 +63,7 @@ Both live in `components/icons/<name>.tsx` as a `forwardRef` SVG on lucide's gri
 - `onFrame` halts on a **literal `false`**; returning nothing means keep going. Never coalesce the draw call: `drawRef.current?.(dt) ?? false` reads as a null-guard but hands the host its halt signal on every successful frame, freezing the component after one. Write `drawRef.current ? drawRef.current(dt) : false`. The `no-nullish-halt` rule fails the build on both `??` and `||` forms.
 - Every frame loop passes `haltOffscreen: true`. The loop then rests while the component is off screen and starts again when it comes back. Add up `dt` for anything that is timed: `elapsed` keeps counting while the loop rests, and so does a `setInterval` (ADR 0002). `check:registry` (`loop-rests-off-screen`) fails without the option. An entry that has to go on out of view is named in `STAYS_AWAKE` in `lib/registry/stays-awake.ts`, with the reason. A component that shows something outside the element its loop watches, such as a portal, must not rest while it does (Lens: `haltOffscreen: bounded`).
 - Canvas/WebGL components observe their container with a ResizeObserver and repaint on resize even while the loop is halted — a paused canvas that goes blank on window resize reads as broken.
+- The hook also measures again after a parent has scaled in and after the density of the screen has changed (ADR 0002). A component needs no timer and no `matchMedia` listener of its own for that.
 - `bun run verify:loop <slug>` is the only check that can see a canvas actually moving — it counts draw calls over 2 seconds. It needs the dev server up.
 
 ## WebGL
@@ -96,7 +97,7 @@ A rotating solid you cannot turn is a video. Every component that renders a 3D s
 Two things are always wrong the first time, and both are silent:
 
 - **The vertical sign.** Screen `y` grows downward while pitch grows upward. Which way to correct it depends on what you rotate: negate when the shader moves the **camera** (`ro.yz *= rot(pitch)`), do **not** negate when it moves the **geometry** (`p.yz *= rot(pitch)`). Verify by dragging down: the top of the object should come toward you.
-- **The drag needs `touch-action: none`** (`pan-y` in a background and in a new or remade hero template, see above), or a finger scrolls the page.
+- **The drag needs `touch-action: none`** (`pan-y` in a background and in a hero template, see above), or a finger scrolls the page.
 
 Auto-rotation resumes only when nothing is held. Orbit state lives in a **ref** written from the loop, never in React state. Where the pointer already drives something else (e.g. hover repels particles), bind the orbit to **drag** and leave hover to the effect — sharing one gesture means every attempt to look around also disturbs what you are looking at. References: `ascii-engine`, `swarm`.
 

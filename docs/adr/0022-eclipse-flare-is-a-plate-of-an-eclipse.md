@@ -66,5 +66,4 @@ It talks to WebGL2 itself ([ADR 0011](0011-raw-webgl-compiled-in-the-background.
 - On a chip that is really weak the size of the canvas changes up to five times in the first half minute, down, up, down, up, down, and then stays.
 - With a browser font of 32 px the sun gets small, and in a low box the table of facts goes away. In two boxes that was not enough: at 768 x 600 a title of 75 letters reaches 22 px onto the small moon, and at 600 x 400 the default title is cut off by 70 px at the top.
 - On Windows the default serif font shows the second accent of a Vietnamese letter beside it. `font-serif` belongs to the customer, so the piece does not change it. A font class cures it, for example Cambria or Times New Roman.
-- When a parent scales the hero in, the canvas keeps the size of its first measurement and stays a little soft until the box changes again. The loop hook measures that way for every piece.
 - It is a lot of source for one hero: four files with about 2,070 lines.

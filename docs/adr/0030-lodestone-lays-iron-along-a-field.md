@@ -60,5 +60,4 @@ It talks to WebGL2 itself ([ADR 0011](0011-raw-webgl-compiled-in-the-background.
 - Automatic hyphens, underlines, vertical writing, `font-variation-settings` and `font-feature-settings` are not copied. In WebKit small caps and `font-stretch` are not copied either, because its canvas has no such properties. A soft hyphen that the author typed is drawn at the end of a line. The weight has to be set with `font-weight`.
 - After a stroke the filings creep back until friction stops them, each a hair away from its old place. The word reads the same, but a comparison pixel by pixel finds a trace. A drag that the browser takes away ends like one that is let go.
 - With children written in JSX, every render of the parent costs one drawn frame at rest, because the children are new each time.
-- A sheet of a fixed size keeps its old sharpness when the visitor zooms the page or moves it to a screen of another density. The shared loop hook measures that way for every piece.
 - The agent brief explains `text`, `className`, `as`, `children` and `knockLabel` in `prompts/lodestone.md`, because they are not in the props table.
