@@ -2034,20 +2034,21 @@
       }
     },
     "weave": {
-      "description": "A sheet of cloth on a position-based solver. Particles and distance constraints relaxed to convergence every fixed step, with no forces, no rotations and no contacts. Drag it, load it, and pull until the constraints fail and the tear runs. Every quad is shaded by its own extension against the tear threshold, so the load path through the sheet is visible long before anything breaks.",
+      "description": "A sheet of silk that hangs in the wind and tears when you pull too hard. It is simulated as a net of threads that keep their length, so it drapes, folds and flutters by itself. It is lit like real twill, with one dye for the threads that run down and another for the threads that run across. Grab it anywhere and pull. Threads that carry too much load begin to glow, then they snap and the tear runs, with frayed ends. Leave it alone and it mends itself. Drag next to the cloth, or use the arrow keys, to look at it from the side. Whatever you put inside stands behind the cloth, so it also works as a curtain.",
       "props": {
-        "cols": "Particles across the sheet. Constraint count grows as roughly twice cols times rows and every one is visited on every relaxation pass, so this and rows together are the honest cost dial.",
-        "rows": "Particles down the sheet. Taller than it is wide is what makes the drape read as fabric; a square grid hangs like a banner and never folds.",
-        "iterations": "Relaxation passes over the constraint list per fixed step. Position-based dynamics has no exact solve — it converges, and this is how far it gets. One pass is rubber, six is linen, and past ten you are paying for a stiffness you cannot see.",
-        "gravity": "Uniform downward acceleration. Zero leaves the sheet floating so wind alone drives it, which is the clearest way to watch a strain wave cross the mesh.",
-        "wind": "Lateral forcing, applied with a travelling phase rather than uniformly — a uniform push only translates the sheet and never ripples it.",
-        "stiffness": "Fraction of each constraint's length error corrected per pass. One with enough passes is inextensible canvas; low values are jersey that stretches under its own weight. It trades against iterations almost multiplicatively — halving one and doubling the other lands in nearly the same place.",
-        "damping": "Velocity bled off per step. Verlet carries velocity implicitly in the gap between the current and previous position, so this scales that gap rather than a stored vector — which is why it reads as air resistance and not as friction.",
-        "tearThreshold": "Extension at which a constraint fails, as a multiple of its rest length. Evaluated after all relaxation passes, never during them: strain measured mid-solve is an artefact of the sweep order, and tearing on it produces failures that follow the constraint list rather than the load. Above about four nothing tears at any wind you can set.",
-        "pinMode": "Which particles are held. Corners is the one worth pulling on — the load concentrates into two diagonals you can see in the strain field long before anything tears. Free drops the whole sheet, and is the honest demonstration that none of this is keyframed.",
-        "shading": "How each quad is filled. Strain shades it by the extension of its own four edges, which is the point of the component: the load path through a hanging sheet is invisible in a wireframe and obvious the moment it is coloured.",
-        "tint": "The cloth at rest — zero strain. Also the anchors and the ring on a held particle.",
-        "strainColor": "The far end of the strain ramp, reached exactly at the tear threshold — so a quad going fully hot is a prediction rather than a decoration."
+        "pinMode": "What holds the cloth: two brass eyelets, a rod, a rod at each end, or nothing. A free sheet sails down and comes in again from the top.",
+        "shading": "Strain lets threads glow when they carry load. Solid is plain silk. Wireframe is a net of cords, one for each row and column of the simulation.",
+        "tint": "Color of the threads that run down. The threads that run across get a neighboring hue, which is what makes the silk shimmer.",
+        "strainColor": "Glow of a thread under load. It is at its brightest right before the thread snaps.",
+        "wind": "Strength of the wind. At 0 the cloth comes to rest and nothing is drawn until somebody touches it.",
+        "gravity": "Weight of the cloth. At 0 it floats and only the wind moves it.",
+        "tearThreshold": "How far a thread can stretch before it snaps, as a multiple of its length. Above 4 almost nothing tears.",
+        "mendAfter": "How long after the last touch a torn cloth begins to mend itself. At 0 it stays torn.",
+        "stiffness": "How much of a stretched thread's error is taken back in each pass. High values are canvas, low values are jersey that gives under its own weight.",
+        "damping": "How quickly movement dies down.",
+        "cols": "Points of the simulation across the sheet. More points make finer folds and cost more time per frame.",
+        "rows": "Points of the simulation down the sheet.",
+        "iterations": "How often the threads are pulled back to their length in each step. 1 feels like rubber, 6 like silk, 12 like canvas."
       }
     },
     "telemetry": {
@@ -2810,7 +2811,7 @@
     },
     "react-webgl-backgrounds": {
       "title": "React WebGL Backgrounds",
-      "intro": "Fifty-one components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Twenty-nine use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Three use Three.js, where the scene really does need a scene graph. Nineteen more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden."
+      "intro": "Fifty-two components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Twenty-nine use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Three use Three.js, where the scene really does need a scene graph. Twenty more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden."
     }
   },
   "collectionGroups": {

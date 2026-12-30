@@ -121,5 +121,6 @@ export const TAKES: Record<string, Take> = {
 	turing: { after: 2400 },
 	visualizer: { after: 2200 },
 	"warp-run": { after: 1000 },
+	weave: { after: 3200 },
 	"word-reveal": { after: 900 },
 };

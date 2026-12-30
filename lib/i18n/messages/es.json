@@ -2036,18 +2036,19 @@
     "weave": {
       "description": "Una lámina de tela sobre un solucionador basado en posición: partículas y restricciones de distancia relajadas hasta converger en cada paso fijo, sin fuerzas, sin rotaciones y sin contactos. Arrástrala, cárgala, y tira hasta que las restricciones fallen y corra el desgarro. Cada cuadrilátero se sombrea según su propia extensión contra el umbral de desgarro, así que el camino de carga a través de la lámina es visible mucho antes de que algo se rompa.",
       "props": {
-        "cols": "Partículas a lo ancho de la lámina. El número de restricciones crece aproximadamente como el doble de cols por rows, y cada una se visita en cada pasada de relajación, así que esto y rows juntos son el dial honesto de costo.",
-        "rows": "Partículas a lo largo de la lámina. Más alto que ancho es lo que hace que la caída se lea como tela; una cuadrícula cuadrada cuelga como un estandarte y nunca se pliega.",
-        "iterations": "Pasadas de relajación sobre la lista de restricciones por paso fijo. La dinámica basada en posición no tiene una solución exacta: converge, y esto determina hasta dónde llega. Una pasada es goma, seis es lino, y pasadas diez estás pagando por una rigidez que no puedes ver.",
-        "gravity": "Aceleración uniforme hacia abajo. Cero deja la lámina flotando, así que solo el viento la impulsa, la forma más clara de observar una onda de tensión cruzar la malla.",
-        "wind": "Fuerza lateral, aplicada con una fase viajera y no de manera uniforme; un empuje uniforme solo traslada la lámina y nunca la hace ondular.",
-        "stiffness": "Fracción del error de longitud de cada restricción corregida por pasada. Uno con suficientes pasadas es lona inextensible; valores bajos son jersey que se estira bajo su propio peso. Se compensa con iterations de manera casi multiplicativa: reducir uno a la mitad y duplicar el otro llega casi al mismo lugar.",
-        "damping": "Velocidad disipada por paso. Verlet lleva la velocidad implícitamente en la separación entre la posición actual y la anterior, así que esto escala esa separación en vez de un vector almacenado, por eso se lee como resistencia del aire y no como fricción.",
-        "tearThreshold": "Extensión a la que falla una restricción, como múltiplo de su longitud de reposo. Se evalúa después de todas las pasadas de relajación, nunca durante ellas: la tensión medida a mitad de la resolución es un artefacto del orden de barrido, y desgarrar según eso produce fallos que siguen la lista de restricciones y no la carga. Por encima de unos cuatro, nada se desgarra con ningún viento que puedas ajustar.",
         "pinMode": "Qué partículas se sostienen. Esquinas es la que vale la pena tirar: la carga se concentra en dos diagonales que puedes ver en el campo de tensión mucho antes de que algo se desgarre. Libre suelta toda la lámina, y es la demostración honesta de que nada de esto está animado por keyframes.",
         "shading": "Cómo se rellena cada cuadrilátero. Tensión lo sombrea según la extensión de sus propios cuatro bordes, que es el sentido del componente: el camino de carga a través de una lámina colgante es invisible en un wireframe y evidente en el momento en que se colorea.",
         "tint": "La tela en reposo: tensión cero. También los anclajes y el anillo en una partícula sostenida.",
-        "strainColor": "El extremo final de la rampa de tensión, alcanzado exactamente en el umbral de desgarro, así que un cuadrilátero volviéndose completamente cálido es una predicción y no una decoración."
+        "strainColor": "El extremo final de la rampa de tensión, alcanzado exactamente en el umbral de desgarro, así que un cuadrilátero volviéndose completamente cálido es una predicción y no una decoración.",
+        "wind": "Fuerza lateral, aplicada con una fase viajera y no de manera uniforme; un empuje uniforme solo traslada la lámina y nunca la hace ondular.",
+        "gravity": "Aceleración uniforme hacia abajo. Cero deja la lámina flotando, así que solo el viento la impulsa, la forma más clara de observar una onda de tensión cruzar la malla.",
+        "tearThreshold": "Extensión a la que falla una restricción, como múltiplo de su longitud de reposo. Se evalúa después de todas las pasadas de relajación, nunca durante ellas: la tensión medida a mitad de la resolución es un artefacto del orden de barrido, y desgarrar según eso produce fallos que siguen la lista de restricciones y no la carga. Por encima de unos cuatro, nada se desgarra con ningún viento que puedas ajustar.",
+        "mendAfter": "How long after the last touch a torn cloth begins to mend itself. At 0 it stays torn.",
+        "stiffness": "Fracción del error de longitud de cada restricción corregida por pasada. Uno con suficientes pasadas es lona inextensible; valores bajos son jersey que se estira bajo su propio peso. Se compensa con iterations de manera casi multiplicativa: reducir uno a la mitad y duplicar el otro llega casi al mismo lugar.",
+        "damping": "Velocidad disipada por paso. Verlet lleva la velocidad implícitamente en la separación entre la posición actual y la anterior, así que esto escala esa separación en vez de un vector almacenado, por eso se lee como resistencia del aire y no como fricción.",
+        "cols": "Partículas a lo ancho de la lámina. El número de restricciones crece aproximadamente como el doble de cols por rows, y cada una se visita en cada pasada de relajación, así que esto y rows juntos son el dial honesto de costo.",
+        "rows": "Partículas a lo largo de la lámina. Más alto que ancho es lo que hace que la caída se lea como tela; una cuadrícula cuadrada cuelga como un estandarte y nunca se pliega.",
+        "iterations": "Pasadas de relajación sobre la lista de restricciones por paso fijo. La dinámica basada en posición no tiene una solución exacta: converge, y esto determina hasta dónde llega. Una pasada es goma, seis es lino, y pasadas diez estás pagando por una rigidez que no puedes ver."
       }
     },
     "telemetry": {
@@ -2810,7 +2811,7 @@
     },
     "react-webgl-backgrounds": {
       "title": "Fondos WebGL en React",
-      "intro": "Fifty-one components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Twenty-nine use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Three use Three.js, where the scene really does need a scene graph. Nineteen more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden."
+      "intro": "Fifty-two components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Twenty-nine use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Three use Three.js, where the scene really does need a scene graph. Twenty more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden."
     }
   },
   "collectionGroups": {

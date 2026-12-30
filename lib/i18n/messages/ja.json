@@ -2036,18 +2036,19 @@
     "weave": {
       "description": "位置ベースのソルバー上にある1枚の布です — パーティクルと距離拘束が、力・回転・接触判定を持たないまま、固定ステップごとに収束するまで緩和されていきます。ドラッグし、荷重をかけ、拘束が破綻して裂け目が走るまで引っ張ってみてください。各四角形は、破断閾値に対する自身の伸び具合によって色付けされるため、何かが破れるずっと前から布を通る荷重経路が可視化されます。",
       "props": {
-        "cols": "布の横方向のパーティクル数。拘束の数はおおよそ cols × rows の2倍で増え、緩和パスのたびにすべての拘束が処理されるため、これと rows が正直なコストダイヤルになります。",
-        "rows": "布の縦方向のパーティクル数。横より縦を長くすることで垂れ下がりが布らしく見えます — 正方形のグリッドは旗のように垂れ下がるだけで決して折り重なりません。",
-        "iterations": "固定ステップごとに拘束リストへ適用される緩和パスの回数。位置ベースの力学には厳密な解法がなく、収束していくのみです — この値がどこまで収束するかを決めます。1パスだとゴムのようになり、6パスだと麻布のようになり、10を超えると目に見えない剛性のためにコストを払うことになります。",
-        "gravity": "一様な下向きの加速度。ゼロにすると布は浮いたままになり、風だけで動くようになります — メッシュを渡る歪みの波を観察する最も明確な方法です。",
-        "wind": "横方向の力。一様にではなく移動する位相を伴って適用されます — 一様な力では布は平行移動するだけで波打つことはありません。",
-        "stiffness": "各拘束の長さの誤差が、1パスあたりどれだけ補正されるか。十分なパス数と組み合わせた1は伸びないキャンバス地になり、低い値は自重で伸びるジャージー地になります。この値と iterations はほぼ乗算的にトレードオフの関係にあります — 片方を半分にしてもう片方を倍にすると、ほぼ同じ結果になります。",
-        "damping": "ステップごとに失われる速度。Verlet 積分法では、速度は現在位置と前回位置の差として暗黙的に保持されるため、この値は保存されたベクトルではなくその差をスケールします — これが摩擦ではなく空気抵抗のように感じられる理由です。",
-        "tearThreshold": "拘束が破綻する伸び具合。自然長に対する倍率で表されます。すべての緩和パスの後に評価され、途中では決して評価されません — 解法の途中で計測した歪みは処理順序による副産物にすぎず、それをもとに破れると、実際の荷重ではなく拘束リストの順序に沿った破れ方になってしまいます。約4を超えると、どんな風を設定しても何も破れなくなります。",
         "pinMode": "どのパーティクルが固定されるか。Corners は引っ張ってみる価値のあるモードです — 荷重は2本の対角線に集中し、何かが破れるずっと前から歪みフィールドとして見ることができます。Free は布全体を落下させ、これがすべてキーフレームアニメーションではないことの正直な証明になります。",
         "shading": "各四角形がどう塗りつぶされるか。Strain は自身の4辺の伸び具合によって色付けします — これがこのコンポーネントの要点です。垂れ下がる布を通る荷重経路はワイヤーフレームでは見えませんが、色付けした瞬間に一目瞭然になります。",
         "tint": "静止時(歪みゼロ)の布の色。固定点と、固定されたパーティクルのリングの色でもあります。",
-        "strainColor": "歪みの階調の最遠端の色で、ちょうど破断閾値で到達します — そのため四角形が完全にこの色になることは装飾ではなく予測です。"
+        "strainColor": "歪みの階調の最遠端の色で、ちょうど破断閾値で到達します — そのため四角形が完全にこの色になることは装飾ではなく予測です。",
+        "wind": "横方向の力。一様にではなく移動する位相を伴って適用されます — 一様な力では布は平行移動するだけで波打つことはありません。",
+        "gravity": "一様な下向きの加速度。ゼロにすると布は浮いたままになり、風だけで動くようになります — メッシュを渡る歪みの波を観察する最も明確な方法です。",
+        "tearThreshold": "拘束が破綻する伸び具合。自然長に対する倍率で表されます。すべての緩和パスの後に評価され、途中では決して評価されません — 解法の途中で計測した歪みは処理順序による副産物にすぎず、それをもとに破れると、実際の荷重ではなく拘束リストの順序に沿った破れ方になってしまいます。約4を超えると、どんな風を設定しても何も破れなくなります。",
+        "mendAfter": "How long after the last touch a torn cloth begins to mend itself. At 0 it stays torn.",
+        "stiffness": "各拘束の長さの誤差が、1パスあたりどれだけ補正されるか。十分なパス数と組み合わせた1は伸びないキャンバス地になり、低い値は自重で伸びるジャージー地になります。この値と iterations はほぼ乗算的にトレードオフの関係にあります — 片方を半分にしてもう片方を倍にすると、ほぼ同じ結果になります。",
+        "damping": "ステップごとに失われる速度。Verlet 積分法では、速度は現在位置と前回位置の差として暗黙的に保持されるため、この値は保存されたベクトルではなくその差をスケールします — これが摩擦ではなく空気抵抗のように感じられる理由です。",
+        "cols": "布の横方向のパーティクル数。拘束の数はおおよそ cols × rows の2倍で増え、緩和パスのたびにすべての拘束が処理されるため、これと rows が正直なコストダイヤルになります。",
+        "rows": "布の縦方向のパーティクル数。横より縦を長くすることで垂れ下がりが布らしく見えます — 正方形のグリッドは旗のように垂れ下がるだけで決して折り重なりません。",
+        "iterations": "固定ステップごとに拘束リストへ適用される緩和パスの回数。位置ベースの力学には厳密な解法がなく、収束していくのみです — この値がどこまで収束するかを決めます。1パスだとゴムのようになり、6パスだと麻布のようになり、10を超えると目に見えない剛性のためにコストを払うことになります。"
       }
     },
     "telemetry": {
@@ -2810,7 +2811,7 @@
     },
     "react-webgl-backgrounds": {
       "title": "React WebGL 背景",
-      "intro": "Fifty-one components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Twenty-nine use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Three use Three.js, where the scene really does need a scene graph. Nineteen more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden."
+      "intro": "Fifty-two components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Twenty-nine use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Three use Three.js, where the scene really does need a scene graph. Twenty more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden."
     }
   },
   "collectionGroups": {
