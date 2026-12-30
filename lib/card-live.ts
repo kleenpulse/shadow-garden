@@ -588,6 +588,20 @@ export const CARD_LIVE: Record<string, CardLive> = {
 	"marquee-text": { stage: 240, values: { pause: 0.5 } },
 	neon: { values: { cycle: 4 } },
 	"physics-engine": { values: { showEnergy: false } },
+	patchbay: {
+		demo: {
+			once: [wait(700)],
+			loop: [
+				["NOISE", "OUT"],
+				["NOISE", "DELAY"],
+				["OSC B", "OUT"],
+				["OSC B", "DELAY"],
+			].flatMap(([from, to]) => [
+				...click(`[aria-label^="${from} output"]`, 650),
+				...click(`[aria-label^="${to} input"]`, 1700),
+			]),
+		},
+	},
 	pathfinder: { values: { boardColor: "#110f17" } },
 	"plus-grid": { values: { baseOpacity: 1, gapX: 32, gapY: 32 } },
 	rainglass: { values: { intensity: 1, fog: 0.3, tintTop: "#4a2a78" } },

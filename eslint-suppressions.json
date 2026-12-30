@@ -2125,14 +2125,6 @@
       "count": 1
     }
   },
-  "components/registry/patchbay/patchbay.tsx": {
-    "local/no-comments": {
-      "count": 41
-    },
-    "react-hooks/refs": {
-      "count": 1
-    }
-  },
   "components/registry/pathfinder/pathfinder-engine.ts": {
     "local/no-comments": {
       "count": 45
