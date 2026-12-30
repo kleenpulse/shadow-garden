@@ -2036,18 +2036,19 @@
     "weave": {
       "description": "一张基于位置的求解器驱动的布料 — 粒子与距离约束在每个固定步长内被松弛至收敛，不涉及任何力、旋转或接触判定。拖拽它、加载重量，一直拉扯到约束失效、裂口蔓延开来。每个四边形都根据自身相对撕裂阈值的延展程度着色，因此负荷在整张布料中的传导路径，在任何东西真正断裂之前就已清晰可见。",
       "props": {
-        "cols": "布料横向的粒子数。约束数量大致以列数乘以行数的两倍增长，且每一条都会在每次松弛过程中被访问一次，因此这个值与 rows 共同构成了诚实的开销旋钮。",
-        "rows": "布料纵向的粒子数。让布料“高大于宽”正是让垂坠效果读作织物的关键；一个正方形网格挂起来只会像一面旗帜，永远不会真正产生褶皱。",
-        "iterations": "每个固定步长内对约束列表的松弛遍历次数。基于位置的动力学没有精确解 — 它是逐步收敛的，这个值决定收敛到什么程度。一次遍历如同橡胶，六次如同亚麻布，超过十次你付出的刚度已经看不出来了。",
-        "gravity": "统一的向下加速度。为零时布料悬浮，只由风力驱动，这是观察一道应变波穿过网格最清晰的方式。",
-        "wind": "横向作用力，以一个随时间移动的相位施加，而非均匀施加 — 均匀的推力只会平移整张布料，从不会让它产生波纹。",
-        "stiffness": "每次松弛过程中每条约束的长度误差被修正的比例。为 1 且配合足够的迭代次数，布料如同不可伸展的帆布；数值低则如同在自身重量下被拉伸的针织物。它与迭代次数几乎呈乘积关系地相互权衡 — 将一个值减半、另一个值加倍，效果几乎落在同一处。",
-        "damping": "每一步流失的速度。Verlet 积分将速度隐含地保存在当前位置与前一位置之间的差值中，因此这个值缩放的是那个差值本身，而非一个显式存储的速度向量 — 这正是它读作空气阻力、而非摩擦力的原因。",
-        "tearThreshold": "约束失效时的延展量，以其静止长度的倍数表示。它在所有松弛遍历结束后才被评估，绝不在过程中评估：在求解过程中途测得的应变只是遍历顺序造成的假象，基于它撕裂会产生跟随约束列表顺序、而非跟随实际负荷的错误断裂。超过约 4 后，无论施加多大的风力都不会撕裂。",
         "pinMode": "哪些粒子被固定。Corners（四角）是最值得拉扯的一种 — 负荷会集中到两条对角线上，你能在应变场中清楚看到，远早于任何东西真正撕裂。Free（自由）会让整张布料脱落，是证明这一切并非关键帧动画的诚实演示。",
         "shading": "每个四边形的填色方式。Strain（应变）根据自身四条边的延展程度着色，这正是这个组件的意义所在：负荷在一张悬垂布料中的传导路径，在线框图中不可见，一旦上色则一目了然。",
         "tint": "布料静止时 — 零应变 — 的颜色，也是锚点与被抓取粒子外圈的颜色。",
-        "strainColor": "应变渐变的远端颜色，恰好在达到撕裂阈值时抵达 — 因此一个四边形完全变热是一种预测，而非一种装饰。"
+        "strainColor": "应变渐变的远端颜色，恰好在达到撕裂阈值时抵达 — 因此一个四边形完全变热是一种预测，而非一种装饰。",
+        "wind": "横向作用力，以一个随时间移动的相位施加，而非均匀施加 — 均匀的推力只会平移整张布料，从不会让它产生波纹。",
+        "gravity": "统一的向下加速度。为零时布料悬浮，只由风力驱动，这是观察一道应变波穿过网格最清晰的方式。",
+        "tearThreshold": "约束失效时的延展量，以其静止长度的倍数表示。它在所有松弛遍历结束后才被评估，绝不在过程中评估：在求解过程中途测得的应变只是遍历顺序造成的假象，基于它撕裂会产生跟随约束列表顺序、而非跟随实际负荷的错误断裂。超过约 4 后，无论施加多大的风力都不会撕裂。",
+        "mendAfter": "How long after the last touch a torn cloth begins to mend itself. At 0 it stays torn.",
+        "stiffness": "每次松弛过程中每条约束的长度误差被修正的比例。为 1 且配合足够的迭代次数，布料如同不可伸展的帆布；数值低则如同在自身重量下被拉伸的针织物。它与迭代次数几乎呈乘积关系地相互权衡 — 将一个值减半、另一个值加倍，效果几乎落在同一处。",
+        "damping": "每一步流失的速度。Verlet 积分将速度隐含地保存在当前位置与前一位置之间的差值中，因此这个值缩放的是那个差值本身，而非一个显式存储的速度向量 — 这正是它读作空气阻力、而非摩擦力的原因。",
+        "cols": "布料横向的粒子数。约束数量大致以列数乘以行数的两倍增长，且每一条都会在每次松弛过程中被访问一次，因此这个值与 rows 共同构成了诚实的开销旋钮。",
+        "rows": "布料纵向的粒子数。让布料“高大于宽”正是让垂坠效果读作织物的关键；一个正方形网格挂起来只会像一面旗帜，永远不会真正产生褶皱。",
+        "iterations": "每个固定步长内对约束列表的松弛遍历次数。基于位置的动力学没有精确解 — 它是逐步收敛的，这个值决定收敛到什么程度。一次遍历如同橡胶，六次如同亚麻布，超过十次你付出的刚度已经看不出来了。"
       }
     },
     "telemetry": {
@@ -2810,7 +2811,7 @@
     },
     "react-webgl-backgrounds": {
       "title": "React WebGL 背景",
-      "intro": "Fifty-one components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Twenty-nine use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Three use Three.js, where the scene really does need a scene graph. Nineteen more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden."
+      "intro": "Fifty-two components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Twenty-nine use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Three use Three.js, where the scene really does need a scene graph. Twenty more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden."
     }
   },
   "collectionGroups": {

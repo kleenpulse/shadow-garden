@@ -238,7 +238,7 @@ Command surfaces for operators.
 | **Swarm** | Up to a quarter of a million particles integrated entirely on the GPU, morphing between words and solids, with a drag-orbit camera. | [Preview](https://motion-garden.netlify.app/components/swarm) | [Brief](https://motion-garden.netlify.app/components/swarm.md) |
 | **Mirage** | Live, fully interactive HTML seen through moving air. | [Preview](https://motion-garden.netlify.app/components/mirage) | [Brief](https://motion-garden.netlify.app/components/mirage.md) |
 | **Submerge** | Live content held under water. | [Preview](https://motion-garden.netlify.app/components/submerge) | [Brief](https://motion-garden.netlify.app/components/submerge.md) |
-| **Weave** | A sheet of cloth on a position-based solver. | [Preview](https://motion-garden.netlify.app/components/weave) | [Brief](https://motion-garden.netlify.app/components/weave.md) |
+| **Weave** | A sheet of silk that hangs in the wind and tears when you pull too hard. | [Preview](https://motion-garden.netlify.app/components/weave) | [Brief](https://motion-garden.netlify.app/components/weave.md) |
 | **Telemetry** | A metric board that behaves as one instrument instead of eight sparklines. | [Preview](https://motion-garden.netlify.app/components/telemetry) | [Brief](https://motion-garden.netlify.app/components/telemetry.md) |
 | **Rewind** | An undo history you can scrub, and that refuses to throw the future away. | [Preview](https://motion-garden.netlify.app/components/rewind) | [Brief](https://motion-garden.netlify.app/components/rewind.md) |
 | **Stream** | An AI response surface that streams the way live chat UIs stream. | [Preview](https://motion-garden.netlify.app/components/stream) | [Brief](https://motion-garden.netlify.app/components/stream.md) |

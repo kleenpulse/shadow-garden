@@ -3165,11 +3165,6 @@
       "count": 2
     }
   },
-  "components/registry/weave/weave.tsx": {
-    "local/no-comments": {
-      "count": 75
-    }
-  },
   "components/registry/word-reveal/word-reveal-preview.tsx": {
     "local/no-comments": {
       "count": 3

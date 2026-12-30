@@ -620,5 +620,21 @@ export const CARD_LIVE: Record<string, CardLive> = {
 	},
 	stitch: { pointer: "also", waitFor: "canvas", values: { duration: 2.4 } },
 	turing: { values: { colorLow: "#11111c", steps: 32 } },
+	weave: {
+		values: { tearThreshold: 4 },
+		demo: {
+			once: [wait(1300)],
+			loop: [
+				{
+					press: "[role=application]",
+					at: [0.6, 0.55],
+					by: [34, 26],
+					over: 420,
+					hold: 260,
+				},
+				wait(2400),
+			],
+		},
+	},
 	"world-map-ascii": { values: { particleSize: 1.5, density: 9 } },
 };
