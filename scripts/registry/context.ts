@@ -148,6 +148,16 @@ export function buildContext(): CheckContext {
     return count;
   }
 
+  function fingerLocks(slug: string): number {
+    let count = 0;
+    for (const variant of registry.find((e) => e.slug === slug)?.variants ?? []) {
+      if (variant.lang === "css" || variant.role === "hook") continue;
+      const file = abs(toRelative(variant.file));
+      if (existsSync(file)) count += stripComments(readFileSync(file, "utf8")).match(FINGER_LOCK)?.length ?? 0;
+    }
+    return count;
+  }
+
   function opensWebGL(slug: string): boolean {
     const entry = registry.find((e) => e.slug === slug);
     return (entry?.variants ?? []).some((variant) => {
@@ -356,6 +366,7 @@ export function buildContext(): CheckContext {
     sourceDefaults,
     loopUsage,
     awakeLoops,
+    fingerLocks,
     opensWebGL,
     youngClasses,
     filterRegions,
@@ -367,6 +378,8 @@ export function buildContext(): CheckContext {
     cardLive: CARD_LIVE,
   };
 }
+
+const FINGER_LOCK = /\btouch-(?:none|pan-x)\b|touch-action:\s*(?:none|pan-x)|touchAction\s*[:=]\s*["'](?:none|pan-x)/g;
 
 /** Registry paths are forward-slashed; disk paths are not, on Windows. */
 function abs(relative: string): string {

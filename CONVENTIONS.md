@@ -80,7 +80,7 @@ A component whose **drag or finger-track drives the effect** sets `touch-action:
 - `[&_canvas]:touch-none` on the container when the canvas is appended imperatively,
 - `touch-none` on the root when the surface is DOM.
 
-**A background, and a new or remade hero template, uses `pan-y` instead of `none`** (`touch-pan-y`, `[&_canvas]:touch-pan-y`). It can fill the screen, so with `none` a visitor on a phone cannot scroll past it. Up and down then belongs to the page and sideways drives the scene. Two things follow, and [ADR 0013](docs/adr/0013-a-finger-can-scroll-past-a-hero.md) has the reasons and the list of old heroes that still use `none`:
+**A background and a hero template use `pan-y` instead of `none`** (`touch-pan-y`, `[&_canvas]:touch-pan-y`). They can fill the screen, so with `none` a visitor on a phone cannot scroll past them. `check:registry` (`finger-can-scroll-past`) fails on `none` and `pan-x` there. Up and down then belongs to the page and sideways drives the scene. Two things follow, and [ADR 0013](docs/adr/0013-a-finger-can-scroll-past-a-hero.md) has the reasons:
 
 - A swipe leaves no trace. The browser needs a few pixels before it takes a gesture over, and a view that tilts on those pixels stays crooked. So only a mouse tilts the view, or the tilt goes back by itself. A scene that keeps what a stroke did to it, like the ink of Marbling, waits until the finger has moved more sideways than up or down.
 - The take-over arrives as `pointercancel`. End the gesture there without a throw, and put the view back to where the press found it. Nobody swipes in a straight line, and a few pixels sideways add up with every swipe.

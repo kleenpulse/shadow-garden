@@ -670,6 +670,25 @@ const loopRestsOffScreen: Rule = {
   },
 };
 
+const fingerCanScrollPast: Rule = {
+  id: "finger-can-scroll-past",
+  severity: "error",
+  what: "a background or a hero template leaves up and down to the page (ADR 0013)",
+  run(ctx) {
+    const out: Finding[] = [];
+    for (const entry of ctx.registry) {
+      if (entry.category !== "Backgrounds" && entry.category !== "Hero Templates") continue;
+      const locks = ctx.fingerLocks(entry.slug);
+      if (locks === 0) continue;
+      out.push({
+        slug: entry.slug,
+        detail: `${locks} place(s) take every direction of a finger, so a visitor on a phone cannot scroll past it. Use \`touch-pan-y\`: up and down belongs to the page, sideways drives the scene (docs/adr/0013-a-finger-can-scroll-past-a-hero.md)`,
+      });
+    }
+    return out;
+  },
+};
+
 const loopHostShipsTheHook: Rule = {
   id: "loop-host-ships-the-hook",
   severity: "error",
@@ -1379,6 +1398,7 @@ export const RULES: Rule[] = [
   noHandRolledLoop,
   noNullishHalt,
   loopRestsOffScreen,
+  fingerCanScrollPast,
   displacementFilterRegionPinned,
   loopHostShipsTheHook,
   rawWebGLDeclared,
