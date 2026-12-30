@@ -518,8 +518,14 @@ export const CARD_LIVE: Record<string, CardLive> = {
 		},
 	},
 	"timeline-scrubber": {
-		values: { duration: 8 },
-		demo: { once: [{ click: '[aria-label="Play"]' }] },
+		values: { duration: 12, showRuler: false, showMarkers: false },
+		demo: {
+			once: [{ wait: 3000 }],
+			loop: [
+				{ press: "[role=slider]", at: [0.62, 0.45], by: [180, 0], over: 1100, hold: 200 },
+				{ wait: 3600 },
+			],
+		},
 	},
 	"warp-run": {
 		demo: { loop: [{ wait: 3000 }, { click: "button" }, { wait: 4600 }] },

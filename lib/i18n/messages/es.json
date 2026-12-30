@@ -2197,19 +2197,19 @@
       }
     },
     "timeline-scrubber": {
-      "description": "Drag the head, snap it to markers, zoom into the track and let the viewport follow playback. One derived number — pixels per second — places the ticks, the pips, the head, the drag target and the follow scroll, so nothing on screen can disagree about where a time actually is.",
+      "description": "A video timeline you can hold: drag the head along the film strip, and a magnifier shows the moment under your finger. Give it a function that paints one moment, and it fills the track with frames and draws the sound below. Zoom goes from the whole film to a single frame around the place you point at. The head snaps to markers, the view follows playback, and the bar at the bottom shows which part you see.",
       "props": {
-        "duration": "Total length of the timeline. Everything on screen is a fraction of it, so shortening it zooms the whole track in rather than trimming the right-hand end off.",
-        "fps": "Frames per second. Sets the last field of the timecode and the size of an arrow-key step — one frame, because a finer step would move the head without moving the readout, which reads as the control being broken.",
-        "zoom": "Initial horizontal zoom; Ctrl/Cmd + wheel overrides it live and holds the time under the cursor fixed while it does. 1 fits the whole duration in the viewport, which is the only zoom at which the scrollbar is guaranteed absent.",
-        "snapThreshold": "How close the pointer has to be to a marker to snap onto it. Specified in pixels and converted through the current zoom, because what makes a snap feel right is the distance on screen — a tolerance in seconds is generous zoomed out, unusable zoomed in, and needs re-tuning at every zoom. Hold Alt while dragging to bypass it.",
-        "showRuler": "Show the tick ruler above the lane. Its divisions come off a fixed 1-2-5 ladder rather than being computed, so zooming walks through the same handful of intervals instead of inventing a new one at every step.",
-        "showMarkers": "Show the marker pips. Off also disables snapping — there is nothing to snap to, and leaving invisible snap targets on the track is how a scrubber earns a reputation for fighting you.",
-        "loop": "Wrap to the start on reaching the end. The overshoot carries across the wrap rather than being discarded, so a looping timeline does not run gradually slow at high playback rates.",
-        "playbackRate": "Playback speed. The clock advances by real elapsed time from the runtime host, not by a fixed increment per frame, so a dropped frame costs a frame of smoothness and never a frame of time.",
-        "follow": "What the viewport does when the head runs past its edge while playing. Page jumps a whole viewport and leaves the ruler still most of the time, which is what makes it readable; center pins the head and moves the world instead, which never loses it but never lets the ruler rest.",
-        "trackHeight": "Height of the lane under the ruler. The playhead spans ruler and lane together, so this changes how much of the track the head has to cross rather than how tall the component's chrome is.",
-        "accent": "Playhead, the active transport button, and any marker that does not carry its own colour."
+        "duration": "How long the film is, in seconds.",
+        "fps": "Frames per second. The last part of the clock counts them, and an arrow key moves the head by one frame.",
+        "zoom": "How close the view is. 1 shows the whole film. Ctrl or Cmd with the wheel, a pinch, the plus and minus keys and the ends of the bar at the bottom change it live.",
+        "snapThreshold": "How near a marker the head has to come to snap to it, in pixels on the screen. Hold Alt while you drag to pass by.",
+        "showRuler": "Shows the time scale above the film.",
+        "showMarkers": "Shows the markers. Off, the head has nothing to snap to.",
+        "loop": "Starts again from the beginning when the film ends.",
+        "playbackRate": "How fast the film plays. 1 is normal speed, 2 is twice as fast.",
+        "follow": "What the view does while the film plays. Page turns to the next part when the head reaches the edge. Center keeps the head in the middle and moves the film.",
+        "trackHeight": "Height of the film strip. The sound below it takes half of that.",
+        "accent": "The head, the play button, the sound that has played, and markers without a color of their own."
       }
     },
     "data-grid": {

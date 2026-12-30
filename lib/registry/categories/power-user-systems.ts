@@ -95,25 +95,6 @@ const LOOP_HOST_VARIANT: Variant = {
 	label: "use-animation-loop.ts",
 };
 
-/** TimelineScrubber's supporting files — same mapped-array shape as the
- *  explorer's, for the same reason: the set IS the component's transitive
- *  closure, and `check:registry` is what proves it. */
-const TIMELINE_PEERS: Variant[] = [
-	"types.ts",
-	"util.ts",
-	"use-timeline.ts",
-	"ruler.tsx",
-	"markers.tsx",
-	"playhead.tsx",
-	"transport.tsx",
-].map((name) => ({
-	lang: "ts",
-	style: "tailwind",
-	file: `components/registry/timeline-scrubber/${name}`,
-	role: "peer",
-	label: name,
-}));
-
 /** DataGrid's supporting files. Same shape and the same guarantee. */
 const DATA_GRID_PEERS: Variant[] = [
 	"types.ts",
@@ -3402,7 +3383,7 @@ export const powerUserSystems: ComponentEntry[] = [
 		addedAt: "2026-09-18",
 		pausable: true,
 		description:
-			"Drag the head, snap it to markers, zoom into the track and let the viewport follow playback. One derived number — pixels per second — places the ticks, the pips, the head, the drag target and the follow scroll, so nothing on screen can disagree about where a time actually is.",
+			"A video timeline you can hold: drag the head along the film strip, and a magnifier shows the moment under your finger. Give it a function that paints one moment, and it fills the track with frames and draws the sound below. Zoom goes from the whole film to a single frame around the place you point at. The head snaps to markers, the view follows playback, and the bar at the bottom shows which part you see.",
 		dependencies: ["lucide-react", "clsx", "tailwind-merge"],
 		cookbook: [
 			"Drag",
@@ -3417,9 +3398,36 @@ export const powerUserSystems: ComponentEntry[] = [
 				style: "tailwind",
 				file: "components/registry/timeline-scrubber/timeline-scrubber.tsx",
 			},
-			...TIMELINE_PEERS,
-			UTILS_VARIANT,
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/timeline-scrubber/timeline-transport.tsx",
+				role: "peer",
+				label: "timeline-transport.tsx",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/timeline-scrubber/timeline-overview.tsx",
+				role: "peer",
+				label: "timeline-overview.tsx",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/timeline-scrubber/timeline-paint.ts",
+				role: "peer",
+				label: "timeline-paint.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/timeline-scrubber/timeline-view.ts",
+				role: "peer",
+				label: "timeline-view.ts",
+			},
 			LOOP_HOST_VARIANT,
+			UTILS_VARIANT,
 		],
 		props: [
 			{
@@ -3430,8 +3438,7 @@ export const powerUserSystems: ComponentEntry[] = [
 				max: 600,
 				step: 1,
 				unit: "s",
-				description:
-					"Total length of the timeline. Everything on screen is a fraction of it, so shortening it zooms the whole track in rather than trimming the right-hand end off.",
+				description: "How long the film is, in seconds.",
 			},
 			{
 				name: "fps",
@@ -3441,7 +3448,7 @@ export const powerUserSystems: ComponentEntry[] = [
 				max: 120,
 				step: 1,
 				description:
-					"Frames per second. Sets the last field of the timecode and the size of an arrow-key step — one frame, because a finer step would move the head without moving the readout, which reads as the control being broken.",
+					"Frames per second. The last part of the clock counts them, and an arrow key moves the head by one frame.",
 			},
 			{
 				name: "zoom",
@@ -3452,7 +3459,7 @@ export const powerUserSystems: ComponentEntry[] = [
 				step: 0.5,
 				unit: "×",
 				description:
-					"Initial horizontal zoom; Ctrl/Cmd + wheel overrides it live and holds the time under the cursor fixed while it does. 1 fits the whole duration in the viewport, which is the only zoom at which the scrollbar is guaranteed absent.",
+					"How close the view is. 1 shows the whole film. Ctrl or Cmd with the wheel, a pinch, the plus and minus keys and the ends of the bar at the bottom change it live.",
 			},
 			{
 				name: "snapThreshold",
@@ -3463,28 +3470,25 @@ export const powerUserSystems: ComponentEntry[] = [
 				step: 1,
 				unit: "px",
 				description:
-					"How close the pointer has to be to a marker to snap onto it. Specified in pixels and converted through the current zoom, because what makes a snap feel right is the distance on screen — a tolerance in seconds is generous zoomed out, unusable zoomed in, and needs re-tuning at every zoom. Hold Alt while dragging to bypass it.",
+					"How near a marker the head has to come to snap to it, in pixels on the screen. Hold Alt while you drag to pass by.",
 			},
 			{
 				name: "showRuler",
 				kind: "boolean",
 				default: true,
-				description:
-					"Show the tick ruler above the lane. Its divisions come off a fixed 1-2-5 ladder rather than being computed, so zooming walks through the same handful of intervals instead of inventing a new one at every step.",
+				description: "Shows the time scale above the film.",
 			},
 			{
 				name: "showMarkers",
 				kind: "boolean",
 				default: true,
-				description:
-					"Show the marker pips. Off also disables snapping — there is nothing to snap to, and leaving invisible snap targets on the track is how a scrubber earns a reputation for fighting you.",
+				description: "Shows the markers. Off, the head has nothing to snap to.",
 			},
 			{
 				name: "loop",
 				kind: "boolean",
 				default: true,
-				description:
-					"Wrap to the start on reaching the end. The overshoot carries across the wrap rather than being discarded, so a looping timeline does not run gradually slow at high playback rates.",
+				description: "Starts again from the beginning when the film ends.",
 			},
 			{
 				name: "playbackRate",
@@ -3495,7 +3499,7 @@ export const powerUserSystems: ComponentEntry[] = [
 				step: 0.1,
 				unit: "×",
 				description:
-					"Playback speed. The clock advances by real elapsed time from the runtime host, not by a fixed increment per frame, so a dropped frame costs a frame of smoothness and never a frame of time.",
+					"How fast the film plays. 1 is normal speed, 2 is twice as fast.",
 			},
 			{
 				name: "follow",
@@ -3503,7 +3507,7 @@ export const powerUserSystems: ComponentEntry[] = [
 				default: "page",
 				options: ["off", "page", "center"],
 				description:
-					"What the viewport does when the head runs past its edge while playing. Page jumps a whole viewport and leaves the ruler still most of the time, which is what makes it readable; center pins the head and moves the world instead, which never loses it but never lets the ruler rest.",
+					"What the view does while the film plays. Page turns to the next part when the head reaches the edge. Center keeps the head in the middle and moves the film.",
 			},
 			{
 				name: "trackHeight",
@@ -3514,14 +3518,14 @@ export const powerUserSystems: ComponentEntry[] = [
 				step: 4,
 				unit: "px",
 				description:
-					"Height of the lane under the ruler. The playhead spans ruler and lane together, so this changes how much of the track the head has to cross rather than how tall the component's chrome is.",
+					"Height of the film strip. The sound below it takes half of that.",
 			},
 			{
 				name: "accent",
 				kind: "color",
 				default: "#a855f7",
 				description:
-					"Playhead, the active transport button, and any marker that does not carry its own colour.",
+					"The head, the play button, the sound that has played, and markers without a color of their own.",
 			},
 		],
 	},

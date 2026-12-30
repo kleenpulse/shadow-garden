@@ -2709,51 +2709,6 @@
       "count": 28
     }
   },
-  "components/registry/timeline-scrubber/markers.tsx": {
-    "local/no-comments": {
-      "count": 2
-    }
-  },
-  "components/registry/timeline-scrubber/playhead.tsx": {
-    "local/no-comments": {
-      "count": 2
-    }
-  },
-  "components/registry/timeline-scrubber/ruler.tsx": {
-    "local/no-comments": {
-      "count": 8
-    }
-  },
-  "components/registry/timeline-scrubber/timeline-scrubber-preview.tsx": {
-    "local/no-comments": {
-      "count": 4
-    }
-  },
-  "components/registry/timeline-scrubber/timeline-scrubber.tsx": {
-    "local/no-comments": {
-      "count": 60
-    }
-  },
-  "components/registry/timeline-scrubber/transport.tsx": {
-    "local/no-comments": {
-      "count": 2
-    }
-  },
-  "components/registry/timeline-scrubber/types.ts": {
-    "local/no-comments": {
-      "count": 4
-    }
-  },
-  "components/registry/timeline-scrubber/use-timeline.ts": {
-    "local/no-comments": {
-      "count": 25
-    }
-  },
-  "components/registry/timeline-scrubber/util.ts": {
-    "local/no-comments": {
-      "count": 6
-    }
-  },
   "components/registry/torchlight/torchlight.tsx": {
     "local/no-comments": {
       "count": 20
@@ -3797,7 +3752,7 @@
   },
   "lib/registry/categories/power-user-systems.ts": {
     "local/no-comments": {
-      "count": 7
+      "count": 6
     }
   },
   "lib/registry/categories/text-animations.ts": {
