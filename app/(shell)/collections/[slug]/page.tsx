@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, ParamMatching } from "next";
 import { notFound } from "next/navigation";
 import {
 	COLLECTIONS,
@@ -26,6 +26,10 @@ import {
 // Reads no cookies and no search params, so unlike the workspace routes this
 // prerenders whole — no <Suspense> boundary, no dynamic hole.
 
+export const unstable_paramMatching = {
+	slug: "blocking",
+} satisfies ParamMatching;
+
 export function generateStaticParams() {
 	return COLLECTIONS.map((collection) => ({ slug: collection.slug }));
 }
@@ -38,7 +42,7 @@ export async function generateMetadata({
 	// Next 16: params is a Promise and must be awaited.
 	const { slug } = await params;
 	const collection = getCollection(slug);
-	if (!collection) return {};
+	if (!collection) notFound();
 
 	const title = collection.title;
 	const description = collectionDescription(

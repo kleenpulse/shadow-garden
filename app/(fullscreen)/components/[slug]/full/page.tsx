@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import type { Metadata } from "next";
+import type { Metadata, ParamMatching } from "next";
 import { notFound } from "next/navigation";
 import { getAllSlugs, getEntry, getNeighbors } from "@/lib/registry";
 import { metaText } from "@/lib/seo";
@@ -18,6 +18,10 @@ import FullscreenStage from "@/components/shell/FullscreenStage";
 // root `true` keeps it on. Do not remove one without the other.
 export const instant = false;
 
+export const unstable_paramMatching = {
+	slug: "blocking",
+} satisfies ParamMatching;
+
 export function generateStaticParams() {
 	return getAllSlugs().map((slug) => ({ slug }));
 }
@@ -29,7 +33,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
 	const { slug } = await params;
 	const entry = getEntry(slug);
-	if (!entry) return {};
+	if (!entry) notFound();
 	return {
 		title: `${entry.name} :: Fullscreen`,
 		description: metaText(entry.description),

@@ -144,7 +144,7 @@ Time-driven shaders decay over their lifetime if unbounded:
 bun run check        # tsc --noEmit + check:registry + check:strip
 bun run verify:loop <slug>   # animation components; needs the dev server
 bun run posters --check <slug>   # cards on the Components page; needs the dev server and a GPU
-bun run check:static # after `bun run build`: every prebuilt page is a file, and nothing prebuilt revalidates by time
+bun run check:static # after `bun run build`: every prebuilt page is a file, nothing prebuilt revalidates by time, and an unknown name gets a 404
 ```
 
 `check:registry` gates the registry invariants `tsc` can't reach. If you add a rule in `scripts/registry/rules.ts`, add a matching case in `scripts/registry/selftest.ts` — an uncovered rule fails the selftest.
