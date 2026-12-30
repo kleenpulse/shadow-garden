@@ -9,7 +9,7 @@ The words and their looks are not in the props table:
 A full example:
 
 ```tsx
-<Lodestone text="Drawn to the dark" as="h1" className="p-6 text-7xl font-black leading-none">
+<Lodestone text="The moon is red" as="h1" className="p-6 text-7xl font-black leading-none">
   <a href="/start" className="mt-6 inline-block text-lg text-neutral-900 underline">Start here</a>
 </Lodestone>
 ```

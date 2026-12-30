@@ -56,7 +56,7 @@ const fit = (text: string) => {
 };
 
 export default function LodestonePreview({ values, reducedMotion, paused }: PreviewProps) {
-	const [text, setText] = useState("Drawn to the dark");
+	const [text, setText] = useState("The moon is red");
 	return (
 		<div className="relative h-full min-h-80 w-full [container-type:size] [--room:calc(88cqh-4.5rem)] on-card:[--room:60cqh]" style={fit(text)}>
 			<Lodestone
