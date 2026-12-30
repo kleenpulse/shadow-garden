@@ -56,6 +56,7 @@ export interface SkyLanternsProps {
 	subtitle?: string;
 	/** Label of the button. Leave it out for no button. */
 	ctaLabel?: string;
+	ctaHref?: string;
 	onCtaClick?: () => void;
 	/** How many lanterns are in the air, in fixed steps. Each step rebuilds them. */
 	count?: "150" | "300" | "600";
@@ -1319,6 +1320,7 @@ const SkyLanterns = memo(
 		title,
 		subtitle,
 		ctaLabel,
+		ctaHref,
 		onCtaClick,
 		count = "300",
 		lanternColor = "#ff8a3c",
@@ -1558,6 +1560,8 @@ const SkyLanterns = memo(
 						transition: `opacity 700ms cubic-bezier(0.22,1,0.36,1) ${i * 110}ms, transform 700ms cubic-bezier(0.22,1,0.36,1) ${i * 110}ms`,
 					};
 
+		const Action = ctaHref ? "a" : "button";
+
 		// The button is a lit paper pill: a warm edge on a smoked fill that takes
 		// the lantern's color on hover or focus.
 		const overlay = (
@@ -1584,10 +1588,10 @@ const SkyLanterns = memo(
 				) : null}
 				{ctaLabel ? (
 					<div className="mt-[max(18px,2.6cqi)]" style={enter(2)}>
-						<button
-							type="button"
+						<Action
+							{...(ctaHref ? { href: ctaHref } : { type: "button" as const })}
 							onClick={onCtaClick}
-							className="__sg_sl_cta pointer-events-auto cursor-pointer rounded-full border border-(--sky-lanterns-edge) bg-[rgba(8,7,18,0.4)] px-[max(26px,3.3cqi)] py-[max(10px,1.25cqi)] text-[max(11px,1.25cqi)] font-medium tracking-[0.22em] text-white uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-[3px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white/70 print:border-black print:bg-transparent print:text-black print:shadow-none print:backdrop-blur-none print:transition-none!"
+							className="__sg_sl_cta pointer-events-auto inline-block cursor-pointer rounded-full border border-(--sky-lanterns-edge) bg-[rgba(8,7,18,0.4)] px-[max(26px,3.3cqi)] py-[max(10px,1.25cqi)] text-center text-[max(11px,1.25cqi)] font-medium tracking-[0.22em] text-white uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-[3px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white/70 print:border-black print:bg-transparent print:text-black print:shadow-none print:backdrop-blur-none print:transition-none!"
 							style={{
 								["--sky-lanterns-edge" as string]: `color-mix(in srgb, ${glowColor} 55%, transparent)`,
 								["--sky-lanterns-glow" as string]: glowColor,
@@ -1595,7 +1599,7 @@ const SkyLanterns = memo(
 							}}
 						>
 							{ctaLabel}
-						</button>
+						</Action>
 					</div>
 				) : null}
 			</div>

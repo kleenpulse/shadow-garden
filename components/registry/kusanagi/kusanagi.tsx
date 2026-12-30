@@ -51,6 +51,7 @@ export interface KusanagiProps {
 	subtitle?: string;
 	/** Call-to-action label. An empty string removes the button. */
 	ctaLabel?: string;
+	ctaHref?: string;
 	/** Click handler for the call-to-action. The sword is drawn on every click. */
 	onCtaClick?: () => void;
 	/** How far the camera stands from the sword, in metres. Lower is closer. */
@@ -1229,7 +1230,7 @@ function createEngine(uniforms: Uniforms, metrics: Metrics): Engine | null {
 type Look = Required<
 	Omit<
 		KusanagiProps,
-		"title" | "subtitle" | "ctaLabel" | "onCtaClick" | "grain" | "frame" | "className"
+		"title" | "subtitle" | "ctaLabel" | "ctaHref" | "onCtaClick" | "grain" | "frame" | "className"
 	>
 >;
 
@@ -1690,6 +1691,7 @@ const Kusanagi = memo(
 		title = "Kusanagi",
 		subtitle = "The field bows to one blade.",
 		ctaLabel = "Draw the blade",
+		ctaHref,
 		onCtaClick,
 		distance = 5.4,
 		density = "32000",
@@ -1992,6 +1994,7 @@ const Kusanagi = memo(
 		// so a replay snaps back instead of fading out. Inline styles keep the
 		// entrance inside the pasted file.
 		const animated = intro && !reducedMotion;
+		const Action = ctaHref ? "a" : "button";
 		const EASE = "cubic-bezier(0.22,1,0.36,1)";
 		const rise = (i: number): React.CSSProperties => {
 			if (!animated || stands) return {};
@@ -2149,13 +2152,13 @@ const Kusanagi = memo(
 								aria-hidden
 								className="pointer-events-none absolute inset-0 border border-white opacity-0"
 							/>
-							<button
-								type="button"
+							<Action
+								{...(ctaHref ? { href: ctaHref } : { type: "button" as const })}
 								onClick={onCta}
-								className="pointer-events-auto relative cursor-pointer border border-white/55 bg-black/15 px-[max(20px,2.8cqi)] py-[max(8px,1cqi)] text-[max(9px,1.05cqi)] font-medium tracking-[0.3em] text-white uppercase indent-[0.3em] transition-colors duration-300 hover:border-white hover:bg-white hover:text-black active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white/80 print:border-black print:bg-transparent print:text-black print:transition-none"
+								className="pointer-events-auto relative inline-block cursor-pointer border border-white/55 bg-black/15 px-[max(20px,2.8cqi)] py-[max(8px,1cqi)] text-[max(9px,1.05cqi)] font-medium tracking-[0.3em] text-white uppercase indent-[0.3em] transition-colors duration-300 hover:border-white hover:bg-white hover:text-black active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white/80 print:border-black print:bg-transparent print:text-black print:transition-none"
 							>
 								{ctaLabel}
-							</button>
+							</Action>
 						</div>
 					) : null}
 				</div>
