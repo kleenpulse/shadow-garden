@@ -18,7 +18,7 @@ const HEX = /^#?([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i;
 
 export const toLinear = (color: string, fallback: string): Rgb => {
 	const digits = HEX.exec(String(color).trim())?.[1];
-	if (!digits && process.env.NODE_ENV !== "production") console.warn(`EclipseFlare needs a hex color, not "${color}". It uses ${fallback}.`);
+	if (!digits) console.warn(`EclipseFlare needs a hex color, not "${color}". It uses ${fallback}.`);
 	const given = digits ?? fallback.slice(1);
 	const long = given.length < 5 ? given.replace(/./g, "$&$&") : given;
 	return [0, 2, 4].map((at) => {

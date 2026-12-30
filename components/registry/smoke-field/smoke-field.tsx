@@ -314,7 +314,6 @@ const SmokeField: React.FC<SmokeFieldProps> = ({
 		onFrame: ({ dt }) => (drawRef.current ? drawRef.current(dt) : false),
 		gl: () => glRef.current,
 	});
-	const startLoopRef = useRef<(() => void) | null>(null);
 
 	// Live-tunable values read each frame — the GL context is never rebuilt while
 	// a control is dragged. Only `quality` (resolution) rebuilds.

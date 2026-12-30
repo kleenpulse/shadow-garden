@@ -274,7 +274,6 @@ const Cinders = memo(
         const rise = (p.riseSpeed as number) * activity;
         const turb = (p.turbulence as number) * activity;
         const draft = p.draftStrength as number;
-        const t = frameCount * 0.02;
         const pointerActive = m.inside && !still;
         const draftRadius = 140;
         const draftRadiusSq = draftRadius * draftRadius;

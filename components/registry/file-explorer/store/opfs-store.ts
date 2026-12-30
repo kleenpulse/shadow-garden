@@ -47,7 +47,11 @@ export class OpfsFileStore implements FileStore {
 	private root: FileSystemDirectoryHandle | null = null;
 	private opening: Promise<void> | null = null;
 
-	constructor(private readonly namespace: string) {}
+	private readonly namespace: string;
+
+	constructor(namespace: string) {
+		this.namespace = namespace;
+	}
 
 	init(): Promise<void> {
 		if (this.root) return Promise.resolve();

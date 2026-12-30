@@ -44,7 +44,7 @@ const PLANTS = {
 const HEX = /^#?([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i;
 function toLight(color: string, instead: string) {
 	const given = HEX.exec(String(color).trim())?.[1];
-	if (!given && process.env.NODE_ENV !== "production") console.warn(`Silvergrass needs a hex color, not "${color}". It uses ${instead}.`);
+	if (!given) console.warn(`Silvergrass needs a hex color, not "${color}". It uses ${instead}.`);
 	const digits = given ?? instead.slice(1);
 	const pairs = digits.length < 5 ? digits.replace(/./g, "$&$&") : digits;
 	return [0, 2, 4].map((at) => (Number.parseInt(pairs.slice(at, at + 2), 16) / 255) ** 2) as Light;

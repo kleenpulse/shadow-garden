@@ -273,12 +273,8 @@ const Ferrofluid = ({
       const mesh = new Mesh(gl, { geometry, program });
       glRef.current = gl;
 
-      let width = 1;
-      let height = 1;
       measureRef.current = (m) => {
         if (m.width === 0 || m.height === 0) return;
-        width = m.width;
-        height = m.height;
         renderer.dpr = m.dpr;
         renderer.setSize(m.width, m.height);
         program.uniforms.uResolution.value = [

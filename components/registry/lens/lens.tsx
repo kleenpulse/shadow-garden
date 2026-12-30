@@ -584,7 +584,7 @@ const Lens = memo(
       loop.start();
     };
 
-    const endDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+    const endDrag = () => {
       const s = state.current;
       const held = capture.current;
       if (held && s.pointerId !== -1 && held.hasPointerCapture(s.pointerId)) {

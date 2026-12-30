@@ -77,7 +77,6 @@ const Constellation = memo(
 		const particlesRef = useRef<Particle[]>([]);
 		const mouseRef = useRef({ x: -1000, y: -1000 });
 		const sizeRef = useRef({ w: 0, h: 0 });
-		const rafRef = useRef<number | null>(null);
 		const propsRef = useRef({
 			colors,
 			density,

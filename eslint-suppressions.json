@@ -2286,9 +2286,6 @@
   "components/registry/ribbons/ribbons.tsx": {
     "local/no-comments": {
       "count": 13
-    },
-    "prefer-const": {
-      "count": 1
     }
   },
   "components/registry/rift/rift-preview.tsx": {

@@ -3,7 +3,7 @@
 "use client";
 
 import { Renderer, Program, Mesh, Color, Triangle, RenderTarget } from "ogl";
-import { useEffect, useRef, CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { useAnimationLoop, type Metrics } from "@/hooks/use-animation-loop";
 
 const MAX_STRANDS = 12;

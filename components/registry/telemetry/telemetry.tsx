@@ -190,7 +190,7 @@ const Telemetry = memo(
       const windowSeconds = Math.max(5, Math.round(live.current.history));
       const capacity = Math.max(8, rate * windowSeconds);
 
-      const series: Series[] = shown.map((m, i) => ({
+      const series: Series[] = shown.map((_, i) => ({
         values: new Float32Array(capacity),
         breached: new Uint8Array(capacity),
         head: 0,

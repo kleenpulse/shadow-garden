@@ -178,9 +178,8 @@ export function SmoothCounter({
 	value,
 	animationType = "slide",
 	className = "",
-	showDelta = false,
 	duration,
-}: AnimatedNumberDisplayProps & { showDelta?: boolean }) {
+}: AnimatedNumberDisplayProps) {
 	return (
 		<motion.div
 			className={className}
