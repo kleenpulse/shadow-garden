@@ -1,239 +1,71 @@
 "use client";
 
-// RIPPLE FIELD — a real-time GPU water surface. A single RG-float RenderTarget
-// holds the wave field (R = height, G = previous height); a leapfrog solve of
-// the 2D wave equation propagates every disturbance across it each frame. A
-// pointer drag dimples the surface into expanding rings, ambient drops keep the
-// pool restless, and the display pass lights it as dark amethyst water —
-// gradient normals drive refraction of the pool floor, curvature focuses
-// caustic threads, and Fresnel rims glint on every wavefront. The sim runs on a
-// fixed grid decoupled from canvas DPR; only the display pass runs at screen
-// resolution.
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useAnimationLoop } from "@/hooks/use-animation-loop";
+import { layFloor } from "./ripple-floor";
+import { MOST_PUSHES, openPool, TICK, unitFor, type Look, type Pool, type Rgb, type Ring, type RippleQuality } from "./ripple-water";
 
-import React, { useEffect, useRef, useState } from "react";
-import { Renderer, Program, Mesh, Triangle, RenderTarget } from "ogl";
-import { useAnimationLoop, type Metrics } from "@/hooks/use-animation-loop";
+export type { RippleQuality };
 
-type Quality = "low" | "medium" | "high";
-
-// This shader stack needs WebGL2 (#version 300 es) + renderable float targets.
-function supportsWebGL2(): boolean {
-	if (typeof document === "undefined") return false;
-	try {
-		return !!document.createElement("canvas").getContext("webgl2");
-	} catch {
-		return false;
-	}
-}
-
-// Hex → normalized RGB for live tint updates without reallocating.
-function hexToRgb01(hex: string): [number, number, number] {
-	let h = hex.replace("#", "").trim();
-	if (h.length === 3)
-		h = h
-			.split("")
-			.map((c) => c + c)
-			.join("");
-	if (h.length !== 6) return [0.66, 0.33, 0.97];
-	const n = parseInt(h, 16);
-	if (Number.isNaN(n)) return [0.66, 0.33, 0.97];
-	return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
-}
-
-interface RippleFieldProps {
-	/** Amethyst tint of the water — specular glints, caustics, crest light. */
+export interface RippleFieldProps {
 	waterColor?: string;
-	/** Deep pool base color the surface sits over. */
 	deepColor?: string;
-	/** Simulation grid resolution bundle. Higher is crisper and costlier. */
-	quality?: Quality;
-	/** Wave propagation coefficient (0..0.49). Higher spreads ripples faster;
-	 *  the leapfrog solve goes unstable at 0.5, so the control caps below it. */
+	quality?: RippleQuality;
 	tension?: number;
-	/** Per-step energy retention. Toward 1 ripples ring for longer. */
 	damping?: number;
-	/** Displacement force of a pointer drag / drop. */
 	splatForce?: number;
-	/** Size of the surface dimple a drag / drop carves, in screen fractions. */
 	splatRadius?: number;
-	/** How strongly the surface slope refracts the pool floor beneath. */
 	refraction?: number;
-	/** Intensity of the specular + Fresnel glints on each wavefront. */
 	specular?: number;
-	/** Specular tightness — higher is a sharper, glassier highlight. */
 	glossiness?: number;
-	/** Brightness of the caustic threads where wavefronts focus light. */
 	caustics?: number;
-	/** Randomly drop into the pool when idle so it never sits perfectly still. */
 	autoRipple?: boolean;
-	/** Animated fine grain over the final image. */
+	swell?: number;
+	ring?: boolean;
+	ringColor?: string;
 	grain?: number;
-	/** Freeze the field and halt the loop (scrolled past / reduced motion). */
+	text?: string;
+	label?: string;
 	paused?: boolean;
-	/** OS reduced-motion: bake a still pool, halt, and ignore pointer input. */
 	reducedMotion?: boolean;
 	fallbackSrc?: string;
 	className?: string;
 }
 
-// ---- Shared full-screen vertex shader (one Triangle, reused by every pass).
-const VERT = `#version 300 es
-in vec2 position;
-in vec2 uv;
-out vec2 vUv;
-void main() {
-	vUv = uv;
-	gl_Position = vec4(position, 0.0, 1.0);
-}
-`;
-
-// Leapfrog 2D wave equation. State: R = current height, G = previous height.
-//   next = 2·c − p + C2·(∇²h),   then × damping
-// C2 ≤ 0.5 for stability; CLAMP_TO_EDGE sampling reflects waves off the walls
-// so the pool is properly bounded.
-const UPDATE_FRAG = `#version 300 es
-precision highp float;
-in vec2 vUv;
-out vec4 fragColor;
-uniform sampler2D uState;
-uniform vec2 texelSize;
-uniform float uC2;
-uniform float uDamping;
-void main() {
-	vec2 s = texture(uState, vUv).rg;
-	float c = s.r;
-	float p = s.g;
-	float L = texture(uState, vUv - vec2(texelSize.x, 0.0)).r;
-	float R = texture(uState, vUv + vec2(texelSize.x, 0.0)).r;
-	float T = texture(uState, vUv + vec2(0.0, texelSize.y)).r;
-	float B = texture(uState, vUv - vec2(0.0, texelSize.y)).r;
-	float lap = (L + R + T + B) - 4.0 * c;
-	float next = (2.0 * c - p) + uC2 * lap;
-	next *= uDamping;
-	fragColor = vec4(next, c, 0.0, 1.0);
-}
-`;
-
-// Additive gaussian dimple — pushes the current height (R) without touching the
-// previous height (G), so the leapfrog reads it as a fresh disturbance and rings
-// it outward. Drags inject a negative bump (a trough that rebounds).
-const SPLAT_FRAG = `#version 300 es
-precision highp float;
-in vec2 vUv;
-out vec4 fragColor;
-uniform sampler2D uState;
-uniform float uAspect;
-uniform float uAmount;
-uniform vec2 uPoint;
-uniform float uRadius;
-void main() {
-	vec2 p = vUv - uPoint;
-	p.x *= uAspect;
-	float rr = max(uRadius * uRadius, 1e-6);
-	float bump = exp(-dot(p, p) / rr) * uAmount;
-	vec2 s = texture(uState, vUv).rg;
-	fragColor = vec4(s.r + bump, s.g, 0.0, 1.0);
-}
-`;
-
-// Display — light the height field as dark amethyst water. Gradient normals
-// refract the pool floor, curvature (laplacian) focuses caustic threads, and a
-// Fresnel term rims every wavefront with a glassy glint.
-const DISPLAY_FRAG = `#version 300 es
-precision highp float;
-in vec2 vUv;
-out vec4 fragColor;
-uniform sampler2D uState;
-uniform vec2 texelSize;
-uniform vec3 uWaterColor;
-uniform vec3 uDeepColor;
-uniform float uRefraction;
-uniform float uSpecular;
-uniform float uGloss;
-uniform float uCaustics;
-uniform float uNormalScale;
-uniform float uGrain;
-uniform float uTime;
-
-float hash(vec2 p) {
-	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+interface Drop {
+	x: number;
+	y: number;
+	radius: number;
+	force: number;
+	age: number;
+	arrives: number;
+	push: number;
 }
 
-void main() {
-	float h  = texture(uState, vUv).r;
-	float hL = texture(uState, vUv - vec2(texelSize.x, 0.0)).r;
-	float hR = texture(uState, vUv + vec2(texelSize.x, 0.0)).r;
-	float hT = texture(uState, vUv + vec2(0.0, texelSize.y)).r;
-	float hB = texture(uState, vUv - vec2(0.0, texelSize.y)).r;
+const HEX = /^#?([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i;
+const WATER = "#F7FAFF";
+const DEEP = "#0a88d8";
+const CORAL = "#ff5b3d";
+const WARM_UP = 78;
+const SLACK = 9;
+const USUAL = 0.036;
 
-	// Surface normal from the height gradient (z up out of the pool).
-	vec3 n = normalize(vec3((hL - hR) * uNormalScale, (hB - hT) * uNormalScale, 1.0));
+const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
+const flatten = (radius: number, usual: number) => Math.min(1, usual / radius) ** 0.6;
+const limit = (value: number, low: number, high: number, usual: number) => clamp(Number.isFinite(value) ? value : usual, low, high);
 
-	vec3 viewDir = vec3(0.0, 0.0, 1.0);
-	vec3 lightDir = normalize(vec3(-0.4, 0.5, 0.85));
+const toRgb = (color: string, usual: string): Rgb => {
+	const digits = HEX.exec(String(color).trim())?.[1] ?? usual.slice(1);
+	const long = digits.length < 5 ? digits.replace(/./g, "$&$&") : digits;
+	return [0, 2, 4].map((at) => {
+		const value = Number.parseInt(long.slice(at, at + 2), 16) / 255;
+		return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+	}) as Rgb;
+};
 
-	// Refraction — sample the pool floor offset by the surface slope so the
-	// bottom shifts and warps beneath the ripples.
-	vec2 buv = vUv + n.xy * uRefraction * 0.05;
-	float depth = smoothstep(-0.15, 1.05, buv.y);
-	vec3 base = mix(uDeepColor * 0.65, uDeepColor + uWaterColor * 0.06, depth);
-
-	// Caustics — converging wavefronts focus light. Curvature ≈ −laplacian; it
-	// spikes where the surface pinches, threading amethyst light on the floor.
-	float lap = (hL + hR + hT + hB) - 4.0 * h;
-	float caust = pow(max(-lap * 42.0, 0.0), 1.5);
-	base += uWaterColor * caust * uCaustics * 0.5;
-
-	// Fresnel rim — grazing wavefronts glint like glass edges.
-	float fres = pow(1.0 - n.z, 3.0);
-
-	// Specular highlight — amethyst glints where a normal catches the key light.
-	vec3 refl = reflect(-lightDir, n);
-	float spec = pow(max(dot(refl, viewDir), 0.0), uGloss);
-
-	vec3 col = base;
-	col += uWaterColor * spec * uSpecular;
-	col += mix(uWaterColor, vec3(1.0), 0.4) * fres * uSpecular * 0.55;
-	// Crests read a touch brighter than troughs.
-	col += uWaterColor * clamp(h * 2.5, -0.2, 0.35) * 0.5;
-
-	// Animated grain (uTime kept bounded upstream so the hash never drifts).
-	float g = hash(gl_FragCoord.xy + fract(uTime * 13.7) * 97.0) - 0.5;
-	col += g * uGrain * (1.0 - 0.5 * dot(col, vec3(0.333)));
-
-	fragColor = vec4(max(col, 0.0), 1.0);
-}
-`;
-
-// Surface-slope → normal gain. Heights are small, so the gradient is amplified
-// to read as real relief without exposing yet another control.
-const NORMAL_SCALE = 6.0;
-// Base dimple amplitudes (negative = a trough that rebounds into a ring).
-const DROP_AMOUNT = -0.55; // ambient auto-drop
-const HOVER_AMOUNT = -0.32; // one dimple per step of pointer travel
-const PRESS_AMOUNT = -0.75; // a deliberate press drops a heavier stone
-// Pointer travel between injected dimples, in screen fractions — spaces the
-// hover wake evenly regardless of how fast pointermove events arrive.
-const HOVER_STEP = 0.018;
-
-function simResolution(quality: Quality): number {
-	if (quality === "low") return 256;
-	if (quality === "high") return 512;
-	return 384;
-}
-
-// Aspect-correct FBO dimensions so the sim grid matches the canvas shape.
-function gridDims(res: number, bw: number, bh: number): { w: number; h: number } {
-	let aspect = bw / Math.max(bh, 1);
-	if (aspect < 1) aspect = 1 / aspect;
-	const min = Math.max(1, Math.round(res));
-	const max = Math.max(1, Math.round(res * aspect));
-	return bw > bh ? { w: max, h: min } : { w: min, h: max };
-}
-
-const RippleField: React.FC<RippleFieldProps> = ({
-	waterColor = "#F7FAFF",
-	deepColor = "#1227E1",
+export default function RippleField({
+	waterColor = WATER,
+	deepColor = DEEP,
 	quality = "medium",
 	tension = 0.35,
 	damping = 0.99,
@@ -244,470 +76,473 @@ const RippleField: React.FC<RippleFieldProps> = ({
 	glossiness = 96,
 	caustics = 1.5,
 	autoRipple = true,
+	swell = 1,
+	ring = true,
+	ringColor = CORAL,
 	grain = 0,
+	text = "",
+	label,
 	paused = false,
 	reducedMotion = false,
 	fallbackSrc,
 	className,
-}) => {
-	const containerRef = useRef<HTMLDivElement>(null);
-	const drawRef = useRef<(() => void | false) | null>(null);
-	const measureRef = useRef<((m: Metrics) => void) | null>(null);
-	const glRef = useRef<WebGLRenderingContext | WebGL2RenderingContext | null>(
-		null,
+}: RippleFieldProps) {
+	const root = useRef<HTMLDivElement>(null);
+	const pool = useRef<Pool | null>(null);
+	const [isLit, setIsLit] = useState(false);
+	const [hasFailed, setHasFailed] = useState(false);
+	const [isNear, setIsNear] = useState(false);
+
+	const look = useMemo(
+		(): Look => ({
+			water: toRgb(waterColor, WATER),
+			deep: toRgb(deepColor, DEEP),
+			ring: toRgb(ringColor, CORAL),
+			refraction: limit(refraction, 0, 4, 1),
+			specular: limit(specular, 0, 4, 0.4),
+			gloss: limit(glossiness, 4, 400, 96),
+			caustics: limit(caustics, 0, 4, 1.5),
+			grain: limit(grain, 0, 0.5, 0),
+		}),
+		[waterColor, deepColor, ringColor, refraction, specular, glossiness, caustics, grain],
 	);
-
-	const loop = useAnimationLoop({
-		target: containerRef,
-		halted: paused || reducedMotion,
-		haltOffscreen: true,
-		dpr: "auto",
-		onResize: (metrics) => measureRef.current?.(metrics),
-		onFrame: () => (drawRef.current ? drawRef.current() : false),
-		gl: () => glRef.current,
-	});
-
-	// Live-tunable values read each frame — the GL context is never rebuilt while
-	// a control is dragged. Only `quality` (resolution) rebuilds.
-	const live = useRef({
-		waterColor,
-		deepColor,
-		tension,
-		damping,
-		splatForce,
-		splatRadius,
-		refraction,
-		specular,
-		glossiness,
-		caustics,
+	const feel = {
+		look,
+		quality,
+		speed: Math.sqrt(limit(tension, 0.01, 0.6, 0.35) / 0.35) * 122,
+		keep: limit(damping, 0.8, 0.9995, 0.99),
+		force: limit(splatForce, 0, 5, 1),
+		radius: limit(splatRadius, 0.004, 0.2, 0.03),
+		swell: limit(swell, 0, 3, 1),
+		text: text.trim(),
 		autoRipple,
-		grain,
-		paused,
-		reducedMotion,
-	});
-	live.current = {
-		waterColor,
-		deepColor,
-		tension,
-		damping,
-		splatForce,
-		splatRadius,
-		refraction,
-		specular,
-		glossiness,
-		caustics,
-		autoRipple,
-		grain,
+		hasRing: ring,
 		paused,
 		reducedMotion,
 	};
+	const tuned = useRef(feel);
+	useLayoutEffect(() => {
+		tuned.current = feel;
+	});
 
-	const [useFallback, setUseFallback] = useState(false);
-	useEffect(() => {
-		if (!supportsWebGL2()) setUseFallback(true);
+	const stage = useRef({
+		width: 0,
+		height: 0,
+		unit: 1,
+		time: 20,
+		owed: 0,
+		idle: 0,
+		nextDrop: 0.9,
+		seed: 7,
+		isWarm: false,
+		isKnown: false,
+		isAdrift: false,
+		isBare: true,
+		floor: "",
+		pushes: 0,
+		drops: [] as Drop[],
+		float: { x: 0, y: 0, dx: 0, dy: 0, spin: 0.05, turn: 0.3, size: 0, tube: 0 },
+		before: { x: 0, y: 0, turn: 0.3 },
+		shown: { x: 0, y: 0, turn: 0, size: 0, tube: 0 } as Ring,
+		hand: { x: 0, y: 0, atX: 0, atY: 0, downX: 0, downY: 0, isOver: false, isHolding: false, isWaiting: false, gripX: 0, gripY: 0, pointer: -1 },
+	});
+
+	const chance = () => {
+		const now = stage.current;
+		now.seed = (Math.imul(now.seed, 1664525) + 1013904223) >>> 0;
+		return now.seed / 4294967296;
+	};
+
+	const drop = (x: number, y: number, force: number, radius: number) => {
+		const now = stage.current;
+		const { float } = now;
+		const far = Math.hypot(float.x - x, float.y - y);
+		if (now.drops.length > 15) now.drops.shift();
+		now.drops.push({ x, y, force: force * tuned.current.force, radius, age: 0, arrives: Math.max(0, far - float.size) / (tuned.current.speed * now.unit), push: (force * tuned.current.force * 900 * now.unit) / (60 + far) });
+		now.idle = 0;
+	};
+
+	const sizeOf = (share = 1) => Math.max(5, Math.min(stage.current.width, stage.current.height) * tuned.current.radius * share);
+
+	const push = (pen: Pool, x: number, y: number, radius: number, amount: number) => {
+		const now = stage.current;
+		if (now.pushes >= MOST_PUSHES) return;
+		const at = now.pushes * 4;
+		pen.pushes[at] = x;
+		pen.pushes[at + 1] = y;
+		pen.pushes[at + 2] = radius;
+		pen.pushes[at + 3] = amount;
+		now.pushes++;
+	};
+
+	const tick = (pen: Pool) => {
+		const now = stage.current;
+		const { drops, float, before, hand, unit } = now;
+		const { speed, keep, force, swell: tide, hasRing, autoRipple: isRaining } = tuned.current;
+		const run = speed * unit;
+		const usual = Math.min(now.width, now.height) * USUAL;
+		now.pushes = 0;
+		now.time += TICK;
+		now.idle += TICK;
+
+		if (isRaining) {
+			now.nextDrop -= TICK;
+			if (now.nextDrop <= 0) {
+				now.nextDrop = 0.9 + chance() * 1.7;
+				drop((chance() - 0.5) * now.width * 0.86, (chance() - 0.5) * now.height * 0.86, 0.3 + chance() * 0.26, sizeOf(0.9));
+			}
+		}
+
+		for (let i = drops.length - 1; i >= 0; i--) {
+			const fall = drops[i];
+			const period = (3.4 * fall.radius) / run;
+			if (fall.age < period * 3.4) push(pen, fall.x, fall.y, fall.radius, -0.008 * fall.force * usual * flatten(fall.radius, usual) * Math.cos((fall.age / period) * 2 * Math.PI) * Math.exp(-fall.age / (period * 0.9)));
+			const age = fall.age;
+			fall.age += TICK;
+			if (hasRing && !hand.isHolding && age <= fall.arrives && fall.age > fall.arrives) {
+				const x = float.x - fall.x;
+				const y = float.y - fall.y;
+				const far = Math.hypot(x, y) || 1;
+				float.dx += (x / far) * fall.push;
+				float.dy += (y / far) * fall.push;
+				float.spin += (chance() - 0.5) * fall.push * 0.012;
+			}
+			if (fall.age > period * 3.4 && fall.age > fall.arrives) drops.splice(i, 1);
+		}
+
+		const stepX = (hand.x - hand.atX) * 0.42;
+		const stepY = (hand.y - hand.atY) * 0.42;
+		const moved = Math.hypot(stepX, stepY);
+		if (hand.isOver && moved > 0.15) {
+			now.idle = 0;
+			const radius = sizeOf();
+			const parts = Math.min(8, Math.ceil(moved / (radius * 0.4)));
+			for (let i = 1; i <= parts && !hand.isHolding; i++) {
+				const share = i / parts;
+				push(pen, hand.atX + stepX * share, hand.atY + stepY * share, radius, -0.14 * force * Math.min(1, moved / parts / (radius * 0.7)) * flatten(radius, usual) * (radius / 14));
+			}
+			hand.atX += stepX;
+			hand.atY += stepY;
+		}
+
+		if (hasRing) {
+			const outer = float.size + float.tube;
+			before.x = float.x;
+			before.y = float.y;
+			before.turn = float.turn;
+			if (hand.isHolding) {
+				float.dx += ((hand.x - hand.gripX - float.x) * 130 - float.dx * 17) * TICK;
+				float.dy += ((hand.y - hand.gripY - float.y) * 130 - float.dy * 17) * TICK;
+				now.idle = 0;
+			} else {
+				if (hand.isOver && moved > 0.15) {
+					const near = Math.exp(-(((hand.atX - float.x) ** 2 + (hand.atY - float.y) ** 2) / (outer * outer * 1.3)));
+					float.dx += stepX * near * 1.5;
+					float.dy += stepY * near * 1.5;
+					float.spin += (((hand.atX - float.x) * stepY - (hand.atY - float.y) * stepX) / (outer * outer)) * near * 0.12;
+				}
+				const drag = 1 - Math.exp(-0.62 * TICK);
+				const flow = Math.min(1, tide) * 7 * unit;
+				float.dx += (Math.cos(now.time * 0.11 + 1) * flow - float.dx) * drag;
+				float.dy += (Math.sin(now.time * 0.083) * flow - float.dy) * drag;
+			}
+			const wallX = Math.max(0, now.width / 2 - outer * 0.9);
+			const wallY = Math.max(0, now.height / 2 - outer * 0.9);
+			const overX = float.x - clamp(float.x, -wallX, wallX);
+			const overY = float.y - clamp(float.y, -wallY, wallY);
+			float.dx -= overX * 46 * TICK;
+			float.dy -= overY * 46 * TICK;
+			float.x += float.dx * TICK;
+			float.y += float.dy * TICK;
+			float.spin += (0.03 * Math.min(1, tide) - float.spin) * 0.008;
+			float.turn += float.spin * TICK;
+			const fast = Math.hypot(float.dx, float.dy);
+			now.isAdrift = fast + Math.abs(float.spin) * outer + Math.abs(overX) + Math.abs(overY) > 1;
+			if (fast > 20) now.idle = 0;
+			if (fast > 2) {
+				const x = float.dx / fast;
+				const y = float.dy / fast;
+				const bow = (0.0016 * unit * fast) / (1 + fast / 150);
+				push(pen, float.x + x * outer * 0.9, float.y + y * outer * 0.9, float.tube * 1.1, bow);
+				push(pen, float.x - x * outer * 0.9, float.y - y * outer * 0.9, float.tube * 1.1, -bow);
+			}
+		}
+		pen.step(now.pushes, run, keep);
+	};
+
+	const measure = (dpr: number) => {
+		const now = stage.current;
+		const pen = pool.current;
+		const { offsetWidth: width = 0, offsetHeight: height = 0 } = root.current ?? {};
+		if (!pen || width < 2 || height < 2) return;
+		const { float, hand } = now;
+		const unit = unitFor(width, height);
+		const body = unit * Math.max(0.62, Math.min(1, Math.min(width, height) / 640));
+		const outer = 86 * body;
+		if (now.width === 0) Object.assign(float, { x: Math.min(width * 0.36, width / 2 - outer), y: Math.min(height * 0.34, height / 2 - outer * 1.1) });
+		else {
+			for (const spot of [float, now.before]) Object.assign(spot, { x: (spot.x * width) / now.width, y: (spot.y * height) / now.height });
+		}
+		Object.assign(float, { size: 62 * body, tube: 24 * body });
+		Object.assign(now, { width, height, unit, isBare: true });
+		hand.isOver = hand.isHolding = false;
+		pen.resize(width, height, dpr, tuned.current.quality);
+	};
+
+	const warmUp = (pen: Pool) => {
+		const now = stage.current;
+		const { width, height, time, isKnown } = now;
+		const float = { ...now.float };
+		now.isWarm = now.isKnown = true;
+		now.drops.length = 0;
+		drop(width * -0.2, height * 0.08, 1.1, sizeOf());
+		for (let i = 0; i < WARM_UP; i++) {
+			if (i === 30) drop(width * 0.05, height * -0.22, 0.8, sizeOf(0.8));
+			tick(pen);
+		}
+		if (!isKnown) return;
+		now.time = time;
+		Object.assign(now.float, float);
+		Object.assign(now.before, { x: float.x, y: float.y, turn: float.turn });
+	};
+
+	const lay = (pen: Pool) => {
+		const now = stage.current;
+		if (!now.isBare || !root.current) return;
+		now.isBare = false;
+		const face = getComputedStyle(root.current);
+		const key = `${tuned.current.text} ${face.fontFamily} ${face.fontWeight} ${face.letterSpacing} ${now.width} ${now.height}`;
+		if (now.floor === key) return;
+		now.floor = key;
+		pen.lay(layFloor(tuned.current.text, now.width, now.height, face));
+	};
+
+	const loop = useAnimationLoop({
+		target: root,
+		halted: paused && isLit,
+		haltOffscreen: true,
+		onResize: ({ dpr }) => measure(dpr),
+		onFrame: ({ dt }) => {
+			const now = stage.current;
+			const pen = pool.current;
+			if (!pen || now.width < 2) return false;
+			const phase = pen.state();
+			if (phase === "failed") {
+				setHasFailed(true);
+				return false;
+			}
+			if (phase === "waiting") return;
+			const { paused: isPaused, reducedMotion: isCalm, swell: tide, hasRing, autoRipple: isRaining, keep } = tuned.current;
+			if (!now.isWarm) warmUp(pen);
+			lay(pen);
+			const isStill = isPaused || isCalm;
+			const { float, before, shown } = now;
+			if (!isStill) {
+				now.owed = Math.min(now.owed + dt, TICK * 4);
+				while (now.owed >= TICK) {
+					now.owed -= TICK;
+					tick(pen);
+				}
+			}
+			const share = now.owed / TICK;
+			const time = now.time - TICK + now.owed;
+			shown.x = before.x + (float.x - before.x) * share;
+			shown.y = before.y + (float.y - before.y) * share;
+			shown.turn = before.turn + (float.turn - before.turn) * share;
+			shown.size = float.size;
+			shown.tube = float.tube;
+			pen.paint(time, share, tide, hasRing ? shown : null, tuned.current.look, isStill || !tuned.current.look.grain ? 0 : Math.floor(time * 24) % 512);
+			if (!isLit) {
+				pen.canvas.style.opacity = "1";
+				setIsLit(true);
+			}
+			if (isStill) return false;
+			const isMoving = tide > 0 || isRaining || now.drops.length > 0 || now.hand.isHolding || (hasRing && now.isAdrift) || now.idle < Math.min(60, -5 / (30 * Math.log(keep)));
+			return isMoving ? undefined : false;
+		},
+	});
+
+	const place = (event: { clientX: number; clientY: number }) => {
+		const { width, height } = stage.current;
+		const rect = root.current?.getBoundingClientRect() ?? { left: 0, top: 0, width, height };
+		return { x: ((event.clientX - rect.left) / (rect.width || 1) - 0.5) * width, y: (0.5 - (event.clientY - rect.top) / (rect.height || 1)) * height };
+	};
+	const isOnRing = ({ x, y }: { x: number; y: number }) => {
+		const { float } = stage.current;
+		return ring && Math.hypot(x - float.x, y - float.y) < float.size + float.tube;
+	};
+	const isDeaf = paused || reducedMotion;
+
+	const onPointerDown = (event: PointerEvent) => {
+		if (isDeaf || !event.isPrimary || event.button !== 0) return;
+		const { hand, float } = stage.current;
+		const spot = place(event);
+		Object.assign(hand, spot, { atX: spot.x, atY: spot.y, pointer: event.pointerId });
+		if (isOnRing(spot)) {
+			if (event.isTrusted) event.currentTarget.setPointerCapture(event.pointerId);
+			Object.assign(hand, { isOver: true, isHolding: true, isWaiting: false, gripX: spot.x - float.x, gripY: spot.y - float.y });
+		} else {
+			const isMouse = event.pointerType === "mouse";
+			Object.assign(hand, { downX: spot.x, downY: spot.y, isOver: isMouse, isWaiting: !isMouse });
+			if (!isMouse) return;
+			drop(spot.x, spot.y, 0.85, sizeOf(1.2));
+		}
+		loop.paint();
+	};
+	const follow = (event: globalThis.PointerEvent) => {
+		const { hand, width, height } = stage.current;
+		const isFromOutside = event.pointerType !== "mouse" && event.buttons > 0 && event.pointerId !== hand.pointer;
+		if (isDeaf || !event.isPrimary || isFromOutside) return;
+		const spot = place(event);
+		if (!hand.isHolding && (Math.abs(spot.x) > width / 2 || Math.abs(spot.y) > height / 2)) {
+			hand.isOver = false;
+			return;
+		}
+		if (hand.isWaiting) {
+			const across = Math.abs(spot.x - hand.downX);
+			if (across < SLACK || across < Math.abs(spot.y - hand.downY)) return;
+			hand.isWaiting = false;
+		}
+		if (!hand.isOver) Object.assign(hand, { atX: spot.x, atY: spot.y, isOver: true });
+		Object.assign(hand, spot);
+		const isClose = isOnRing(spot);
+		if (isClose !== isNear) setIsNear(isClose);
+		loop.paint();
+	};
+	const onPointerEnd = (event: PointerEvent) => {
+		const { hand, float } = stage.current;
+		if (event.type === "pointerleave") setIsNear(false);
+		if (hand.isHolding && event.pointerId === hand.pointer) {
+			hand.isHolding = false;
+			if (isDeaf || event.type === "pointercancel") float.dx = float.dy = 0;
+		}
+		if (hand.isWaiting && event.type === "pointerup" && !isDeaf) {
+			const spot = place(event);
+			if (Math.hypot(spot.x - hand.downX, spot.y - hand.downY) < SLACK) drop(spot.x, spot.y, 0.85, sizeOf(1.2));
+			loop.paint();
+		}
+		hand.isWaiting = false;
+		if (event.type !== "pointerup" || event.pointerType === "touch") hand.isOver = hand.isHolding;
+	};
+	const onKeyDown = (event: KeyboardEvent) => {
+		const { float, unit, width, height } = stage.current;
+		const x = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+		const y = event.key === "ArrowUp" ? 1 : event.key === "ArrowDown" ? -1 : 0;
+		const isStone = event.key === "Enter" || event.key === " ";
+		if (isDeaf || event.altKey || event.ctrlKey || event.metaKey || !(isStone || ((x || y) && ring))) return;
+		event.preventDefault();
+		if (isStone) {
+			if (!event.repeat) drop((chance() - 0.5) * width * 0.4, (chance() - 0.5) * height * 0.4, 0.85, sizeOf(1.2));
+		} else {
+			float.dx += x * 90 * unit;
+			float.dy += y * 90 * unit;
+			stage.current.idle = 0;
+		}
+		loop.paint();
+	};
+
+	const start = () => {
+		const box = root.current;
+		if (!box) return;
+		const canvas = document.createElement("canvas");
+		canvas.width = Math.max(1, box.offsetWidth);
+		canvas.height = Math.max(1, box.offsetHeight);
+		canvas.className = "pointer-events-none absolute inset-0 -z-10 size-full opacity-0 transition-opacity duration-500 motion-reduce:transition-none";
+		canvas.addEventListener("webglcontextlost", (event) => {
+			if (pool.current?.canvas !== canvas) return;
+			event.preventDefault();
+			pool.current = null;
+			Object.assign(canvas.style, { transition: "none", opacity: "0" });
+		});
+		canvas.addEventListener("webglcontextrestored", () => {
+			if (pool.current || !canvas.isConnected) return;
+			pool.current = openPool(canvas);
+			Object.assign(stage.current, { isWarm: false, isBare: true, floor: "" });
+			setIsLit(false);
+			loop.resize();
+		});
+		box.append(canvas);
+		pool.current = openPool(canvas);
+		if (!pool.current) {
+			canvas.remove();
+			setHasFailed(true);
+		}
+	};
+	const holdsRing = (touch: Touch) => !isDeaf && isOnRing(place(touch));
+	const latest = useRef({ start, follow, holdsRing });
+	useLayoutEffect(() => {
+		latest.current = { start, follow, holdsRing };
+	});
+
+	useLayoutEffect(() => {
+		const now = stage.current;
+		latest.current.start();
+		return () => {
+			const pen = pool.current;
+			pool.current = null;
+			pen?.canvas.remove();
+			pen?.close();
+			Object.assign(now, { isWarm: false, isBare: true, floor: "" });
+			now.hand.isOver = now.hand.isHolding = false;
+			setIsLit(false);
+		};
 	}, []);
 
 	useEffect(() => {
-		if (useFallback || !containerRef.current) return;
-		const container = containerRef.current;
+		const box = root.current;
+		if (!box) return;
+		const keepPage = (event: TouchEvent) => {
+			if (event.cancelable && latest.current.holdsRing(event.changedTouches[0])) event.preventDefault();
+		};
+		const onMove = (event: globalThis.PointerEvent) => latest.current.follow(event);
+		box.addEventListener("touchstart", keepPage, { passive: false });
+		window.addEventListener("pointermove", onMove, true);
+		return () => {
+			box.removeEventListener("touchstart", keepPage);
+			window.removeEventListener("pointermove", onMove, true);
+		};
+	}, []);
 
-		let gl: Renderer["gl"] | undefined;
-		try {
-			const renderer = new Renderer({
-				alpha: false,
-				antialias: false,
-				premultipliedAlpha: false,
-				powerPreference: "high-performance",
-				dpr: Math.min(window.devicePixelRatio || 1, 1.5),
-				webgl: 2,
-			});
-			gl = renderer.gl;
-			if (
-				typeof WebGL2RenderingContext === "undefined" ||
-				!(gl instanceof WebGL2RenderingContext)
-			) {
-				throw new Error("RippleField requires a WebGL2 context");
-			}
-			gl.clearColor(0, 0, 0, 1);
-			// Out of flow — an in-flow canvas with an explicit pixel width holds the
-			// container open, so it never shrinks and the observer never fires.
-			gl.canvas.style.position = "absolute";
-			gl.canvas.style.top = "0";
-			gl.canvas.style.left = "0";
-			container.appendChild(gl.canvas);
+	useEffect(() => {
+		loop.resize();
+	}, [quality, loop]);
+	useEffect(() => {
+		stage.current.isBare = true;
+		loop.paint();
+	});
+	useEffect(() => {
+		const box = root.current;
+		if (!box || !feel.text) return;
+		let isGone = false;
+		const { fontWeight, fontFamily } = getComputedStyle(box);
+		const layAgain = () => {
+			if (isGone) return;
+			Object.assign(stage.current, { isBare: true, floor: "" });
+			loop.paint();
+		};
+		document.fonts?.load(`${fontWeight} 40px ${fontFamily}`, feel.text).then(layAgain, layAgain);
+		return () => {
+			isGone = true;
+		};
+	}, [feel.text, loop]);
 
-			const glc = renderer.gl;
-			const gl2 = glc as unknown as WebGL2RenderingContext;
-			// Float render targets + linear filtering for smooth normals on display.
-			const colorFloat = gl2.getExtension("EXT_color_buffer_float");
-			gl2.getExtension("OES_texture_float_linear");
-			if (!colorFloat) {
-				throw new Error("RippleField requires EXT_color_buffer_float");
-			}
-			const makeRT = (w: number, h: number) =>
-				new RenderTarget(glc, {
-					width: Math.max(1, w),
-					height: Math.max(1, h),
-					depth: false,
-					type: gl2.HALF_FLOAT,
-					format: gl2.RGBA,
-					internalFormat: gl2.RGBA16F,
-					minFilter: gl2.LINEAR,
-					magFilter: gl2.LINEAR,
-					wrapS: gl2.CLAMP_TO_EDGE,
-					wrapT: gl2.CLAMP_TO_EDGE,
-				});
-
-			// Ping-pong pair — the whole sim is one field, swapped after each write.
-			type Double = {
-				read: RenderTarget;
-				write: RenderTarget;
-				swap: () => void;
-				setSize: (w: number, h: number) => void;
-			};
-			const makeDouble = (w: number, h: number): Double => {
-				const d: Double = {
-					read: makeRT(w, h),
-					write: makeRT(w, h),
-					swap() {
-						const t = d.read;
-						d.read = d.write;
-						d.write = t;
-					},
-					setSize(nw: number, nh: number) {
-						d.read.setSize(Math.max(1, nw), Math.max(1, nh));
-						d.write.setSize(Math.max(1, nw), Math.max(1, nh));
-					},
-				};
-				return d;
-			};
-
-			// Establish the drawing buffer before sizing the grid.
-			renderer.setSize(container.clientWidth || 1, container.clientHeight || 1);
-			const baseRes = simResolution(quality);
-			let dim = gridDims(baseRes, gl.drawingBufferWidth, gl.drawingBufferHeight);
-			let simW = dim.w;
-			let simH = dim.h;
-
-			const simTexel = new Float32Array([1 / simW, 1 / simH]);
-			const state = makeDouble(simW, simH);
-
-			const geometry = new Triangle(gl);
-			const mkProgram = (
-				fragment: string,
-				uniforms: Record<string, { value: unknown }>,
-			) => new Program(gl!, { vertex: VERT, fragment, uniforms });
-
-			const updateProgram = mkProgram(UPDATE_FRAG, {
-				uState: { value: state.read.texture },
-				texelSize: { value: simTexel },
-				uC2: { value: tension },
-				uDamping: { value: damping },
-			});
-			const splatProgram = mkProgram(SPLAT_FRAG, {
-				uState: { value: state.read.texture },
-				uAspect: { value: simW / simH },
-				uAmount: { value: 0 },
-				uPoint: { value: new Float32Array([0.5, 0.5]) },
-				uRadius: { value: 0.05 },
-			});
-			const dispProgram = mkProgram(DISPLAY_FRAG, {
-				uState: { value: state.read.texture },
-				texelSize: { value: simTexel },
-				uWaterColor: { value: new Float32Array(hexToRgb01(waterColor)) },
-				uDeepColor: { value: new Float32Array(hexToRgb01(deepColor)) },
-				uRefraction: { value: refraction },
-				uSpecular: { value: specular },
-				uGloss: { value: glossiness },
-				uCaustics: { value: caustics },
-				uNormalScale: { value: NORMAL_SCALE },
-				uGrain: { value: grain },
-				uTime: { value: 0 },
-			});
-			if (!gl.getProgramParameter(dispProgram.program, gl.LINK_STATUS)) {
-				throw new Error("RippleField display shader failed to link");
-			}
-
-			const updateMesh = new Mesh(gl, { geometry, program: updateProgram });
-			const splatMesh = new Mesh(gl, { geometry, program: splatProgram });
-			const dispMesh = new Mesh(gl, { geometry, program: dispProgram });
-
-			let accumulatedTime = 0;
-
-			// One additive gaussian dimple into the height channel.
-			function splat(x: number, y: number, amount: number, radius: number) {
-				splatProgram.uniforms.uState.value = state.read.texture;
-				splatProgram.uniforms.uAspect.value = simW / simH;
-				splatProgram.uniforms.uAmount.value = amount;
-				splatProgram.uniforms.uRadius.value = radius;
-				const point = splatProgram.uniforms.uPoint.value as Float32Array;
-				point[0] = x;
-				point[1] = y;
-				renderer.render({ scene: splatMesh, target: state.write });
-				state.swap();
-			}
-
-			// Pointer-drag dimples queued from handlers, drained per frame.
-			const pointerSplats: { x: number; y: number; amount: number; radius: number }[] =
-				[];
-
-			// Ambient-drop bookkeeping (frame-counted so it's frame-rate stable-ish).
-			let dropTimer = 0;
-
-			function drainSplats() {
-				while (pointerSplats.length) {
-					const s = pointerSplats.shift()!;
-					splat(s.x, s.y, s.amount, s.radius);
-				}
-			}
-
-			// One frame of physics: inject queued drags, occasionally an ambient
-			// drop, then step the wave field forward once.
-			function step(allowAuto: boolean) {
-				const l = live.current;
-				drainSplats();
-
-				if (allowAuto && l.autoRipple) {
-					dropTimer -= 1;
-					if (dropTimer <= 0) {
-						dropTimer = 45 + Math.floor(Math.random() * 90);
-						splat(
-							0.1 + Math.random() * 0.8,
-							0.1 + Math.random() * 0.8,
-							DROP_AMOUNT * (0.5 + Math.random() * 0.6) * l.splatForce,
-							Math.max(0.006, l.splatRadius * 0.7),
-						);
-					}
-				}
-
-				updateProgram.uniforms.uState.value = state.read.texture;
-				updateProgram.uniforms.uC2.value = Math.min(l.tension, 0.49);
-				updateProgram.uniforms.uDamping.value = l.damping;
-				renderer.render({ scene: updateMesh, target: state.write });
-				state.swap();
-			}
-
-			// Forced central drops for warm-up so a halted canvas bakes real ripple
-			// rings rather than a flat, empty pool.
-			function seedDrops() {
-				const l = live.current;
-				const r = Math.max(0.01, l.splatRadius);
-				splat(0.5, 0.55, -0.8, r);
-				splat(0.32, 0.4, -0.5, r * 0.8);
-				splat(0.68, 0.62, -0.5, r * 0.8);
-			}
-
-			// Synchronous warm-up: propagate a few developed rings, then halt.
-			function warmUp(frames: number) {
-				for (let i = 0; i < frames; i++) {
-					accumulatedTime += 0.016;
-					step(false);
-				}
-			}
-
-			function blit() {
-				const l = live.current;
-				dispProgram.uniforms.uState.value = state.read.texture;
-				const wc = hexToRgb01(l.waterColor);
-				const wcv = dispProgram.uniforms.uWaterColor.value as Float32Array;
-				wcv[0] = wc[0];
-				wcv[1] = wc[1];
-				wcv[2] = wc[2];
-				const dc = hexToRgb01(l.deepColor);
-				const dcv = dispProgram.uniforms.uDeepColor.value as Float32Array;
-				dcv[0] = dc[0];
-				dcv[1] = dc[1];
-				dcv[2] = dc[2];
-				dispProgram.uniforms.uRefraction.value = l.refraction;
-				dispProgram.uniforms.uSpecular.value = l.specular;
-				dispProgram.uniforms.uGloss.value = l.glossiness;
-				dispProgram.uniforms.uCaustics.value = l.caustics;
-				dispProgram.uniforms.uGrain.value = l.grain;
-				// Keep uTime bounded so the grain hash never loses float precision.
-				dispProgram.uniforms.uTime.value = accumulatedTime % 1000;
-				renderer.render({ scene: dispMesh });
-			}
-
-			drawRef.current = () => {
-				const l = live.current;
-
-				// Paused / reduced-motion: freeze the field, re-blit once, self-halt.
-				if (l.paused || l.reducedMotion) {
-					blit();
-					return false;
-				}
-
-				accumulatedTime += 0.016;
-				step(true);
-				blit();
-			};
-
-			// Re-size canvas + grid. Grid dims change only when aspect changes;
-			// resizing an FBO clears it, so re-seed drops after a real change.
-			function resize({ width, height, dpr }: Metrics): boolean {
-				if (width === 0 || height === 0) return false;
-				renderer.dpr = dpr;
-				renderer.setSize(width, height);
-				const d = gridDims(baseRes, gl!.drawingBufferWidth, gl!.drawingBufferHeight);
-				if (d.w === simW && d.h === simH) return false;
-				simW = d.w;
-				simH = d.h;
-				simTexel[0] = 1 / simW;
-				simTexel[1] = 1 / simH;
-				state.setSize(simW, simH);
-				return true;
-			}
-
-			// A resize clears the field; re-seed + (if halted) warm-up so a paused
-			// canvas repaints a rippled pool. The host then paints one frame.
-			measureRef.current = (metrics) => {
-				if (!resize(metrics)) return;
-				seedDrops();
-				if (live.current.paused || live.current.reducedMotion) warmUp(64);
-				blit();
-			};
-
-			glRef.current = gl;
-			loop.resize();
-
-			// Initial state: seed drops, then either run or bake-and-halt.
-			seedDrops();
-			if (live.current.paused || live.current.reducedMotion) {
-				warmUp(80);
-				blit();
-			} else {
-				loop.start();
-			}
-
-			// Pointer wake — a bare hover disturbs the pool; no button required. The
-			// pointer is tracked on window (an overlay above the canvas can swallow
-			// element listeners) and mapped through the canvas rect, so a dimple is
-			// injected once per HOVER_STEP of travel: fast motion carves a strong wake,
-			// a still cursor leaves it calm. A press drops a heavier stone. Ignored
-			// while paused / reduced-motion.
-			const canvas = gl.canvas as HTMLCanvasElement;
-			let lastRelX = -1;
-			let lastRelY = -1;
-			let travel = 0;
-
-			// Returns the pointer position in [0,1] canvas space, or null if it's
-			// outside the pool (which also resets the travel accumulator).
-			function relPos(e: PointerEvent): { rx: number; ry: number } | null {
-				const rect = canvas.getBoundingClientRect();
-				if (rect.width === 0 || rect.height === 0) return null;
-				const rx = (e.clientX - rect.left) / rect.width;
-				const ry = (e.clientY - rect.top) / rect.height;
-				if (rx < 0 || rx > 1 || ry < 0 || ry > 1) {
-					lastRelX = -1;
-					return null;
-				}
-				return { rx, ry };
-			}
-
-			function onPointerMove(e: PointerEvent) {
-				const l = live.current;
-				if (l.paused || l.reducedMotion) return;
-				const p = relPos(e);
-				if (!p) return;
-				if (lastRelX < 0) {
-					// First sample after entering the pool — seed, don't dimple yet.
-					lastRelX = p.rx;
-					lastRelY = p.ry;
-					travel = 0;
-					return;
-				}
-				travel += Math.hypot(p.rx - lastRelX, p.ry - lastRelY);
-				lastRelX = p.rx;
-				lastRelY = p.ry;
-				if (travel < HOVER_STEP) return;
-				travel = 0;
-				pointerSplats.push({
-					x: p.rx,
-					y: 1 - p.ry,
-					amount: HOVER_AMOUNT * l.splatForce,
-					radius: Math.max(0.008, l.splatRadius),
-				});
-			}
-
-			function onPointerDown(e: PointerEvent) {
-				const l = live.current;
-				if (l.paused || l.reducedMotion) return;
-				if (e.pointerType === "mouse" && e.button !== 0) return;
-				const p = relPos(e);
-				if (!p) return;
-				pointerSplats.push({
-					x: p.rx,
-					y: 1 - p.ry,
-					amount: PRESS_AMOUNT * l.splatForce,
-					radius: Math.max(0.008, l.splatRadius * 1.3),
-				});
-			}
-
-			canvas.addEventListener("pointerdown", onPointerDown);
-			window.addEventListener("pointermove", onPointerMove);
-
-			return () => {
-				drawRef.current = null;
-				measureRef.current = null;
-				canvas.removeEventListener("pointerdown", onPointerDown);
-				window.removeEventListener("pointermove", onPointerMove);
-				// The host drops the context; this only detaches the canvas.
-				if (container.contains(gl!.canvas)) container.removeChild(gl!.canvas);
-			};
-		} catch (err) {
-			console.warn(
-				"RippleField: WebGL2 init failed, falling back to static image",
-				err,
-			);
-			if (gl) {
-				if (container.contains(gl.canvas)) container.removeChild(gl.canvas);
-				gl.getExtension("WEBGL_lose_context")?.loseContext();
-			}
-			setUseFallback(true);
-			return;
-		}
-		// Only `quality` (grid resolution) and the fallback flag rebuild GL.
-	}, [useFallback, quality]);
-
-	const baseClass = "relative h-full w-full";
-
-	if (useFallback) {
-		if (fallbackSrc) {
-			return (
-				<div className={className ? `${baseClass} ${className}` : baseClass}>
-					{/* eslint-disable-next-line @next/next/no-img-element */}
-					<img
-						src={fallbackSrc}
-						alt=""
-						aria-hidden
-						className="absolute inset-0 h-full w-full object-cover"
-					/>
-				</div>
-			);
-		}
-		// No poster — a static dark-amethyst pool so the stage is never blank.
-		return (
-			<div
-				aria-hidden
-				className={className ? `${baseClass} ${className}` : baseClass}
-				style={{
-					background:
-						"radial-gradient(120% 100% at 50% 40%, rgba(168,85,247,0.22) 0%, rgba(126,58,206,0.10) 30%, rgba(12,6,22,0.7) 60%, #05010a 85%)",
-				}}
-			/>
-		);
-	}
-
+	const name = label ?? (reducedMotion ? "Pool of water" : `Pool of water. Move over it to make waves, press to drop a stone${ring ? ", drag the swim ring" : ""}. Enter drops a stone${ring ? ", arrow keys push the ring" : ""}.`);
+	const dry = `rgb(${look.deep.map((value, i) => Math.round(255 * (0.75 * value + [0.02, 0.09, 0.14][i]) ** (1 / 2.2))).join(" ")})`;
+	const grid = "repeating-linear-gradient(0deg, rgb(255 255 255 / 0.18) 0 1px, transparent 1px 15px), repeating-linear-gradient(90deg, rgb(255 255 255 / 0.18) 0 1px, transparent 1px 15px)";
 	return (
 		<div
-			ref={containerRef}
-			className={
-				className
-					? `${baseClass} [&_canvas]:cursor-crosshair [&_canvas]:touch-none ${className}`
-					: `${baseClass} [&_canvas]:cursor-crosshair [&_canvas]:touch-none`
-			}
+			ref={root}
+			role={name ? (reducedMotion ? "img" : "application") : undefined}
+			aria-label={name || undefined}
+			aria-hidden={name ? undefined : true}
+			tabIndex={name && !reducedMotion ? 0 : undefined}
+			onKeyDown={onKeyDown}
+			onPointerDown={onPointerDown}
+			onPointerUp={onPointerEnd}
+			onPointerCancel={onPointerEnd}
+			onPointerLeave={onPointerEnd}
+			className={`relative isolate h-full w-full touch-pan-y overflow-hidden -outline-offset-4 outline-white/80 select-none focus-visible:outline-2 ${isNear && ring && !isDeaf ? "cursor-grab active:cursor-grabbing" : "cursor-default"} ${className ?? ""}`}
+			style={{ backgroundColor: dry, backgroundImage: hasFailed ? (fallbackSrc ? `url(${JSON.stringify(fallbackSrc)})` : grid) : undefined, backgroundPosition: "center", backgroundSize: hasFailed && fallbackSrc ? "cover" : undefined }}
 		/>
 	);
-};
-
-export default RippleField;
+}

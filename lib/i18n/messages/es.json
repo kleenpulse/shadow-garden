@@ -1861,16 +1861,19 @@
       "props": {
         "waterColor": "Tinte amatista del agua: destellos especulares, cáusticas y luz de cresta.",
         "deepColor": "Color base del fondo profundo del estanque sobre el que se asienta la superficie.",
+        "ringColor": "Color of the stripes on the swim ring.",
         "quality": "Resolución de la cuadrícula de simulación. Más alto es más nítido y más costoso.",
+        "swell": "How much the water moves by itself. At 0 it lies still until something touches it.",
         "tension": "Velocidad de propagación de la onda. Más alto extiende las ondas más rápido; la resolución leapfrog se limita por debajo de 0.5 para mantenerse estable.",
         "damping": "Retención de energía por paso: hacia 1 las ondas resuenan más tiempo.",
         "splatForce": "Desplazamiento que un arrastre del puntero o una gota ambiental esculpe en la superficie.",
         "splatRadius": "Tamaño del hoyuelo en la superficie bajo el puntero, en fracciones de pantalla.",
         "refraction": "Con qué intensidad la pendiente de la superficie curva el fondo del estanque bajo las ondas.",
+        "caustics": "Brillo de los hilos cáusticos donde los frentes de onda convergentes enfocan la luz.",
         "specular": "Intensidad de los destellos especulares y de Fresnel en cada frente de onda.",
         "glossiness": "Concentración especular: más alto es un brillo más nítido y vítreo.",
-        "caustics": "Brillo de los hilos cáusticos donde los frentes de onda convergentes enfocan la luz.",
         "autoRipple": "Deja caer gotas aleatoriamente en el estanque cuando está inactivo, para que nunca esté perfectamente quieto.",
+        "ring": "Puts a swim ring on the water. It drifts, the waves push it, and you can throw it.",
         "grain": "Grano fino animado sobre la imagen final."
       }
     },
@@ -2811,7 +2814,7 @@
     },
     "react-webgl-backgrounds": {
       "title": "Fondos WebGL en React",
-      "intro": "Fifty-two components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Twenty-nine use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Three use Three.js, where the scene really does need a scene graph. Twenty more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden."
+      "intro": "Fifty-two components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Twenty-eight use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Three use Three.js, where the scene really does need a scene graph. Twenty-one more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden."
     }
   },
   "collectionGroups": {

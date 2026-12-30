@@ -1861,16 +1861,19 @@
       "props": {
         "waterColor": "Teinte améthyste de l’eau — reflets spéculaires, caustiques et lumière des crêtes.",
         "deepColor": "Couleur de fond du bassin profond, sur laquelle repose la surface.",
+        "ringColor": "Color of the stripes on the swim ring.",
         "quality": "Résolution de la grille de simulation. Plus élevée est plus nette et plus coûteuse.",
+        "swell": "How much the water moves by itself. At 0 it lies still until something touches it.",
         "tension": "Vitesse de propagation des ondes. Plus élevée propage les ondulations plus vite ; la résolution en saute-mouton se plafonne en dessous de 0,5 pour rester stable.",
         "damping": "Rétention d’énergie par pas — vers 1, les ondulations persistent plus longtemps.",
         "splatForce": "Déplacement qu’un glissement du pointeur ou une goutte ambiante creuse dans la surface.",
         "splatRadius": "Taille du creux de surface sous le pointeur, en fraction de l’écran.",
         "refraction": "Avec quelle force la pente de la surface courbe le fond du bassin sous les ondulations.",
+        "caustics": "Luminosité des filaments de caustiques là où des fronts d’onde convergents concentrent la lumière.",
         "specular": "Intensité des reflets spéculaires et de Fresnel sur chaque front d’onde.",
         "glossiness": "Resserrement du reflet spéculaire — plus élevé donne un reflet plus net, plus vitreux.",
-        "caustics": "Luminosité des filaments de caustiques là où des fronts d’onde convergents concentrent la lumière.",
         "autoRipple": "Faire tomber des gouttes aléatoirement dans le bassin au repos, afin qu’il ne reste jamais parfaitement immobile.",
+        "ring": "Puts a swim ring on the water. It drifts, the waves push it, and you can throw it.",
         "grain": "Grain fin et animé sur l’image finale."
       }
     },
@@ -2811,7 +2814,7 @@
     },
     "react-webgl-backgrounds": {
       "title": "Arrière-plans WebGL React",
-      "intro": "Fifty-two components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Twenty-nine use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Three use Three.js, where the scene really does need a scene graph. Twenty more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden."
+      "intro": "Fifty-two components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Twenty-eight use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Three use Three.js, where the scene really does need a scene graph. Twenty-one more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden."
     }
   },
   "collectionGroups": {

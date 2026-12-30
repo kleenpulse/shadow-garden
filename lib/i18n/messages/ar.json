@@ -1861,16 +1861,19 @@
       "props": {
         "waterColor": "درجة الأميثيست للماء — بريق اللمعان، مسارات الضوء المتقاربة، وضوء القمّة.",
         "deepColor": "لون قاعدة البركة العميقة الذي يجلس السطح فوقه.",
+        "ringColor": "Color of the stripes on the swim ring.",
         "quality": "دقة شبكة المحاكاة. الأعلى أوضح وأكثر تكلفة.",
+        "swell": "How much the water moves by itself. At 0 it lies still until something touches it.",
         "tension": "سرعة انتشار الموجة. الأعلى ينشر التموّجات أسرع؛ حل leapfrog محدود تحت 0.5 للبقاء مستقرًا.",
         "damping": "احتفاظ الطاقة لكل خطوة — نحو 1 تستمر التموّجات بالرنين لفترة أطول.",
         "splatForce": "الإزاحة التي يحفرها سحب المؤشر أو قطرة محيطية في السطح.",
         "splatRadius": "حجم النقرة السطحية تحت المؤشر، بأجزاء من الشاشة.",
         "refraction": "مدى قوة ثني ميل السطح لأرضية البركة تحت التموّجات.",
+        "caustics": "سطوع خيوط التركيز حيث تتقارب جبهات الموج وتركّز الضوء.",
         "specular": "شدة بريق اللمعان وفرينل على كل جبهة موجة.",
         "glossiness": "إحكام اللمعان — الأعلى بريق أحد وأكثر زجاجية.",
-        "caustics": "سطوع خيوط التركيز حيث تتقارب جبهات الموج وتركّز الضوء.",
         "autoRipple": "أسقط في البركة عشوائيًا أثناء الخمول حتى لا تسكن تمامًا أبدًا.",
+        "ring": "Puts a swim ring on the water. It drifts, the waves push it, and you can throw it.",
         "grain": "حبيبات دقيقة متحركة فوق الصورة النهائية."
       }
     },
@@ -2811,7 +2814,7 @@
     },
     "react-webgl-backgrounds": {
       "title": "خلفيات WebGL لـ React",
-      "intro": "Fifty-two components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Twenty-nine use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Three use Three.js, where the scene really does need a scene graph. Twenty more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden."
+      "intro": "Fifty-two components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Twenty-eight use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Three use Three.js, where the scene really does need a scene graph. Twenty-one more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden."
     }
   },
   "collectionGroups": {

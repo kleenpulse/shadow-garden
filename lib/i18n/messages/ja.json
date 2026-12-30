@@ -1861,16 +1861,19 @@
       "props": {
         "waterColor": "水のアメジスト色の色合い — スペキュラーのきらめき、コースティクス、波頭の光の色。",
         "deepColor": "水面の下にある、深い水たまりのベースカラー。",
+        "ringColor": "Color of the stripes on the swim ring.",
         "quality": "シミュレーショングリッドの解像度。高いほど鮮明でコストが高くなります。",
+        "swell": "How much the water moves by itself. At 0 it lies still until something touches it.",
         "tension": "波の伝播速度。高いほど波紋が速く広がります。安定性を保つため、リープフロッグ法の解法は0.5未満に制限されています。",
         "damping": "ステップごとのエネルギー保持率 — 1に近いほど波紋が長く続きます。",
         "splatForce": "ポインターのドラッグや環境的な水滴が水面に刻む変位量。",
         "splatRadius": "ポインターの下にできる水面のくぼみのサイズ(画面比率)。",
         "refraction": "水面の傾きが、波紋の下にある水底をどれだけ強く歪ませるか。",
+        "caustics": "収束する波面が光を集める、コースティクスの筋の明るさ。",
         "specular": "各波面上のスペキュラーとフレネルのきらめきの強さ。",
         "glossiness": "スペキュラーの締まり具合 — 高いほどシャープでガラスのようなハイライトになります。",
-        "caustics": "収束する波面が光を集める、コースティクスの筋の明るさ。",
         "autoRipple": "待機時にランダムに水滴を落とし、水面が完全に静止しないようにします。",
+        "ring": "Puts a swim ring on the water. It drifts, the waves push it, and you can throw it.",
         "grain": "最終的な画像にかかる、アニメーションする微細なグレイン。"
       }
     },
@@ -2811,7 +2814,7 @@
     },
     "react-webgl-backgrounds": {
       "title": "React WebGL 背景",
-      "intro": "Fifty-two components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Twenty-nine use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Three use Three.js, where the scene really does need a scene graph. Twenty more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden."
+      "intro": "Fifty-two components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Twenty-eight use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Three use Three.js, where the scene really does need a scene graph. Twenty-one more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden."
     }
   },
   "collectionGroups": {

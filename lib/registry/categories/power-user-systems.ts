@@ -638,9 +638,10 @@ export const powerUserSystems: ComponentEntry[] = [
 		category: "Power-User Systems",
 		addedAt: "2026-07-22",
 		pausable: true,
+		rawWebGL: true,
 		description:
-			"A pool of dark, moonlit water you disturb by hand. A leapfrog solve of the 2D wave equation runs on a ping-ponged float field, ringing every pointer move outward, reflecting the swell off the walls, and lighting the surface with gradient-normal refraction, curvature-focused caustics, and a Fresnel glint riding each wavefront.",
-		dependencies: ["ogl"],
+			"A sunlit pool, seen from above, that makes waves wherever you touch it. Press to drop a stone, or push the swim ring around. The waves run out, come back from the walls, and bend the light, so bright lines dance over the mosaic on the floor. Give it a word and it is laid in tiles at the bottom.",
+		dependencies: [],
 		cookbook: ["Ripple", "Drag", "Loop"],
 		variants: [
 			{
@@ -651,10 +652,25 @@ export const powerUserSystems: ComponentEntry[] = [
 			{
 				lang: "ts",
 				style: "tailwind",
-				file: "hooks/use-animation-loop.ts",
-				role: "hook",
-				label: "use-animation-loop.ts",
+				file: "components/registry/ripple-field/ripple-water.ts",
+				role: "peer",
+				label: "ripple-water.ts",
 			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/ripple-field/ripple-floor.ts",
+				role: "peer",
+				label: "ripple-floor.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/ripple-field/ripple-shaders.ts",
+				role: "peer",
+				label: "ripple-shaders.ts",
+			},
+			LOOP_HOST_VARIANT,
 		],
 		props: [
 			{
@@ -662,13 +678,21 @@ export const powerUserSystems: ComponentEntry[] = [
 				kind: "color",
 				default: "#F7FAFF",
 				description:
-					"Amethyst tint of the water — specular glints, caustics, and crest light.",
+					"Color of the sunlight: the bright lines on the floor and the glints on the waves.",
 			},
 			{
 				name: "deepColor",
 				kind: "color",
-				default: "#1227E1",
-				description: "Deep pool base color the surface sits over.",
+				default: "#0a88d8",
+				description:
+					"Color of the pool. The tiles are cut from it, and the water gets darker toward the deep end.",
+			},
+			{
+				name: "ringColor",
+				kind: "color",
+				default: "#ff5b3d",
+				disabledWhen: { prop: "ring", equals: false },
+				description: "Color of the stripes on the swim ring.",
 			},
 			{
 				name: "quality",
@@ -676,7 +700,18 @@ export const powerUserSystems: ComponentEntry[] = [
 				default: "medium",
 				options: ["low", "medium", "high"],
 				description:
-					"Simulation grid resolution. Higher is crisper and costlier.",
+					"How fine the water is worked out. High shows thinner waves and sharper light, and costs more.",
+			},
+			{
+				name: "swell",
+				kind: "number",
+				default: 1,
+				min: 0,
+				max: 2,
+				step: 0.1,
+				unit: "×",
+				description:
+					"How much the water moves by itself. At 0 it lies still until something touches it.",
 			},
 			{
 				name: "tension",
@@ -685,8 +720,7 @@ export const powerUserSystems: ComponentEntry[] = [
 				min: 0.05,
 				max: 0.49,
 				step: 0.01,
-				description:
-					"Wave propagation speed. Higher spreads ripples faster; the leapfrog solve caps below 0.5 to stay stable.",
+				description: "How fast a wave runs.",
 			},
 			{
 				name: "damping",
@@ -696,7 +730,7 @@ export const powerUserSystems: ComponentEntry[] = [
 				max: 0.999,
 				step: 0.001,
 				description:
-					"Per-step energy retention — toward 1 the ripples ring on longer.",
+					"How long a wave lives. Near 1 it crosses the pool and comes back from the wall.",
 			},
 			{
 				name: "splatForce",
@@ -706,8 +740,7 @@ export const powerUserSystems: ComponentEntry[] = [
 				max: 3,
 				step: 0.1,
 				unit: "×",
-				description:
-					"Displacement a pointer drag or ambient drop carves into the surface.",
+				description: "How hard the pointer and the drops hit the water.",
 			},
 			{
 				name: "splatRadius",
@@ -717,7 +750,7 @@ export const powerUserSystems: ComponentEntry[] = [
 				max: 0.1,
 				step: 0.005,
 				description:
-					"Size of the surface dimple under the pointer, in screen fractions.",
+					"How wide they hit it, as a share of the shorter side. Small ones make fine rings.",
 			},
 			{
 				name: "refraction",
@@ -727,29 +760,7 @@ export const powerUserSystems: ComponentEntry[] = [
 				max: 3,
 				step: 0.1,
 				unit: "×",
-				description:
-					"How strongly the surface slope bends the pool floor beneath the ripples.",
-			},
-			{
-				name: "specular",
-				kind: "number",
-				default: 0.4,
-				min: 0,
-				max: 3,
-				step: 0.1,
-				unit: "×",
-				description:
-					"Intensity of the specular and Fresnel glints on each wavefront.",
-			},
-			{
-				name: "glossiness",
-				kind: "number",
-				default: 96,
-				min: 8,
-				max: 200,
-				step: 4,
-				description:
-					"Specular tightness — higher is a sharper, glassier highlight.",
+				description: "How much the waves bend what you see of the floor.",
 			},
 			{
 				name: "caustics",
@@ -759,15 +770,39 @@ export const powerUserSystems: ComponentEntry[] = [
 				max: 3,
 				step: 0.1,
 				unit: "×",
-				description:
-					"Brightness of the caustic threads where converging wavefronts focus light.",
+				description: "How strongly the waves focus the sunlight on the floor.",
+			},
+			{
+				name: "specular",
+				kind: "number",
+				default: 0.4,
+				min: 0,
+				max: 3,
+				step: 0.1,
+				unit: "×",
+				description: "How brightly the surface mirrors the sun and the sky.",
+			},
+			{
+				name: "glossiness",
+				kind: "number",
+				default: 96,
+				min: 8,
+				max: 200,
+				step: 4,
+				description: "How small and sharp the glints are.",
 			},
 			{
 				name: "autoRipple",
 				kind: "boolean",
 				default: true,
+				description: "Lets a drop fall into the pool now and then.",
+			},
+			{
+				name: "ring",
+				kind: "boolean",
+				default: true,
 				description:
-					"Randomly drop into the pool when idle so it never sits perfectly still.",
+					"Puts a swim ring on the water. It drifts, the waves push it, and you can throw it.",
 			},
 			{
 				name: "grain",
@@ -776,7 +811,7 @@ export const powerUserSystems: ComponentEntry[] = [
 				min: 0,
 				max: 0.2,
 				step: 0.01,
-				description: "Animated fine grain over the final image.",
+				description: "Fine film grain over the picture.",
 			},
 		],
 	},

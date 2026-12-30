@@ -1861,16 +1861,19 @@
       "props": {
         "waterColor": "水面的紫水晶色调 — 镜面光斑、焦散与波峰光泽的颜色。",
         "deepColor": "水面之下深水池底的基础颜色。",
+        "ringColor": "Color of the stripes on the swim ring.",
         "quality": "模拟网格的分辨率。数值越高越清晰，开销也越大。",
+        "swell": "How much the water moves by itself. At 0 it lies still until something touches it.",
         "tension": "波传播速度。数值越高，涟漪扩散越快；蛙跳法求解为保持稳定，上限被限制在 0.5 以下。",
         "damping": "每一步保留的能量比例 — 越接近 1，涟漪回荡得越久。",
         "splatForce": "指针拖拽或环境水滴在水面刻下的位移量。",
         "splatRadius": "光标下方水面凹陷区域的大小，以屏幕比例表示。",
         "refraction": "水面坡度对池底产生弯曲的强度。",
+        "caustics": "波前汇聚聚光处焦散光丝的亮度。",
         "specular": "每道波前上镜面与菲涅尔光斑的强度。",
         "glossiness": "镜面光的紧致程度 — 数值越高，高光越锐利、越具玻璃质感。",
-        "caustics": "波前汇聚聚光处焦散光丝的亮度。",
         "autoRipple": "空闲时随机滴落水滴，使水面永不完全静止。",
+        "ring": "Puts a swim ring on the water. It drifts, the waves push it, and you can throw it.",
         "grain": "叠加在最终画面上的动态细腻颗粒。"
       }
     },
@@ -2811,7 +2814,7 @@
     },
     "react-webgl-backgrounds": {
       "title": "React WebGL 背景",
-      "intro": "Fifty-two components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Twenty-nine use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Three use Three.js, where the scene really does need a scene graph. Twenty more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden."
+      "intro": "Fifty-two components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Twenty-eight use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Three use Three.js, where the scene really does need a scene graph. Twenty-one more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden."
     }
   },
   "collectionGroups": {
