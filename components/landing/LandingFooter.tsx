@@ -71,7 +71,7 @@ export default function LandingFooter({
 						href="/components"
 						className="mt-2 text-accent transition-colors hover:text-accent-hover"
 					>
-						{t("fullCatalog")} <span aria-hidden>→</span>
+						{t("fullCatalog")} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span>
 					</Link>
 				</nav>
 				<nav
@@ -91,7 +91,7 @@ export default function LandingFooter({
 						href="/collections"
 						className="mt-2 text-accent transition-colors hover:text-accent-hover"
 					>
-						{t("allCollections")} <span aria-hidden>→</span>
+						{t("allCollections")} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span>
 					</Link>
 				</nav>
 			</div>
