@@ -2109,16 +2109,17 @@
       }
     },
     "patchbay": {
-      "description": "A modular-synth patch bay. The jacks are real DOM buttons, focusable, labelled and keyboard-patchable, and only the cables live on a canvas underneath the pointer's reach, because a cable is pure paint: a quadratic Bézier whose control point hangs below the midpoint by a sprung sag. Drag from any jack and a live cable follows the hand. Release near a jack on the opposite bank and it seats with an overshoot-and-settle wobble, elsewhere it retracts. Seated cables carry signal pulses on a bounded phase, grabbing an occupied input picks its cable up to repatch, and resizing the bay shakes every cable, which is follow-through, cheaply.",
+      "description": "The front panel of a modular synth, with patch cables that really hang. Each cable is a rope in three dimensions: it leaves its jack, falls under its own weight, sways when the pointer brushes past, and throws a soft shadow on the brushed metal. Drag from any jack and a cable follows your hand. Let go near a jack on the other side and the plug goes in, anywhere else the cable is reeled back. Grab a jack that is in use and you pull its plug out to move it. Light runs along every patched cable, and the small screen under each input shows the wave that arrives. The jacks are real buttons. Pick up a cable with Enter, choose a jack with the arrow keys, plug it in with Enter, pull it out with Delete, and a screen reader hears every patch.",
       "props": {
-        "droop": "Cable slack at rest — how far the middle hangs.",
-        "wobble": "Spring in the sag when a cable seats or the bay resizes.",
-        "pulseSpeed": "Signal travel rate along a connected cable.",
-        "pulseCount": "Pulses in flight per cable; 0 runs the bay dark.",
-        "cableWidth": "Cable gauge.",
-        "showLabels": "Module names under the jacks.",
-        "cableColor": "The patch cables.",
-        "pulseColor": "The signal riding them."
+        "droop": "How far the middle of a cable hangs. Every cable adds a little slack of its own.",
+        "wobble": "How long a cable sways after it was plugged in, brushed or moved.",
+        "pulseSpeed": "How fast the light travels along a patched cable, and the waves across the screens.",
+        "pulseCount": "Pulses of light on each cable. 0 runs the panel dark.",
+        "cableWidth": "How thick the cables are.",
+        "showLabels": "The names on the panel and the screens under the inputs.",
+        "cableColor": "The color of the first cable. The others take theirs from it.",
+        "colorSpread": "How far the colors of the cables lie apart. At 0 they all have the same one.",
+        "pulseColor": "The light that runs along the cables."
       }
     },
     "keycast": {
@@ -2809,7 +2810,7 @@
     },
     "react-webgl-backgrounds": {
       "title": "React WebGL 背景",
-      "intro": "Fifty components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Twenty-nine use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Three use Three.js, where the scene really does need a scene graph. Eighteen more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden."
+      "intro": "Fifty-one components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Twenty-nine use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Three use Three.js, where the scene really does need a scene graph. Nineteen more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden."
     }
   },
   "collectionGroups": {

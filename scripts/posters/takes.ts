@@ -84,6 +84,7 @@ export const TAKES: Record<string, Take> = {
 	mycelium: { after: 1600 },
 	neon: { after: 1500 },
 	passcode: { after: 480 },
+	patchbay: { after: 600 },
 	pathfinder: { after: 1600 },
 	penumbra: { after: 4200 },
 	"physics-engine": { after: 4000 },
