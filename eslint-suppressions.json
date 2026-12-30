@@ -2293,20 +2293,6 @@
       "count": 99
     }
   },
-  "components/registry/ripple-field/ripple-field.tsx": {
-    "local/no-comments": {
-      "count": 80
-    },
-    "prefer-const": {
-      "count": 1
-    },
-    "react-hooks/refs": {
-      "count": 1
-    },
-    "react-hooks/set-state-in-effect": {
-      "count": 2
-    }
-  },
   "components/registry/rotunda/rotunda-preview.tsx": {
     "local/no-comments": {
       "count": 8
