@@ -34,6 +34,7 @@ const PLANE = "absolute start-0 will-change-transform";
 const ROW = "flex w-max min-w-full items-center";
 
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
+const sideOf = (node: HTMLElement | null) => (node && getComputedStyle(node).direction === "rtl" ? 1 : -1);
 
 export default function ParallaxRail({
 	layers = NONE,
@@ -53,6 +54,7 @@ export default function ParallaxRail({
 }: ParallaxRailProps) {
 	const track = useRef<HTMLDivElement>(null);
 	const port = useRef<HTMLDivElement>(null);
+	const content = useRef<HTMLDivElement>(null);
 	const rail = useRef<HTMLDivElement>(null);
 	const nodes = useRef<(HTMLDivElement | null)[]>([]);
 	const scene = useRef({ at: -1, goal: 0, told: -1, way: 0, room: 0, side: -1, rest: 0, fling: 0, isAway: false, swipe: null as Swipe | null });
@@ -86,7 +88,7 @@ export default function ParallaxRail({
 		style.setProperty("--way", `${way}px`);
 		const room = Math.max(0, track.current.offsetHeight - port.current.offsetHeight);
 		if (room !== now.room) now.at = -1;
-		Object.assign(now, { way, room, goal: shareNow(), isAway: now.isAway || isOutOfView(), side: getComputedStyle(port.current).direction === "rtl" ? 1 : -1 });
+		Object.assign(now, { way, room, goal: shareNow(), isAway: now.isAway || isOutOfView(), side: sideOf(port.current) });
 		place(now.at < 0 ? now.goal : now.at);
 	};
 
@@ -114,6 +116,7 @@ export default function ParallaxRail({
 
 	const loop = useAnimationLoop({
 		target: port,
+		resizesWith: content,
 		haltOffscreen: true,
 		onResize: () => measure(),
 		onFrame: ({ dt }) => {
@@ -144,8 +147,9 @@ export default function ParallaxRail({
 		look.current = () => {
 			const now = scene.current;
 			const isAway = isOutOfView();
-			if (isAway || now.isAway) now.at = -1;
-			Object.assign(now, { isAway, goal: shareNow() });
+			const side = sideOf(port.current);
+			if (isAway || now.isAway || side !== now.side) now.at = -1;
+			Object.assign(now, { isAway, goal: shareNow(), side });
 		};
 	});
 	useEffect(() => {
@@ -249,12 +253,13 @@ export default function ParallaxRail({
 			>
 				{behind.map((layer, i) => scenery(i, layer, railGap * (behind.length - i)))}
 				<div
+					ref={content}
 					role="group"
 					aria-label={label}
 					tabIndex={reducedMotion ? 0 : undefined}
 					onFocus={onFocus}
 					onScroll={reducedMotion ? onRow : undefined}
-					className={cn("h-full", reducedMotion && "relative overflow-x-auto contain-inline-size -outline-offset-2")}
+					className={cn("h-full", reducedMotion ? "relative overflow-x-auto contain-inline-size -outline-offset-2" : "[&:dir(rtl)]:pb-px")}
 					style={{ maskImage: mask }}
 				>
 					<div ref={rail} className={cn(ROW, reducedMotion ? "relative h-full" : cn(PLANE, "inset-y-0"))}>
