@@ -30,6 +30,12 @@ jobs:
       # This builds every shipped file with settings like those (docs/adr/0031).
       - name: Customer build
         run: bun run check:customer
+      # The loop hook ships with every animated component. This plays it in a small
+      # page without a browser: drags at six frame rates, pauses, rests and 3,000
+      # random runs. It fails when a canvas would be painted empty, or when a step
+      # of time is lost, doubled or too long (docs/adr/0002).
+      - name: Animation loop tests
+        run: bun run test:loop
       # The README's component catalog is generated from the registry. This
       # fails when a component was added, renamed or removed without
       # `bun run readme` being run and committed.

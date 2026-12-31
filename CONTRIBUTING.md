@@ -82,7 +82,7 @@ That aggregate runs the four gates a PR must pass:
 - `bun run check:strip` — proves the comment-stripper produces byte-identical tokens for all shipped files.
 - `bun run check:customer`: builds every shipped file as a new Vite project would. No types of Node, no name that nobody reads, nothing newer than ES2022.
 
-`bun run check` also runs `bun run check:readme`, which fails when the component catalog in `README.md` no longer matches the registry. Fix it with `bun run readme`.
+`bun run check` also runs `bun run check:readme`, which fails when the component catalog in `README.md` no longer matches the registry. Fix it with `bun run readme`. And it runs `bun run test:loop`, the tests of `hooks/use-animation-loop.ts`. They play the hook in a small page without a browser, so they take a few seconds.
 
 CI also runs `bun run lint`. Code carries no comments: a new one fails lint. Put the reason for a non-obvious choice in an ADR in [`docs/adr/`](docs/adr/README.md) instead, and file a known hack as a `tech-debt` issue. If you remove old comments, run `bun run lint:prune` so `eslint-suppressions.json` shrinks with them.
 

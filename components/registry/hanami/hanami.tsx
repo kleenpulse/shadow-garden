@@ -74,6 +74,7 @@ function useScene(stage: RefObject<HTMLDivElement | null>, words: RefObject<HTML
 
 	const loop = useAnimationLoop({
 		target: stage,
+		resizesWith: words,
 		halted: look.paused && planted === look.seed,
 		haltOffscreen: true,
 		dpr: 2,
@@ -105,7 +106,6 @@ function useScene(stage: RefObject<HTMLDivElement | null>, words: RefObject<HTML
 		},
 		gl: () => scene.current?.gl,
 	});
-	useAnimationLoop({ target: words, haltOffscreen: true, onResize: () => loop.resize(), onFrame: () => false });
 
 	useLayoutEffect(() => {
 		latest.current = look;

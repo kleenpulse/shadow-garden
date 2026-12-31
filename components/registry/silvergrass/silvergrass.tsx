@@ -70,6 +70,7 @@ function useScene(stage: RefObject<HTMLDivElement | null>, copy: RefObject<HTMLD
 
 	const loop = useAnimationLoop({
 		target: stage,
+		resizesWith: copy,
 		halted: look.paused && phase !== "compiling",
 		haltOffscreen: true,
 		dpr: 2,
@@ -102,7 +103,6 @@ function useScene(stage: RefObject<HTMLDivElement | null>, copy: RefObject<HTMLD
 		},
 		gl: () => scene.current?.gl,
 	});
-	useAnimationLoop({ target: copy, haltOffscreen: true, onResize: () => loop.resize(), onFrame: () => false });
 
 	useLayoutEffect(() => {
 		latest.current = look;
