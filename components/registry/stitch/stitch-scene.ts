@@ -307,6 +307,7 @@ export function createScene(engine: Engine, events: Events, sewnBefore: boolean)
 
 		if (same) {
 			const before = anchor.slice();
+			if (phase === "sewing") sewOn(0);
 			tieOn();
 			rope.carry(before, anchor[0], anchor[1], scale);
 			now.length *= scale;

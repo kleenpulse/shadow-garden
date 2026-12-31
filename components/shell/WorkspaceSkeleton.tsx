@@ -3,7 +3,7 @@ import {
 	CONTROL_HEIGHT,
 	CONTROLS_GRID,
 	CONTROLS_HEADER,
-	STAGE_SIZE,
+	stageSize,
 } from "./workspace-layout";
 
 // Stands in for LiveWorkspace until the page's script runs. It mirrors the
@@ -18,11 +18,7 @@ export default function WorkspaceSkeleton({ entry }: { entry: ComponentEntry }) 
 					<div className="h-8 w-38 animate-pulse rounded-full bg-panel" />
 					<div className="h-8 w-38 shrink-0 animate-pulse rounded-md bg-panel" />
 				</div>
-				<div
-					className={`${
-						entry.kind === "template" ? STAGE_SIZE.template : STAGE_SIZE.component
-					} animate-pulse rounded-lg bg-panel`}
-				/>
+				<div className={`${stageSize(entry)} animate-pulse rounded-lg bg-panel`} />
 			</div>
 			{entry.props.length > 0 && (
 				<div className="overflow-hidden rounded-lg bg-panel">

@@ -14,7 +14,7 @@ It talks to WebGL2 itself ([ADR 0011](0011-raw-webgl-compiled-in-the-background.
 
 **The fall is computed, 960 steps a second.** Each block turns on the edge that it falls over, with the weight and the inertia of a solid block. Two neighbors only meet at the front corner of the block behind and the face of the block ahead, so one formula (`measureTouch`) finds the contact. It pushes them apart and never pulls.
 
-**`realHeight` says how tall the last block is in real life, and gravity follows from it.** Taller things fall more slowly. At 0.8 m the last block lands 3.2 seconds after the press. At the 1.8 m of the first plan it took 4.7 seconds, too long for a button.
+**`realHeight` says how tall the last block is in real life, and gravity follows from it.** Taller things fall more slowly. At 0.8 m the last block lands 3.2 seconds after the press. At the 1.8 m of the first plan it took 4.7 seconds, too long for a button. The slider of the page ends at 6 m, and the code stops at 50. From 90 m on the last block came down so slowly that it did not count as landed, and the run wound back and pushed again without end.
 
 **The way back is the recording.** 60 times a second the angles of all blocks go into a tape of 15 seconds, and the run stands up by playing the tape backward. A press during that time takes the speeds from the tape and falls on from there. The entrance is the same thing: the run falls once in memory, the scene fades in with the blocks lying, and they wind back.
 

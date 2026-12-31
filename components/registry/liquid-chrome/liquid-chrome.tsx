@@ -54,7 +54,6 @@ const POOL_TOP = 0.55;
 const STEPS_AT_ONCE = 50;
 const TEXT_FIRST = 100;
 const WARM_UP_STEP = 100;
-const GROWN_IN = 2000;
 const MOUSE_PULL = 0.04;
 const FINGER_PULL_PX = 10;
 const TURN_PER_UNIT = 0.9;
@@ -491,17 +490,12 @@ export default function LiquidChrome({
 	}, [epoch, loop]);
 
 	useEffect(() => {
-		if (!epoch || phase === "failed") return;
-		const compiling = phase === "compiling";
-		const check = () => {
+		if (!epoch || phase !== "compiling") return;
+		const timer = setInterval(() => {
 			const root = rootRef.current;
-			if (!root?.offsetWidth || !root.offsetHeight) return clearInterval(timer);
-			const { width, height } = root.getBoundingClientRect();
-			const size = sizeRef.current;
-			if (!size || Math.abs(width - size.width) + Math.abs(height - size.height) > 1) loop.resize();
-			else if (compiling) loop.start();
-		};
-		const timer = compiling ? setInterval(check, WARM_UP_STEP) : setTimeout(check, GROWN_IN);
+			if (root?.offsetWidth && root.offsetHeight) loop.start();
+			else clearInterval(timer);
+		}, WARM_UP_STEP);
 		return () => clearInterval(timer);
 	}, [epoch, phase, loop]);
 

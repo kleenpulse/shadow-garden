@@ -16,7 +16,7 @@ import PlaceholderPreview from "./PlaceholderPreview";
 import PreviewBoundary from "./PreviewBoundary";
 import ControlsPanel from "./ControlsPanel";
 import WorkspaceTabs from "./WorkspaceTabs";
-import { STAGE_SIZE } from "./workspace-layout";
+import { stageSize } from "./workspace-layout";
 import PreviewStatsCard from "./preview-stats/PreviewStatsCard";
 import { WORKSPACE_STATS_INSETS } from "./preview-stats/stats-position";
 
@@ -106,9 +106,7 @@ export default function LiveWorkspace({
 							dir="ltr"
 							// The size lives in workspace-layout.ts: the skeleton that stands in
 							// for this stage has to match it.
-							className={`group relative grid ${
-								isTemplate ? STAGE_SIZE.template : STAGE_SIZE.component
-							} overflow-hidden rounded-lg bg-panel`}
+							className={`group relative grid ${stageSize(entry)} overflow-hidden rounded-lg bg-panel`}
 						>
 							<PreviewBoundary
 								slug={entry.slug}

@@ -296,11 +296,15 @@ export default function GridHorizon({
 	};
 
 	const findQuiet = (frame: DOMRect) => {
-		const paragraph = copy.current?.querySelector("p");
+		const block = copy.current;
+		const paragraph = block?.querySelector("p");
 		const unit = frame.height / 2;
 		const ink = document.createRange();
 		if (paragraph) ink.selectNodeContents(paragraph);
+		const rise = block?.style.transform ?? "";
+		if (block) block.style.transform = "none";
 		const text = paragraph ? ink.getBoundingClientRect() : null;
+		if (block) block.style.transform = rise;
 		camera.current.quiet = text?.width
 			? [(text.left + text.width / 2 - frame.left - frame.width / 2) / unit, (frame.top + unit - text.top - text.height / 2) / unit, text.width / 2 / unit, text.height / 2 / unit]
 			: [9, 9, 0, 0];
