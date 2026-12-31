@@ -153,6 +153,7 @@ export const CARD_LIVE: Record<string, CardLive> = {
 
 	flipdot: { pointer: "also" },
 	inlay: { pointer: "also", values: { glow: 1.2, flowSpeed: 0.8 } },
+	koi: { pointer: "also" },
 	swarm: { pointer: "also", values: { zoom: 1.35 } },
 	telemetry: { pointer: "also", values: { columns: "2", tiles: 6 } },
 	treemap: { pointer: "also", values: { speed: 2.5 } },

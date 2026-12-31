@@ -184,4 +184,5 @@ export const previews: Record<string, ComponentType<PreviewProps>> = {
   stitch: dynamic(() => import("./stitch/stitch-preview"), { ssr: false }),
   lodestone: dynamic(() => import("./lodestone/lodestone-preview"), { ssr: false }),
   topple: dynamic(() => import("./topple/topple-preview"), { ssr: false }),
+  koi: dynamic(() => import("./koi/koi-preview"), { ssr: false }),
 };

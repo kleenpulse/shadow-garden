@@ -69,6 +69,7 @@ export const TAKES: Record<string, Take> = {
 	"intro-animation": { after: 2900 },
 	kanban: { after: 900 },
 	keycast: { after: 2700 },
+	koi: { path: [[0.5, 0.36]], after: 8000 },
 	ledger: { after: 6000 },
 	"letters-pull": { after: 1600 },
 	lever: { after: 1000 },

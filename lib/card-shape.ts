@@ -83,6 +83,7 @@ export const CARD_SHAPE: Record<string, Shape> = {
 	"sky-lanterns": "tall",
 	kusanagi: "tall",
 
+	koi: "large",
 	lodestone: "large",
 	obscura: "wide",
 	signal: "wide",
