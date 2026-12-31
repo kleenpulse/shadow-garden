@@ -479,9 +479,6 @@ const Anima = memo(
         res[0] = gl.drawingBufferWidth;
         res[1] = gl.drawingBufferHeight;
         mu.uDpr.value = dpr;
-        // Bake one corrected frame so a halted canvas is never stale after a
-        // resize; the host then paints its own on top.
-        render();
       };
 
       texRef.current = {

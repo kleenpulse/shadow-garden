@@ -1780,7 +1780,6 @@ const Kusanagi = memo(
 				boxRef.current = box;
 				fitLens(sceneRef.current, box);
 				engineRef.current?.resize(box);
-				if (phase === "running") paint(0);
 			},
 			onFrame: ({ dt }) => paint(dt),
 			gl: () => engineRef.current?.gl,

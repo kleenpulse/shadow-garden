@@ -575,7 +575,7 @@
   },
   "components/registry/anima/anima.tsx": {
     "local/no-comments": {
-      "count": 75
+      "count": 73
     }
   },
   "components/registry/animated-hamburger/animated-hamburger-preview.tsx": {
@@ -749,7 +749,7 @@
   },
   "components/registry/ascii-engine/ascii-engine.tsx": {
     "local/no-comments": {
-      "count": 64
+      "count": 62
     },
     "prefer-const": {
       "count": 1
@@ -757,7 +757,7 @@
   },
   "components/registry/aurora/aurora.tsx": {
     "local/no-comments": {
-      "count": 21
+      "count": 19
     },
     "react-hooks/refs": {
       "count": 1
@@ -818,12 +818,12 @@
   },
   "components/registry/cathode/cathode.tsx": {
     "local/no-comments": {
-      "count": 48
+      "count": 46
     }
   },
   "components/registry/caustics/caustics.tsx": {
     "local/no-comments": {
-      "count": 53
+      "count": 51
     }
   },
   "components/registry/chladni/chladni.tsx": {
@@ -964,7 +964,7 @@
   },
   "components/registry/dither/dither.tsx": {
     "local/no-comments": {
-      "count": 49
+      "count": 47
     }
   },
   "components/registry/dot-field/dot-field.tsx": {
@@ -1785,7 +1785,7 @@
   },
   "components/registry/moire/moire.tsx": {
     "local/no-comments": {
-      "count": 37
+      "count": 35
     }
   },
   "components/registry/molten/molten-preview.tsx": {
@@ -1823,7 +1823,7 @@
   },
   "components/registry/mycelium/mycelium.tsx": {
     "local/no-comments": {
-      "count": 116
+      "count": 114
     }
   },
   "components/registry/neon/neon.tsx": {
@@ -2113,7 +2113,7 @@
   },
   "components/registry/quicksilver/quicksilver.tsx": {
     "local/no-comments": {
-      "count": 74
+      "count": 72
     }
   },
   "components/registry/radial-menu/radial-menu-preview.tsx": {
@@ -2275,7 +2275,7 @@
   },
   "components/registry/shadowflame/shadowflame.tsx": {
     "local/no-comments": {
-      "count": 46
+      "count": 44
     },
     "prefer-const": {
       "count": 1
@@ -2632,12 +2632,12 @@
   },
   "components/registry/turing/turing.tsx": {
     "local/no-comments": {
-      "count": 55
+      "count": 53
     }
   },
   "components/registry/umbral-orrery/umbral-orrery.tsx": {
     "local/no-comments": {
-      "count": 78
+      "count": 76
     }
   },
   "components/registry/unfold/unfold-preview.tsx": {
@@ -2997,7 +2997,7 @@
   },
   "components/registry/voronoi-shatter/voronoi-shatter.tsx": {
     "local/no-comments": {
-      "count": 71
+      "count": 69
     }
   },
   "components/registry/waves/waves.tsx": {

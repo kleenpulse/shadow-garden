@@ -1393,7 +1393,6 @@ const SkyLanterns = memo(
 				setLens(worldRef.current.camera, width, height);
 				scene.canvas.width = bufferWidth;
 				scene.canvas.height = bufferHeight;
-				if (running) draw(0);
 			},
 			onFrame: ({ dt }) => draw(dt),
 		});

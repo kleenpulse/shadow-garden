@@ -420,9 +420,6 @@ const Turing = memo(
         const res = du.uResolution.value as Float32Array;
         res[0] = glc.drawingBufferWidth;
         res[1] = glc.drawingBufferHeight;
-        // Display only. The plate is untouched — that is the whole point of
-        // holding the grid apart from the canvas.
-        drawDisplay();
       };
 
       loop.resize();
