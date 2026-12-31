@@ -97,6 +97,7 @@ function useScene(stage: RefObject<HTMLDivElement | null>, words: RefObject<HTML
 	};
 	const loop = useAnimationLoop({
 		target: stage,
+		resizesWith: words,
 		halted: paused && isUp,
 		haltOffscreen: true,
 		dpr: 2,
@@ -137,7 +138,6 @@ function useScene(stage: RefObject<HTMLDivElement | null>, words: RefObject<HTML
 		},
 		gl: () => scene.current?.gl,
 	});
-	useAnimationLoop({ target: words, haltOffscreen: true, onResize: () => loop.resize(), onFrame: () => false });
 
 	useLayoutEffect(() => {
 		motion.feel(isFlat ? { ...feel, still: true } : feel);
