@@ -118,6 +118,7 @@ export const TAKES: Record<string, Take> = {
 	tether: { after: 1600 },
 	tidal: { after: 3200 },
 	"timeline-scrubber": { after: 1600 },
+	topple: { after: 900 },
 	turing: { after: 2400 },
 	visualizer: { after: 2200 },
 	"warp-run": { after: 1000 },

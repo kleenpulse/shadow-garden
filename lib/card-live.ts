@@ -513,6 +513,9 @@ export const CARD_LIVE: Record<string, CardLive> = {
 			],
 		},
 	},
+	topple: {
+		demo: { loop: [{ click: "button" }, { wait: 8600 }] },
+	},
 	"warp-run": {
 		demo: { loop: [{ wait: 3000 }, { click: "button" }, { wait: 4600 }] },
 	},
