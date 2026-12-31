@@ -125,6 +125,7 @@ export default function PlusGrid({
 
 		// ── Shared mutable state (no re-renders needed) ──────────────────────────
 		let particles: Particle[] = [];
+		const mottling: number[][] = [];
 		let ambientPhase = 0;
 		let fontFamily = "ui-monospace";
 		// Applied dpr, kept for the tick's CSS-pixel maths. The host caps it — read
@@ -146,6 +147,7 @@ export default function PlusGrid({
 
 			particles = [];
 			for (let r = 0; r < rows; r++) {
+				const mottled = (mottling[r] ??= []);
 				for (let c = 0; c < cols; c++) {
 					particles.push({
 						x: offsetX + c * gapX,
@@ -156,10 +158,10 @@ export default function PlusGrid({
 						 * Create a "mottled" effect by using a skewed random distribution.
 						 * Most particles will be faint, some will be crisp.
 						 */
-						opacityMod:
+						opacityMod: (mottled[c] ??=
 							Math.random() > 0.45
 								? 0.9 + Math.random() * 0.1
-								: 0.08 + Math.random() * 0.15,
+								: 0.08 + Math.random() * 0.15),
 					});
 				}
 			}
@@ -306,8 +308,8 @@ export default function PlusGrid({
 	}, [autoPulse, paused]);
 
 	// Only layout-affecting values reposition the grid — everything else is
-	// read live inside the ticker. Rebuilding also reshuffles the mottling,
-	// so keep this scoped to real layout changes.
+	// read live inside the ticker. A cross keeps its mottling in a rebuild, so
+	// the grid does not flicker while its box changes size.
 	useEffect(() => {
 		rebuildRef.current?.();
 	}, [merged.gapX, merged.gapY, merged.cols, merged.rows]);
