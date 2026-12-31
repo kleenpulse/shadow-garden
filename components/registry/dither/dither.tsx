@@ -178,7 +178,7 @@ float fieldAt(vec2 p) {
     // steps by a whole number of turns and lands exactly where it left.
     return 0.5 + 0.5 * sin(2.4 / r - ph.x * 3.0 + a * 2.0);
   }
-  vec2 w = vec2(fbm(p + ph.xy), fbm(p + ph.yz + 5.2));
+  vec2 w = vec2(fbm(p + 1.4 * sin(ph.xy)), fbm(p + 1.4 * sin(ph.yz) + 5.2));
   return fbm(p + w * 0.9);
 }
 
