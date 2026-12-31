@@ -1,5 +1,5 @@
 import "server-only";
-import { cacheLife } from "next/cache";
+import { cacheLife, io } from "next/cache";
 import { UNTIL_NEXT_DEPLOY } from "../cache-life";
 import { IS_LOCAL_DEV } from "../env";
 import { getEntry } from "./index";
@@ -33,6 +33,16 @@ async function readPrompt(slug: string): Promise<PromptResult> {
 	return entry ? getPrompt(entry) : { status: "pending" };
 }
 
+async function freshSource(slug: string): Promise<SourceResult> {
+	await io();
+	return readSource(slug);
+}
+
+async function freshPrompt(slug: string): Promise<PromptResult> {
+	await io();
+	return readPrompt(slug);
+}
+
 async function storedSource(slug: string): Promise<SourceResult> {
 	"use cache";
 	cacheLife(UNTIL_NEXT_DEPLOY);
@@ -46,7 +56,7 @@ async function storedPrompt(slug: string): Promise<PromptResult> {
 }
 
 /** The shipped source of one component, highlighted, with comments stripped. */
-export const cachedSource = IS_LOCAL_DEV ? readSource : storedSource;
+export const cachedSource = IS_LOCAL_DEV ? freshSource : storedSource;
 
 /** The "Copy for Agent" brief of one component. */
-export const cachedPrompt = IS_LOCAL_DEV ? readPrompt : storedPrompt;
+export const cachedPrompt = IS_LOCAL_DEV ? freshPrompt : storedPrompt;
