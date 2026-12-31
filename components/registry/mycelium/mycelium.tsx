@@ -707,8 +707,10 @@ const Mycelium = memo(
         // still teleports an agent past several sensor distances, and an agent
         // that jumps its own sensor range is navigating by a trail it never
         // laid — the network tears.
-        lastDt = dt > 0 ? dt : lastDt;
-        simulate(Math.min(dt, 1 / 30));
+        if (dt > 0) {
+          lastDt = dt;
+          simulate(Math.min(dt, 1 / 30));
+        }
         paint();
       };
 
