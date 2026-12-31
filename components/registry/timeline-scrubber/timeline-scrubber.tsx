@@ -3,7 +3,7 @@
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type Ref } from "react";
 import { useAnimationLoop } from "@/hooks/use-animation-loop";
 import { cn } from "@/lib/utils";
-import TimelineOverview, { framed } from "./timeline-overview";
+import TimelineOverview, { framed, ignoreLongPress } from "./timeline-overview";
 import { clock, openFilm, openWave, paintFilm, paintMini, paintRuler, sizeTo, type PaintFrame } from "./timeline-paint";
 import TimelineTransport, { type TransportStrings } from "./timeline-transport";
 import { clamp, fitView, ladder, levelFor, percent, snapTo, timecode, zoomAbout, type Level, type TimelineMarker, type View } from "./timeline-view";
@@ -507,7 +507,8 @@ export default function TimelineScrubber({
 		}
 		if (!event.isPrimary) return;
 		const head = ((now.time - now.view.from) / now.view.span) * now.width;
-		const y = event.clientY - event.currentTarget.getBoundingClientRect().top;
+		const box = event.currentTarget.getBoundingClientRect();
+		const y = ((event.clientY - box.top) * event.currentTarget.offsetHeight) / (box.height || 1);
 		const isLens = paintFrame !== undefined && y > filmTop - LENS && y < filmTop + high + LENS;
 		const isOnHead = Math.abs(x - head) < (isLens ? lensWide / 2 : 12);
 		now.hand = { x, from: x, grip: isOnHead ? x - head : 0, isFree: event.altKey, isArmed: !isTouch };
@@ -662,6 +663,7 @@ export default function TimelineScrubber({
 				onPointerMove={onPointerMove}
 				onPointerUp={onPointerUp}
 				onPointerCancel={onPointerUp}
+				onContextMenu={ignoreLongPress}
 				onPointerLeave={() => {
 					const ghost = part("ghost");
 					if (ghost) ghost.style.opacity = "0";
@@ -687,7 +689,7 @@ export default function TimelineScrubber({
 					</div>
 
 					<div data-part="head" className="pointer-events-none absolute inset-0 z-10 translate-x-[calc(var(--at)*100%)]" style={{ "--at": share } as CSSProperties}>
-						<div className="absolute left-0 w-0.5 -translate-x-1/2" style={{ ...needle, top: 12, bottom: 0 }} />
+						<div className="absolute left-0 w-0.5 -translate-x-1/2 forced-color-adjust-none" style={{ ...needle, top: 12, bottom: 0 }} />
 						{paintFrame ? (
 							<div data-part="lens" className={cn("absolute left-0 opacity-0 transition-opacity duration-200 motion-reduce:transition-none", INSIDE)} style={{ top: filmTop - LENS, width: lensWide, height: lensHigh }}>
 								<div
@@ -698,7 +700,7 @@ export default function TimelineScrubber({
 								</div>
 							</div>
 						) : null}
-						<div className={cn("absolute top-0 left-0 flex h-5 items-center justify-center overflow-hidden rounded-md text-xs font-medium text-white transition-[width] duration-200 motion-reduce:transition-none", INSIDE)} style={{ ...needle, width: isHeld ? `calc(${room}ch + 1.375rem)` : "0.75rem" }}>
+						<div className={cn("absolute top-0 left-0 flex h-5 items-center justify-center overflow-hidden rounded-md text-xs font-medium text-white forced-color-adjust-none transition-[width] duration-200 motion-reduce:transition-none", INSIDE)} style={{ ...needle, width: isHeld ? `calc(${room}ch + 1.375rem)` : "0.75rem" }}>
 							<span data-part="time" className={cn("flex transition-opacity duration-150", isHeld ? "opacity-100" : "opacity-0")}>
 								{signs.map((sign, i) => (
 									<span key={i} className={cn("inline-block text-center", sign === ":" ? "w-[0.5ch]" : "w-[1ch]")}>{sign}</span>

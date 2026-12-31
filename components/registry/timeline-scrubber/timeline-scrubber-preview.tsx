@@ -125,7 +125,7 @@ export default function TimelineScrubberPreview({ values, reducedMotion, paused 
 	};
 
 	return (
-		<div ref={stage} className="relative h-full w-full overflow-hidden bg-linear-to-b/srgb from-[#14225a] via-[#6a5a93] to-[#e88f7c] text-ink">
+		<div ref={stage} className="relative h-full w-full overflow-clip bg-linear-to-b/srgb from-[#14225a] via-[#6a5a93] to-[#e88f7c] text-ink">
 			<div ref={desk} className="absolute inset-x-0 bottom-0 p-3 pb-12 on-card:-bottom-1.5 on-card:px-4 on-card:pb-3">
 				<div ref={shore} className="absolute -top-1 on-card:top-24" />
 				<div ref={panel} className="relative mx-auto max-w-5xl">

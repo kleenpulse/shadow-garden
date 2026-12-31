@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 import { Bug, Redo2, Sprout, Sun, Undo2 } from "lucide-react";
 import { useAnimationLoop } from "@/hooks/use-animation-loop";
 import type { PreviewProps } from "@/lib/registry/types";
@@ -57,6 +57,10 @@ function Thumb({ page, inks }: { page: Page; inks: Inks }) {
 
 const NARROW = 600;
 const TOOL = "flex size-(--tool) items-center justify-center rounded-full bg-raised/50 text-ink-dim transition-colors hover:bg-raised hover:text-ink focus-visible:outline-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-35";
+
+const ignoreLongPress = (event: MouseEvent) => {
+	if ((event.nativeEvent as globalThis.PointerEvent).pointerType === "touch") event.preventDefault();
+};
 
 export default function RewindPreview({ values, reducedMotion }: PreviewProps) {
 	const { nodes, branches, index, state, push, go, enter: open, undo, redo } = useRewind(() => {
@@ -235,6 +239,7 @@ export default function RewindPreview({ values, reducedMotion }: PreviewProps) {
 						onPointerMove={onPointerMove}
 						onPointerUp={onPointerUp}
 						onPointerCancel={onPointerUp}
+						onContextMenu={ignoreLongPress}
 						className={cn(isTall ? "min-w-0 flex-1" : "w-(--sheet) shrink-0", "block cursor-crosshair touch-none rounded-[3px] bg-[#f4ecdc] shadow-[0_24px_48px_-16px_rgb(0_0_0/0.6),0_2px_8px_rgb(0_0_0/0.28)]")}
 						style={{ aspectRatio: `${WIDE} / ${HIGH}` }}
 					/>

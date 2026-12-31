@@ -45,10 +45,10 @@ export default function TimelineTransport({ code, length, pace, isPlaying, accen
 			<p aria-hidden="true" className="flex items-baseline gap-2 whitespace-nowrap">
 				<span data-part="code" dir="ltr" className="text-xl font-medium">
 					{[...code].map((sign, i) => (
-						<span key={i} className={cn("inline-block text-center", sign === ":" ? "w-[0.5ch] opacity-45" : "w-[1ch]")}>{sign}</span>
+						<span key={i} className={cn("inline-block text-center", sign === ":" ? "w-[0.5ch] opacity-70" : "w-[1ch]")}>{sign}</span>
 					))}
 				</span>
-				<span dir="ltr" className="hidden text-xs opacity-50 @md:inline">{length}</span>
+				<span dir="ltr" className="hidden text-xs opacity-70 @md:inline">{length}</span>
 				{pace === 1 ? null : <span dir="ltr" className="rounded-full bg-current/10 px-2 py-0.5 text-xs">{`${pace}×`}</span>}
 			</p>
 			<div dir="ltr" className="flex items-center gap-1">

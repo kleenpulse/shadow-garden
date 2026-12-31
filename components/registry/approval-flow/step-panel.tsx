@@ -36,7 +36,7 @@ export const SLIDE = 44;
 const LAST_DELAY = 7;
 export const EASE = [0.22, 1, 0.36, 1] as const;
 
-export const BUTTON = "rounded-full font-medium outline-offset-2 outline-(--tint) transition-[background-color,opacity,scale] duration-150 active:scale-97 focus-visible:outline-2 motion-reduce:transition-none";
+export const BUTTON = "rounded-full font-medium outline-offset-2 outline-(--tint) transition-[background-color,opacity,scale] duration-150 active:scale-97 focus-visible:outline-2 motion-reduce:transition-none forced-colors:outline forced-colors:not-focus-visible:outline-offset-0";
 export const sizeOf = (compact: boolean) => (compact ? "h-9 px-4 text-sm" : "h-11 px-6 text-base");
 
 function swings(intensity: number, cycles: number) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { useAnimationLoop } from "@/hooks/use-animation-loop";
 import { cn } from "@/lib/utils";
 import { centerCloth, dropCloth, fanCloth, gripCloth, hangCloth, makeCloth, scaleCloth, STEP, stepCloth, windCloth, type Cloth, type Feel, type Place, type WeavePin } from "./weave-cloth";
@@ -59,6 +59,10 @@ const placeFor = (width: number, height: number, cols: number, rows: number, pin
 	const sag = (pin === "corners" ? (cols - 1) * cellX : tall) * 0.245;
 	const top = pin !== "free" ? Math.max(18 - height / 2, height * -0.4, (tall + sag) / -2) : isStill ? tall * -0.3 : height / -2 - tall * 0.45;
 	return { cellX, cellY, top };
+};
+
+const ignoreLongPress = (event: MouseEvent) => {
+	if ((event.nativeEvent as globalThis.PointerEvent).pointerType === "touch") event.preventDefault();
 };
 
 export default function Weave({
@@ -454,6 +458,7 @@ export default function Weave({
 				aria-label={label}
 				tabIndex={0}
 				onKeyDown={onKeyDown}
+				onContextMenu={ignoreLongPress}
 				className="absolute inset-0 cursor-grab touch-none -outline-offset-4 outline-current/60 select-none focus-visible:outline-2 active:cursor-grabbing"
 			/>
 		</div>

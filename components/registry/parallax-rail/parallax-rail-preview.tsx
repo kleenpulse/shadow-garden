@@ -134,7 +134,7 @@ export default function ParallaxRailPreview({ values, reducedMotion }: PreviewPr
 					className="h-[420%]"
 				/>
 			</div>
-			<span className="pointer-events-none absolute inset-0 ring-accent ring-inset peer-focus-visible:ring-2" />
+			<span className="pointer-events-none absolute inset-0 -outline-offset-2 outline-accent peer-focus-visible:outline-2" />
 		</div>
 	);
 }
