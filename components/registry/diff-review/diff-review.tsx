@@ -1,723 +1,376 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { LayoutGroup, motion, type Transition } from "motion/react";
+import { type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode, type UIEvent, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { type DiffHunk, type DiffLine, type DiffStrings, type HunkVerdict, marksOf, partsOf, tally, WORDS } from "./diff-lines";
+import { type Before, fadeAway, land, play, pour, remember, shatter, slideAway, springOf } from "./diff-motion";
+import { cutOf, REACH, seamOf, veinsOf } from "./diff-shards";
+import { Gold, inUnits, type Look, Tile } from "./diff-tile";
 
-// A review surface for a patch an agent has proposed: read the hunks, flip
-// between unified and split, accept or reject each one.
-//
-// It takes hunks already diffed and does not compute a diff. A Myers
-// implementation would be ~150 lines of pure data work before a single pixel
-// moves, and it would make this entry a diff library wearing an animation
-// costume. Whatever produced the patch — git, a language server, an agent —
-// already knows what changed; this is the part that argues about it.
-//
-// The morph is a shared element per line. Switching views tears the whole tree
-// down and builds a different one, so the only thing connecting the two is a
-// stable `layoutId`, and the travelling element is deliberately the TEXT RUN
-// rather than the row: the same string in the same monospace font has the same
-// intrinsic box in both views, so the flight is a pure translation with no
-// scale correction to stretch the glyphs. Handing the layoutId to the row
-// instead would animate a full-width box into a half-width column, and motion
-// would faithfully squash every character on the way.
-export type DiffLineKind = "add" | "del" | "context";
+export type { DiffHunk, DiffLine, DiffLineKind, DiffStrings, HunkVerdict } from "./diff-lines";
 
-export interface DiffLine {
-  /** Stable across a view switch — this is what the shared element is keyed by. */
-  id: string;
-  kind: DiffLineKind;
-  text: string;
-  /** Line number in the original file. Absent on an added line. */
-  oldNo?: number;
-  /** Line number in the revised file. Absent on a removed line. */
-  newNo?: number;
-}
-
-export interface DiffHunk {
-  id: string;
-  file: string;
-  /** The `@@ -1,7 +1,9 @@` line, or any label for the region. */
-  header?: string;
-  lines: DiffLine[];
-}
-
-export type HunkVerdict = "pending" | "accepted" | "rejected";
+type View = "unified" | "split";
 
 export interface DiffReviewProps {
-  /** Pre-diffed. Order is preserved exactly as given. */
-  hunks?: DiffHunk[];
-  /** Fired when a hunk is accepted, once per transition into that verdict. */
-  onAccept?: (hunk: DiffHunk) => void;
-  /** Fired when a hunk is rejected. */
-  onReject?: (hunk: DiffHunk) => void;
-  /** Starting layout. The toolbar toggle overrides it live. */
-  defaultView?: "unified" | "split";
-  /** Fold, verdict and reveal timings, in ms. The line flight is a spring and
-   *  ignores this — stiffness and damping own that one. */
-  morphDuration?: number;
-  /** How hard a line is pulled toward its slot in the other view. */
-  stiffness?: number;
-  /** How fast that flight settles. */
-  damping?: number;
-  /** Delay added per line as a hunk first appears, in ms. */
-  stagger?: number;
-  /** Row height and type size throughout. */
-  density?: "comfortable" | "compact";
-  /** Old/new line numbers in the gutter. */
-  showLineNumbers?: boolean;
-  /** Unchanged lines kept around each change; the rest fold behind an expander. */
-  contextLines?: number;
-  /** Fold a hunk's body away once it has a verdict. */
-  collapseDecided?: boolean;
-  /** Added lines. */
-  addColor?: string;
-  /** Removed lines. */
-  delColor?: string;
-  /** Toolbar, focus rings and the reviewed counter. */
-  accentColor?: string;
-  /** Drops the flight, the stagger and the fold tweens. Every line stays
-   *  readable and every control keeps working. */
-  reducedMotion?: boolean;
-  className?: string;
+	hunks?: DiffHunk[];
+	onAccept?: (hunk: DiffHunk) => void;
+	onReject?: (hunk: DiffHunk) => void;
+	onVerdict?: (hunk: DiffHunk, verdict: HunkVerdict) => void;
+	defaultVerdicts?: Record<string, HunkVerdict>;
+	defaultView?: View;
+	renderText?: (line: DiffLine) => ReactNode;
+	strings?: Partial<DiffStrings>;
+	morphDuration?: number;
+	stiffness?: number;
+	damping?: number;
+	stagger?: number;
+	density?: "comfortable" | "compact";
+	showLineNumbers?: boolean;
+	contextLines?: number;
+	collapseDecided?: boolean;
+	addColor?: string;
+	delColor?: string;
+	seamColor?: string;
+	accentColor?: string;
+	reducedMotion?: boolean;
+	className?: string;
 }
 
-/** Row height in px. Fixed per density, and load-bearing in split view: the two
- *  columns are independent scroll panes, so equal row heights are the only
- *  thing keeping an old line level with the new line that replaced it. */
-const ROW = { comfortable: 24, compact: 20 } as const;
+const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
+const DOUBLE_CLICK = 400;
+const PROGRESS = cutOf("progress");
+const PROGRESS_LINE = seamOf("progress", PROGRESS, 1, 0.5);
+const PROGRESS_VEINS = veinsOf("progress", PROGRESS, 1);
+const SHEEN = [["#000", 0.4, 0], ["#808080", 0, 0.48], ["#fff", 0.56, 1]] as const;
+const NONE: Record<string, HunkVerdict> = {};
 
-/** Ceiling on the reveal stagger index. A batch is however many lines happen to
- *  mount at once — uncapped, expanding a 60-line fold leaves the last row
- *  waiting the better part of a second in plain sight (the Masonry lesson). */
-const STAGGER_CAP = 12;
+const sectionOf = (node: Element) => node.closest<HTMLElement>("[data-hunk]");
 
-const EASE = [0.22, 1, 0.36, 1] as const;
-
-type Segment =
-  | { kind: "lines"; key: string; lines: DiffLine[] }
-  | { kind: "fold"; key: string; lines: DiffLine[] };
-
-/**
- * Collapse long runs of unchanged lines. A run keeps `contextLines` on the side
- * that faces a change and nothing on a side that faces the edge of the hunk —
- * context above the first change is only interesting where it meets the change.
- * A fold that would hide one line is left alone: the expander row costs as much
- * space as the line it hides.
- */
-function foldContext(lines: DiffLine[], contextLines: number): Segment[] {
-  const out: Segment[] = [];
-  const push = (run: DiffLine[]) => {
-    if (run.length > 0) out.push({ kind: "lines", key: run[0].id, lines: run });
-  };
-
-  let i = 0;
-  while (i < lines.length) {
-    const start = i;
-    const context = lines[i].kind === "context";
-    while (i < lines.length && (lines[i].kind === "context") === context) i++;
-    const run = lines.slice(start, i);
-
-    if (!context) {
-      push(run);
-      continue;
-    }
-
-    const leading = start === 0 && i < lines.length;
-    const trailing = i === lines.length && start > 0;
-    const head = leading ? 0 : contextLines;
-    const tail = trailing ? 0 : contextLines;
-    const hiddenCount = run.length - head - tail;
-    if (hiddenCount <= 1) {
-      push(run);
-      continue;
-    }
-
-    push(run.slice(0, head));
-    out.push({
-      kind: "fold",
-      key: `fold:${run[head].id}`,
-      lines: run.slice(head, run.length - tail),
-    });
-    push(run.slice(run.length - tail));
-  }
-  return out;
+interface Move {
+	among?: HTMLElement | null;
+	isReveal?: boolean;
+	leave?: (air: HTMLElement) => void;
 }
 
-/**
- * Zip a run of lines into side-by-side rows. A removal and the addition that
- * replaced it share a row; an unpaired one gets an empty cell opposite. Context
- * occupies both cells of its row, which is why it needs the mirror below.
- */
-function pairRows(lines: DiffLine[]) {
-  const rows: Array<{ key: string; left: DiffLine | null; right: DiffLine | null }> =
-    [];
-  let i = 0;
-  while (i < lines.length) {
-    if (lines[i].kind === "context") {
-      rows.push({ key: lines[i].id, left: lines[i], right: lines[i] });
-      i++;
-      continue;
-    }
-    const dels: DiffLine[] = [];
-    const adds: DiffLine[] = [];
-    while (i < lines.length && lines[i].kind === "del") dels.push(lines[i++]);
-    while (i < lines.length && lines[i].kind === "add") adds.push(lines[i++]);
-    const span = Math.max(dels.length, adds.length);
-    for (let k = 0; k < span; k++) {
-      const left = dels[k] ?? null;
-      const right = adds[k] ?? null;
-      rows.push({ key: (left ?? right)!.id, left, right });
-    }
-  }
-  return rows;
+function inkOn(color: string) {
+	if (!/^#[\da-f]{6}$/i.test(color)) return "#fff";
+	const [r, g, b] = [1, 3, 5].map((at) => (Number.parseInt(color.slice(at, at + 2), 16) / 255) ** 2.2);
+	return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.2 ? "#14101a" : "#fff";
 }
 
-function tally(lines: DiffLine[]) {
-  let add = 0;
-  let del = 0;
-  for (const line of lines) {
-    if (line.kind === "add") add++;
-    else if (line.kind === "del") del++;
-  }
-  return { add, del };
-}
-
-const SIGN: Record<DiffLineKind, string> = { add: "+", del: "−", context: " " };
-const SPOKEN: Record<DiffLineKind, string> = {
-  add: "Added, ",
-  del: "Removed, ",
-  context: "",
-};
-
-interface CellProps {
-  line: DiffLine | null;
-  /** Which number the gutter shows. Split view has one column per side. */
-  number: "old" | "new" | "both";
-  /** False on the duplicated context in split view's right column. */
-  travels: boolean;
-  uid: string;
-  compact: boolean;
-  showLineNumbers: boolean;
-  addColor: string;
-  delColor: string;
-  spring: Transition;
-  reveal: Transition | false;
-}
-
-function LineCell({
-  line,
-  number,
-  travels,
-  uid,
-  compact,
-  showLineNumbers,
-  addColor,
-  delColor,
-  spring,
-  reveal,
-}: CellProps) {
-  const height = compact ? ROW.compact : ROW.comfortable;
-
-  if (!line) {
-    // An unpaired slot. It still occupies a row so the two split panes stay in
-    // step, and it is hatched rather than blank so the gap reads as "nothing
-    // here" instead of "content failed to load".
-    return (
-      <div
-        style={{ height }}
-        aria-hidden
-        className="bg-[repeating-linear-gradient(135deg,var(--sg-hairline)_0px,var(--sg-hairline)_1px,transparent_1px,transparent_6px)] opacity-40"
-      />
-    );
-  }
-
-  const tint = line.kind === "add" ? addColor : line.kind === "del" ? delColor : null;
-  const gutter = compact ? "w-8" : "w-10";
-
-  return (
-    <div
-      className="relative flex items-center"
-      style={{ height, backgroundColor: tint ? `${tint}1a` : undefined }}
-      aria-hidden={travels ? undefined : true}
-      // Read back after commit to mark this line as revealed. Doing it during
-      // render would mutate a ref mid-render, and StrictMode's double pass
-      // would then mark every line seen on the first pass and cancel the
-      // entrance on the second — an animation that only breaks in dev.
-      data-line={travels ? line.id : undefined}
-    >
-      {showLineNumbers ? (
-        <span
-          className={cn(
-            "shrink-0 border-r border-hairline pr-1.5 text-right font-mono tabular-nums text-ink-mute/70 select-none",
-            gutter,
-            compact ? "text-[10px]" : "text-[11px]",
-          )}
-        >
-          {number === "old"
-            ? (line.oldNo ?? "")
-            : number === "new"
-              ? (line.newNo ?? "")
-              : (line.newNo ?? line.oldNo ?? "")}
-        </span>
-      ) : null}
-
-      <span
-        className={cn(
-          "shrink-0 px-1.5 text-center font-mono select-none",
-          compact ? "text-[11px]" : "text-[12px]",
-        )}
-        style={{ color: tint ?? "var(--sg-ink-mute)" }}
-        aria-hidden
-      >
-        {SIGN[line.kind]}
-      </span>
-
-      {travels ? (
-        <span className="sr-only">{SPOKEN[line.kind]}</span>
-      ) : null}
-
-      {/* The shared element. `inline-block` and `whitespace-pre` keep its box
-          exactly as wide as the text, which is the same in both views — so the
-          FLIP resolves to a translation and nothing is scaled. Only one copy of
-          a given line may carry the id at a time, which is what the `travels`
-          flag decides for context lines in split view. */}
-      {travels ? (
-        <motion.span
-          layoutId={`${uid}/${line.id}`}
-          initial={reveal ? { opacity: 0, x: -6 } : false}
-          animate={{ opacity: 1, x: 0 }}
-          // Two clocks on one element. The entrance owns opacity and x; the
-          // `layout` key owns the flight between views, which is a spring the
-          // two documented props actually reach. Collapsing them into one
-          // transition is what makes stiffness and damping inert props.
-          // They never overlap in practice: a line only reveals on its first
-          // appearance, and by the time a view switch can fly it, `reveal` is
-          // already false.
-          transition={reveal ? { ...reveal, layout: spring } : { layout: spring }}
-          className={cn(
-            "inline-block pr-4 pl-1 font-mono whitespace-pre text-ink",
-            compact ? "text-[11px]" : "text-[12px]",
-          )}
-        >
-          {line.text || " "}
-        </motion.span>
-      ) : (
-        <span
-          className={cn(
-            "inline-block pr-4 pl-1 font-mono whitespace-pre text-ink/70",
-            compact ? "text-[11px]" : "text-[12px]",
-          )}
-        >
-          {line.text || " "}
-        </span>
-      )}
-    </div>
-  );
-}
+const RING = "outline-offset-2 outline-(--accent) focus-visible:outline-2";
+const BUTTON = `rounded-full px-3.5 py-1.5 text-xs font-medium transition-[background-color,opacity] forced-colors:outline forced-colors:not-focus-visible:outline-offset-0 ${RING}`;
 
 export default function DiffReview({
-  hunks = [],
-  onAccept,
-  onReject,
-  defaultView = "unified",
-  morphDuration = 380,
-  stiffness = 420,
-  damping = 38,
-  stagger = 14,
-  density = "comfortable",
-  showLineNumbers = true,
-  contextLines = 3,
-  collapseDecided = true,
-  addColor = "#4ade80",
-  delColor = "#f87171",
-  accentColor = "#a855f7",
-  reducedMotion = false,
-  className,
+	hunks = [],
+	onAccept,
+	onReject,
+	onVerdict,
+	defaultVerdicts = NONE,
+	defaultView = "unified",
+	renderText,
+	strings,
+	morphDuration = 380,
+	stiffness = 420,
+	damping = 38,
+	stagger = 14,
+	density = "comfortable",
+	showLineNumbers = true,
+	contextLines = 3,
+	collapseDecided = false,
+	addColor = "#4ade80",
+	delColor = "#f87171",
+	seamColor = "#d9a441",
+	accentColor = "#a855f7",
+	reducedMotion = false,
+	className,
 }: DiffReviewProps) {
-  const uid = useId().replace(/:/g, "");
-  const [view, setView] = useState<"unified" | "split">(defaultView);
-  const [verdicts, setVerdicts] = useState<Record<string, HunkVerdict>>({});
-  const [unfolded, setUnfolded] = useState<Record<string, boolean>>({});
+	const root = useRef<HTMLDivElement>(null);
+	const layer = useRef<HTMLDivElement>(null);
+	const gold = useId();
+	const before = useRef<Before | null>(null);
+	const falls = useRef<(() => void)[]>([]);
+	const poured = useRef<HTMLElement | null>(null);
+	const pressed = useRef({ id: "", time: 0 });
+	const [view, setView] = useState<View>(defaultView);
+	const [verdicts, setVerdicts] = useState(defaultVerdicts);
+	const [unfolded, setUnfolded] = useState<Record<string, boolean>>({});
+	const [shape, setShape] = useState({ contextLines, density, showLineNumbers, collapseDecided });
 
-  // `defaultView` is a live control, so it has to keep working after the user
-  // has touched the toggle — otherwise the control silently stops responding
-  // the moment anyone clicks the thing it controls.
-  //
-  // Adjusted during render against a remembered copy, not in an effect. An
-  // effect would commit and paint the stale view first and then correct it,
-  // which is a visible flash of the old layout; React re-runs this render
-  // before anything reaches the screen.
-  const [lastDefault, setLastDefault] = useState(defaultView);
-  if (defaultView !== lastDefault) {
-    setLastDefault(defaultView);
-    setView(defaultView);
-  }
+	const change = useCallback(
+		(update: () => void, { among = root.current, isReveal = false, leave }: Move = {}) => {
+			if (!reducedMotion && root.current && layer.current && among) {
+				const bodies = [...among.querySelectorAll<HTMLElement>("[data-body]")];
+				before.current = remember(root.current, bodies, before.current);
+				leave?.(layer.current);
+				[root.current, ...bodies].forEach(land);
+				if (!isReveal) for (const body of bodies) body.dataset.settled = "";
+			}
+			update();
+		},
+		[reducedMotion],
+	);
 
-  // A line animates in once, ever. Without this the entrance re-fires on every
-  // view switch and fights the flight it is supposed to accompany: the same
-  // element would be sliding in from -6px while motion translates it across
-  // the pane.
-  //
-  // Marked from the DOM after each commit rather than from the data. A line
-  // hidden behind a collapsed fold has never been on screen and still deserves
-  // its entrance when the fold opens, so "has been rendered" is the only
-  // honest test — and it is a fact only the DOM holds.
-  const seen = useRef(new Set<string>());
-  const rootRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root) return;
-    for (const node of root.querySelectorAll<HTMLElement>("[data-line]")) {
-      if (node.dataset.line) seen.current.add(node.dataset.line);
-    }
-  });
+	useBeforePaint(() => {
+		const past = before.current;
+		before.current = null;
+		if (!past || !root.current) return;
+		play(root.current, past, springOf(stiffness, damping), morphDuration);
+		for (const fall of falls.current.splice(0)) fall();
+		if (poured.current) pour(poured.current, morphDuration);
+		poured.current = null;
+		for (const body of past.scenes.keys()) delete body.dataset.settled;
+	});
 
-  const compact = density === "compact";
-  const spring = reducedMotion
-    ? ({ duration: 0 } as const)
-    : ({ type: "spring", stiffness, damping } as const);
-  const ease = reducedMotion
-    ? ({ duration: 0 } as const)
-    : ({ duration: morphDuration / 1000, ease: EASE } as const);
+	const turn = useCallback(
+		(next: View) => {
+			if (next === view) return;
+			const leave = (air: HTMLElement) => {
+				if (root.current) falls.current.push(slideAway(root.current, air, springOf(stiffness, damping)));
+			};
+			change(() => setView(next), { leave });
+		},
+		[change, view, stiffness, damping],
+	);
+	const seenView = useRef(defaultView);
+	useEffect(() => {
+		if (seenView.current === defaultView) return;
+		seenView.current = defaultView;
+		turn(defaultView);
+	}, [turn, defaultView]);
+	useEffect(() => {
+		const next = { contextLines, density, showLineNumbers, collapseDecided };
+		if (Object.entries(next).some(([name, value]) => shape[name as keyof typeof shape] !== value)) change(() => setShape(next), { isReveal: true });
+	}, [change, shape, contextLines, density, showLineNumbers, collapseDecided]);
 
-  const segments = useMemo(
-    () =>
-      hunks.map((hunk) => ({
-        hunk,
-        stats: tally(hunk.lines),
-        segments: foldContext(hunk.lines, contextLines),
-      })),
-    [hunks, contextLines],
-  );
+	const words = useMemo(() => ({ ...WORDS, ...strings }), [strings]);
+	const onUnfold = useCallback(
+		(fold: string, button: HTMLElement) => {
+			const among = sectionOf(button);
+			change(() => setUnfolded((all) => ({ ...all, [fold]: true })), { among, isReveal: true });
+			among?.focus({ preventScroll: true });
+		},
+		[change],
+	);
+	const look = useMemo<Look>(
+		() => ({ gold, isCompact: shape.density === "compact", showLineNumbers: shape.showLineNumbers, words, unfolded, onUnfold, renderText }),
+		[gold, shape, words, unfolded, onUnfold, renderText],
+	);
+	const shown = useMemo(
+		() => hunks.map((hunk) => ({ hunk, count: tally(hunk.lines), marks: marksOf(hunk), parts: partsOf(hunk.lines, shape.contextLines) })),
+		[hunks, shape.contextLines],
+	);
+	const verdictOf = (hunk: DiffHunk) => verdicts[hunk.id] ?? "pending";
+	const done = hunks.filter((hunk) => verdictOf(hunk) !== "pending").length;
+	const sum = shown.reduce((all, { count }) => ({ add: all.add + count.add, del: all.del + count.del }), { add: 0, del: 0 });
 
-  const totals = useMemo(() => {
-    let add = 0;
-    let del = 0;
-    for (const entry of segments) {
-      add += entry.stats.add;
-      del += entry.stats.del;
-    }
-    return { add, del };
-  }, [segments]);
+	const press = (event: MouseEvent<HTMLElement>, hunk: DiffHunk, verdict: HunkVerdict) => {
+		const { id, time } = pressed.current;
+		if (event.detail > 0 && id === hunk.id && event.timeStamp - time < DOUBLE_CLICK) return;
+		pressed.current = { id: hunk.id, time: event.timeStamp };
+		rule(sectionOf(event.currentTarget), hunk, verdict);
+	};
 
-  const decided = hunks.filter((h) => (verdicts[h.id] ?? "pending") !== "pending").length;
+	const rule = (among: HTMLElement | null, hunk: DiffHunk, verdict: HunkVerdict) => {
+		if (!among || verdictOf(hunk) === verdict) return;
+		const leave = (air: HTMLElement) => {
+			if (verdict === "accepted") poured.current = among;
+			if (verdict === "pending") return;
+			const lost = verdict === "accepted" ? "[data-tone=del]" : "[data-tone=add]";
+			const rest = shape.collapseDecided ? fadeAway(among, lost, air, morphDuration) : slideAway(among, air, springOf(stiffness, damping));
+			falls.current.push(shatter([...among.querySelectorAll<HTMLElement>(lost)], air, morphDuration), rest);
+		};
+		change(() => setVerdicts((all) => ({ ...all, [hunk.id]: verdict })), { among, leave });
+		among.focus({ preventScroll: true });
+		onVerdict?.(hunk, verdict);
+		if (verdict === "accepted") onAccept?.(hunk);
+		if (verdict === "rejected") onReject?.(hunk);
+	};
 
-  const rule = (hunk: DiffHunk, verdict: HunkVerdict) => {
-    setVerdicts((prev) => {
-      if ((prev[hunk.id] ?? "pending") === verdict) return prev;
-      return { ...prev, [hunk.id]: verdict };
-    });
-    if (verdict === "accepted") onAccept?.(hunk);
-    if (verdict === "rejected") onReject?.(hunk);
-  };
+	const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+		const from = event.target as HTMLElement;
+		if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || from.closest("input, textarea, select, [contenteditable]")) return;
+		const sections = [...(root.current?.querySelectorAll<HTMLElement>("[data-hunk]") ?? [])];
+		const at = sections.findIndex((section) => section.contains(from));
+		const key = event.key.toLowerCase();
+		const next = key === "j" ? sections[at + 1] : key === "k" ? sections[at - 1] : undefined;
+		if (next) {
+			next.focus({ preventScroll: true });
+			next.scrollIntoView({ block: "nearest", behavior: reducedMotion ? "auto" : "smooth" });
+			event.preventDefault();
+			return;
+		}
+		const verdict = ({ a: "accepted", r: "rejected", x: "rejected", u: "pending" } as const)[key];
+		if (!verdict || event.repeat || at < 0) return;
+		rule(sections[at], hunks[at], verdict);
+		event.preventDefault();
+	};
 
-  /** Reveal transition for a line, or `false` once it has been seen. */
-  const revealFor = (id: string, index: number): Transition | false => {
-    if (reducedMotion || seen.current.has(id)) return false;
-    return {
-      duration: (morphDuration / 1000) * 0.5,
-      delay: (Math.min(index, STAGGER_CAP) * stagger) / 1000,
-      ease: EASE,
-    };
-  };
+	const style = {
+		"--accent": accentColor,
+		"--on-accent": inkOn(accentColor),
+		"--add": addColor,
+		"--del": delColor,
+		"--seam": seamColor,
+		"--morph": `${reducedMotion ? 0 : morphDuration}ms`,
+		"--reveal": `${reducedMotion ? 0 : morphDuration / 2}ms`,
+		"--stagger": `${reducedMotion ? 0 : stagger}ms`,
+	} as CSSProperties;
 
-  return (
-    <div
-      ref={rootRef}
-      className={cn(
-        "w-full overflow-hidden rounded-lg border border-hairline bg-panel",
-        className,
-      )}
-    >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline px-3 py-2.5">
-        <div className="flex items-center gap-3">
-          <span className="font-display text-[10px] tracking-[0.24em] text-ink-mute uppercase">
-            Proposed patch
-          </span>
-          <span className="font-mono text-[11px] tabular-nums" style={{ color: addColor }}>
-            +{totals.add}
-          </span>
-          <span className="font-mono text-[11px] tabular-nums" style={{ color: delColor }}>
-            &minus;{totals.del}
-          </span>
-        </div>
+	return (
+		<div
+			ref={root}
+			onKeyDown={onKeyDown}
+			style={style}
+			className={cn(
+				"relative isolate @container/diff w-full px-3 text-(--ink)",
+				"[--accent-ink:color-mix(in_oklab,var(--accent)_72%,black)] [--add-ink:color-mix(in_oklab,var(--add)_50%,black)] [--del-ink:color-mix(in_oklab,var(--del)_66%,black)] dark:[--accent-ink:color-mix(in_oklab,var(--accent)_62%,white)] dark:[--add-ink:var(--add)] dark:[--del-ink:color-mix(in_oklab,var(--del)_72%,white)]",
+				"[--unit:--spacing(0.25)] [--bed:#8d7f6c] [--clay:#c9a27f] [--foot:#a98a6d] [--glaze:#f6f2e8] [--ink:#25262d] [--shine:#fff] dark:[--bed:#040507] dark:[--clay:#7d6350] dark:[--foot:#3a2e27] dark:[--glaze:#222836] dark:[--ink:#e3e6ef] dark:[--shine:#4b556e]",
+				"[--cloud:#ffffff99] [--speck:#8a6a4a66] dark:[--cloud:#93a5cc1f] dark:[--speck:#0a0c12b3]",
+				reducedMotion && "**:transition-none!",
+				className,
+			)}
+		>
+			<div className="relative flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pb-4">
+				<div className="flex items-baseline gap-3 text-sm">
+					<span className="font-medium">{words.title}</span>
+					<Count {...sum} />
+				</div>
+				<div className="flex items-center gap-4">
+					<span aria-live="polite" dir="auto" className={cn("text-xs", done === hunks.length && done > 0 ? "text-(--accent-ink)" : "opacity-65")}>
+						{words.reviewed(done, hunks.length)}
+					</span>
+					<div role="group" aria-label={words.layout} className="relative grid grid-cols-2 rounded-full bg-current/8 p-0.5">
+						<span data-slide={1} aria-hidden className={cn("absolute inset-y-0.5 w-[calc(50%-2px)] rounded-full bg-(--accent) forced-colors:bg-[color:Highlight]", view === "split" ? "start-1/2" : "start-0.5")} />
+						{(["unified", "split"] as const).map((mode) => (
+							<button
+								key={mode}
+								type="button"
+								aria-pressed={view === mode}
+								onClick={() => turn(mode)}
+								className={cn("relative rounded-full px-3 py-1 text-xs font-medium transition-[color,opacity] duration-(--morph)", RING, view === mode ? "text-(--on-accent) forced-color-adjust-none forced-colors:text-[color:HighlightText]" : "opacity-65 hover:opacity-100")}
+							>
+								{words[mode]}
+							</button>
+						))}
+					</div>
+				</div>
+				<Progress gold={gold} share={hunks.length > 0 ? done / hunks.length : 0} />
+				<svg aria-hidden className="absolute size-0">
+					{[0, 1].map((side) => (
+						<linearGradient key={side} id={`${gold}${side}`} gradientUnits="userSpaceOnUse" spreadMethod="reflect" x1={side * 100} x2={21 + side * 50}>
+							{SHEEN.map(([tone, share, at]) => (
+								<stop key={at} offset={at} stopColor={tone} stopOpacity={share} />
+							))}
+						</linearGradient>
+					))}
+				</svg>
+			</div>
 
-        <div className="flex items-center gap-3">
-          <span
-            className="font-mono text-[11px] tabular-nums"
-            style={{ color: decided === hunks.length ? accentColor : "var(--sg-ink-mute)" }}
-            aria-live="polite"
-          >
-            {decided}/{hunks.length} reviewed
-          </span>
-          <div
-            className="flex overflow-hidden rounded-md border border-hairline"
-            role="group"
-            aria-label="Diff layout"
-          >
-            {(["unified", "split"] as const).map((mode) => {
-              const active = view === mode;
-              return (
-                <button
-                  key={mode}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setView(mode)}
-                  className={cn(
-                    "px-2.5 py-1 font-display text-[10px] tracking-[0.16em] uppercase transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset",
-                    active ? "text-on-accent" : "text-ink-mute hover:bg-raised hover:text-ink",
-                  )}
-                  style={active ? { backgroundColor: accentColor } : undefined}
-                >
-                  {mode}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      {/* One group around every hunk. A line only ever travels within its own
-          hunk, but the group is the boundary motion matches ids inside, and
-          scoping it per-hunk would mean one LayoutGroup per hunk for no gain. */}
-      <LayoutGroup id={uid}>
-        <div className="divide-y divide-hairline">
-          {segments.map(({ hunk, stats, segments: parts }) => {
-            const verdict = verdicts[hunk.id] ?? "pending";
-            const open = !(collapseDecided && verdict !== "pending");
-            const edge =
-              verdict === "accepted"
-                ? addColor
-                : verdict === "rejected"
-                  ? delColor
-                  : null;
-
-            return (
-              <section key={hunk.id} aria-label={`${hunk.file} ${hunk.header ?? ""}`}>
-                <div
-                  className="flex flex-wrap items-center justify-between gap-2 px-3 py-2"
-                  style={{
-                    borderLeft: `2px solid ${edge ?? "transparent"}`,
-                    backgroundColor: edge ? `${edge}0f` : undefined,
-                  }}
-                >
-                  <div className="flex min-w-0 items-baseline gap-2">
-                    <span className="truncate font-mono text-[12px] text-ink">
-                      {hunk.file}
-                    </span>
-                    {hunk.header ? (
-                      <span className="truncate font-mono text-[11px] text-ink-mute">
-                        {hunk.header}
-                      </span>
-                    ) : null}
-                    <span
-                      className="font-mono text-[10px] tabular-nums"
-                      style={{ color: addColor }}
-                    >
-                      +{stats.add}
-                    </span>
-                    <span
-                      className="font-mono text-[10px] tabular-nums"
-                      style={{ color: delColor }}
-                    >
-                      &minus;{stats.del}
-                    </span>
-                  </div>
-
-                  <div className="flex shrink-0 items-center gap-2">
-                    {verdict === "pending" ? (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => rule(hunk, "rejected")}
-                          className="rounded-md border border-hairline px-2.5 py-1 font-display text-[10px] tracking-[0.16em] text-ink-dim uppercase transition-colors outline-none hover:bg-raised hover:text-ink focus-visible:ring-2 focus-visible:ring-accent"
-                        >
-                          Reject
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => rule(hunk, "accepted")}
-                          className="rounded-md px-2.5 py-1 font-display text-[10px] tracking-[0.16em] text-on-accent uppercase transition-opacity outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-panel"
-                          style={{ backgroundColor: accentColor }}
-                        >
-                          Accept
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        <span
-                          className="font-display text-[10px] tracking-[0.16em] uppercase"
-                          style={{ color: edge ?? undefined }}
-                        >
-                          {verdict}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => rule(hunk, "pending")}
-                          className="rounded-md border border-hairline px-2.5 py-1 font-display text-[10px] tracking-[0.16em] text-ink-dim uppercase transition-colors outline-none hover:bg-raised hover:text-ink focus-visible:ring-2 focus-visible:ring-accent"
-                        >
-                          Undo
-                        </button>
-                      </>
-                    )}
-                  </div>
-                </div>
-
-                <motion.div
-                  initial={false}
-                  animate={{ height: open ? "auto" : 0, opacity: open ? 1 : 0 }}
-                  transition={ease}
-                  className="overflow-hidden"
-                  // `inert` and not just `height: 0`: a collapsed hunk is still
-                  // in the tab order otherwise, and Tab would walk into a
-                  // zero-height box and appear to hang.
-                  inert={!open}
-                >
-                  {view === "unified" ? (
-                    <div className="overflow-x-auto">
-                      <div className="w-max min-w-full">
-                        {parts.map((part) =>
-                          part.kind === "fold" && !unfolded[part.key] ? (
-                            <FoldRow
-                              key={part.key}
-                              count={part.lines.length}
-                              compact={compact}
-                              accentColor={accentColor}
-                              onExpand={() =>
-                                setUnfolded((prev) => ({ ...prev, [part.key]: true }))
-                              }
-                            />
-                          ) : (
-                            part.lines.map((line, i) => (
-                              <LineCell
-                                key={line.id}
-                                line={line}
-                                number="both"
-                                travels
-                                uid={uid}
-                                compact={compact}
-                                showLineNumbers={showLineNumbers}
-                                addColor={addColor}
-                                delColor={delColor}
-                                spring={spring}
-                                reveal={revealFor(line.id, i)}
-                              />
-                            ))
-                          ),
-                        )}
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="grid grid-cols-2 divide-x divide-hairline">
-                      {(["old", "new"] as const).map((side) => (
-                        <div key={side} className="min-w-0 overflow-x-auto">
-                          <div className="w-max min-w-full">
-                            {parts.map((part) => {
-                              if (part.kind === "fold" && !unfolded[part.key]) {
-                                return (
-                                  <FoldRow
-                                    key={part.key}
-                                    count={part.lines.length}
-                                    compact={compact}
-                                    accentColor={accentColor}
-                                    // Only the left pane's expander is
-                                    // operable; the right one mirrors it, and
-                                    // two buttons that do the same thing are
-                                    // two tab stops for one action.
-                                    onExpand={
-                                      side === "old"
-                                        ? () =>
-                                            setUnfolded((prev) => ({
-                                              ...prev,
-                                              [part.key]: true,
-                                            }))
-                                        : undefined
-                                    }
-                                  />
-                                );
-                              }
-                              return pairRows(part.lines).map((row, i) => {
-                                const line = side === "old" ? row.left : row.right;
-                                // Context appears in both columns but only one
-                                // copy may own the shared id — an element can
-                                // be in one place at a time, and a duplicated
-                                // layoutId makes motion pick a winner silently.
-                                // The old column owns it; the new column shows
-                                // a plain, aria-hidden twin.
-                                const travels =
-                                  line !== null &&
-                                  (line.kind !== "context" || side === "old");
-                                return (
-                                  <LineCell
-                                    key={`${side}:${row.key}`}
-                                    line={line}
-                                    number={side}
-                                    travels={travels}
-                                    uid={uid}
-                                    compact={compact}
-                                    showLineNumbers={showLineNumbers}
-                                    addColor={addColor}
-                                    delColor={delColor}
-                                    spring={spring}
-                                    reveal={
-                                      line && travels ? revealFor(line.id, i) : false
-                                    }
-                                  />
-                                );
-                              });
-                            })}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </motion.div>
-              </section>
-            );
-          })}
-        </div>
-      </LayoutGroup>
-    </div>
-  );
+			<div className="grid gap-7 pt-5">
+				{shown.map(({ hunk, count, marks, parts }) => {
+					const verdict = verdictOf(hunk);
+					const isOpen = !shape.collapseDecided || verdict === "pending";
+					const isSplit = view === "split" && verdict === "pending";
+					const slash = hunk.file.lastIndexOf("/") + 1;
+					return (
+						<section
+							key={hunk.id}
+							data-hunk={hunk.id}
+							data-verdict={verdict}
+							tabIndex={-1}
+							aria-label={hunk.header ? `${hunk.file} ${hunk.header}` : hunk.file}
+							className="group/hunk min-w-0 rounded-xl outline-offset-8 outline-(--accent) focus-visible:outline-2"
+						>
+							<div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 ps-1 pb-2.5">
+								<div className="flex min-w-0 flex-wrap items-baseline gap-x-3 font-mono text-[length:--spacing(3.25)]">
+									<span dir="ltr" className="min-w-0 [overflow-wrap:anywhere]">
+										<span className="opacity-65">{hunk.file.slice(0, slash)}</span>
+										{hunk.file.slice(slash)}
+									</span>
+									{hunk.header ? <span dir="ltr" className="text-xs opacity-65">{hunk.header}</span> : null}
+									<Count {...count} />
+								</div>
+								<div className="ms-auto flex items-center gap-1.5">
+									{verdict === "pending" ? (
+										<>
+											<button type="button" data-verb="reject" aria-keyshortcuts="r" onClick={(event) => press(event, hunk, "rejected")} className={cn(BUTTON, "bg-current/8 hover:bg-current/15")}>
+												{words.reject}
+											</button>
+											<button type="button" data-verb="accept" aria-keyshortcuts="a" onClick={(event) => press(event, hunk, "accepted")} className={cn(BUTTON, "bg-(--accent) text-(--on-accent) hover:opacity-90")}>
+												{words.accept}
+											</button>
+										</>
+									) : (
+										<>
+											<button type="button" data-verb="undo" aria-keyshortcuts="u" onClick={(event) => press(event, hunk, "pending")} className={cn(BUTTON, "bg-current/8 hover:bg-current/15")}>
+												{words.undo}
+											</button>
+											<span className={cn("px-2.5 text-xs font-medium", verdict === "accepted" ? "text-(--add-ink)" : "text-(--del-ink)")}>{verdict === "accepted" ? words.accepted : words.rejected}</span>
+										</>
+									)}
+								</div>
+							</div>
+							<div data-body={hunk.id} dir="ltr" inert={!isOpen} className={cn("relative -mx-3 px-3 [contain:layout]", isSplit && "grid gap-3 @lg/diff:grid-cols-2", !isOpen && "-mt-2 h-0 overflow-clip")}>
+								{(isSplit ? (["old", "new"] as const) : (["whole"] as const)).map((column) => (
+									<Port key={column} column={column}>
+										<Tile name={hunk.id} parts={parts} marks={marks} verdict={verdict} column={column} look={look} />
+									</Port>
+								))}
+							</div>
+						</section>
+					);
+				})}
+			</div>
+			<div ref={layer} dir="ltr" aria-hidden inert className="pointer-events-none absolute inset-0 z-3 overflow-clip forced-colors:invisible" />
+		</div>
+	);
 }
 
-function FoldRow({
-  count,
-  compact,
-  accentColor,
-  onExpand,
-}: {
-  count: number;
-  compact: boolean;
-  accentColor: string;
-  /** Absent renders an inert mirror — see the split-view call site. */
-  onExpand?: () => void;
-}) {
-  const height = compact ? ROW.compact : ROW.comfortable;
-  const label = `Show ${count} unchanged line${count === 1 ? "" : "s"}`;
+const echoes = new WeakMap<Element, number>();
 
-  if (!onExpand) {
-    return (
-      <div
-        style={{ height }}
-        aria-hidden
-        className="flex items-center bg-raised/40 px-3 font-mono text-[11px] text-ink-mute/60 select-none"
-      >
-        {"⋯"}
-      </div>
-    );
-  }
+function follow({ currentTarget: port }: UIEvent<HTMLDivElement>) {
+	const isEcho = echoes.get(port) === port.scrollLeft;
+	echoes.delete(port);
+	if (isEcho) return;
+	for (const other of port.parentElement?.querySelectorAll("[data-port]") ?? []) {
+		const was = other.scrollLeft;
+		if (other === port || Math.abs(was - port.scrollLeft) < 1) continue;
+		other.scrollLeft = port.scrollLeft;
+		if (other.scrollLeft !== was) echoes.set(other, other.scrollLeft);
+	}
+}
 
-  return (
-    <button
-      type="button"
-      onClick={onExpand}
-      style={{ height, color: accentColor }}
-      className="flex w-full items-center gap-2 bg-raised/40 px-3 font-mono text-[11px] transition-colors outline-none hover:bg-raised focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset"
-    >
-      <span aria-hidden>{"⋯"}</span>
-      {label}
-    </button>
-  );
+function Port({ column, children }: { column: string; children: ReactNode }) {
+	return (
+		<div data-port={column} data-fly="port" onScroll={follow} className="isolate -mx-2 -mt-2 -mb-3 min-w-0 overflow-x-auto px-2 pt-2 pb-3 outline-(--accent) [scrollbar-color:color-mix(in_oklab,currentColor_30%,transparent)_transparent] [scrollbar-width:thin] focus-visible:rounded-xl focus-visible:outline-2">
+			{children}
+		</div>
+	);
+}
+
+function Count({ add, del }: { add: number; del: number }) {
+	return (
+		<span dir="ltr" className="font-mono text-xs whitespace-nowrap">
+			<span className="text-(--add-ink)">+{add}</span> <span className="text-(--del-ink)">−{del}</span>
+		</span>
+	);
+}
+
+function Progress({ gold, share }: { gold: string; share: number }) {
+	const line = (ink: string, className = "", start = 0, sheen?: string) => (
+		<svg viewBox={`0 ${-REACH} 100 ${REACH * 2 + 1}`} preserveAspectRatio="none" fill="none" stroke={ink} className={cn("absolute inset-y-0 size-full", className)} style={{ insetInlineStart: `${start}%` }}>
+			{sheen ? <Gold d={PROGRESS_LINE} sheen={sheen} /> : <path d={PROGRESS_LINE} fill={ink} stroke="none" />}
+			<path d={PROGRESS_VEINS.trunks + PROGRESS_VEINS.tips} vectorEffect="non-scaling-stroke" />
+		</svg>
+	);
+	const rest = (1 - share) * 100;
+	return (
+		<span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 overflow-x-clip" style={{ height: inUnits(REACH * 2 + 1), marginBottom: inUnits(-REACH) }}>
+			{line("currentColor", "opacity-20")}
+			<span data-slide={2} className="absolute inset-y-0 w-full overflow-clip" style={{ insetInlineStart: `${-rest}%` }}>
+				{line("var(--seam)", "", rest, `${gold}0`)}
+			</span>
+		</span>
+	);
 }

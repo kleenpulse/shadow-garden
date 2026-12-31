@@ -1938,6 +1938,7 @@
         "collapseDecided": "اطوِ متن جزء بعد صدور حُكم عليه، تاركًا الترويسة وتراجع. الإيقاف يُبقي كل جزء مفتوحًا لتعيد قراءة ما حكمت عليه للتو.",
         "addColor": "الأسطر المضافة، إشارتها في الهامش، وحافة جزء مقبول.",
         "delColor": "الأسطر المحذوفة، إشارتها في الهامش، وحافة جزء مرفوض.",
+        "seamColor": "The gold that mends an accepted change and fills the progress line.",
         "accentColor": "مبدّل العرض النشط، موسّعات الطيّ، حلقات التركيز، وعدّاد المراجعة بعد الحُكم على كل جزء."
       }
     },
@@ -2812,7 +2813,7 @@
     },
     "framer-motion-components": {
       "title": "مكوّنات Framer Motion لـ React",
-      "intro": "Fifty-two components built on Motion, the animation library that used to be published as Framer Motion. It ships as the motion package now, and these lean on what it does best: layout animation, gesture handling, and springs that survive an interruption. Every one installs with a single dependency beyond React, and the source is plain idiomatic Motion, so it reads like code you would have written instead of a wrapper you have to learn."
+      "intro": "Fifty-one components built on Motion, the animation library that used to be published as Framer Motion. It ships as the motion package now, and these lean on what it does best: layout animation, gesture handling, and springs that survive an interruption. Every one installs with a single dependency beyond React, and the source is plain idiomatic Motion, so it reads like code you would have written instead of a wrapper you have to learn."
     },
     "react-webgl-backgrounds": {
       "title": "خلفيات WebGL لـ React",

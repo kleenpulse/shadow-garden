@@ -1938,6 +1938,7 @@
         "collapseDecided": "变更块一旦有了判定结果，就折叠其内容，只留下标题与一个“撤销”按钮。关闭后每个变更块都保持展开，方便重新阅读你刚做出的判定。",
         "addColor": "新增行、其行号栏标记，以及已接受变更块边缘的颜色。",
         "delColor": "删除行、其行号栏标记，以及已拒绝变更块边缘的颜色。",
+        "seamColor": "The gold that mends an accepted change and fills the progress line.",
         "accentColor": "当前激活的视图切换按钮、折叠展开器、焦点圈，以及当所有变更块都已被判定后显示的已审查计数颜色。"
       }
     },
@@ -2812,7 +2813,7 @@
     },
     "framer-motion-components": {
       "title": "Framer Motion React 组件",
-      "intro": "Fifty-two components built on Motion, the animation library that used to be published as Framer Motion. It ships as the motion package now, and these lean on what it does best: layout animation, gesture handling, and springs that survive an interruption. Every one installs with a single dependency beyond React, and the source is plain idiomatic Motion, so it reads like code you would have written instead of a wrapper you have to learn."
+      "intro": "Fifty-one components built on Motion, the animation library that used to be published as Framer Motion. It ships as the motion package now, and these lean on what it does best: layout animation, gesture handling, and springs that survive an interruption. Every one installs with a single dependency beyond React, and the source is plain idiomatic Motion, so it reads like code you would have written instead of a wrapper you have to learn."
     },
     "react-webgl-backgrounds": {
       "title": "React WebGL 背景",

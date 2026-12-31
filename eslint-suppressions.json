@@ -936,19 +936,6 @@
       "count": 57
     }
   },
-  "components/registry/diff-review/diff-review-preview.tsx": {
-    "local/no-comments": {
-      "count": 8
-    }
-  },
-  "components/registry/diff-review/diff-review.tsx": {
-    "local/no-comments": {
-      "count": 91
-    },
-    "react-hooks/refs": {
-      "count": 1
-    }
-  },
   "components/registry/dismiss/dismiss-preview.tsx": {
     "local/no-comments": {
       "count": 5

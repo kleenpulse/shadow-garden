@@ -1938,6 +1938,7 @@
         "collapseDecided": "判定済みのハンクの本体を折りたたみ、ヘッダーと「元に戻す」だけを残します。オフにするとすべてのハンクが開いたままになり、判定した内容を読み返せます。",
         "addColor": "追加された行、そのガター記号、承認されたハンクの縁の色。",
         "delColor": "削除された行、そのガター記号、却下されたハンクの縁の色。",
+        "seamColor": "The gold that mends an accepted change and fills the progress line.",
         "accentColor": "アクティブなビューのトグル、折りたたみの展開ボタン、フォーカスリング、そしてすべてのハンクが判定された後のレビュー済みカウンターの色。"
       }
     },
@@ -2812,7 +2813,7 @@
     },
     "framer-motion-components": {
       "title": "React 向け Framer Motion コンポーネント",
-      "intro": "Fifty-two components built on Motion, the animation library that used to be published as Framer Motion. It ships as the motion package now, and these lean on what it does best: layout animation, gesture handling, and springs that survive an interruption. Every one installs with a single dependency beyond React, and the source is plain idiomatic Motion, so it reads like code you would have written instead of a wrapper you have to learn."
+      "intro": "Fifty-one components built on Motion, the animation library that used to be published as Framer Motion. It ships as the motion package now, and these lean on what it does best: layout animation, gesture handling, and springs that survive an interruption. Every one installs with a single dependency beyond React, and the source is plain idiomatic Motion, so it reads like code you would have written instead of a wrapper you have to learn."
     },
     "react-webgl-backgrounds": {
       "title": "React WebGL 背景",

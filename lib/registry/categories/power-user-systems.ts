@@ -1230,13 +1230,13 @@ export const powerUserSystems: ComponentEntry[] = [
 		category: "Power-User Systems",
 		addedAt: "2026-08-06",
 		description:
-			"A review surface for a patch an agent has proposed. Accept or reject each hunk, fold long runs of unchanged lines away, and flip between unified and split. Switching views does not redraw the diff: every line is a shared element that flies from the stream into its column and back, so you never lose the line you were reading.",
-		dependencies: ["motion", "clsx", "tailwind-merge"],
+			"Review a patch hunk by hunk: each hunk is a glazed tile, cracked around every changed block. Accept a change and the old shard falls out, the new one slides into its place and gold runs along the crack; reject it and the tile closes as it was. Unified and split views fly into each other, long runs of unchanged lines fold away, and every decision can be undone.",
+		dependencies: ["clsx", "tailwind-merge"],
 		cookbook: [
 			"Morph",
 			"Shared element transition",
 			"Layout animation",
-			"Crossfade",
+			"Line drawing",
 			"Stagger",
 			"Accordion / Collapse",
 			"Spatial consistency",
@@ -1247,7 +1247,40 @@ export const powerUserSystems: ComponentEntry[] = [
 				style: "tailwind",
 				file: "components/registry/diff-review/diff-review.tsx",
 			},
-			UTILS_VARIANT,
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/diff-review/diff-tile.tsx",
+				role: "peer",
+				label: "diff-tile.tsx",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/diff-review/diff-lines.ts",
+				role: "peer",
+				label: "diff-lines.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/diff-review/diff-shards.ts",
+				role: "peer",
+				label: "diff-shards.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/diff-review/diff-motion.ts",
+				role: "peer",
+				label: "diff-motion.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "lib/utils.ts",
+				role: "util",
+			},
 		],
 		props: [
 			{
@@ -1267,7 +1300,7 @@ export const powerUserSystems: ComponentEntry[] = [
 				step: 10,
 				unit: "ms",
 				description:
-					"Hunk fold, verdict change and the first reveal of a line. The flight between views is a spring and ignores this — stiffness and damping own that one.",
+					"How fast a broken shard falls, the gold runs and a line first appears. The flight of the pieces is a spring and ignores this.",
 			},
 			{
 				name: "stiffness",
@@ -1276,8 +1309,7 @@ export const powerUserSystems: ComponentEntry[] = [
 				min: 80,
 				max: 800,
 				step: 10,
-				description:
-					"How hard a line is pulled toward its slot in the other view.",
+				description: "How hard a piece is pulled toward its new place.",
 			},
 			{
 				name: "damping",
@@ -1287,7 +1319,7 @@ export const powerUserSystems: ComponentEntry[] = [
 				max: 80,
 				step: 1,
 				description:
-					"How fast that flight settles. Low values let a line overshoot its column before landing.",
+					"How fast that flight settles. Low values let a piece overshoot before it lands.",
 			},
 			{
 				name: "stagger",
@@ -1298,7 +1330,7 @@ export const powerUserSystems: ComponentEntry[] = [
 				step: 2,
 				unit: "ms",
 				description:
-					"Delay added per line as a hunk first appears. Capped at twelve lines in, so expanding a long fold never leaves the last row waiting in plain sight.",
+					"Delay added per line as a hunk first appears. Capped at twelve lines in.",
 			},
 			{
 				name: "density",
@@ -1322,35 +1354,40 @@ export const powerUserSystems: ComponentEntry[] = [
 				max: 10,
 				step: 1,
 				description:
-					"Unchanged lines kept on the side of a run that faces a change. The rest fold behind an expander — except a fold that would hide a single line, which costs a row to save a row.",
+					"Unchanged lines kept on the side of a run that faces a change. The rest fold behind a button, except a fold that would hide a single line.",
 			},
 			{
 				name: "collapseDecided",
 				kind: "boolean",
-				default: true,
+				default: false,
 				description:
-					"Fold a hunk's body away once it has a verdict, leaving the header and an Undo. Off keeps every hunk open so you can re-read what you just ruled on.",
+					"Fold a tile away once its hunk has a verdict, leaving the header and an Undo.",
 			},
 			{
 				name: "addColor",
 				kind: "color",
 				default: "#4ade80",
-				description:
-					"Added lines, their gutter sign, and an accepted hunk's edge.",
+				description: "Added lines and their gutter sign.",
 			},
 			{
 				name: "delColor",
 				kind: "color",
 				default: "#f87171",
+				description: "Removed lines and their gutter sign.",
+			},
+			{
+				name: "seamColor",
+				kind: "color",
+				default: "#d9a441",
 				description:
-					"Removed lines, their gutter sign, and a rejected hunk's edge.",
+					"The gold that mends an accepted change and fills the progress line.",
 			},
 			{
 				name: "accentColor",
 				kind: "color",
 				default: "#a855f7",
 				description:
-					"Active view toggle, fold expanders, focus rings and the reviewed counter once every hunk has been ruled on.",
+					"Active view, the Accept button, fold buttons and focus rings.",
 			},
 		],
 	},

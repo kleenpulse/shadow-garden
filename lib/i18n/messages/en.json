@@ -1925,20 +1925,21 @@
       }
     },
     "diff-review": {
-      "description": "A review surface for a patch an agent has proposed. Accept or reject each hunk, fold long runs of unchanged lines away, and flip between unified and split. Switching views does not redraw the diff: every line is a shared element that flies from the stream into its column and back, so you never lose the line you were reading.",
+      "description": "Review a patch hunk by hunk: each hunk is a glazed tile, cracked around every changed block. Accept a change and the old shard falls out, the new one slides into its place and gold runs along the crack; reject it and the tile closes as it was. Unified and split views fly into each other, long runs of unchanged lines fold away, and every decision can be undone.",
       "props": {
         "defaultView": "Starting layout. One interleaved stream, or the old file beside the new one. The toolbar toggle overrides it live.",
-        "morphDuration": "Hunk fold, verdict change and the first reveal of a line. The flight between views is a spring and ignores this — stiffness and damping own that one.",
-        "stiffness": "How hard a line is pulled toward its slot in the other view.",
-        "damping": "How fast that flight settles. Low values let a line overshoot its column before landing.",
-        "stagger": "Delay added per line as a hunk first appears. Capped at twelve lines in, so expanding a long fold never leaves the last row waiting in plain sight.",
+        "morphDuration": "How fast a broken shard falls, the gold runs and a line first appears. The flight of the pieces is a spring and ignores this.",
+        "stiffness": "How hard a piece is pulled toward its new place.",
+        "damping": "How fast that flight settles. Low values let a piece overshoot before it lands.",
+        "stagger": "Delay added per line as a hunk first appears. Capped at twelve lines in.",
         "density": "Row height and type size throughout.",
         "showLineNumbers": "Old and new line numbers in the gutter. Split view shows one per side; unified shows the surviving number.",
-        "contextLines": "Unchanged lines kept on the side of a run that faces a change. The rest fold behind an expander — except a fold that would hide a single line, which costs a row to save a row.",
-        "collapseDecided": "Fold a hunk's body away once it has a verdict, leaving the header and an Undo. Off keeps every hunk open so you can re-read what you just ruled on.",
-        "addColor": "Added lines, their gutter sign, and an accepted hunk's edge.",
-        "delColor": "Removed lines, their gutter sign, and a rejected hunk's edge.",
-        "accentColor": "Active view toggle, fold expanders, focus rings and the reviewed counter once every hunk has been ruled on."
+        "contextLines": "Unchanged lines kept on the side of a run that faces a change. The rest fold behind a button, except a fold that would hide a single line.",
+        "collapseDecided": "Fold a tile away once its hunk has a verdict, leaving the header and an Undo.",
+        "addColor": "Added lines and their gutter sign.",
+        "delColor": "Removed lines and their gutter sign.",
+        "seamColor": "The gold that mends an accepted change and fills the progress line.",
+        "accentColor": "Active view, the Accept button, fold buttons and focus rings."
       }
     },
     "ledger": {
@@ -2812,7 +2813,7 @@
     },
     "framer-motion-components": {
       "title": "Framer Motion Components for React",
-      "intro": "Fifty-two components built on Motion, the animation library that used to be published as Framer Motion. It ships as the motion package now, and these lean on what it does best: layout animation, gesture handling, and springs that survive an interruption. Every one installs with a single dependency beyond React, and the source is plain idiomatic Motion, so it reads like code you would have written instead of a wrapper you have to learn."
+      "intro": "Fifty-one components built on Motion, the animation library that used to be published as Framer Motion. It ships as the motion package now, and these lean on what it does best: layout animation, gesture handling, and springs that survive an interruption. Every one installs with a single dependency beyond React, and the source is plain idiomatic Motion, so it reads like code you would have written instead of a wrapper you have to learn."
     },
     "react-webgl-backgrounds": {
       "title": "React WebGL Backgrounds",
