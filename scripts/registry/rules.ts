@@ -542,7 +542,7 @@ const NOT_A_LOOP = new Map<string, string>([
   ["marquee-text", "RO measures text width; the marquee itself is CSS"],
   [
     "parallax-rail",
-    "RO measures rail overflow and pin height; the scrub itself is scroll-driven",
+    "RO measures rail overflow; the glide runs on the loop host",
   ],
   ["border-glow", "bounded easing tweens that terminate themselves"],
   [
