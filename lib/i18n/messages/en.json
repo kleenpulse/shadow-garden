@@ -1943,21 +1943,24 @@
       }
     },
     "ledger": {
-      "description": "A live activity log for a working agent. Consecutive events from the same source fold into one block instead of stacking as identical rows, the window holds a fixed number and lets the rest fall off the top, and the scroll stays pinned to the newest line only until you scroll away from it. After that it keeps running and tells you how far behind you are.",
+      "description": "A live activity log for a working agent, printed line by line on continuous paper. Events in a row from one source share a band, and the band takes the color of the worst news in it. The paper follows the newest line until you pull it back to read. Then the printer keeps working and tells you how many events you have missed.",
       "props": {
-        "speed": "Multiplier on the whole cadence — typing and the gaps between events together.",
-        "charsPerSecond": "Typing rate before jitter. The full text of an event is in the accessibility tree from the moment it arrives, so only the eye waits for this.",
+        "speed": "Multiplier on the whole cadence: the printing and the pauses between events together.",
+        "charsPerSecond": "Printing rate before jitter. A screen reader gets the full text of an event as soon as it arrives, so only the eye waits for this.",
         "entryGap": "Pause between one event landing and the next starting.",
-        "jitter": "Spread on the per-event rate, metronome to wildly uneven. A fast burst draws a longer breath after it, so the unevenness reads as work rather than as noise. Seeded, not random — the same run is reproducible every mount.",
-        "maxEntries": "Events retained before the oldest falls off the top, under a fade that keeps the window reading as a view onto a longer log.",
-        "group": "Fold consecutive same-source events into one block with a count. The block wears the worst severity in it, so a denial folded in among routine reads still shows red.",
-        "showTimestamps": "Elapsed stream time beside each block. Measured from the component's own clock, never from the wall clock, so it is identical on every replay.",
-        "caret": "Blinking block caret on the line currently being written.",
-        "loop": "Wrap to the first event when the source list runs out. Off lets the stream halt itself once, and the header reads complete.",
-        "density": "Row height and type size throughout.",
-        "accentColor": "Live indicator, caret, catch-up pill and the ok severity.",
+        "jitter": "How much the rate differs from event to event. A fast burst draws a longer breath after it. It is seeded, not random, so the same run looks the same every time.",
+        "maxEntries": "Lines you see at once. A lower stage shows fewer.",
+        "scrollback": "Older events kept on the paper above, for when you pull it back.",
+        "group": "Print the source once for events in a row from it, count them, and give them one band. The band takes the worst severity in it, so a denial among routine reads still shows red.",
+        "showTimestamps": "Time beside each group. It comes from the clock of the stream, never from the wall clock, so it is the same on every replay. An event with its own time shows that.",
+        "caret": "The mark at the print head. It blinks while the printer waits for the next event.",
+        "loop": "Go back to the first event when the list runs out. Turn it off for a real log: the printer then waits for entries that you add.",
+        "replay": "Print the events that are there at the start one by one. Off: they are on the paper already, without a time unless they bring one, and only new ones are printed.",
+        "density": "Line height and type size.",
+        "accentColor": "Lamp, caret, the button that brings you back, and the ok severity.",
         "warnColor": "The warn severity.",
-        "denyColor": "The deny severity."
+        "denyColor": "The deny severity.",
+        "barColor": "The bars of the paper, one for every second group."
       }
     },
     "rotunda": {
@@ -2848,7 +2851,7 @@
     },
     "framer-motion-components": {
       "title": "Framer Motion Components for React",
-      "intro": "Fifty-one components built on Motion, the animation library that used to be published as Framer Motion. It ships as the motion package now, and these lean on what it does best: layout animation, gesture handling, and springs that survive an interruption. Every one installs with a single dependency beyond React, and the source is plain idiomatic Motion, so it reads like code you would have written instead of a wrapper you have to learn."
+      "intro": "Fifty components built on Motion, the animation library that used to be published as Framer Motion. It ships as the motion package now, and these lean on what it does best: layout animation, gesture handling, and springs that survive an interruption. Every one installs with a single dependency beyond React, and the source is plain idiomatic Motion, so it reads like code you would have written instead of a wrapper you have to learn."
     },
     "react-webgl-backgrounds": {
       "title": "React WebGL Backgrounds",

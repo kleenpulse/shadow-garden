@@ -1950,14 +1950,17 @@
         "entryGap": "Pause entre l’arrivée d’un événement et le début du suivant.",
         "jitter": "Étalement de la cadence par événement, du métronome au très irrégulier. Une rafale rapide entraîne une respiration plus longue après elle, si bien que l’irrégularité se lit comme du travail plutôt que comme du bruit. À graine fixe, non aléatoire — la même séquence se reproduit à chaque montage.",
         "maxEntries": "Événements conservés avant que le plus ancien ne disparaisse par le haut, sous un fondu qui garde la fenêtre lisible comme une vue sur un journal plus long.",
+        "scrollback": "Older events kept on the paper above, for when you pull it back.",
         "group": "Replier les événements consécutifs d’une même source en un seul bloc avec un compteur. Le bloc porte la sévérité la plus grave qu’il contient, si bien qu’un refus replié parmi des lectures de routine s’affiche quand même en rouge.",
         "showTimestamps": "Temps écoulé du flux à côté de chaque bloc. Mesuré à partir de l’horloge propre du composant, jamais de l’horloge murale, si bien qu’il est identique à chaque relecture.",
         "caret": "Curseur bloc clignotant sur la ligne en cours d’écriture.",
         "loop": "Reboucler vers le premier événement une fois la liste source épuisée. Désactivé laisse le flux s’arrêter une fois, et l’en-tête affiche terminé.",
+        "replay": "Print the events that are there at the start one by one. Off: they are on the paper already, without a time unless they bring one, and only new ones are printed.",
         "density": "Hauteur des lignes et taille de police, partout.",
         "accentColor": "Indicateur en direct, curseur, pastille de rattrapage et sévérité ok.",
         "warnColor": "La sévérité avertissement.",
-        "denyColor": "La sévérité refus."
+        "denyColor": "La sévérité refus.",
+        "barColor": "The bars of the paper, one for every second group."
       }
     },
     "rotunda": {
@@ -2848,7 +2851,7 @@
     },
     "framer-motion-components": {
       "title": "Composants Framer Motion pour React",
-      "intro": "Fifty-one components built on Motion, the animation library that used to be published as Framer Motion. It ships as the motion package now, and these lean on what it does best: layout animation, gesture handling, and springs that survive an interruption. Every one installs with a single dependency beyond React, and the source is plain idiomatic Motion, so it reads like code you would have written instead of a wrapper you have to learn."
+      "intro": "Fifty components built on Motion, the animation library that used to be published as Framer Motion. It ships as the motion package now, and these lean on what it does best: layout animation, gesture handling, and springs that survive an interruption. Every one installs with a single dependency beyond React, and the source is plain idiomatic Motion, so it reads like code you would have written instead of a wrapper you have to learn."
     },
     "react-webgl-backgrounds": {
       "title": "Arrière-plans WebGL React",

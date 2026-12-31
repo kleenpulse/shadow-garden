@@ -1615,22 +1615,6 @@
       "count": 199
     }
   },
-  "components/registry/ledger/ledger-preview.tsx": {
-    "local/no-comments": {
-      "count": 7
-    }
-  },
-  "components/registry/ledger/ledger.tsx": {
-    "local/no-comments": {
-      "count": 88
-    },
-    "react-hooks/refs": {
-      "count": 2
-    },
-    "react-hooks/set-state-in-effect": {
-      "count": 3
-    }
-  },
   "components/registry/lens/lens-preview.tsx": {
     "local/no-comments": {
       "count": 2

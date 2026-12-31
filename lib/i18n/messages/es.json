@@ -1950,14 +1950,17 @@
         "entryGap": "Pausa entre que aterriza un evento y comienza el siguiente.",
         "jitter": "Dispersión en la velocidad por evento, de metrónomo a extremadamente irregular. Una ráfaga rápida provoca una respiración más larga después, así que la irregularidad se lee como trabajo y no como ruido. Con semilla, no aleatorio: la misma ejecución es reproducible en cada montaje.",
         "maxEntries": "Eventos retenidos antes de que el más antiguo caiga por la parte superior, bajo un desvanecimiento que mantiene la ventana leyéndose como una vista sobre un registro más largo.",
+        "scrollback": "Older events kept on the paper above, for when you pull it back.",
         "group": "Pliega eventos consecutivos de la misma fuente en un solo bloque con un contador. El bloque lleva la peor severidad que contiene, así que una denegación plegada entre lecturas rutinarias sigue mostrándose en rojo.",
         "showTimestamps": "Tiempo transcurrido del flujo junto a cada bloque. Medido desde el reloj propio del componente, nunca desde el reloj de pared, así que es idéntico en cada repetición.",
         "caret": "Cursor de bloque parpadeante en la línea que se está escribiendo.",
         "loop": "Vuelve al primer evento cuando se agota la lista de origen. Desactivado permite que el flujo se detenga solo una vez, y el encabezado se lee como completo.",
+        "replay": "Print the events that are there at the start one by one. Off: they are on the paper already, without a time unless they bring one, and only new ones are printed.",
         "density": "Altura de fila y tamaño tipográfico en todo el componente.",
         "accentColor": "Indicador en vivo, cursor, píldora de «ponerse al día» y la severidad ok.",
         "warnColor": "La severidad de advertencia.",
-        "denyColor": "La severidad de denegación."
+        "denyColor": "La severidad de denegación.",
+        "barColor": "The bars of the paper, one for every second group."
       }
     },
     "rotunda": {
@@ -2848,7 +2851,7 @@
     },
     "framer-motion-components": {
       "title": "Componentes de Framer Motion para React",
-      "intro": "Fifty-one components built on Motion, the animation library that used to be published as Framer Motion. It ships as the motion package now, and these lean on what it does best: layout animation, gesture handling, and springs that survive an interruption. Every one installs with a single dependency beyond React, and the source is plain idiomatic Motion, so it reads like code you would have written instead of a wrapper you have to learn."
+      "intro": "Fifty components built on Motion, the animation library that used to be published as Framer Motion. It ships as the motion package now, and these lean on what it does best: layout animation, gesture handling, and springs that survive an interruption. Every one installs with a single dependency beyond React, and the source is plain idiomatic Motion, so it reads like code you would have written instead of a wrapper you have to learn."
     },
     "react-webgl-backgrounds": {
       "title": "Fondos WebGL en React",

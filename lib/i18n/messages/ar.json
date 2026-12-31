@@ -1950,14 +1950,17 @@
         "entryGap": "التوقف بين هبوط حدث وبدء التالي.",
         "jitter": "التشتت في معدّل كل حدث، من مترونوم إلى متفاوت بشدة. الدفعة السريعة ترسم نفَسًا أطول بعدها، فيُقرأ التفاوت كعمل لا كضوضاء. مُلقَّح لا عشوائي — نفس التشغيل قابل للتكرار عند كل تركيب.",
         "maxEntries": "الأحداث المحفوظة قبل سقوط الأقدم من الأعلى، تحت تلاشٍ يُبقي النافذة تُقرأ كعرض على سجل أطول.",
+        "scrollback": "Older events kept on the paper above, for when you pull it back.",
         "group": "اطوِ الأحداث المتتالية من نفس المصدر في كتلة واحدة بعدّاد. تحمل الكتلة أسوأ درجة خطورة فيها، فرفض مطوي وسط قراءات روتينية لا يزال يُظهر أحمر.",
         "showTimestamps": "الوقت المنقضي من التيار بجانب كل كتلة. يُقاس من ساعة المكوّن الخاصة، أبدًا من ساعة الحائط، فهو مطابق في كل إعادة تشغيل.",
         "caret": "مؤشر كتلة وامض على السطر قيد الكتابة حاليًا.",
         "loop": "التفَّ إلى أول حدث عند نفاد قائمة المصادر. الإيقاف يترك التيار يتوقف مرة، وتقرأ الترويسة مكتمل.",
+        "replay": "Print the events that are there at the start one by one. Off: they are on the paper already, without a time unless they bring one, and only new ones are printed.",
         "density": "ارتفاع الصف وحجم النوع في كل مكان.",
         "accentColor": "مؤشر الحياة، المؤشر النصي، شارة اللحاق، ودرجة الخطورة العادية.",
         "warnColor": "درجة خطورة التحذير.",
-        "denyColor": "درجة خطورة الرفض."
+        "denyColor": "درجة خطورة الرفض.",
+        "barColor": "The bars of the paper, one for every second group."
       }
     },
     "rotunda": {
@@ -2848,7 +2851,7 @@
     },
     "framer-motion-components": {
       "title": "مكوّنات Framer Motion لـ React",
-      "intro": "Fifty-one components built on Motion, the animation library that used to be published as Framer Motion. It ships as the motion package now, and these lean on what it does best: layout animation, gesture handling, and springs that survive an interruption. Every one installs with a single dependency beyond React, and the source is plain idiomatic Motion, so it reads like code you would have written instead of a wrapper you have to learn."
+      "intro": "Fifty components built on Motion, the animation library that used to be published as Framer Motion. It ships as the motion package now, and these lean on what it does best: layout animation, gesture handling, and springs that survive an interruption. Every one installs with a single dependency beyond React, and the source is plain idiomatic Motion, so it reads like code you would have written instead of a wrapper you have to learn."
     },
     "react-webgl-backgrounds": {
       "title": "خلفيات WebGL لـ React",
