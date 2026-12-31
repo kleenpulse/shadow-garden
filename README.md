@@ -225,7 +225,7 @@ Command surfaces for operators.
 
 | Component | What it is | Preview | Agent brief |
 |-----------|------------|---------|-------------|
-| **Command Palette** | A cmdk command menu with a plain or liquid-glass surface and hotkey trigger. | [Preview](https://motion-garden.netlify.app/components/command-palette) | [Brief](https://motion-garden.netlify.app/components/command-palette.md) |
+| **Command Palette** | A command menu that opens with a shortcut and finds commands while you type. | [Preview](https://motion-garden.netlify.app/components/command-palette) | [Brief](https://motion-garden.netlify.app/components/command-palette.md) |
 | **Physics Engine** | A from-scratch 2D rigid-body physics lab. | [Preview](https://motion-garden.netlify.app/components/physics-engine) | [Brief](https://motion-garden.netlify.app/components/physics-engine.md) |
 | **Black Hole** | A real-time Schwarzschild black hole raytraced per-pixel in a WebGL2 shader. | [Preview](https://motion-garden.netlify.app/components/black-hole) | [Brief](https://motion-garden.netlify.app/components/black-hole.md) |
 | **Smoke Field** | A real-time GPU fluid you can stir. | [Preview](https://motion-garden.netlify.app/components/smoke-field) | [Brief](https://motion-garden.netlify.app/components/smoke-field.md) |

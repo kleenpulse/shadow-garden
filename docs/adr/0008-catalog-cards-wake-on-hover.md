@@ -107,15 +107,15 @@ One short stop is left, about 0.2 seconds, for somebody who scrolls in the first
 
 A scroll that starts on a live card was measured for each of the 147 cards that can wake. 137 let go without a visible stop. The other ten stop the page once, for 0.05 to 0.45 seconds, in a browser that has never drawn their effect.
 
-### Seven cards stay still
+### Six cards stay still
 
 Their pictures come from the fullscreen page, with the same box and the same lower edge as the other cards.
 
-- Command Palette, Flip Card, Grow Dialog and Morph Dialog take over the whole page when they open.
+- Flip Card, Grow Dialog and Morph Dialog take over the whole page when they open. Command Palette did the same until its preview got a box of its own ([ADR 0050](0050-command-palette-reads-with-a-glass-bar.md)).
 - Umbral Orrery and Black Hole have a shader that Windows compiles on the page's own thread. The first hover froze the page for up to 20 seconds with Umbral Orrery and 2 to 3 seconds with Black Hole. The next slowest one was Liquid Chrome with 1.4 to 1.7 seconds, until it was made new and compiles in the background ([ADR 0021](0021-liquid-chrome-is-a-portrait-of-mercury.md)). Then comes Cathode with about one second. It stays live, because a card now wakes only when somebody means to look at it.
 - Sakura Tree loads a 5.4 MB tree. That is too much for a hover: the first hovers on all other cards together download about 3 MB. Hanami did the same until it grew its own tree ([ADR 0020](0020-hanami-grows-its-tree.md)).
 
-A short recorded loop could bring these seven to life later, without mounting the component.
+A short recorded loop could bring these six to life later, without mounting the component.
 
 ## Consequences
 

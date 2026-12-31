@@ -13,7 +13,7 @@ export const DEFAULT_PATH: [number, number][] = [
 ];
 
 export const TAKES: Record<string, Take> = {
-	"command-palette": { click: "button", width: 640 },
+	"command-palette": { after: 200 },
 	"grow-dialog": { click: "button" },
 	"morph-dialog": { click: "button" },
 	"sakura-tree": { after: 6000 },

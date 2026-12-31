@@ -79,7 +79,7 @@
   {
     "id": "system-command-palette",
     "slug": "command-palette",
-    "shape": "component + components/ui peer + lib/utils, cmdk",
+    "shape": "three-file component + lib/utils, cmdk",
     "prompt": "Add the CommandPalette to the home page. It should open with the / key and use the glass look.",
     "expect": [
       { "prop": "hotkey", "equals": "/" },

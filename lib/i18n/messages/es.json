@@ -1796,7 +1796,8 @@
       "props": {
         "hotkey": "Atajo que abre la paleta. cmd+k recurre a Ctrl+K en plataformas que no son de Apple.",
         "loop": "Envuelve la selección por teclado en los extremos de la lista.",
-        "glass": "Superficie de vidrio líquido en vez de un panel sólido."
+        "glass": "Superficie de vidrio líquido en vez de un panel sólido.",
+        "accentColor": "Matched letters, the mark of the command that is active now, and the light under the reading bar."
       }
     },
     "physics-engine": {
@@ -2843,7 +2844,7 @@
     },
     "react-layout-animation": {
       "title": "Animación de Layout en React",
-      "intro": "Fifteen components that animate between two layouts, not between two styles. A card that expands into a dialog, a grid that reflows when an item leaves, a panel that resizes without its contents jumping. Layout animation means measuring the before and after positions and interpolating the difference. Done right it keeps the element continuous, so the user follows one object instead of watching one disappear and another appear."
+      "intro": "Sixteen components that animate between two layouts, not between two styles. A card that expands into a dialog, a grid that reflows when an item leaves, a panel that resizes without its contents jumping. Layout animation means measuring the before and after positions and interpolating the difference. Done right it keeps the element continuous, so the user follows one object instead of watching one disappear and another appear."
     },
     "react-3d-tilt-effects": {
       "title": "Efectos de Inclinación 3D en React",
@@ -2851,7 +2852,7 @@
     },
     "framer-motion-components": {
       "title": "Componentes de Framer Motion para React",
-      "intro": "Fifty components built on Motion, the animation library that used to be published as Framer Motion. It ships as the motion package now, and these lean on what it does best: layout animation, gesture handling, and springs that survive an interruption. Every one installs with a single dependency beyond React, and the source is plain idiomatic Motion, so it reads like code you would have written instead of a wrapper you have to learn."
+      "intro": "Forty-nine components built on Motion, the animation library that used to be published as Framer Motion. It ships as the motion package now, and these lean on what it does best: layout animation, gesture handling, and springs that survive an interruption. Every one installs with a single dependency beyond React, and the source is plain idiomatic Motion, so it reads like code you would have written instead of a wrapper you have to learn."
     },
     "react-webgl-backgrounds": {
       "title": "Fondos WebGL en React",

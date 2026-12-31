@@ -102,9 +102,14 @@ export const powerUserSystems: ComponentEntry[] = [
 		category: "Power-User Systems",
 		addedAt: "2026-07-16",
 		description:
-			"A cmdk command menu with a plain or liquid-glass surface and hotkey trigger.",
-		dependencies: ["cmdk", "motion", "clsx", "tailwind-merge"],
-		cookbook: ["Enter / Exit", "Scale in", "Blur"],
+			"A command menu that opens with a shortcut and finds commands while you type. A glass reading bar glides over the list and enlarges the line under it. Matched letters light up, the rows move to their new places, and a command can open a page of its own.",
+		dependencies: ["cmdk", "lucide-react", "clsx", "tailwind-merge"],
+		cookbook: [
+			"Enter / Exit",
+			"Scale in",
+			"Layout animation",
+			"Interruptible animation",
+		],
 		variants: [
 			{
 				lang: "ts",
@@ -114,11 +119,23 @@ export const powerUserSystems: ComponentEntry[] = [
 			{
 				lang: "ts",
 				style: "tailwind",
-				file: "components/ui/auto-mask-vertical.tsx",
+				file: "components/registry/command-palette/command-lens.ts",
 				role: "peer",
-				label: "auto-mask-vertical.tsx",
+				label: "command-lens.ts",
 			},
-			UTILS_VARIANT,
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/command-palette/command-search.ts",
+				role: "peer",
+				label: "command-search.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "lib/utils.ts",
+				role: "util",
+			},
 		],
 		props: [
 			{
@@ -127,19 +144,28 @@ export const powerUserSystems: ComponentEntry[] = [
 				default: "cmd+k",
 				options: ["cmd+k", "ctrl+k", "/"],
 				description:
-					"Shortcut that opens the palette. cmd+k falls back to Ctrl+K on non-Apple platforms.",
+					"Shortcut that opens and closes the palette. cmd+k is Ctrl+K on computers without a command key.",
 			},
 			{
 				name: "loop",
 				kind: "boolean",
 				default: true,
-				description: "Wrap keyboard selection at the list ends.",
+				description:
+					"Go on at the other end of the list when an arrow key passes the last command.",
 			},
 			{
 				name: "glass",
 				kind: "boolean",
 				default: false,
-				description: "Liquid-glass surface instead of a solid panel.",
+				description:
+					"A frosted panel that lets the page shine through, instead of a solid one.",
+			},
+			{
+				name: "accentColor",
+				kind: "color",
+				default: "#a855f7",
+				description:
+					"Matched letters, the mark of the command that is active now, and the light under the reading bar.",
 			},
 		],
 	},
