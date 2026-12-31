@@ -367,7 +367,7 @@ function expose(passage: Passage, still: boolean, dt: number) {
 	passage.exposure = easeTo(passage.exposure, wanted, shareOf(dt, wanted > passage.exposure ? 1.5 : still ? 14 : 4));
 }
 
-export function advance(passage: Passage, pace: Pace, dt: number, baked: boolean) {
+export function advance(passage: Passage, pace: Pace, dt: number, baked: boolean, waits: boolean) {
 	if (!pace.still) passage.seconds = (passage.seconds + dt * pace.speed) % LONG_NIGHT;
 	const leans = pace.leans && !pace.still;
 	const goalX = leans ? passage.leanGoalX : 0;
@@ -376,7 +376,7 @@ export function advance(passage: Passage, pace: Pace, dt: number, baked: boolean
 	if (passage.leanY !== goalY) passage.leanY = easeTo(passage.leanY, goalY, shareOf(dt, 18), 0.00001);
 	if (passage.nearness !== passage.nearGoal) passage.nearness = easeTo(passage.nearness, passage.nearGoal, shareOf(dt, 14));
 	if (passage.loose && !passage.held) swingBack(passage, dt);
-	if (baked && passage.developed < 1) passage.developed = dt === 0 || pace.still ? 1 : Math.min(passage.developed + dt / DEVELOP_TIME, 1);
+	if (baked && passage.developed < 1) passage.developed = waits ? 1 : Math.min(passage.developed + dt / DEVELOP_TIME, 1);
 	runRing(passage, pace, dt, baked);
 	placeMoon(passage, shareOf(dt, 40));
 	castLight(passage);

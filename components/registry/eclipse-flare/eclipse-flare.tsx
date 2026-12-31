@@ -203,7 +203,7 @@ export default function EclipseFlare({
 				staleRef.current = false;
 				engine.dress(size, look, roomRef.current);
 			}
-			advance(passage, look, paused ? 0 : dt, baked);
+			advance(passage, look, paused ? 0 : dt, baked, waits);
 			engine.draw(look, passage);
 			if (baked && !waits && engine.wantsNewSize(dt)) staleRef.current = true;
 			tell(passage.exposure);
