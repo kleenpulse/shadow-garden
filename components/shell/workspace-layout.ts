@@ -1,4 +1,5 @@
 import type { PropKind } from "@/lib/registry/kinds";
+import type { ComponentEntry } from "@/lib/registry/types";
 
 // The workspace's sizes, shared by the real thing (LiveWorkspace, ControlsPanel)
 // and the skeleton that stands in for it (WorkspaceSkeleton). The component page
@@ -8,12 +9,38 @@ import type { PropKind } from "@/lib/registry/kinds";
 // old 220px placeholder. Change a size here, never in one of the three files.
 
 /** The preview stage's minimum height, per breakpoint. */
-export const STAGE_SIZE = {
+const STAGE_SIZE = {
 	component: "min-h-90 md:min-h-120 xl:min-h-150",
 	// A template is a page, not an effect. A 360px stage shows the hero and
 	// nothing after it, the half of a landing page nobody needs convincing about.
 	template: "min-h-140 md:min-h-160 xl:min-h-[78vh]",
 } as const;
+
+const TALLER_STAGE: Record<string, string> = {
+	aperture: "min-h-106 md:min-h-120 xl:min-h-150",
+	approach: "min-h-149 sm:min-h-90 md:min-h-120 xl:min-h-150",
+	"approval-flow": "min-h-213 min-[390px]:min-h-198 min-[700px]:min-h-153",
+	crossing: "min-h-100 md:min-h-120 xl:min-h-150",
+	"file-explorer": "min-h-103 md:min-h-120 xl:min-h-150",
+	"flip-card": "min-h-155",
+	"focus-grid": "min-h-90 sm:min-h-108 md:min-h-120 xl:min-h-150",
+	"grow-dialog": "min-h-155",
+	holofoil: "min-h-96 md:min-h-120 xl:min-h-150",
+	"hover-list": "min-h-91 md:min-h-120 xl:min-h-150",
+	lumen: "min-h-91 md:min-h-120 xl:min-h-150",
+	"magnetic-button": "min-h-98 md:min-h-120 xl:min-h-150",
+	masonry: "min-h-100 md:min-h-150",
+	"morph-dialog": "min-h-[max(38.75rem,100vw-1.5rem)] md:min-h-155",
+	"prism-sweep": "min-h-129 xl:min-h-150",
+	reorder: "min-h-113 md:min-h-120 xl:min-h-150",
+	stream: "min-h-93 md:min-h-120 xl:min-h-150",
+	tilt: "min-h-101 md:min-h-120 xl:min-h-150",
+	torchlight: "min-h-92 md:min-h-120 xl:min-h-150",
+	visualizer: "min-h-200 md:min-h-194",
+};
+
+export const stageSize = ({ kind, slug }: Pick<ComponentEntry, "kind" | "slug">) =>
+	kind === "template" ? STAGE_SIZE.template : (TALLER_STAGE[slug] ?? STAGE_SIZE.component);
 
 /** The Controls panel's grid: one cell per prop, flowing in columns. */
 export const CONTROLS_GRID =
