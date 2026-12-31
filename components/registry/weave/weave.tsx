@@ -89,6 +89,7 @@ export default function Weave({
 		cloth: null as Cloth | null,
 		place: null as Place | null,
 		camera: { width: 0, height: 0, yaw: 0, pitch: 0 },
+		dpr: 1,
 		aim: { yaw: 0, pitch: 0, ease: 16 },
 		hand: { isDown: false, isTurning: false, pointer: 0, x: 0, y: 0, dx: 0, dy: 0, near: 0, at: 0 },
 		breeze: { x: 0, y: 0, dx: 0, dy: 0, dz: 0, reach: 1, isOn: false },
@@ -154,7 +155,7 @@ export default function Weave({
 		if (width < 2 || height < 2) return;
 		camera.width = width;
 		camera.height = height;
-		painter.current?.resize(width, height, dpr);
+		now.dpr = dpr;
 		const next = placeFor(width, height, across, along, pin, isPaused || isCalm);
 		const isSame = cloth?.cols === across && cloth.rows === along && cloth.pin === pin && !(isPaused && !now.toSettle && isArriving(cloth));
 		if (isSame && place?.cellX === next.cellX && place.cellY === next.cellY) return;
@@ -278,6 +279,7 @@ export default function Weave({
 			if (now.toSettle > 0) settle();
 			if (now.toSettle > 0 || phase === "waiting") return;
 			const isQuiet = advance(now.cloth, dt);
+			pen.resize(now.camera.width, now.camera.height, now.dpr);
 			pen.paint({ cloth: now.cloth, camera: now.camera, dye: tuned.current.dye, shading: tuned.current.shading, share: now.owed / STEP });
 			if (!isLit) {
 				pen.canvas.style.opacity = "1";
