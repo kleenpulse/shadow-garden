@@ -41,6 +41,7 @@ A card is also a link. Whatever plays on it must not take the click, the Tab sto
 - Nothing inside an `inert` layer is ever hovered or focused by the browser. So the card copies its own pointer events into the layer, and CSS `:hover` styles do not show there.
 - A hover effect that matters on the card must run from pointer events. Spotlight Shell sets `data-lit` from its pointer handlers for this reason. It also makes the effect work on touch screens, where Tailwind's `hover:` never applies.
 - Pointer events are copied to three groups only: rows marked `pointer: "only"` (the pointer is the main thing that moves them), rows marked `pointer: "also"`, and all Backgrounds and Hero Templates. They are not copied to every component, because some of them stop while the pointer is over them.
+- A card whose row names the pointer, `only` or `also`, also learns where the pointer rests at the moment the piece is ready. The visitor has moved in already and may hold still from then on, and Koi asks for exactly that.
 - A card marked `pointer: "only"` does not wake on keyboard focus. Without a pointer it has nothing to show.
 
 ### Demos

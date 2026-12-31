@@ -51,7 +51,7 @@ export default function CatalogLive({
 
 	useEffect(() => {
 		if (!ready || !follows || !card.current || !layer.current) return;
-		const start = pointer === "only" ? spot.current : null;
+		const start = pointer ? spot.current : null;
 		return forwardPointer(card.current, layer.current, start);
 	}, [card, follows, pointer, ready, spot]);
 
