@@ -154,7 +154,10 @@ export default function PlusGridCanvas({
 			buildParticles(w, h);
 		};
 
-		const ro = new ResizeObserver(handleResize);
+		const ro = new ResizeObserver(() => {
+			handleResize();
+			paint();
+		});
 		ro.observe(container);
 		handleResize();
 
@@ -175,17 +178,12 @@ export default function PlusGridCanvas({
 		window.addEventListener("scroll", onScroll, { passive: true });
 
 		// ── GSAP ticker — single rAF-synced loop ──────────────────────────────────
-		const tick = () => {
+		const paint = () => {
 			const cfg = cfgRef.current;
 			const w = canvas.width / dpr;
 			const h = canvas.height / dpr;
 
 			ctx.clearRect(0, 0, w, h);
-
-			// Advance wave and ambient phase
-			wave.energy = wave.energy * cfg.waveDecay;
-			wave.phase += cfg.waveSpeed;
-			ambientPhase += cfg.ambientSpeed;
 
 			// Resolve font family from CSS variable
 			const fontFamily =
@@ -223,6 +221,14 @@ export default function PlusGridCanvas({
 				ctx.globalAlpha = opacity;
 				ctx.fillText("+", p.x, p.y + scrollY + idleY);
 			}
+		};
+
+		const tick = () => {
+			const { waveDecay, waveSpeed, ambientSpeed } = cfgRef.current;
+			wave.energy *= waveDecay;
+			wave.phase += waveSpeed;
+			ambientPhase += ambientSpeed;
+			paint();
 		};
 
 		gsap.ticker.add(tick);
