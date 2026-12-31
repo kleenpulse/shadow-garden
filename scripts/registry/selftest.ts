@@ -16,6 +16,7 @@ import { checkRegistry, type CheckContext } from "./check";
 import { RULES } from "./rules";
 import { opensWebGL } from "./webgl-use";
 import { youngClasses } from "./class-age";
+import { edgeFaults } from "./edge-order";
 import { TEMPLATE_TOKENS } from "../../lib/registry/template-tokens";
 import { cardSize, DENSITY } from "../posters/frame";
 
@@ -123,6 +124,7 @@ function context(registry: ComponentEntry[], over: Partial<CheckContext> = {}): 
     fingerLocks: () => 0,
     opensWebGL: () => false,
     youngClasses: () => [],
+    edgeFaults: () => [],
     filterRegions: () => ({ displacementFilters: 0, unpinned: [] }),
     // null = not a template. Every template case below supplies its own.
     templateAudit: () => null,
@@ -445,6 +447,10 @@ const cases: Array<{ rule: string; ctx: CheckContext }> = [
   {
     rule: "raw-webgl-declared",
     ctx: context([entry({ rawWebGL: true })]),
+  },
+  {
+    rule: "smoothstep-edges-in-order",
+    ctx: context([entry()], { edgeFaults: () => [{ file: "ok-entry.tsx", line: 1, call: "smoothstep(1.0, 0.5, …)", advice: "turn it" }] }),
   },
   {
     rule: "class-in-every-v4",
@@ -842,6 +848,29 @@ for (const { name, source, opens } of webglSources) {
     console.log(`webgl-use  ${opens ? "finds" : "ignores"} ${name}`);
   } else {
     console.log(`WRONG      webgl-use on ${name}`);
+    failed++;
+  }
+}
+
+const edgeSources: { name: string; source: string; found: number }[] = [
+  { name: "edges the wrong way round", source: "float a = smoothstep(1.0, 0.5, x);", found: 1 },
+  { name: "numbers without a zero", source: "float a = smoothstep(.5, .2, x);", found: 1 },
+  { name: "a negative edge", source: "float a = smoothstep(0.1, -0.5, at.x);", found: 1 },
+  { name: "two equal edges", source: "float a = smoothstep(0.5, 0.5, x);", found: 1 },
+  { name: "a call over two lines", source: "float a = smoothstep(\n  3.0,\n  1.0,\n  x);", found: 1 },
+  { name: "edges in order", source: "float a = 1.0 - smoothstep(-0.5, 0.1, at.x);", found: 0 },
+  { name: "edges that are not plain numbers", source: "float a = smoothstep(r, r * 0.55, d);", found: 0 },
+  { name: "a macro that passes the edges on", source: "#define S(a,b,t) smoothstep(a,b,t)\nfloat a = S(high, low, x);", found: 1 },
+  { name: "another name for smoothstep", source: "#define S smoothstep\nfloat a = S(1.0, 0.5, x);", found: 1 },
+  { name: "a macro with its own edges the wrong way round", source: "#define FADE(x) smoothstep(1.0, 0.0, x)", found: 1 },
+  { name: "a macro with its own edges in order", source: "#define FADE(x) smoothstep(0.0, 1.0, x)", found: 0 },
+];
+
+for (const { name, source, found } of edgeSources) {
+  if (edgeFaults(source).length === found) {
+    console.log(`edge-order ${found ? "finds" : "ignores"} ${name}`);
+  } else {
+    console.log(`WRONG      edge-order on ${name}`);
     failed++;
   }
 }

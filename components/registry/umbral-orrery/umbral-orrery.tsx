@@ -361,7 +361,7 @@ vec3 sky(vec3 rd) {
     float mag = fract(h.x * 7.13 + h.z * 3.71);
     float bright = k == 0 ? 0.02 + 0.55 * pow(mag, 6.0) : 0.05 + 1.6 * pow(mag, 4.0);
     vec3 tint = mix(vec3(0.72, 0.82, 1.0), vec3(1.0, 0.86, 0.72), h.y);
-    col += tint * bright * smoothstep(r * 1.6, r * 0.2, d);
+    col += tint * bright * (1.0 - smoothstep(r * 0.2, r * 1.6, d));
   }
 
   float cloud = fbm(rd * 1.7 + 2.0, 4);

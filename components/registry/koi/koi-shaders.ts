@@ -186,7 +186,7 @@ float leaf(vec2 p) {
   float turn = min(abs(angle - lobe * 0.70), 0.34);
   float tip = 1.0 - 0.055 * lobe - 0.050 * lobe * lobe;
   float edge = tip * 0.10005 / (sin(turn) + 0.30 * sin(0.34 - turn)) * (1.0 + 0.32 * sin(turn * 9.24));
-  float stem = smoothstep(0.05, 0.0, abs(p.x)) * step(p.y, 0.0);
+  float stem = (1.0 - smoothstep(0.0, 0.05, abs(p.x))) * step(p.y, 0.0);
   return max(smoothstep(0.0, 0.14, edge - length(p)), stem);
 }
 float crownAt(vec2 uv) {
@@ -242,7 +242,7 @@ void lay(inout vec3 ground, vec2 uv, float cells, float share, float salt) {
     float tone = hash(cell + 29.0);
     vec3 stone = hash(cell + 31.0) > 0.80 ? vec3(0.42, 0.27, 0.17) : mix(vec3(0.17, 0.18, 0.17), vec3(0.74, 0.66, 0.50), tone * sqrt(tone));
     stone *= (0.88 + 0.24 * noise(p * 9.0 + cell * 3.0, 4096.0)) * (0.42 + 0.95 * max(dot(normal, SUN), 0.0));
-    ground = mix(ground, stone, smoothstep(1.0, 0.90, far));
+    ground = mix(ground, stone, 1.0 - smoothstep(0.90, 1.0, far));
   }
 }
 void main() {
@@ -537,7 +537,7 @@ void main() {
       float lip = smoothstep(0.44, 0.74, far - 0.06 * at.x);
       float bright = 0.95 + 0.30 * dot(at, toSun * vec2(-1.0, 1.0));
       light = mix(vec3(0.050, 0.018, 0.016) * (0.4 + far), mix(light, vec3(0.74, 0.40, 0.32) * (0.10 + sun), 0.40) * bright, lip);
-      cover = (1.0 - smoothstep(mix(1.0 - 1.6 * fwidth(far), 0.55, smoothstep(0.1, -0.5, at.x)), 1.0, far)) * smoothstep(0.02, 0.35, vShape.y);
+      cover = (1.0 - smoothstep(mix(1.0 - 1.6 * fwidth(far), 0.55, 1.0 - smoothstep(-0.5, 0.1, at.x)), 1.0, far)) * smoothstep(0.02, 0.35, vShape.y);
     }
   }
   cover *= vFish.w;

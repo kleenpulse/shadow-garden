@@ -262,8 +262,8 @@ out vec4 color;
 void main() {
 	float s = abs(vSpot.x) * 3.0;
 	float taper = 1.0 - pow(abs(vSpot.y * 2.0 - 1.0), 6.0);
-	float body = smoothstep(1.15, 0.75, s / max(taper, 0.05));
-	float shadow = 0.6 * smoothstep(3.0, 0.9, s) * taper;
+	float body = 1.0 - smoothstep(0.75, 1.15, s / max(taper, 0.05));
+	float shadow = 0.6 * (1.0 - smoothstep(0.9, 3.0, s)) * taper;
 	color = vec4(vec3(vShine * (1.0 - 0.6 * s * s) * body), max(body, shadow));
 }`;
 
@@ -306,7 +306,7 @@ vec2 raysAt(vec3 point, float rough) {
 		vec4 spin = textureLod(uNoise, vec2(turn, 0.137 * float(i) + 0.0011 * far), 0.0);
 		float spokes = smoothstep(0.52, 0.7, spin.b * 0.6 + spin.a * 0.4);
 		sum.x += crater.z * (exp(-past / 0.22) * 0.7 + spokes * exp(-past) * 2.6 * smoothstep(0.25, 0.7, rough));
-		sum.y += crater.z * smoothstep(crater.x * 1.25, crater.x * 0.6, far);
+		sum.y += crater.z * (1.0 - smoothstep(crater.x * 0.6, crater.x * 1.25, far));
 	}
 	return sum;
 }
@@ -324,7 +324,7 @@ float pitsAt(vec2 map) {
 		float wide = mix(0.1, 0.42, pow(luck(id, salt + 2u), 4.0));
 		float r = away / wide;
 		float rim = (r - 1.0) * 5.0 * max(wide / 0.2, 0.7);
-		sum += (exp(-rim * rim) - 0.45 * smoothstep(1.0, 0.7, r)) * luck(id, salt + 3u) * (isSmall ? 0.8 : 1.0);
+		sum += (exp(-rim * rim) - 0.45 * (1.0 - smoothstep(0.7, 1.0, r))) * luck(id, salt + 3u) * (isSmall ? 0.8 : 1.0);
 	}
 	return sum;
 }
@@ -420,7 +420,7 @@ vec3 mistLight(vec2 at) {
 
 const HILL = `
 float laneAt(float d) {
-	return smoothstep(LANE_FRONT, LANE_FRONT - 8.0, d) * smoothstep(LANE_BACK - 7.0, LANE_BACK, d);
+	return (1.0 - smoothstep(LANE_FRONT - 8.0, LANE_FRONT, d)) * smoothstep(LANE_BACK - 7.0, LANE_BACK, d);
 }
 float hillAt(float x, float d) {
 	float climb = clamp((d - ${glf(FOOT)}) / ${glf(CREST - FOOT)}, 0.0, 1.0);
@@ -553,7 +553,7 @@ vec3 pathAt(vec2 at, vec4 slope, float aside, bool isCrest) {
 	float tuft = textureGrad(uNoise, at * 0.19, slope.xy * 0.19, slope.zw * 0.19).b;
 	const mat2 MAT = mat2(${glf(Math.cos(MAT_TURN) / MAT)}, ${glf(-Math.sin(MAT_TURN) / MAT)}, ${glf(Math.sin(MAT_TURN) / MAT)}, ${glf(Math.cos(MAT_TURN) / MAT)});
 	float straw = isCrest ? textureLod(uStraw, MAT * at, 6.0).r : textureGrad(uStraw, MAT * at, MAT * slope.xy, MAT * slope.zw).r;
-	float far = smoothstep(1.0, ${glf(CREST)}, at.y);
+	float far = 1.0 - smoothstep(${glf(CREST)}, 1.0, at.y);
 	vec3 gold = uGlow.rgb * mix(vec3(1.0), vec3(1.05, 0.78, 0.52), far);
 	float glade = exp(-aside * aside * 2.6);
 	return gold * (0.1 + 2.4 * far * far) * glade * 2.4 * straw * (0.4 + 1.2 * tuft);

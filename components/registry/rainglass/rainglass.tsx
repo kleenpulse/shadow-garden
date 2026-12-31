@@ -114,7 +114,7 @@ vec3 backdrop(vec2 uv) {
 
     float r = (0.10 + hash21(seed + 4.4) * 0.20) * (0.55 + uBlur * 1.25);
     float d = length((uv - c) * vec2(a, 1.0));
-    float g = smoothstep(r, 0.0, d);
+    float g = 1.0 - smoothstep(0.0, r, d);
     // Squared so the falloff is a lens bokeh rather than a linear ramp.
     col += uGlow * g * g * (0.09 + 0.26 * hash21(seed + 31.2));
   }
@@ -157,7 +157,7 @@ vec4 rainLayer(vec2 uv, float scale, float seed) {
   vec2 dp = (st - vec2(x, y)) * vec2(a * grid.y / grid.x, 1.0);
   dp.y *= 0.82;
   float rad = 0.085 + n * 0.055;
-  float drop = smoothstep(rad, rad * 0.35, length(dp)) * alive;
+  float drop = (1.0 - smoothstep(rad * 0.35, rad, length(dp))) * alive;
 
   // What it left behind. Quantising y inside the trail band turns one expression
   // into a column of shrinking droplets without a loop.
@@ -165,18 +165,18 @@ vec4 rainLayer(vec2 uv, float scale, float seed) {
   vec2 tp = st - vec2(x, 0.0);
   tp.y = (fract(tp.y * 11.0) - 0.5) / 11.0;
   tp *= vec2(a * grid.y / grid.x, 1.0);
-  float fade = smoothstep(0.85, 0.05, st.y - y);
-  float trail = smoothstep(0.030, 0.008, length(tp)) * above * fade * alive;
+  float fade = 1.0 - smoothstep(0.05, 0.85, st.y - y);
+  float trail = (1.0 - smoothstep(0.008, 0.030, length(tp))) * above * fade * alive;
 
   // The swept band. Wider than the droplets so the fog opens ahead of them.
-  float cleared = alive * above * fade * smoothstep(0.11, 0.02, abs(st.x - x));
+  float cleared = alive * above * fade * (1.0 - smoothstep(0.02, 0.11, abs(st.x - x)));
 
   // Condensation that never ran: fixed, unmoving, and denser than the runners.
   vec2 mp = uv * grid * 3.4;
   vec2 mid = floor(mp);
   vec2 mf = fract(mp) - 0.5;
   float mn = hash21(mid + seed + 61.7);
-  float micro = smoothstep(0.30, 0.10, length(mf * vec2(a * grid.y / grid.x, 1.0) * 3.4))
+  float micro = (1.0 - smoothstep(0.10, 0.30, length(mf * vec2(a * grid.y / grid.x, 1.0) * 3.4)))
               * step(1.0 - uIntensity * 0.55, mn);
 
   float wet = clamp(drop + trail * 0.85 + micro * 0.5, 0.0, 1.0);

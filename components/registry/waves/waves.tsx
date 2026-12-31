@@ -132,8 +132,8 @@ float lineFn(vec2 st, float width, float perc, float offset, vec2 mouse, float t
     float blur = u_line_blur * pixel(1.0, iResolution.xy) * (0.5 + perc * 1.5);
     float width_px = width * (1.2 - perc * 0.4);
 
-    float line_start = smoothstep(y + (width_px / 2.0) + blur, y, st.y);
-    float line_end = smoothstep(y, y - (width_px / 2.0) - blur, st.y);
+    float line_start = 1.0 - smoothstep(y, y + (width_px / 2.0) + blur, st.y);
+    float line_end = 1.0 - smoothstep(y - (width_px / 2.0) - blur, y, st.y);
 
     float depth_alpha = 1.0 - smoothstep(0.4, 1.0, perc);
     float vignette = smoothstep(0.0, 0.08, st.x) * (1.0 - smoothstep(0.92, 1.0, st.x));

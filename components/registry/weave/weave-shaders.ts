@@ -247,7 +247,7 @@ void main() {
 		float pixel = fwidth(brim) + .02;
 		float hem = 1. - smoothstep(-pixel, pixel, edge);
 		float crease = 1. - smoothstep(0., 1.6 * uUnit + pixel, abs(edge));
-		float dash = smoothstep(.5, .5 - pixel / (3.2 * uUnit), abs(fract(walk / (6.4 * uUnit)) - .5) * 1.7);
+		float dash = 1. - smoothstep(.5 - pixel / (3.2 * uUnit), .5, abs(fract(walk / (6.4 * uUnit)) - .5) * 1.7);
 		float stitch = dash * (1. - smoothstep(.7 * uUnit, .7 * uUnit + pixel, abs(edge + 3. * uUnit)));
 		body *= (1. - .3 * crease) * (1. + .1 * hem);
 		body = mix(body, mix(warp, vec3(1.), .45), stitch * .7);
@@ -372,7 +372,7 @@ vec3 brass(vec3 n) {
 	vec3 half_ = normalize(LAMP + vec3(0., 0., 1.));
 	float sun = clamp(dot(n, LAMP), 0., 1.);
 	float gleam = pow(clamp(dot(n, half_), 0., 1.), 60.);
-	float sky = smoothstep(.1, -.5, n.y) * .5 + smoothstep(.75, .95, n.y) * .12;
+	float sky = (1. - smoothstep(-.5, .1, n.y)) * .5 + smoothstep(.75, .95, n.y) * .12;
 	return uMetal * (sun * 1.1 + .1 + sky) + mix(uMetal, vec3(1.), .6) * gleam * 1.6;
 }
 

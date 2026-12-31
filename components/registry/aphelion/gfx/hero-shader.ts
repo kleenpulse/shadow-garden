@@ -90,7 +90,7 @@ fn fs_main(@builtin(position) pos: vec4f, @location(0) uv: vec2f) -> @location(0
     // vertical envelope: curtains hang high, thin toward the horizon
     let lift = params.scroll * 0.35;
     let base = 0.22 + curtain * 0.25 + lift;
-    let band = smoothstep(base, base + 0.5, sky) * smoothstep(1.25, 0.55 + lift, sky);
+    let band = smoothstep(base, base + 0.5, sky) * (1.0 - smoothstep(0.55 + lift, 1.25, sky));
 
     let density = pow(max(curtain, 0.0), 2.4) * band / (1.0 + fi * 0.14);
     // hue drifts with height: accent low, a swizzled cousin of it high
@@ -107,7 +107,7 @@ fn fs_main(@builtin(position) pos: vec4f, @location(0) uv: vec2f) -> @location(0
 
   // -- ridge silhouette --
   let ridge = 0.10 + fbm(vec2f(x * 1.8 + 3.0, 7.0)) * 0.075;
-  let ground = smoothstep(ridge, ridge - 0.012, sky);
+  let ground = 1.0 - smoothstep(ridge - 0.012, ridge, sky);
   color = mix(color, params.bg * 0.35, ground);
 
   return vec4f(color, 1.0);

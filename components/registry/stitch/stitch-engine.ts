@@ -483,11 +483,11 @@ void main() {
 	float up = sqrt(1.0 - v * v);
 	float sky = smoothstep(-0.2, 0.9, 2.0 * v * up * vGlow.y + (2.0 * up * up - 1.0) * 0.35);
 	float fine = 1.4 / (max(radius, 0.4) * uPixel);
-	float band = smoothstep(max(0.10, fine), 0.0, abs(v - vGlow.y * 0.42)) * min(1.0, 0.16 / fine + 0.3);
+	float band = (1.0 - smoothstep(0.0, max(0.10, fine), abs(v - vGlow.y * 0.42))) * min(1.0, 0.16 / fine + 0.3);
 	vec3 steel = mix(vec3(0.10, 0.105, 0.13), vec3(0.66, 0.69, 0.77), sky);
 	steel += vec3(1.0, 0.98, 0.95) * band * 0.85 * (0.55 + 0.45 * vGlow.x);
 	steel *= 0.82 + 0.18 * up;
-	steel *= 1.0 - 0.45 * smoothstep(1.2, 0.0, hole * uPixel) * step(0.0, hole);
+	steel *= 1.0 - 0.45 * (1.0 - smoothstep(0.0, 1.2, hole * uPixel)) * step(0.0, hole);
 	color = vec4(sqrt(steel), 1.0) * clamp(0.5 - d * uPixel, 0.0, 1.0) * radius / thin * uNeedle.w;
 }`;
 

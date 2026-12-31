@@ -216,7 +216,7 @@ vec3 starLayer(vec3 dir, float scale, float thresh, float warmBias) {
 	float h = hash31(id);
 	if (h < thresh) return vec3(0.0);
 	vec3 f = fract(p) - 0.5;
-	float core = smoothstep(0.5, 0.0, length(f));
+	float core = 1.0 - smoothstep(0.0, 0.5, length(f));
 	core *= core;
 	float bright = (h - thresh) / (1.0 - thresh);
 	float hue = hash31(id + 3.7);
@@ -260,9 +260,9 @@ vec3 starfield(vec3 dir) {
 	vec3 hid = floor(hp);
 	if (hash31(hid + 7.3) > 0.9975) {
 		float hd = length(fract(hp) - 0.5);
-		float glow = smoothstep(0.5, 0.0, hd);
+		float glow = 1.0 - smoothstep(0.0, 0.5, hd);
 		vec3 hc = mix(vec3(0.70, 0.85, 1.0), vec3(1.0, 0.80, 0.60), hash31(hid + 1.1));
-		col += hc * (glow * glow * 2.2 + smoothstep(0.35, 0.0, hd) * 0.6);
+		col += hc * (glow * glow * 2.2 + (1.0 - smoothstep(0.0, 0.35, hd)) * 0.6);
 	}
 	return col;
 }
@@ -336,11 +336,11 @@ void main() {
 				// linear sampling can no longer grow into the precision moire.
 				float streak = fbm(vec2(ph * 22.0, rc * 0.5));
 				float laneMask = smoothstep(0.15, 0.6, turb);
-				float detail = mix(1.0, turb, smoothstep(18.0, 4.0, rc));
+				float detail = mix(1.0, turb, 1.0 - smoothstep(4.0, 18.0, rc));
 				float I = flux * 11.0 * mix(0.6, 1.4, turb) * mix(0.7, 1.2, streak) * mix(0.6, 1.0, laneMask) * detail;
 				float ig = (rc - 3.1) * 3.0;
 				I += exp(-ig * ig) * 2.8;
-				I *= smoothstep(uDiskOuter, uDiskOuter - 6.0, rc);
+				I *= 1.0 - smoothstep(uDiskOuter - 6.0, uDiskOuter, rc);
 
 				// Relativity: Doppler beaming + gravitational redshift.
 				float beta = min(sqrt(0.5 / rc), 0.95);
@@ -359,8 +359,8 @@ void main() {
 				vec3 rc3 = uRingColor / max(dot(uRingColor, vec3(0.2126, 0.7152, 0.0722)), 1e-3);
 				vec3 dcol = blackbody(temp * shift) * rc3 * I * beam;
 
-				float op = mix(0.80, 0.90, smoothstep(13.0, 4.0, rc));
-				op *= smoothstep(uDiskOuter, uDiskOuter - 6.0, rc);
+				float op = mix(0.80, 0.90, 1.0 - smoothstep(4.0, 13.0, rc));
+				op *= 1.0 - smoothstep(uDiskOuter - 6.0, uDiskOuter, rc);
 				col += trans * dcol * uDiskBrightness;
 				trans *= 1.0 - clamp(op, 0.0, 1.0);
 			}
@@ -456,7 +456,7 @@ void main() {
 	vec3 hdr = (scene + bloom * uBloomStrength) * 0.95;
 	vec3 col = aces(hdr);
 	float aspect = uRes.x / max(uRes.y, 1.0);
-	float v = smoothstep(1.30, 0.30, length(dir * vec2(aspect, 1.0)) * 1.15);
+	float v = 1.0 - smoothstep(0.30, 1.30, length(dir * vec2(aspect, 1.0)) * 1.15);
 	col *= mix(1.0, v, uVignette);
 	float g = hash(gl_FragCoord.xy + fract(uTime * 13.7) * 97.0) - 0.5;
 	col += g * uGrain * (1.0 - 0.5 * dot(col, vec3(0.333)));

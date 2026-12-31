@@ -12,6 +12,7 @@ import { parseSourceDefaults, type SourceDefault } from "./source-defaults";
 import { countAwakeLoops, parseLoopUsage, type LoopUsage } from "./loop-usage";
 import { opensWebGL as fileOpensWebGL } from "./webgl-use";
 import { youngClasses as fileYoungClasses, type YoungClass } from "./class-age";
+import { edgeFaults as fileEdgeFaults } from "./edge-order";
 import { parseFilterRegions, type FilterRegions } from "./filter-region";
 import { parseImports, type Specifier } from "./imports";
 import { CUSTOM_UTILITIES } from "../../lib/registry/bench-tokens";
@@ -172,6 +173,15 @@ export function buildContext(): CheckContext {
     return (entry?.variants ?? []).flatMap((variant) => {
       const file = abs(toRelative(variant.file));
       return existsSync(file) ? fileYoungClasses(file, readFileSync(file, "utf8"), Object.keys(CUSTOM_UTILITIES)) : [];
+    });
+  }
+
+  function edgeFaults(slug: string) {
+    const entry = registry.find((e) => e.slug === slug);
+    return (entry?.variants ?? []).flatMap((variant) => {
+      const file = abs(toRelative(variant.file));
+      if (!existsSync(file)) return [];
+      return fileEdgeFaults(readFileSync(file, "utf8")).map((fault) => ({ ...fault, file: path.basename(file) }));
     });
   }
 
@@ -369,6 +379,7 @@ export function buildContext(): CheckContext {
     fingerLocks,
     opensWebGL,
     youngClasses,
+    edgeFaults,
     filterRegions,
     entryImports,
     templateAudit,

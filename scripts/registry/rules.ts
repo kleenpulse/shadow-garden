@@ -731,6 +731,20 @@ const rawWebGLDeclared: Rule = {
   },
 };
 
+const smoothstepEdgesInOrder: Rule = {
+  id: "smoothstep-edges-in-order",
+  severity: "error",
+  what: "a smoothstep names its lower edge first, because GLSL ES 3.00 leaves the other order undefined",
+  run(ctx) {
+    return ctx.registry.flatMap(({ slug }) =>
+      ctx.edgeFaults(slug).map(({ file, line, call, advice }) => ({
+        slug,
+        detail: `${file}:${line} has \`${call}\`: ${advice}`,
+      })),
+    );
+  },
+};
+
 const classInEveryV4: Rule = {
   id: "class-in-every-v4",
   severity: "error",
@@ -1402,6 +1416,7 @@ export const RULES: Rule[] = [
   displacementFilterRegionPinned,
   loopHostShipsTheHook,
   rawWebGLDeclared,
+  smoothstepEdgesInOrder,
   classInEveryV4,
   loopAllowlistCurrent,
   collectionSlug,
