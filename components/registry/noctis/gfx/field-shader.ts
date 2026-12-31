@@ -117,7 +117,7 @@ void main() {
   col += ridge * mix(0.10, 0.34, regime);
 
   // Depth: darken the edges so text laid over this stays readable at any size.
-  float vignette = smoothstep(1.45, 0.25, length(uv));
+  float vignette = 1.0 - smoothstep(0.25, 1.45, length(uv));
   col *= mix(0.55, 1.0, vignette);
 
   // Film grain, tied to time so it shimmers rather than sitting as a static

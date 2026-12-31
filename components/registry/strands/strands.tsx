@@ -167,7 +167,7 @@ void main() {
   // specular highlight from the upper-left
   vec2 lightDir = normalize(vec2(-0.55, 0.6));
   float spec = pow(max(dot(p / max(r, 1e-4), lightDir), 0.0), 6.0);
-  spec *= smoothstep(r, r * 0.55, d);
+  spec *= 1.0 - smoothstep(r * 0.55, r, d);
 
   vec3 emissive = light + rim + vec3(spec) * 0.4;
   float emissiveA = clamp(max(max(emissive.r, emissive.g), emissive.b), 0.0, 1.0);

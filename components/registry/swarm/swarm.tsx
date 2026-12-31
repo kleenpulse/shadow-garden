@@ -332,7 +332,7 @@ void main() {
   vec2 d = gl_PointCoord - 0.5;
   float r = dot(d, d);
   if (r > 0.25) discard;
-  float a = smoothstep(0.25, 0.02, r);
+  float a = 1.0 - smoothstep(0.02, 0.25, r);
   // Moving particles take the accent; settled ones fall back to the base. The
   // colour is the readout of the simulation rather than decoration on it.
   vec3 col = mix(uColor, uAccent, clamp(vSpeed * 1.6, 0.0, 1.0));

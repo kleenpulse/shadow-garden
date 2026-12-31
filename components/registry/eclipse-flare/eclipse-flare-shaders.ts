@@ -442,7 +442,7 @@ void main() {
 			vec3 hot = mix(uRim, vec3(1.0), 0.6);
 			gas.rgb = print ? mix(uRim, deep, smoothstep(0.1, 0.5, flame)) : mix(deep, hot, smoothstep(0.1, 0.72, flame)) * (0.85 + 0.15 * flame);
 			gas.a = 1.0 - exp(-8.0 * flame);
-			shade = 1.0 - 0.5 * uDeveloped * smoothstep(0.0, 0.3, textureLod(uFlames, vec2(turn, tall), 4.5).r) * smoothstep(1.0, 0.8, tall);
+			shade = 1.0 - 0.5 * uDeveloped * smoothstep(0.0, 0.3, textureLod(uFlames, vec2(turn, tall), 4.5).r) * (1.0 - smoothstep(0.8, 1.0, tall));
 		}
 		float land = height < 0.06 ? landAt(dots.x, height) : 0.0;
 		float ridge = height < 0.06 && land < 1.0 ? 0.6 * ridgeAt(height) : 0.0;

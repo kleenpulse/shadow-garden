@@ -58,7 +58,7 @@ fn star_layer(p: vec2f, cells: f32, threshold: f32, time: f32) -> f32 {
   let center = vec2f(hash21(cell + 7.1), hash21(cell + 13.7));
   let d = length(fract(grid) - center);
   let twinkle = 0.55 + 0.45 * sin(time * (0.8 + seed * 2.4) + seed * 80.0);
-  let core = smoothstep(0.08, 0.0, d);
+  let core = 1.0 - smoothstep(0.0, 0.08, d);
   return core * (seed - threshold) / (1.0 - threshold) * twinkle;
 }
 

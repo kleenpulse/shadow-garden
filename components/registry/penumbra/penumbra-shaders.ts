@@ -495,7 +495,7 @@ float behindOthers(vec3 place) {
 	float grown = uLamp.z / max(uLamp.z - place.z, uLamp.z * 0.13);
 	vec2 spot = uLamp.xy + (place.xy - uLamp.xy) * grown;
 	vec2 cover = textureLod(uShadow, (spot * uStage.xy + uStage.zw) * 0.5 + 0.5, 0.0).rg * 2.0;
-	return clamp(cover.r + cover.g - 1.0, 0.0, 1.0) * smoothstep(3.0, 1.7, grown);
+	return clamp(cover.r + cover.g - 1.0, 0.0, 1.0) * (1.0 - smoothstep(1.7, 3.0, grown));
 }
 void main() {
 	vec3 view = normalize(uEye.xyz - vPlace);

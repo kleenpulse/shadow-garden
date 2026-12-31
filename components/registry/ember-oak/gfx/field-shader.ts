@@ -101,7 +101,7 @@ void main() {
   float caustic = pow(clamp(1.0 - abs(f) * 1.7, 0.0, 1.0), 3.5);
   col += caustic * vec3(1.0, 0.78, 0.45) * mix(0.18, 0.42, regime);
 
-  float vignette = smoothstep(1.5, 0.2, length(uv));
+  float vignette = 1.0 - smoothstep(0.2, 1.5, length(uv));
   col *= mix(0.42, 1.0, vignette);
 
   float grain = hash22(gl_FragCoord.xy + fract(t) * 137.0).x * 0.03;
