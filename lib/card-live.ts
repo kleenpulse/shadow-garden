@@ -244,12 +244,12 @@ export const CARD_LIVE: Record<string, CardLive> = {
 		stage: 560,
 		demo: {
 			loop: [
-				...click("section:nth-of-type(1) button + button", 900),
-				...click("section:nth-of-type(2) button:has(+ button)", 1000),
-				...click("section:nth-of-type(2) span + button", 300),
-				...click("section:nth-of-type(1) span + button", 900),
-				...click("[role=group] button:last-child", 1300),
-				...click("[role=group] button:first-child", 1100),
+				...click("section:nth-of-type(2) [data-verb=reject]", 1500),
+				...click("section:nth-of-type(3) [data-verb=accept]", 1700),
+				...click("section:nth-of-type(3) [data-verb=undo]", 800),
+				...click("section:nth-of-type(2) [data-verb=undo]", 1000),
+				...click("[role=group] button:last-of-type", 1500),
+				...click("[role=group] button:first-of-type", 1300),
 			],
 		},
 	},

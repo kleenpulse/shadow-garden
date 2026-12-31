@@ -1938,6 +1938,7 @@
         "collapseDecided": "Replier le corps d’un bloc une fois qu’il a reçu un verdict, en ne laissant que l’en-tête et un bouton Annuler. Désactivé garde chaque bloc ouvert afin que vous puissiez relire ce sur quoi vous venez de statuer.",
         "addColor": "Lignes ajoutées, leur signe en marge, et le bord d’un bloc accepté.",
         "delColor": "Lignes supprimées, leur signe en marge, et le bord d’un bloc rejeté.",
+        "seamColor": "The gold that mends an accepted change and fills the progress line.",
         "accentColor": "Bouton de vue active, boutons d’expansion des blocs repliés, anneaux de focus, et compteur de révision une fois que chaque bloc a reçu un verdict."
       }
     },
@@ -2812,7 +2813,7 @@
     },
     "framer-motion-components": {
       "title": "Composants Framer Motion pour React",
-      "intro": "Fifty-two components built on Motion, the animation library that used to be published as Framer Motion. It ships as the motion package now, and these lean on what it does best: layout animation, gesture handling, and springs that survive an interruption. Every one installs with a single dependency beyond React, and the source is plain idiomatic Motion, so it reads like code you would have written instead of a wrapper you have to learn."
+      "intro": "Fifty-one components built on Motion, the animation library that used to be published as Framer Motion. It ships as the motion package now, and these lean on what it does best: layout animation, gesture handling, and springs that survive an interruption. Every one installs with a single dependency beyond React, and the source is plain idiomatic Motion, so it reads like code you would have written instead of a wrapper you have to learn."
     },
     "react-webgl-backgrounds": {
       "title": "Arrière-plans WebGL React",

@@ -1938,6 +1938,7 @@
         "collapseDecided": "Pliega el cuerpo de un fragmento una vez que tiene un veredicto, dejando el encabezado y un botón de deshacer. Desactivado mantiene cada fragmento abierto para que puedas releer lo que acabas de decidir.",
         "addColor": "Líneas añadidas, su signo en el margen, y el borde de un fragmento aceptado.",
         "delColor": "Líneas eliminadas, su signo en el margen, y el borde de un fragmento rechazado.",
+        "seamColor": "The gold that mends an accepted change and fills the progress line.",
         "accentColor": "Interruptor de vista activa, expansores de pliegue, anillos de foco y el contador de revisados una vez que se ha decidido sobre cada fragmento."
       }
     },
@@ -2812,7 +2813,7 @@
     },
     "framer-motion-components": {
       "title": "Componentes de Framer Motion para React",
-      "intro": "Fifty-two components built on Motion, the animation library that used to be published as Framer Motion. It ships as the motion package now, and these lean on what it does best: layout animation, gesture handling, and springs that survive an interruption. Every one installs with a single dependency beyond React, and the source is plain idiomatic Motion, so it reads like code you would have written instead of a wrapper you have to learn."
+      "intro": "Fifty-one components built on Motion, the animation library that used to be published as Framer Motion. It ships as the motion package now, and these lean on what it does best: layout animation, gesture handling, and springs that survive an interruption. Every one installs with a single dependency beyond React, and the source is plain idiomatic Motion, so it reads like code you would have written instead of a wrapper you have to learn."
     },
     "react-webgl-backgrounds": {
       "title": "Fondos WebGL en React",
