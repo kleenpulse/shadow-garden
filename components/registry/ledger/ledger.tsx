@@ -1,519 +1,310 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useAnimationLoop } from "@/hooks/use-animation-loop";
+import { Bail, MachineFront } from "./ledger-machine";
+import { type Layout, linesOf, PrintedEvent, Row, worstOf } from "./ledger-paper";
+import { drive, feedBy, isAtRest, type Machine, newPress, putUnderHead, settleIn, show } from "./ledger-press";
+import { advance, columnsIn, deliver, follow, type LedgerEntry, type LedgerStrings, type Printed, startStream, WORDS } from "./ledger-stream";
 
-// An append-only record of what an agent has been doing, arriving live.
-//
-// The typing is texture, not the point. The point is the stream: consecutive
-// events from the same source fold into one block instead of stacking as
-// identical rows, the window holds a fixed number of events and lets the rest
-// fall off the top, and the scroll position is pinned to the newest line only
-// until you scroll away from it — after that the log keeps running and tells
-// you how far behind you are, rather than yanking you back down mid-read. A log
-// that fights the reader is worse than one that does not move at all.
-export type LedgerSeverity = "info" | "ok" | "warn" | "deny";
-
-export interface LedgerEntry {
-  id: string;
-  /** Consecutive entries sharing a source fold into one block. */
-  source: string;
-  severity: LedgerSeverity;
-  text: string;
-}
+export type { LedgerEntry, LedgerSeverity, LedgerStrings } from "./ledger-stream";
 
 export interface LedgerProps {
-  /** Replayed in order. With `loop` on, the stream wraps and keeps going. */
-  entries?: LedgerEntry[];
-  /** Multiplier on the whole cadence — typing and gaps together. */
-  speed?: number;
-  /** Typing rate before jitter, in characters per second. */
-  charsPerSecond?: number;
-  /** Pause between one entry landing and the next starting, in ms. */
-  entryGap?: number;
-  /** Spread on the per-entry rate, 0 metronome to 1 wildly uneven. */
-  jitter?: number;
-  /** Events retained before the oldest falls off the top. */
-  maxEntries?: number;
-  /** Fold consecutive same-source events into one block. */
-  group?: boolean;
-  /** Elapsed stream time beside each event. */
-  showTimestamps?: boolean;
-  /** Blinking block caret on the line currently being written. */
-  caret?: boolean;
-  /** Wrap to the first entry when the source list runs out. */
-  loop?: boolean;
-  /** Row height and type size throughout. */
-  density?: "comfortable" | "compact";
-  /** Live indicator, the `ok` severity and the catch-up pill. */
-  accentColor?: string;
-  /** The `warn` severity. */
-  warnColor?: string;
-  /** The `deny` severity. */
-  denyColor?: string;
-  /** Freeze the stream where it stands. */
-  paused?: boolean;
-  /** Renders the whole window landed and never types. The stream is content,
-   *  not decoration, so it is delivered rather than withheld — but no character
-   *  ever animates and the live dot stops pulsing. */
-  reducedMotion?: boolean;
-  className?: string;
+	entries?: LedgerEntry[];
+	speed?: number;
+	charsPerSecond?: number;
+	entryGap?: number;
+	jitter?: number;
+	maxEntries?: number;
+	scrollback?: number;
+	group?: boolean;
+	showTimestamps?: boolean;
+	caret?: boolean;
+	loop?: boolean;
+	replay?: boolean;
+	density?: "comfortable" | "compact";
+	accentColor?: string;
+	warnColor?: string;
+	denyColor?: string;
+	barColor?: string;
+	strings?: Partial<LedgerStrings>;
+	paused?: boolean;
+	reducedMotion?: boolean;
+	className?: string;
 }
 
-/**
- * Deterministic jitter. `Math.random()` would make every mount a different
- * stream, which is exactly wrong for a component whose cadence props are meant
- * to be compared by dragging a slider: you could never tell your change apart
- * from the noise. A fixed seed makes the same run reproducible every time.
- */
-function makeRandom(seed: number) {
-  let state = seed >>> 0 || 1;
-  return () => {
-    state ^= state << 13;
-    state >>>= 0;
-    state ^= state >>> 17;
-    state ^= state << 5;
-    state >>>= 0;
-    return state / 0xffffffff;
-  };
+interface Sheet {
+	events: Printed[];
+	shown: number;
+	isFed: boolean;
+	isDone: boolean;
 }
 
-const RANK: Record<LedgerSeverity, number> = { info: 0, ok: 1, warn: 2, deny: 3 };
+const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
+const NONE: LedgerEntry[] = [];
+const BLANK: Sheet = { events: [], shown: 0, isFed: true, isDone: false };
+const FOOT = 14;
+const SPARE = 3;
+const RULER = "0".repeat(50);
+const LAZY = 12;
+const READING = 1000;
+const SMALL = 480;
 
-interface Row {
-  /** Unique for the lifetime of the stream, so a wrap re-enters cleanly. */
-  key: string;
-  entry: LedgerEntry;
-  /** Stream seconds at which this event started. */
-  stamp: number;
-  /**
-   * Which run of same-source events this row belongs to, stamped when the row
-   * is created and never recomputed. A group cannot be keyed by the row at its
-   * head: the head is exactly what falls off when the window slides, so the
-   * key would change under a block that has not otherwise moved and React
-   * would tear it down and rebuild it — every surviving line in the group
-   * blinking out and back in, once per dropped event.
-   */
-  run: number;
+const SEAM = "linear-gradient(var(--seam),var(--seam))";
+
+const inUnits = (count: number) => `calc(var(--unit) * ${count})`;
+const isTurned = (node: HTMLElement) => getComputedStyle(node).direction === "rtl";
+const limit = (value: number, low: number, high: number, usual: number) => Math.min(high, Math.max(low, Number.isFinite(value) ? value : usual));
+
+function trim(events: Printed[], keep: number, isRead: boolean) {
+	const most = isRead ? keep + READING : keep;
+	return events.length > most + Math.max(LAZY, keep / 4) ? events.slice(-most) : events;
+}
+
+function inkOn(color: string) {
+	if (!/^#[\da-f]{6}$/i.test(color)) return "#fff";
+	const [r, g, b] = [1, 3, 5].map((at) => (Number.parseInt(color.slice(at, at + 2), 16) / 255) ** 2.2);
+	return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.2 ? "#14101a" : "#fff";
 }
 
 export default function Ledger({
-  entries = [],
-  speed = 1,
-  charsPerSecond = 90,
-  entryGap = 520,
-  jitter = 0.35,
-  maxEntries = 9,
-  group = true,
-  showTimestamps = true,
-  caret = true,
-  loop = true,
-  density = "comfortable",
-  accentColor = "#a855f7",
-  warnColor = "#f0a830",
-  denyColor = "#f87171",
-  paused = false,
-  reducedMotion = false,
-  className,
+	entries = NONE,
+	speed = 1,
+	charsPerSecond = 90,
+	entryGap = 520,
+	jitter = 0.35,
+	maxEntries = 12,
+	scrollback = 60,
+	group = true,
+	showTimestamps = true,
+	caret = true,
+	loop = true,
+	replay = true,
+	density = "comfortable",
+	accentColor = "#a855f7",
+	warnColor = "#f0a830",
+	denyColor = "#f87171",
+	barColor = "#6fae82",
+	strings,
+	paused = false,
+	reducedMotion = false,
+	className,
 }: LedgerProps) {
-  const rootRef = useRef<HTMLDivElement>(null);
-  const scrollerRef = useRef<HTMLDivElement>(null);
+	const root = useRef<HTMLDivElement>(null);
+	const scroller = useRef<HTMLDivElement>(null);
+	const paper = useRef<HTMLDivElement>(null);
+	const ruler = useRef<HTMLSpanElement>(null);
+	const machine = useRef<Machine | null>(null);
+	const stream = useRef(startStream(entries.length));
+	const press = useRef(newPress());
+	const seen = useRef(entries);
+	const isPinned = useRef(true);
+	const place = useRef(0);
+	const last = useRef<{ node: HTMLElement; top: number; tail: number; layout: Layout } | null>(null);
 
-  const [rows, setRows] = useState<Row[]>([]);
-  const [chars, setChars] = useState(0);
-  const [behind, setBehind] = useState(0);
-  const [done, setDone] = useState(false);
+	const [sheet, setSheet] = useState<Sheet>(BLANK);
+	const [size, setSize] = useState({ columns: 74, width: 0, unit: 1, isSmall: false, isRtl: false });
+	const [reading, setReading] = useState({ isAway: false, unread: 0 });
 
-  const compact = density === "compact";
-  const halted = paused || reducedMotion;
+	const most = Math.round(limit(maxEntries, 1, 200, 12));
+	const keep = most + Math.round(limit(scrollback, 0, 5000, 60));
+	const pause = limit(entryGap, 0, 600000, 520);
+	const tempo = { speed: limit(speed, 0.01, 50, 1), charsPerSecond: limit(charsPerSecond, 1, 20000, 90), entryGap: pause, jitter: limit(jitter, 0, 1, 0.35) };
+	const isCompact = density === "compact";
+	const high = isCompact ? 20 : 26;
+	const [strip, pad] = size.isSmall ? [16, 6] : [24, 8];
+	const words = useMemo(() => ({ ...WORDS, ...strings }), [strings]);
+	const sourceWidth = useMemo(() => Math.min(14, entries.reduce((most, entry) => Math.max(most, columnsIn(entry.source)), 4)) + 2, [entries]);
+	const layout = useMemo<Layout>(() => ({ columns: size.columns, isGrouped: group, hasTime: showTimestamps, sourceWidth }), [size.columns, group, showTimestamps, sourceWidth]);
+	const delivered = useMemo<Sheet | null>(() => {
+		if (!reducedMotion) return null;
+		const events = deliver(startStream(), entries, pause).slice(-keep);
+		return { events, shown: Number.POSITIVE_INFINITY, isFed: true, isDone: true };
+	}, [reducedMotion, entries, pause, keep]);
+	const page = delivered ?? sheet;
+	const worst = useMemo(() => worstOf(page.events), [page.events]);
 
-  // Live mirror. The frame body runs from inside the runtime host and would
-  // otherwise close over the render that installed it, so every prop it reads
-  // has to come through here.
-  const live = useRef({
-    entries,
-    speed,
-    charsPerSecond,
-    entryGap,
-    jitter,
-    maxEntries,
-    loop,
-    reducedMotion,
-  });
-  live.current = {
-    entries,
-    speed,
-    charsPerSecond,
-    entryGap,
-    jitter,
-    maxEntries,
-    loop,
-    reducedMotion,
-  };
+	const live = useRef({ ...tempo, entries, loop, replay, layout, high, size, reducedMotion, caret, keep });
+	useBeforePaint(() => {
+		live.current = { ...tempo, entries, loop, replay, layout, high, size, reducedMotion, caret, keep };
+	});
 
-  /** True while the reader is parked at the newest line. */
-  const stuck = useRef(true);
+	const onFrame = ({ dt, elapsed }: { dt: number; elapsed: number }) => {
+		const now = live.current;
+		if (!machine.current || now.reducedMotion) return false;
+		if (seen.current !== now.entries) {
+			seen.current = now.entries;
+			if (!follow(stream.current, now.entries)) {
+				stream.current = startStream(now.entries.length);
+				const { home, x, lamp } = press.current;
+				press.current = { ...newPress(), home, x, lamp };
+				last.current = null;
+				setSheet(BLANK);
+				setReading((all) => ({ ...all, unread: 0 }));
+				return;
+			}
+		}
+		if (now.entries.length === 0) return false;
+		if (!now.replay && stream.current.total === 0) {
+			const events = deliver(stream.current, now.entries.slice(0, stream.current.first));
+			if (events.length > 0) {
+				setSheet({ ...BLANK, events: events.slice(-now.keep), shown: Number.POSITIVE_INFINITY });
+				return;
+			}
+		}
+		const [flow, tool] = [stream.current, press.current];
+		const started = dt > 0 ? advance(flow, now.entries, now, dt) : [];
+		const event = flow.last;
+		const lines = event ? linesOf(event, now.layout) : [];
+		const signs = lines.reduce((sum, line) => sum + line.text.length, 0);
+		const long = event?.entry.text.length ?? 0;
+		const cell = now.size.width / Math.max(1, now.size.columns);
+		const reach = Math.max(4500, 3 * now.charsPerSecond * now.speed * flow.rate * cell);
+		const isPast = tool.line?.owner !== event?.key;
+		const isLineDone = drive(tool, dt, isPast || long === 0 ? Number.POSITIVE_INFINITY : (flow.chars / long) * signs, reach, now.high * now.size.unit);
+		if (started.length > 0) {
+			tool.isBusy = true;
+			setSheet((all) => ({ events: trim([...all.events, ...started], now.keep, !isPinned.current), shown: 1, isFed: false, isDone: false }));
+			if (!isPinned.current) {
+				place.current = scroller.current?.scrollTop ?? 0;
+				setReading((all) => ({ ...all, unread: all.unread + started.length }));
+			}
+		} else if (isLineDone && !tool.isBusy) {
+			tool.isBusy = true;
+			setSheet((all) => (all.shown < lines.length ? { ...all, shown: all.shown + 1 } : { ...all, isFed: true }));
+		}
+		const { caret: mark } = machine.current;
+		if (mark) mark.style.opacity = flow.isDone ? "0" : flow.isTyping || elapsed % 1 < 0.5 ? "0.85" : "0";
+		show(tool, machine.current, now.size.width, now.size.isRtl);
+		if (dt === 0 || !flow.isDone || !isAtRest(tool)) return;
+		setSheet((all) => (all.isDone ? all : { ...all, isDone: true }));
+		return false;
+	};
 
-  const fresh = () => ({
-    /** Monotonic count of events started, never reset — a wrap keeps counting
-     *  so keys stay unique and the window scrolls instead of restarting. */
-    total: 0,
-    chars: 0,
-    wait: 0,
-    clock: 0,
-    phase: "gap" as "type" | "gap",
-    rate: 1,
-    run: 0,
-    source: "",
-    random: makeRandom(0x5eed),
-  });
+	const onResize = useCallback(() => {
+		const [box, sheetBox, rule] = [scroller.current, paper.current, ruler.current];
+		if (!box || !sheetBox || !rule || !root.current) return;
+		root.current.style.setProperty("--left", `${sheetBox.parentElement?.offsetLeft ?? 0}px`);
+		const unit = Number.parseFloat(getComputedStyle(rule).height) / 100 || 1;
+		const width = sheetBox.offsetWidth - 2 * strip * unit;
+		const next = { columns: Math.max(16, Math.floor(((width - 2 * pad * unit) * 50) / Math.max(1, rule.offsetWidth))), width, unit, isSmall: root.current.offsetWidth < SMALL * unit, isRtl: isTurned(box) };
+		setSize((all) => (Object.entries(next).every(([name, value]) => all[name as keyof typeof all] === value) ? all : next));
+		if (isPinned.current) box.scrollTop = box.scrollHeight;
+	}, [strip, pad]);
 
-  const stream = useRef(fresh());
+	const handle = useAnimationLoop({ target: root, resizesWith: ruler, halted: paused || reducedMotion, haltOffscreen: true, onResize, onFrame: (info) => onFrame(info) });
 
-  // Under reduced motion the whole window is delivered at once, landed. The
-  // §V34 case: a component that hides its own content behind an animation has
-  // to hand that content over when the animation is refused, not simply run the
-  // animation at zero duration and hope.
-  useEffect(() => {
-    if (!reducedMotion) return;
-    const visible = entries.slice(-maxEntries);
-    let run = 0;
-    let source = "";
-    setRows(
-      visible.map((entry, i) => {
-        if (entry.source !== source) {
-          run += 1;
-          source = entry.source;
-        }
-        return { key: `r${i}`, entry, stamp: i * (entryGap / 1000), run };
-      }),
-    );
-    setChars(visible.length ? visible[visible.length - 1].text.length : 0);
-    setBehind(0);
-    setDone(true);
-  }, [reducedMotion, entries, maxEntries, entryGap]);
+	useBeforePaint(onResize, [onResize, density]);
+	useEffect(() => {
+		if (!paused && !reducedMotion) handle.start();
+	}, [handle, paused, reducedMotion, entries, loop]);
 
-  // Restart the stream whenever its inputs change. The frame body halts itself
-  // by returning false when a non-looping stream runs dry, and a self-halt is
-  // invisible to the host's `halted` effect — nothing would ever re-arm it.
-  useEffect(() => {
-    if (reducedMotion) return;
-    stream.current = fresh();
-    setRows([]);
-    setChars(0);
-    setBehind(0);
-    setDone(false);
-    // `fresh` is a plain factory closing over nothing — listing it here would
-    // just make this effect fire every render and restart the stream forever.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [entries, reducedMotion]);
+	useBeforePaint(() => {
+		const [box, sheetBox] = [scroller.current, paper.current];
+		if (!root.current || !box || !sheetBox) return;
+		const pick = (name: string) => root.current?.querySelector<HTMLElement>(`[data-${name}]`) as HTMLElement;
+		machine.current = { paper: sheetBox, head: pick("head"), lamp: pick("lamp"), caret: pick("caret"), knobs: [...root.current.querySelectorAll<HTMLElement>("[data-knob]")] };
+		const tool = press.current;
+		if (isTurned(box) !== size.isRtl) onResize();
+		settleIn(tool, pad * size.unit, reducedMotion);
+		if (machine.current.caret && reducedMotion) machine.current.caret.style.opacity = "0";
+		const events = sheetBox.querySelectorAll<HTMLElement>("[data-event]");
+		const node = events[events.length - 1];
+		const event = page.events[page.events.length - 1];
+		const isStruck = node && event && !page.isFed;
+		putUnderHead(tool, event?.key ?? "", isStruck ? node.querySelectorAll<HTMLElement>("[data-line]")[page.shown - 1] : null, isStruck ? linesOf(event, layout)[page.shown - 1] : null, size.isRtl);
+		const [tall, end, past] = [sheetBox.offsetHeight, box.scrollHeight, last.current];
+		const isOnward = past?.layout === layout && past.node.isConnected;
+		const risen = isOnward ? past.top - past.node.offsetTop : 0;
+		if (isOnward && isPinned.current && !reducedMotion) feedBy(tool, tall - past.node.offsetTop - past.tail);
+		last.current = node ? { node, top: node.offsetTop, tail: tall - node.offsetTop, layout } : null;
+		if (isPinned.current) box.scrollTop = end;
+		else if (risen > 0) box.scrollTop = Math.max(0, place.current - risen);
+		tool.isBusy = false;
+		show(tool, machine.current, size.width, size.isRtl);
+	}, [page, layout, size, reducedMotion, high, pad, most, onResize]);
 
-  // Turning `loop` back on after a non-looping stream has run dry has to undo
-  // the completion, or the restart below is permanently blocked by it.
-  useEffect(() => {
-    if (loop) setDone(false);
-  }, [loop]);
+	const onScroll = () => {
+		const box = scroller.current;
+		if (!box) return;
+		const isAtEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 24;
+		if (isAtEnd === isPinned.current) return;
+		isPinned.current = isAtEnd;
+		setReading({ isAway: !isAtEnd, unread: 0 });
+	};
 
-  const drawRef = useRef<((dt: number) => void | false) | null>(null);
-  drawRef.current = (dt: number) => {
-    const p = live.current;
-    if (p.entries.length === 0) return false;
-    // The host halts *after* drawing, so the frame already in flight when
-    // reduced motion turns on still runs — and its writes land after the
-    // effect that just delivered the whole window, replacing a landed log with
-    // a half-typed one that nothing will ever finish. The frame body has to
-    // refuse to write, not merely stop being scheduled.
-    if (p.reducedMotion) return false;
+	const onCatchUp = () => {
+		const box = scroller.current;
+		if (!box) return;
+		const way = box.scrollHeight - box.clientHeight - box.scrollTop;
+		isPinned.current = true;
+		box.scrollTop = box.scrollHeight;
+		if (!reducedMotion && !paused) feedBy(press.current, Math.min(way, box.clientHeight), true);
+		if (machine.current) show(press.current, machine.current, size.width, size.isRtl);
+		setReading({ isAway: false, unread: 0 });
+		box.focus({ preventScroll: true });
+	};
 
-    const s = stream.current;
-    const step = dt * p.speed;
-    s.clock += step;
+	const rows = page.events.reduce((sum, event, i) => sum + Math.min(linesOf(event, layout).length, i === page.events.length - 1 ? page.shown : Number.POSITIVE_INFINITY), 0) + (page.isFed ? 1 : 0);
+	const newest = page.events.at(-1);
+	const light = newest?.entry.severity === "deny" ? "var(--deny)" : newest?.entry.severity === "warn" ? "var(--warn)" : "var(--ok)";
+	const style = { "--seams": `${SEAM},${SEAM}`, "--line": inUnits(high), "--strip": inUnits(strip), "--pad": inUnits(pad), "--foot": inUnits(FOOT), "--ok": accentColor, "--on-ok": inkOn(accentColor), "--warn": warnColor, "--deny": denyColor, "--bar": barColor } as CSSProperties;
 
-    if (s.phase === "type") {
-      const text = p.entries[(s.total - 1) % p.entries.length].text;
-      s.chars = Math.min(text.length, s.chars + p.charsPerSecond * s.rate * step);
-      if (s.chars >= text.length) {
-        s.phase = "gap";
-        // Jittered the other way from the typing rate, so a fast burst is
-        // followed by a longer breath. Same rate on both would just scale the
-        // whole entry and read as uniform again.
-        s.wait = (p.entryGap / 1000) * (2 - s.rate);
-      }
-      setChars(Math.floor(s.chars));
-      return;
-    }
-
-    s.wait -= step;
-    if (s.wait > 0) return;
-
-    if (!p.loop && s.total >= p.entries.length) {
-      setDone(true);
-      return false;
-    }
-
-    const entry = p.entries[s.total % p.entries.length];
-    s.total += 1;
-    s.chars = 0;
-    s.phase = "type";
-    s.rate = Math.max(0.15, 1 + (s.random() * 2 - 1) * p.jitter);
-    if (entry.source !== s.source) {
-      s.run += 1;
-      s.source = entry.source;
-    }
-
-    const row: Row = { key: `e${s.total}`, entry, stamp: s.clock, run: s.run };
-    setRows((prev) => {
-      // Trimmed to the window in one slice rather than dropping a single row
-      // per arrival: lowering `maxEntries` on the slider has to take effect
-      // now, not one event at a time over the next twenty seconds.
-      const next = prev.slice(Math.max(0, prev.length + 1 - p.maxEntries));
-      next.push(row);
-      return next;
-    });
-    setChars(0);
-    if (!stuck.current) setBehind((n) => n + 1);
-  };
-
-  const runtime = useAnimationLoop({
-    target: rootRef,
-    halted,
-    haltOffscreen: true,
-    // Literal ternary, never `?? false`. `drawRef.current?.(dt) ?? false` reads
-    // as a null-guard and is not one: a frame that draws successfully returns
-    // undefined, `undefined ?? false` is false, and false is this host's halt
-    // signal. That form froze nineteen entries after one frame each.
-    onFrame: ({ dt }) => (drawRef.current ? drawRef.current(dt) : false),
-  });
-
-  // Re-arm after a self-halt. `halted` has not changed, so the host's own
-  // resume effect will not fire.
-  useEffect(() => {
-    if (!halted && !done) runtime.start();
-  }, [halted, done, entries, loop, runtime]);
-
-  const onScroll = () => {
-    const el = scrollerRef.current;
-    if (!el) return;
-    const atEnd = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
-    stuck.current = atEnd;
-    if (atEnd) setBehind(0);
-  };
-
-  // Pinned before paint, not after: doing this in a passive effect lets the
-  // browser paint one frame with the new line below the fold, which reads as a
-  // flicker at the bottom edge on every single event.
-  useLayoutEffect(() => {
-    const el = scrollerRef.current;
-    if (!el || !stuck.current) return;
-    el.scrollTop = el.scrollHeight;
-  }, [rows, chars]);
-
-  // Instant, deliberately. A smooth scroll here loses a race it cannot win: the
-  // browser gives the whole travel one fixed time budget, so a long one moves
-  // hundreds of pixels per frame, and every intermediate scroll event it emits
-  // reads as "not at the end" and unsticks the pin the catch-up just set — the
-  // pill reappears before its own animation has finished. Measured: scrollTop
-  // reached the bottom, then drifted 673 → 300 → 0 as the log kept writing
-  // underneath it. A terminal jumps you to now; so does this.
-  const catchUp = () => {
-    const el = scrollerRef.current;
-    if (!el) return;
-    stuck.current = true;
-    setBehind(0);
-    el.scrollTop = el.scrollHeight;
-  };
-
-  const tone = (severity: LedgerSeverity) =>
-    severity === "deny"
-      ? denyColor
-      : severity === "warn"
-        ? warnColor
-        : severity === "ok"
-          ? accentColor
-          : "var(--sg-ink-mute)";
-
-  const blocks = useMemo(() => {
-    const out: Array<{ key: string; source: string; severity: LedgerSeverity; rows: Row[] }> =
-      [];
-    for (const row of rows) {
-      const head = out[out.length - 1];
-      if (group && head && head.key === `g${row.run}`) {
-        head.rows.push(row);
-        // A group wears its worst news. Folding a denial in among four routine
-        // reads and leaving the block marked "info" is how a log hides the one
-        // line that mattered.
-        if (RANK[row.entry.severity] > RANK[head.severity]) {
-          head.severity = row.entry.severity;
-        }
-        continue;
-      }
-      out.push({
-        key: group ? `g${row.run}` : row.key,
-        source: row.entry.source,
-        severity: row.entry.severity,
-        rows: [row],
-      });
-    }
-    return out;
-  }, [rows, group]);
-
-  const newest = rows[rows.length - 1];
-  const running = !halted && !done && rows.length > 0;
-
-  return (
-    <div
-      ref={rootRef}
-      className={cn(
-        "flex h-full w-full min-h-0 flex-col overflow-hidden rounded-lg border border-hairline bg-panel",
-        className,
-      )}
-    >
-      <div className="flex shrink-0 items-center gap-2.5 border-b border-hairline px-3 py-2">
-        <motion.span
-          className="size-1.5 rounded-full"
-          style={{ backgroundColor: running ? accentColor : "var(--sg-ink-mute)" }}
-          animate={running ? { opacity: [1, 0.25, 1], transform: ["scale(1)", "scale(0.72)", "scale(1)"] } : { opacity: 1, transform: "scale(1)" }}
-          transition={
-            running
-              ? { duration: 1.6, repeat: Infinity, ease: "easeInOut" }
-              : { duration: 0 }
-          }
-          aria-hidden
-        />
-        <span className="font-display text-[10px] tracking-[0.24em] text-ink-mute uppercase">
-          {running ? "live" : done ? "complete" : "held"}
-        </span>
-        <span className="ml-auto font-mono text-[10px] tabular-nums text-ink-mute/70">
-          {rows.length} shown
-        </span>
-      </div>
-
-      <div className="relative min-h-0 flex-1">
-        {/* Fades the oldest line into the top edge so the window reads as a
-            view onto a longer log rather than as the whole of it. */}
-        <div
-          className="pointer-events-none absolute inset-x-0 top-0 z-10 h-6 bg-linear-to-b from-panel to-transparent"
-          aria-hidden
-        />
-
-        <div
-          ref={scrollerRef}
-          onScroll={onScroll}
-          className={cn(
-            "h-full overflow-y-auto overscroll-contain",
-            compact ? "px-3 py-2" : "px-4 py-3",
-          )}
-          // Scroll anchoring is the browser trying to help, and here it is
-          // actively wrong: it nudges scrollTop whenever content above the
-          // viewport changes, which in a window that drops its oldest event on
-          // every arrival is constant. Measured it dragging a freshly pinned
-          // log back up 673px over two seconds. This component decides where
-          // the scroll sits; nothing else may.
-          style={{ overflowAnchor: "none" }}
-          // Assertive would interrupt a screen reader on every event, which for
-          // a log arriving twice a second is unusable. Polite lets it finish
-          // the sentence it is on.
-          aria-live="polite"
-          aria-label="Agent activity"
-        >
-          {/* No AnimatePresence, and no `layout` on these blocks. Both were
-              here and both had to go: an exit keeps the departing block in flow
-              while it fades, and a layout animation slides every survivor up as
-              it leaves — while the pin below is simultaneously subtracting that
-              same height from scrollTop. The two corrections land on different
-              frames and the whole window wobbles. Measured at a fast cadence,
-              content height sawtoothed between 544px and 1010px.
-              The oldest event leaves under the fade mask at the top edge, where
-              an animation would not have been visible anyway. */}
-          {blocks.map((block) => (
-            <motion.div
-              key={block.key}
-              initial={reducedMotion ? false : { opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={
-                reducedMotion
-                  ? { duration: 0 }
-                  : { duration: 0.24, ease: [0.22, 1, 0.36, 1] }
-              }
-              className={cn("border-l-2 pl-2.5", compact ? "mb-1.5" : "mb-2.5")}
-              style={{ borderColor: tone(block.severity) }}
-            >
-              <div className="flex items-baseline gap-2">
-                <span
-                  className={cn(
-                    "font-display tracking-[0.18em] uppercase",
-                    compact ? "text-[9px]" : "text-[10px]",
-                  )}
-                  style={{ color: tone(block.severity) }}
-                >
-                  {block.source}
-                </span>
-                {block.rows.length > 1 ? (
-                  <span className="font-mono text-[10px] tabular-nums text-ink-mute/70">
-                    &times;{block.rows.length}
-                  </span>
-                ) : null}
-                {showTimestamps ? (
-                  <span className="ml-auto font-mono text-[10px] tabular-nums text-ink-mute/60">
-                    +{block.rows[0].stamp.toFixed(1)}s
-                  </span>
-                ) : null}
-              </div>
-
-              {block.rows.map((row) => {
-                const typing = !done && row.key === newest?.key;
-                const text = typing ? row.entry.text.slice(0, chars) : row.entry.text;
-                return (
-                  <p
-                    key={row.key}
-                    className={cn(
-                      "font-mono leading-relaxed [overflow-wrap:break-word] text-ink-dim",
-                      compact ? "text-[11px]" : "text-[12px]",
-                    )}
-                  >
-                    {text}
-                    {/* The full string is always in the accessibility tree even
-                        while the visible slice is short — Ctrl+F and a screen
-                        reader get the event immediately, and only the eye waits
-                        for the typing. */}
-                    {typing && text.length < row.entry.text.length ? (
-                      <span className="sr-only">{row.entry.text.slice(chars)}</span>
-                    ) : null}
-                    {typing && caret && !halted ? (
-                      <motion.span
-                        className="ml-px inline-block h-[1em] w-[0.5em] translate-y-[0.15em]"
-                        style={{ backgroundColor: accentColor }}
-                        animate={{ opacity: [1, 1, 0, 0] }}
-                        transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                        aria-hidden
-                      />
-                    ) : null}
-                  </p>
-                );
-              })}
-            </motion.div>
-          ))}
-        </div>
-
-        <AnimatePresence>
-          {behind > 0 ? (
-            <motion.button
-              type="button"
-              onClick={catchUp}
-              initial={reducedMotion ? false : { opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 6 }}
-              transition={reducedMotion ? { duration: 0 } : { duration: 0.2 }}
-              className="absolute inset-x-0 bottom-2 z-20 mx-auto w-fit rounded-full px-3 py-1 font-display text-[10px] tracking-[0.16em] text-on-accent uppercase shadow-lg outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-panel"
-              style={{ backgroundColor: accentColor }}
-            >
-              {behind} new &darr;
-            </motion.button>
-          ) : null}
-        </AnimatePresence>
-      </div>
-    </div>
-  );
+	return (
+		<div
+			ref={root}
+			style={style}
+			className={cn(
+				"isolate flex h-full w-full flex-col justify-center",
+				"[--unit:--spacing(0.25)] [--case-dim:#c9c2b2] [--case-lit:#f4f0e6] [--case-rim:#fffdf6] [--case:#e2dccd] [--dusk:.1] [--head-lit:#4a4850] [--head:#2f2e35] [--ink:#25232b] [--label:#4a463d] [--led-off:#a89f8c] [--left:20px] [--paper:#fbf8ee] [--ribbon:#1d1c21] [--rubber-dim:#1a191d] [--rubber-lit:#5a5862] [--rubber:#2d2c32] [--seam:#25232b33] [--shade:74_62_44] [--steel-dim:#8b857a] [--steel-lit:#fff] [--steel:#cfc9bd] [--void:#9a907b] [--wheel-ink:#f4f0e6] [--wheel:#2f2e35] [--window:#1d1c21]",
+				"dark:[--case-dim:#141519] dark:[--case-lit:#33353e] dark:[--case-rim:#4b4e5a] dark:[--case:#212329] dark:[--dusk:.3] dark:[--head-lit:#4b4e5a] dark:[--head:#26272e] dark:[--ink:#17161b] dark:[--label:#c3c5cf] dark:[--led-off:#4b4e5a] dark:[--paper:#dcd8c8] dark:[--ribbon:#101014] dark:[--rubber-dim:#08080a] dark:[--rubber-lit:#3f414c] dark:[--rubber:#17181c] dark:[--seam:#17161b33] dark:[--shade:5_5_10] dark:[--steel-dim:#23242b] dark:[--steel-lit:#8b8f9f] dark:[--steel:#4d505c] dark:[--void:#15151a] dark:[--wheel-ink:#e6e3d8] dark:[--wheel:#0d0d11] dark:[--window:#000]",
+				className,
+			)}
+		>
+			<div className="relative flex min-h-0 flex-col">
+				<Bail />
+				<div className="relative min-h-0 shrink overflow-clip" style={{ flexBasis: `calc(var(--line) * ${most} + var(--foot))` }}>
+					<div aria-hidden className="absolute inset-y-0 left-0 w-(--left) bg-[radial-gradient(100%_60%_at_100%_62%,rgb(var(--shade)/.34),transparent)]" />
+					<div aria-hidden className="absolute inset-y-0 right-0 w-(--left) bg-[radial-gradient(100%_60%_at_0_62%,rgb(var(--shade)/.34),transparent)]" />
+					<div
+						ref={scroller}
+						role="log"
+						aria-live="polite"
+						aria-label={words.label}
+						tabIndex={0}
+						onScroll={onScroll}
+						className="peer absolute inset-0 overflow-y-auto px-3 sm:px-5 outline-none [overflow-anchor:none] [scrollbar-color:color-mix(in_oklab,currentColor_30%,transparent)_transparent] [scrollbar-gutter:stable_both-edges] [scrollbar-width:thin]"
+					>
+						<div className="relative overflow-clip" style={{ minHeight: "100%", height: `calc(var(--line) * ${rows} + var(--foot))` }}>
+							<div ref={paper} className="absolute inset-x-0 bottom-0 bg-(--paper) font-mono text-(--ink) will-change-transform" style={{ fontSize: inUnits(isCompact ? 12 : size.isSmall ? 13 : 14) }}>
+								<span ref={ruler} aria-hidden className="invisible absolute h-25 [&:dir(rtl)]:py-px">
+									{RULER}
+								</span>
+								{Array.from({ length: most + SPARE }, (_, i) => (
+									<Row key={i} className="bg-(--paper)" />
+								))}
+								{page.events.map((event, i) => (
+									<PrintedEvent key={event.key} printed={event} layout={layout} shown={i === page.events.length - 1 ? page.shown : Number.POSITIVE_INFINITY} worst={worst.get(event.run) ?? "info"} words={words} />
+								))}
+								{page.isFed ? <Row className="bg-(--paper)" /> : null}
+								<div className="h-(--foot) bg-(--paper)" />
+							</div>
+						</div>
+					</div>
+					<div aria-hidden className="pointer-events-none absolute inset-y-0 inset-x-(--left) overflow-clip">
+						<div data-lamp className="absolute inset-y-0 -left-[calc(100%-24px)] w-[200%] bg-[linear-gradient(90deg,rgb(var(--shade)/var(--dusk)),rgb(var(--shade)/0)_50%,rgb(var(--shade)/var(--dusk)))] will-change-transform" />
+						<div className="absolute inset-x-0 top-0 h-[26px] bg-[linear-gradient(rgb(var(--shade)/.75),transparent)]" />
+						<div className="absolute inset-0 bg-[linear-gradient(rgb(var(--shade)/.14),transparent)]" />
+						<div className="absolute inset-x-0 bottom-0 h-6 bg-[linear-gradient(transparent,rgb(var(--shade)/.55))]" />
+						<div className="absolute inset-y-0 left-0 w-px bg-[#fff4]" />
+						<div className="absolute inset-y-0 right-0 w-px bg-[#fff2]" />
+					</div>
+					<div aria-hidden className="pointer-events-none absolute inset-0 z-1 -outline-offset-2 outline-(--ok) peer-focus-visible:outline-2" />
+				</div>
+				<div aria-hidden className="absolute inset-x-(--left) -top-[0.5px] h-[1.5px] bg-[color-mix(in_oklab,rgb(var(--shade))_45%,var(--paper))]" />
+				<MachineFront state={paused ? "held" : page.isDone ? "complete" : "live"} light={light} count={newest?.number ?? 0} unread={reading.unread} isAway={reading.isAway} hasCaret={caret} words={words} onCatchUp={onCatchUp} />
+			</div>
+		</div>
+	);
 }

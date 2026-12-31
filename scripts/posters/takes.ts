@@ -70,7 +70,7 @@ export const TAKES: Record<string, Take> = {
 	kanban: { after: 900 },
 	keycast: { after: 2700 },
 	koi: { path: [[0.5, 0.36]], after: 8000 },
-	ledger: { after: 6000 },
+	ledger: { after: 300 },
 	"letters-pull": { after: 1600 },
 	lever: { after: 1000 },
 	"liquid-chrome": { after: 10300 },

@@ -1950,14 +1950,17 @@
         "entryGap": "1つのイベントが着地してから次が始まるまでの間隔。",
         "jitter": "イベントごとの速度のばらつき(メトロノームのように一定〜大きく不揃い)。速いバーストの後には長めの間が入るため、このムラはノイズではなく仕事をしているように見えます。ランダムではなくシード値によるものなので、同じ実行結果はマウントのたびに再現されます。",
         "maxEntries": "最も古いイベントが上から落ちるまでに保持されるイベント数。フェードによって、表示領域がより長いログへの窓であるように見せています。",
+        "scrollback": "Older events kept on the paper above, for when you pull it back.",
         "group": "同一ソースからの連続イベントを、件数付きの1つのブロックへ折りたたみます。ブロックはその中で最も深刻な重大度をまとうため、通常の読み取りの中に拒否が紛れ込んでいても赤く表示され続けます。",
         "showTimestamps": "各ブロックの横に表示される経過ストリーム時間。実時間ではなくコンポーネント自身の時計を基準に計測されるため、再生のたびに同じ結果になります。",
         "caret": "現在書き込み中の行にある、点滅するブロックカーソル。",
         "loop": "ソースリストが尽きたら最初のイベントに戻ります。オフにするとストリームは一度停止し、ヘッダーには完了と表示されます。",
+        "replay": "Print the events that are there at the start one by one. Off: they are on the paper already, without a time unless they bring one, and only new ones are printed.",
         "density": "行の高さと文字サイズ全体。",
         "accentColor": "ライブインジケーター、カーソル、追いつき表示のピル、正常な重大度の色。",
         "warnColor": "警告の重大度の色。",
-        "denyColor": "拒否の重大度の色。"
+        "denyColor": "拒否の重大度の色。",
+        "barColor": "The bars of the paper, one for every second group."
       }
     },
     "rotunda": {
@@ -2848,7 +2851,7 @@
     },
     "framer-motion-components": {
       "title": "React 向け Framer Motion コンポーネント",
-      "intro": "Fifty-one components built on Motion, the animation library that used to be published as Framer Motion. It ships as the motion package now, and these lean on what it does best: layout animation, gesture handling, and springs that survive an interruption. Every one installs with a single dependency beyond React, and the source is plain idiomatic Motion, so it reads like code you would have written instead of a wrapper you have to learn."
+      "intro": "Fifty components built on Motion, the animation library that used to be published as Framer Motion. It ships as the motion package now, and these lean on what it does best: layout animation, gesture handling, and springs that survive an interruption. Every one installs with a single dependency beyond React, and the source is plain idiomatic Motion, so it reads like code you would have written instead of a wrapper you have to learn."
     },
     "react-webgl-backgrounds": {
       "title": "React WebGL 背景",

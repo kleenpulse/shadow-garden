@@ -560,6 +560,7 @@ export const CARD_LIVE: Record<string, CardLive> = {
 		values: { horizon: 0.42, reach: 1.3, intensity: 1.2, pull: 0.2 },
 	},
 	kusanagi: { values: { intro: false } },
+	ledger: { values: { replay: false } },
 	"light-rays": {
 		waitFor: "canvas",
 		values: {

@@ -1950,14 +1950,17 @@
         "entryGap": "一条事件落定到下一条开始之间的停顿。",
         "jitter": "各事件速率的离散幅度，从节拍器般精准到极不均匀。一次快速的连续事件之后会跟一次更长的喘息，因此这种不均匀读作“正在工作”而非“噪声”。它由种子决定而非随机 — 同一次运行在每次挂载时都可复现。",
         "maxEntries": "在最旧一条从顶部消失之前保留的事件数量，配合一层渐隐效果，使这个窗口读作对一份更长日志的一次“取景”，而非全部内容。",
+        "scrollback": "Older events kept on the paper above, for when you pull it back.",
         "group": "将来自同一来源的连续事件折叠成一个带计数的区块。该区块会显示其中最严重的等级，因此一次拒绝事件即便被折叠在若干常规读取事件之中，依然会显示为红色。",
         "showTimestamps": "在每个区块旁显示已流逝的流时间。该时间从组件自身时钟计量，绝非取自系统时钟，因此每次重放都完全一致。",
         "caret": "在当前正在书写的那一行上闪烁的方块光标。",
         "loop": "来源列表播完后回到第一条事件。关闭后流会自行停止一次，标题会显示为“已完成”。",
+        "replay": "Print the events that are there at the start one by one. Off: they are on the paper already, without a time unless they bring one, and only new ones are printed.",
         "density": "全局的行高与字号。",
         "accentColor": "实时指示灯、光标、追赶进度提示条，以及 ok 等级的颜色。",
         "warnColor": "warn（警告）等级的颜色。",
-        "denyColor": "deny（拒绝）等级的颜色。"
+        "denyColor": "deny（拒绝）等级的颜色。",
+        "barColor": "The bars of the paper, one for every second group."
       }
     },
     "rotunda": {
@@ -2848,7 +2851,7 @@
     },
     "framer-motion-components": {
       "title": "Framer Motion React 组件",
-      "intro": "Fifty-one components built on Motion, the animation library that used to be published as Framer Motion. It ships as the motion package now, and these lean on what it does best: layout animation, gesture handling, and springs that survive an interruption. Every one installs with a single dependency beyond React, and the source is plain idiomatic Motion, so it reads like code you would have written instead of a wrapper you have to learn."
+      "intro": "Fifty components built on Motion, the animation library that used to be published as Framer Motion. It ships as the motion package now, and these lean on what it does best: layout animation, gesture handling, and springs that survive an interruption. Every one installs with a single dependency beyond React, and the source is plain idiomatic Motion, so it reads like code you would have written instead of a wrapper you have to learn."
     },
     "react-webgl-backgrounds": {
       "title": "React WebGL 背景",

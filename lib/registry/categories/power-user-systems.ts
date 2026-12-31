@@ -1398,14 +1398,14 @@ export const powerUserSystems: ComponentEntry[] = [
 		addedAt: "2026-08-06",
 		pausable: true,
 		description:
-			"A live activity log for a working agent. Consecutive events from the same source fold into one block instead of stacking as identical rows, the window holds a fixed number and lets the rest fall off the top, and the scroll stays pinned to the newest line only until you scroll away from it. After that it keeps running and tells you how far behind you are.",
-		dependencies: ["motion", "clsx", "tailwind-merge"],
+			"A live activity log for a working agent, printed line by line on continuous paper. Events in a row from one source share a band, and the band takes the color of the worst news in it. The paper follows the newest line until you pull it back to read. Then the printer keeps working and tells you how many events you have missed.",
+		dependencies: ["clsx", "tailwind-merge"],
 		cookbook: [
 			"Loop",
 			"Idle animation",
-			"Pulse",
-			"Fade in / Fade out",
-			"Slide in",
+			"Typewriter",
+			"Stepped animation",
+			"Continuity transition",
 		],
 		variants: [
 			{
@@ -1416,11 +1416,38 @@ export const powerUserSystems: ComponentEntry[] = [
 			{
 				lang: "ts",
 				style: "tailwind",
-				file: "hooks/use-animation-loop.ts",
-				role: "hook",
-				label: "use-animation-loop.ts",
+				file: "components/registry/ledger/ledger-paper.tsx",
+				role: "peer",
+				label: "ledger-paper.tsx",
 			},
-			UTILS_VARIANT,
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/ledger/ledger-machine.tsx",
+				role: "peer",
+				label: "ledger-machine.tsx",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/ledger/ledger-press.ts",
+				role: "peer",
+				label: "ledger-press.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/ledger/ledger-stream.ts",
+				role: "peer",
+				label: "ledger-stream.ts",
+			},
+			LOOP_HOST_VARIANT,
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "lib/utils.ts",
+				role: "util",
+			},
 		],
 		props: [
 			{
@@ -1432,7 +1459,7 @@ export const powerUserSystems: ComponentEntry[] = [
 				step: 0.1,
 				unit: "×",
 				description:
-					"Multiplier on the whole cadence — typing and the gaps between events together.",
+					"Multiplier on the whole cadence: the printing and the pauses between events together.",
 			},
 			{
 				name: "charsPerSecond",
@@ -1442,7 +1469,7 @@ export const powerUserSystems: ComponentEntry[] = [
 				max: 400,
 				step: 10,
 				description:
-					"Typing rate before jitter. The full text of an event is in the accessibility tree from the moment it arrives, so only the eye waits for this.",
+					"Printing rate before jitter. A screen reader gets the full text of an event as soon as it arrives, so only the eye waits for this.",
 			},
 			{
 				name: "entryGap",
@@ -1462,59 +1489,75 @@ export const powerUserSystems: ComponentEntry[] = [
 				max: 1,
 				step: 0.05,
 				description:
-					"Spread on the per-event rate, metronome to wildly uneven. A fast burst draws a longer breath after it, so the unevenness reads as work rather than as noise. Seeded, not random — the same run is reproducible every mount.",
+					"How much the rate differs from event to event. A fast burst draws a longer breath after it. It is seeded, not random, so the same run looks the same every time.",
 			},
 			{
 				name: "maxEntries",
 				kind: "number",
-				default: 9,
+				default: 12,
 				min: 3,
 				max: 24,
 				step: 1,
+				description: "Lines you see at once. A lower stage shows fewer.",
+			},
+			{
+				name: "scrollback",
+				kind: "number",
+				default: 60,
+				min: 0,
+				max: 500,
+				step: 10,
 				description:
-					"Events retained before the oldest falls off the top, under a fade that keeps the window reading as a view onto a longer log.",
+					"Older events kept on the paper above, for when you pull it back.",
 			},
 			{
 				name: "group",
 				kind: "boolean",
 				default: true,
 				description:
-					"Fold consecutive same-source events into one block with a count. The block wears the worst severity in it, so a denial folded in among routine reads still shows red.",
+					"Print the source once for events in a row from it, count them, and give them one band. The band takes the worst severity in it, so a denial among routine reads still shows red.",
 			},
 			{
 				name: "showTimestamps",
 				kind: "boolean",
 				default: true,
 				description:
-					"Elapsed stream time beside each block. Measured from the component's own clock, never from the wall clock, so it is identical on every replay.",
+					"Time beside each group. It comes from the clock of the stream, never from the wall clock, so it is the same on every replay. An event with its own time shows that.",
 			},
 			{
 				name: "caret",
 				kind: "boolean",
 				default: true,
 				description:
-					"Blinking block caret on the line currently being written.",
+					"The mark at the print head. It blinks while the printer waits for the next event.",
 			},
 			{
 				name: "loop",
 				kind: "boolean",
 				default: true,
 				description:
-					"Wrap to the first event when the source list runs out. Off lets the stream halt itself once, and the header reads complete.",
+					"Go back to the first event when the list runs out. Turn it off for a real log: the printer then waits for entries that you add.",
+			},
+			{
+				name: "replay",
+				kind: "boolean",
+				default: true,
+				description:
+					"Print the events that are there at the start one by one. Off: they are on the paper already, without a time unless they bring one, and only new ones are printed.",
 			},
 			{
 				name: "density",
 				kind: "enum",
 				default: "comfortable",
 				options: ["comfortable", "compact"],
-				description: "Row height and type size throughout.",
+				description: "Line height and type size.",
 			},
 			{
 				name: "accentColor",
 				kind: "color",
 				default: "#a855f7",
 				description:
-					"Live indicator, caret, catch-up pill and the ok severity.",
+					"Lamp, caret, the button that brings you back, and the ok severity.",
 			},
 			{
 				name: "warnColor",
@@ -1527,6 +1570,12 @@ export const powerUserSystems: ComponentEntry[] = [
 				kind: "color",
 				default: "#f87171",
 				description: "The deny severity.",
+			},
+			{
+				name: "barColor",
+				kind: "color",
+				default: "#6fae82",
+				description: "The bars of the paper, one for every second group.",
 			},
 		],
 	},
