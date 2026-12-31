@@ -11,24 +11,6 @@ const UTILS_VARIANT: Variant = {
 	label: "utils.ts",
 };
 
-/** ApprovalFlow is six files, not one. Same mapped-array shape as the explorer
- *  above, and the same reason: the Code panel gets one tab per variant, so the
- *  set is kept deliberately small and the reading order here is the order a
- *  buyer should open them in. It imports `cn`, so it takes UTILS_VARIANT and
- *  declares clsx + tailwind-merge itself (§V41). */
-const APPROVAL_FLOW_PEERS: Variant[] = [
-	"types.ts",
-	"use-approval-flow.ts",
-	"step-panel.tsx",
-	"option-row.tsx",
-	"decided-rail.tsx",
-].map((name) => ({
-	lang: "ts",
-	style: "tailwind",
-	file: `components/registry/approval-flow/${name}`,
-	role: "peer",
-	label: name,
-}));
 const VISUALIZER_PEERS: Variant[] = [
 	"scene.tsx",
 	"drilldown.tsx",
@@ -1061,7 +1043,7 @@ export const powerUserSystems: ComponentEntry[] = [
 		category: "Power-User Systems",
 		addedAt: "2026-08-06",
 		description:
-			'A step-by-step approval checklist for agent permissions. Radio and checkbox groups, an "Other…" escape hatch that grows a field in place, and per-step validation that blocks the commit. Answering a step sends the chosen option flying into a running record of what you have already decided, so the screen accumulates a decision trail instead of replacing itself.',
+			"Ask for permission one question at a time: each answer is printed as a label that flies onto an agent's pass, and the last one stamps it. Steps take one answer or several, can hold an “Other…” row that opens a text field, and check the answer before they let you go on. Press a line on the pass to change that decision. A seal on the pass grows by one ring per decision, and its pattern is drawn from the answers.",
 		dependencies: ["motion", "clsx", "tailwind-merge"],
 		cookbook: [
 			"Morph",
@@ -1078,7 +1060,55 @@ export const powerUserSystems: ComponentEntry[] = [
 				style: "tailwind",
 				file: "components/registry/approval-flow/approval-flow.tsx",
 			},
-			...APPROVAL_FLOW_PEERS,
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/approval-flow/types.ts",
+				role: "peer",
+				label: "types.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/approval-flow/use-approval-flow.ts",
+				role: "peer",
+				label: "use-approval-flow.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/approval-flow/step-panel.tsx",
+				role: "peer",
+				label: "step-panel.tsx",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/approval-flow/option-row.tsx",
+				role: "peer",
+				label: "option-row.tsx",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/approval-flow/decision-pass.tsx",
+				role: "peer",
+				label: "decision-pass.tsx",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/approval-flow/seal.tsx",
+				role: "peer",
+				label: "seal.tsx",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/approval-flow/stamp.tsx",
+				role: "peer",
+				label: "stamp.tsx",
+			},
 			UTILS_VARIANT,
 		],
 		props: [
@@ -1088,7 +1118,7 @@ export const powerUserSystems: ComponentEntry[] = [
 				default: "rail",
 				options: ["rail", "inline"],
 				description:
-					"Where the record of decided steps sits. A rail parks it beside the live step on wide screens; inline stacks it above.",
+					"Where the pass sits. rail hangs it as a badge beside the question, inline lays it above as a ticket. In a narrow container it is always a ticket.",
 			},
 			{
 				name: "morphDuration",
@@ -1099,7 +1129,7 @@ export const powerUserSystems: ComponentEntry[] = [
 				step: 10,
 				unit: "ms",
 				description:
-					"Step change, option reveal and the escape hatch growing open. The flight into the record is a spring and ignores this — stiffness and damping own that one.",
+					"Time of the change from one question to the next. The label flies on a spring instead: see stiffness and damping.",
 			},
 			{
 				name: "stiffness",
@@ -1109,7 +1139,7 @@ export const powerUserSystems: ComponentEntry[] = [
 				max: 800,
 				step: 10,
 				description:
-					"How hard the chosen option is pulled toward its slot in the record.",
+					"How hard the chosen label is pulled to its place on the pass.",
 			},
 			{
 				name: "damping",
@@ -1119,14 +1149,14 @@ export const powerUserSystems: ComponentEntry[] = [
 				max: 80,
 				step: 1,
 				description:
-					"How fast that flight settles. Low values let the label overshoot its slot before landing.",
+					"How soon that flight comes to rest. With a low value the label swings past its place first.",
 			},
 			{
 				name: "density",
 				kind: "enum",
 				default: "comfortable",
 				options: ["comfortable", "compact"],
-				description: "Row height, padding and glyph size throughout.",
+				description: "Size of the text, the rows and the buttons.",
 			},
 			{
 				name: "revealStagger",
@@ -1137,7 +1167,7 @@ export const powerUserSystems: ComponentEntry[] = [
 				step: 5,
 				unit: "ms",
 				description:
-					"Delay added per option as a step's list arrives. 0 lands the whole group at once.",
+					"Delay from one option to the next when a question comes in. At 0 they all come at once.",
 			},
 			{
 				name: "shakeIntensity",
@@ -1148,7 +1178,7 @@ export const powerUserSystems: ComponentEntry[] = [
 				step: 1,
 				unit: "px",
 				description:
-					"Travel of the shake when a step is rejected. 0 disables it — the message and the red border still fire, because a rejection with no signal at all is a dead end.",
+					"How far the options shake when the answer is missing. 0 turns the shake off; the message stays.",
 			},
 			{
 				name: "shakeCycles",
@@ -1158,34 +1188,35 @@ export const powerUserSystems: ComponentEntry[] = [
 				max: 6,
 				step: 1,
 				description:
-					"Round trips in that shake. Each one decays, and the last always ends on centre.",
+					"How often they swing back and forth. Each swing is smaller than the one before.",
 				disabledWhen: { prop: "shakeIntensity", equals: 0 },
 			},
 			{
 				name: "showProgress",
 				kind: "boolean",
 				default: true,
-				description: "Completion bar and step count above the live step.",
+				description: "Shows one bar per question above the first line.",
 			},
 			{
 				name: "autoAdvance",
 				kind: "boolean",
 				default: false,
 				description:
-					"Commit a single-choice step the moment it is answered. Never applies to the escape hatch, which needs a sentence first, and it is forced off under reduced motion.",
+					"Goes on by itself when a question with one answer is answered. Not on the last question, not for “Other…”, not while you walk through the options with the arrow keys, and not under reduced motion.",
 			},
 			{
 				name: "accentColor",
 				kind: "color",
 				default: "#a855f7",
 				description:
-					"Selection, checked glyph, progress fill and the approve button.",
+					"Color of the labels, the checks, the strap, the seal and the stamp. The text on it turns dark on a bright color.",
 			},
 			{
 				name: "dangerColor",
 				kind: "color",
 				default: "#f87171",
-				description: "Invalid row border and the rejection message.",
+				description:
+					"Color of the mark beside the message, and of the row that needs a text.",
 			},
 		],
 	},

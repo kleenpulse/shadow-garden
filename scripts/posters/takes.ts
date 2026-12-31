@@ -51,7 +51,7 @@ export const TAKES: Record<string, Take> = {
 	"animated-hamburger": { after: 700 },
 	"animated-number": { after: 700 },
 	annotate: { after: 2600 },
-	"approval-flow": { after: 2050 },
+	"approval-flow": { after: 2280 },
 	"blueprint-card": { after: 1600 },
 	"corner-letters": { after: 1100 },
 	"depth-stage": { path: [[0.97, 0.5]], after: 4200 },

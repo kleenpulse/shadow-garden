@@ -747,44 +747,6 @@
       "count": 86
     }
   },
-  "components/registry/approval-flow/approval-flow-preview.tsx": {
-    "local/no-comments": {
-      "count": 8
-    }
-  },
-  "components/registry/approval-flow/approval-flow.tsx": {
-    "local/no-comments": {
-      "count": 112
-    },
-    "react-hooks/refs": {
-      "count": 1
-    }
-  },
-  "components/registry/approval-flow/decided-rail.tsx": {
-    "local/no-comments": {
-      "count": 11
-    }
-  },
-  "components/registry/approval-flow/option-row.tsx": {
-    "local/no-comments": {
-      "count": 34
-    }
-  },
-  "components/registry/approval-flow/step-panel.tsx": {
-    "local/no-comments": {
-      "count": 90
-    }
-  },
-  "components/registry/approval-flow/types.ts": {
-    "local/no-comments": {
-      "count": 20
-    }
-  },
-  "components/registry/approval-flow/use-approval-flow.ts": {
-    "local/no-comments": {
-      "count": 10
-    }
-  },
   "components/registry/ascii-engine/ascii-engine.tsx": {
     "local/no-comments": {
       "count": 64
@@ -3738,7 +3700,7 @@
   },
   "lib/registry/categories/power-user-systems.ts": {
     "local/no-comments": {
-      "count": 6
+      "count": 5
     }
   },
   "lib/registry/categories/text-animations.ts": {
