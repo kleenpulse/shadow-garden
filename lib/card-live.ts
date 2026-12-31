@@ -328,17 +328,7 @@ export const CARD_LIVE: Record<string, CardLive> = {
 		},
 	},
 	keycast: {
-		values: { capSize: 44, maxVisible: 3 },
-		demo: {
-			once: [{ key: "ArrowUp", on: "div" }],
-			loop: [
-				...key("ArrowUp", "div", 200, 2, 220),
-				...key("ArrowDown", "div", 200, 2, 220),
-				...key("ArrowLeft", "div", 300),
-				...key("ArrowRight", "div", 300),
-				...key("Enter", "div", 1500),
-			],
-		},
+		values: { capSize: 46, maxVisible: 2 },
 	},
 	lens: {
 		values: { bounded: true },

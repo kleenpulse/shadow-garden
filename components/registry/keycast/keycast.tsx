@@ -1,296 +1,380 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { useAnimationLoop } from "@/hooks/use-animation-loop";
+import { openFlatRack, openRack, type Cap, type Plate, type Rack, type Rgb } from "./keycast-caps";
+import { chordOf, isKey, isLetter, isWriting, labelOf, readKeys, writeKeys, type Chord, type KeycastPlatform } from "./keycast-keys";
 
-// A streamer-style keyboard HUD: every chord you press appears as a row of
-// keycaps and ages away. The listener is display-only by contract — it never
-// calls preventDefault or stopPropagation, bails inside editable targets and
-// mid-IME composition, and ignores lone modifiers — so the page underneath
-// keeps every shortcut it had, and the HUD merely reports what the hands did.
-// The reverse also holds: a handler that preventDefaults still shows up here,
-// because a HUD's job is physical input, not the app's opinion of it.
-//
-// Entry timestamps ride the loop clock, not Date.now(). Pause the bench for
-// ten seconds and a wall-clock HUD would evict its whole stack the instant
-// you resume; the loop clock simply stops aging anything while frozen.
-
+export type { KeycastPlatform };
 export type KeycastCorner = "bottom-left" | "bottom-center" | "bottom-right";
-export type KeycastPlatform = "mac" | "pc";
 
 export interface KeycastProps {
-  /** How long a chord stays on the HUD before it fades out. */
-  lifetime?: number;
-  /** History depth; older entries are evicted early. */
-  maxVisible?: number;
-  /** Where the stack anchors in its pane. */
-  corner?: KeycastCorner;
-  /** Fold a hammered key into one cap with a ×n badge. */
-  combineRepeats?: boolean;
-  /** ⌘⌥⇧⌃ glyphs or Ctrl / Alt / Shift words. */
-  platform?: KeycastPlatform;
-  /** Replay a scripted set of chords whenever the keyboard goes quiet. */
-  demo?: boolean;
-  /** Keycap height; legends scale with it. */
-  capSize?: number;
-  /** Modifier caps and the ring on the newest chord. */
-  accent?: string;
-  paused?: boolean;
-  reducedMotion?: boolean;
-  className?: string;
+	lifetime?: number;
+	maxVisible?: number;
+	corner?: KeycastCorner;
+	combineRepeats?: boolean;
+	joinLetters?: boolean;
+	platform?: KeycastPlatform;
+	demo?: boolean;
+	reel?: string[];
+	onChord?: (keys: string, isReel: boolean) => void;
+	capSize?: number;
+	capColor?: string;
+	accent?: string;
+	paused?: boolean;
+	reducedMotion?: boolean;
+	className?: string;
 }
 
-type Mod = "ctrl" | "alt" | "shift" | "meta";
-
-interface Entry {
-  id: number;
-  mods: Mod[];
-  key: string;
-  count: number;
-  born: number; // loop-clock seconds
+interface Key extends Cap {
+	key: string;
+	code: string;
+	isDown: boolean;
+	speed: number;
+	fall: number;
+	wait: number;
+	hold: number;
 }
 
-const MOD_ORDER: Mod[] = ["ctrl", "alt", "shift", "meta"];
-const MOD_GLYPHS: Record<KeycastPlatform, Record<Mod, string>> = {
-  mac: { ctrl: "⌃", alt: "⌥", shift: "⇧", meta: "⌘" },
-  pc: { ctrl: "Ctrl", alt: "Alt", shift: "Shift", meta: "Win" },
-};
+type Place = Omit<Plate, "caps">;
 
-const KEY_LABELS: Record<string, string> = {
-  " ": "Space",
-  Escape: "Esc",
-  Enter: "⏎",
-  Backspace: "⌫",
-  Delete: "⌦",
-  Tab: "⇥",
-  ArrowUp: "↑",
-  ArrowDown: "↓",
-  ArrowLeft: "←",
-  ArrowRight: "→",
-  CapsLock: "⇪",
-};
+interface Held extends Plate {
+	caps: Key[];
+	goal: Place;
+	keys: string;
+	isWord: boolean;
+	isReel: boolean;
+	count: number;
+	age: number;
+	struck: number;
+	isLeaving: boolean;
+}
 
-const MODIFIER_KEYS = new Set(["Control", "Alt", "Shift", "Meta"]);
+const REEL = ["Meta+K", "Shift+Meta+P", "G", "G", "D", "D", "Alt+Tab", "Meta+Z"];
+const QUIET = 3.5;
+const BEAT = 1 / 240;
+const MOST_LETTERS = 12;
+const PACE = 0.9;
+const ROW = 1.42;
+const PLACE = ["x", "y", "wide", "scale", "alpha"] as const;
 
-/** The idle reel: what plays when nobody is typing. Doubles as the motion
- *  source the loop-verification harness watches. */
-const DEMO: Array<{ mods: Mod[]; key: string }> = [
-  { mods: ["meta"], key: "K" },
-  { mods: ["shift", "meta"], key: "P" },
-  { mods: [], key: "G" },
-  { mods: [], key: "G" },
-  { mods: [], key: "D" },
-  { mods: [], key: "D" },
-  { mods: ["alt"], key: "⇥" },
-  { mods: ["meta"], key: "Z" },
-];
+const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 
-/** Seconds of real-keyboard silence before the demo reel starts. */
-const DEMO_AFTER = 3.5;
+function toLight(color: string): Rgb {
+	const canvas = document.createElement("canvas");
+	canvas.width = canvas.height = 1;
+	const context = canvas.getContext("2d", { willReadFrequently: true });
+	if (!context) return [0.5, 0.5, 0.5];
+	context.fillStyle = color;
+	context.fillRect(0, 0, 1, 1);
+	const [r, g, b] = context.getImageData(0, 0, 1, 1).data;
+	return [(r / 255) ** 2.2, (g / 255) ** 2.2, (b / 255) ** 2.2];
+}
 
-const signature = (mods: Mod[], key: string) => `${mods.join("+")}·${key}`;
+export default function Keycast({
+	lifetime = 2.4,
+	maxVisible = 5,
+	corner = "bottom-center",
+	combineRepeats = true,
+	joinLetters = true,
+	platform = "mac",
+	demo = true,
+	reel = REEL,
+	onChord,
+	capSize = 80,
+	capColor = "#26262e",
+	accent = "#c4b5fd",
+	paused = false,
+	reducedMotion = false,
+	className,
+}: KeycastProps) {
+	const root = useRef<HTMLDivElement>(null);
+	const rack = useRef<Rack | null>(null);
+	const scene = useRef({ width: 0, height: 0, plates: [] as Held[], quiet: 0, next: 0, wait: 0.7, seen: 0, isStale: true, isWaiting: false, hasMoved: false, dress: null as { cap: Rgb; accent: Rgb; plate: Rgb; face: string } | null });
 
-const Keycast = ({
-  lifetime = 2.4,
-  maxVisible = 5,
-  corner = "bottom-center",
-  combineRepeats = true,
-  platform = "mac",
-  demo = true,
-  capSize = 34,
-  accent = "#c4b5fd",
-  paused = false,
-  reducedMotion = false,
-  className = "",
-}: KeycastProps) => {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const rowRefs = useRef(new Map<number, HTMLDivElement>());
+	const show = (chord: Chord, code: string, isReel: boolean) => {
+		const { plates } = scene.current;
+		const keys = writeKeys(chord);
+		if (reducedMotion && !isReel) for (const plate of plates) plate.isLeaving ||= plate.isReel;
+		const last = plates[plates.length - 1];
+		const isFresh = last !== undefined && !last.isLeaving;
+		const capOf = (key: string, isBright: boolean, code: string, order: number): Key => {
+			const { sign, wide } = labelOf(key, platform);
+			return { key, sign, wide, isBright, code, isDown: false, press: 0, speed: 0, rise: reducedMotion ? 0 : 0.55, fall: 0, wait: isReel ? 0.07 * order : 0, hold: isReel ? (chord.mods.length ? 0.4 : 0.1) : 5 };
+		};
+		const strike = (plate: Held, cap: Key) => {
+			Object.assign(cap, { isDown: cap.wait <= 0, speed: 0 });
+			plate.age = 0;
+			plate.struck = performance.now();
+		};
+		scene.current.isStale = true;
+		onChord?.(keys, isReel);
 
-  const [entries, setEntries] = useState<Entry[]>([]);
-  const entriesRef = useRef(entries);
-  entriesRef.current = entries;
+		if (isFresh && combineRepeats && last.keys === keys && last.isWord === isLetter(chord)) {
+			last.count++;
+			const caps = last.caps.filter(({ code }) => code !== "");
+			const badge = last.caps[caps.length] ?? { ...capOf("", true, "", 0), wide: 1 };
+			last.caps = [...caps, { ...badge, sign: `×${last.count}`, wide: last.count > 9 ? 1.25 : 1 }];
+			for (const [i, cap] of caps.entries()) strike(last, Object.assign(cap, { wait: 0, hold: isReel ? 0.1 + 0.05 * i : 5 }));
+			return;
+		}
+		if (isFresh && joinLetters && isLetter(chord) && last.isWord && last.count === 1 && last.age < PACE && last.caps.length < MOST_LETTERS && last.caps[last.caps.length - 1].sign !== "␣") {
+			const cap = capOf(chord.key, false, code, 0);
+			last.caps.push(cap);
+			last.keys += keys;
+			strike(last, cap);
+			return;
+		}
+		const caps = [...chord.mods.map((mod, i) => capOf(mod, true, mod, i)), capOf(chord.key, false, code, chord.mods.length)];
+		const place: Place = { x: Number.NaN, y: 0, wide: 0, alpha: 0, scale: 1 };
+		const plate: Held = { ...place, goal: place, caps, keys, isWord: isLetter(chord), isReel, count: 1, age: 0, struck: 0, isLeaving: false };
+		for (const cap of caps) strike(plate, cap);
+		plates.push(plate);
+		if (plates.length > maxVisible + 4) plates.shift();
+	};
 
-  const live = useRef({ lifetime, maxVisible, combineRepeats, demo, paused, reducedMotion });
-  live.current = { lifetime, maxVisible, combineRepeats, demo, paused, reducedMotion };
+	const lift = (code: string | null) => {
+		for (const { caps } of scene.current.plates) for (const cap of caps) if (code === null || cap.code === code) cap.isDown = false;
+		loop.start();
+	};
 
-  const clock = useRef({ t: 0, quiet: 0, demoIdx: 0, demoWait: 1.2, nextId: 1 });
+	const play = (dt: number) => {
+		const now = scene.current;
+		now.quiet += dt;
+		if (!demo || reel.length === 0 || now.quiet < 0 || (reducedMotion && now.plates.length > 0)) return;
+		now.wait -= dt;
+		if (now.wait > 0) return;
+		const keys = reel[now.next % reel.length];
+		const after = reel[(now.next + 1) % reel.length];
+		now.next++;
+		const chord = keys === "" ? null : readKeys(keys);
+		const isTyping = chord !== null && isLetter(chord) && after !== "" && isLetter(readKeys(after));
+		now.wait = isTyping ? 0.11 + ((now.next * 7) % 5) * 0.018 : 1.05 + ((now.next * 3) % 4) * 0.12;
+		if (chord) show(chord, `reel ${chord.key}`, true);
+	};
 
-  const addChord = (mods: Mod[], key: string) => {
-    const c = clock.current;
-    const cfg = live.current;
-    setEntries((prev) => {
-      const last = prev[prev.length - 1];
-      if (cfg.combineRepeats && last && signature(last.mods, last.key) === signature(mods, key)) {
-        // Same chord again: fold into a ×n badge and refresh its clock —
-        // a hammered key stays one cap instead of flooding the stack.
-        return [...prev.slice(0, -1), { ...last, count: last.count + 1, born: c.t }];
-      }
-      const next = [...prev, { id: c.nextId++, mods, key, count: 1, born: c.t }];
-      return next.length > cfg.maxVisible ? next.slice(next.length - cfg.maxVisible) : next;
-    });
-    loop.start();
-  };
+	const move = (plate: Held, from: number, dt: number, isPlaced: boolean) => {
+		const { goal } = plate;
+		if (reducedMotion) {
+			let isNew = PLACE.some((side) => plate[side] !== goal[side]);
+			Object.assign(plate, goal);
+			for (const cap of plate.caps) {
+				const press = cap.isDown ? 1 : 0;
+				isNew ||= cap.press !== press;
+				Object.assign(cap, { press, rise: 0 });
+			}
+			return isNew;
+		}
+		if (Number.isNaN(plate.x)) {
+			Object.assign(plate, goal, { y: from, scale: goal.scale * 0.86, alpha: 0 });
+			return true;
+		}
+		const share = isPlaced ? 1 : 1 - Math.exp(-16 * dt);
+		const rest = Math.abs(goal.x - plate.x) + Math.abs(goal.y - plate.y) + (Math.abs(goal.scale - plate.scale) + Math.abs(goal.wide - plate.wide)) * capSize + Math.abs(goal.alpha - plate.alpha) * 60;
+		let isMoving = rest > 0.15;
+		plate.x += (goal.x - plate.x) * share;
+		plate.y += (goal.y - plate.y) * share;
+		plate.scale += (goal.scale - plate.scale) * share;
+		plate.wide += (goal.wide - plate.wide) * share;
+		plate.alpha += isPlaced ? goal.alpha - plate.alpha : clamp(goal.alpha - plate.alpha, -dt * (plate.age > lifetime ? 3.4 : 8), dt * 9);
+		for (const cap of plate.caps) {
+			const depth = cap.isDown ? 1 : 0;
+			if (Math.abs(depth - cap.press) + Math.abs(cap.speed) * 0.02 + cap.rise > 0.002) isMoving = true;
+			for (let left = dt; left > 0; left -= BEAT) {
+				const beat = Math.min(BEAT, left);
+				cap.speed += ((depth - cap.press) * 1500 - cap.speed * (cap.isDown ? 66 : 30)) * beat;
+				cap.press = Math.min(1, cap.press + cap.speed * beat);
+				if (cap.rise <= 0) continue;
+				cap.fall += 26 * beat;
+				cap.rise -= cap.fall * beat;
+				if (cap.rise > 0) continue;
+				cap.rise = 0;
+				cap.speed = Math.max(cap.speed, 7);
+			}
+		}
+		return isMoving;
+	};
 
-  const loop = useAnimationLoop({
-    target: containerRef,
-    halted: paused,
-    onFrame: ({ dt }) => {
-      const c = clock.current;
-      const cfg = live.current;
-      c.t += dt;
-      c.quiet += dt;
+	const advance = (dt: number) => {
+		const now = scene.current;
+		const isPlaced = paused && now.hasMoved;
+		const margin = Math.min(24, now.width * 0.04) + capSize * 0.2;
+		let floor = now.height - margin * 0.6;
+		let rank = 0;
+		let isMoving = now.isStale;
+		now.isWaiting = now.hasMoved = false;
+		for (let i = now.plates.length - 1; i >= 0; i--) {
+			const plate = now.plates[i];
+			const { goal } = plate;
+			let isHeld = false;
+			goal.wide = 0;
+			for (const cap of plate.caps) {
+				goal.wide += cap.wide;
+				if (cap.wait > 0) {
+					cap.wait -= dt;
+					if (cap.wait <= 0) cap.isDown = true;
+				} else if (cap.isDown) {
+					cap.hold -= dt;
+					if (cap.hold <= 0) cap.isDown = false;
+				}
+				isHeld ||= cap.isDown || cap.wait > 0;
+			}
+			const isStanding = reducedMotion && plate.isReel;
+			if (!isHeld && !isStanding) plate.age += dt;
+			now.isWaiting ||= isHeld || !isStanding;
+			if (rank >= maxVisible || plate.age > lifetime) plate.isLeaving = true;
+			const wide = goal.wide + 0.36;
+			const scale = Math.min(rank === 0 ? 1 : 0.8 * 0.93 ** (rank - 1), (now.width - margin * 2) / (wide * capSize));
+			const pixel = scale * capSize;
+			const half = (wide * pixel) / 2 + margin;
+			goal.x = plate.isLeaving ? plate.x : corner === "bottom-left" ? half : corner === "bottom-right" ? now.width - half : now.width / 2;
+			goal.y = floor - 0.72 * pixel;
+			goal.scale = plate.isLeaving ? plate.scale * 0.985 : scale;
+			goal.alpha = plate.isLeaving ? 0 : Math.max(0.4, 1 - rank * 0.17);
+			if (move(plate, goal.y + (now.plates.length > 1 ? ROW : 0.35) * capSize, dt, isPlaced)) isMoving = true;
+			if (plate.isLeaving && plate.alpha <= 0.004) {
+				now.plates.splice(i, 1);
+				isMoving = true;
+				continue;
+			}
+			if (plate.isLeaving) continue;
+			floor -= ROW * pixel;
+			rank++;
+		}
+		return isMoving;
+	};
 
-      // The demo reel keeps a keyboard HUD from being a blank pane in a docs
-      // preview nobody is typing into.
-      if (cfg.demo && c.quiet > DEMO_AFTER) {
-        c.demoWait -= dt;
-        if (c.demoWait <= 0) {
-          const chord = DEMO[c.demoIdx % DEMO.length];
-          c.demoIdx++;
-          // Deterministic cadence variety — no Math.random in the frame body.
-          c.demoWait = 0.85 + (c.demoIdx % 3) * 0.4;
-          addChord(chord.mods, chord.key);
-        }
-      }
+	const open = (make: (canvas: HTMLCanvasElement) => Rack | null) => {
+		const canvas = document.createElement("canvas");
+		canvas.className = "absolute inset-0 size-full";
+		canvas.addEventListener("webglcontextlost", (event) => {
+			if (rack.current?.canvas !== canvas) return;
+			event.preventDefault();
+			rack.current = null;
+		});
+		canvas.addEventListener("webglcontextrestored", () => {
+			if (rack.current || !canvas.isConnected) return;
+			rack.current = openRack(canvas);
+			loop.resize();
+		});
+		rack.current?.canvas.remove();
+		rack.current?.close();
+		root.current?.append(canvas);
+		rack.current = make(canvas);
+	};
 
-      const list = entriesRef.current;
-      let expired = false;
-      for (const entry of list) {
-        const el = rowRefs.current.get(entry.id);
-        const age = c.t - entry.born;
-        if (age > cfg.lifetime) {
-          expired = true;
-          continue;
-        }
-        if (!el) continue;
-        if (cfg.reducedMotion) {
-          // Appearance and removal only — no pop, no slide, no fade ramp.
-          if (el.style.opacity !== "1") {
-            el.style.opacity = "1";
-            el.style.transform = "none";
-          }
-          continue;
-        }
-        const enter = Math.min(age / 0.16, 1);
-        const exit = Math.min(Math.max((cfg.lifetime - age) / 0.45, 0), 1);
-        const opacity = Math.min(enter, exit);
-        const scale = 0.85 + 0.15 * (1 - (1 - enter) * (1 - enter));
-        const rise = (1 - exit) * -6;
-        const o = opacity.toFixed(3);
-        if (el.style.opacity !== o) {
-          el.style.opacity = o;
-          el.style.transform = `translateY(${rise.toFixed(1)}px) scale(${scale.toFixed(3)})`;
-        }
-      }
+	const loop = useAnimationLoop({
+		target: root,
+		halted: paused,
+		haltOffscreen: true,
+		onResize: ({ width, height, dpr }) => {
+			const now = scene.current;
+			for (const plate of now.plates) {
+				plate.x += (width - now.width) * (corner === "bottom-left" ? 0 : corner === "bottom-right" ? 1 : 0.5);
+				plate.y += height - now.height;
+			}
+			Object.assign(now, { width, height, isStale: true, hasMoved: true });
+			rack.current?.resize(width, height, dpr, capSize);
+		},
+		onFrame: ({ dt, now: stamp }) => {
+			const now = scene.current;
+			const pen = rack.current;
+			if (!pen || now.width < 2) return false;
+			if (!paused && now.seen > 0 && stamp - now.seen > lifetime * 1000) {
+				now.plates = now.plates.filter(({ struck, isReel }) => stamp - struck < lifetime * 1000 || (reducedMotion && isReel));
+				now.isStale = true;
+			}
+			now.seen = stamp;
+			const phase = pen.state();
+			if (phase === "failed") {
+				open(openFlatRack);
+				loop.resize();
+				return;
+			}
+			if (!paused) play(dt);
+			const isMoving = advance(dt);
+			if (phase === "ready" && now.dress && isMoving) {
+				pen.paint(now.plates, now.dress);
+				now.isStale = false;
+			}
+			const isPlaying = demo && reel.length > 0 && !(reducedMotion && now.plates.length > 0);
+			return isMoving || isPlaying || now.isWaiting || now.isStale ? undefined : false;
+		},
+	});
 
-      if (expired) {
-        setEntries((prev) => prev.filter((entry) => c.t - entry.born <= cfg.lifetime));
-      }
+	const heard = useRef({ show, lift, paused, combineRepeats });
+	const start = useRef(open);
+	useLayoutEffect(() => {
+		heard.current = { show, lift, paused, combineRepeats };
+		start.current = open;
+	});
 
-      // Empty stack and no reel to feed: nothing left to age — self-halt.
-      if (list.length === 0 && !cfg.demo) return false;
-    },
-  });
+	useEffect(() => {
+		const onDown = (event: KeyboardEvent) => {
+			const { show, paused, combineRepeats } = heard.current;
+			if (paused || !isKey(event) || isWriting(event.composedPath()[0])) return;
+			const chord = chordOf(event);
+			if (!chord || (event.repeat && !combineRepeats)) return;
+			Object.assign(scene.current, { quiet: -QUIET, wait: 0, next: 0 });
+			show(chord, event.code, false);
+			loop.start();
+		};
+		const onUp = (event: KeyboardEvent) => {
+			if (!isKey(event)) return;
+			const { key, code } = event;
+			heard.current.lift(key === "Meta" ? null : ["Control", "Alt", "Shift"].includes(key) ? key : code);
+		};
+		const onBlur = () => heard.current.lift(null);
+		window.addEventListener("keydown", onDown);
+		window.addEventListener("keyup", onUp);
+		window.addEventListener("blur", onBlur);
+		return () => {
+			window.removeEventListener("keydown", onDown);
+			window.removeEventListener("keyup", onUp);
+			window.removeEventListener("blur", onBlur);
+		};
+	}, [loop]);
 
-  // The window listener mounts once and reads everything live through refs —
-  // rebinding per render would churn the subscription on every keystroke.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.isComposing) return;
-      if (MODIFIER_KEYS.has(e.key)) return;
-      if (e.repeat && !live.current.combineRepeats) return;
-      const target = e.target;
-      if (target instanceof HTMLElement) {
-        const tag = target.tagName;
-        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable)
-          return;
-      }
-      const mods = MOD_ORDER.filter((m) =>
-        m === "ctrl" ? e.ctrlKey : m === "alt" ? e.altKey : m === "shift" ? e.shiftKey : e.metaKey,
-      );
-      const label =
-        KEY_LABELS[e.key] ?? (e.key.length === 1 ? e.key.toUpperCase() : e.key);
-      clock.current.quiet = 0;
-      addChord(mods, label);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-    // addChord is stable in behaviour: it reads state through refs.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+	useEffect(() => {
+		start.current(openRack);
+		if (!rack.current) start.current(openFlatRack);
+		loop.resize();
+		return () => {
+			const last = rack.current;
+			rack.current = null;
+			last?.close();
+			last?.canvas.remove();
+		};
+	}, [loop]);
 
-  // Re-arm the self-halted loop when the pause lifts or the reel switches on.
-  useEffect(() => {
-    loop.start();
-  }, [paused, demo, loop]);
+	useEffect(() => {
+		const now = scene.current;
+		const cap = toLight(capColor);
+		const face = root.current ? getComputedStyle(root.current).fontFamily : "sans-serif";
+		now.dress = { cap, accent: toLight(accent), plate: cap.map((value) => 0.05 + value * 0.5) as Rgb, face };
+		now.isStale = true;
+		loop.resize();
+	}, [capColor, accent, capSize, corner, maxVisible, loop]);
 
-  const align =
-    corner === "bottom-left"
-      ? "items-start"
-      : corner === "bottom-right"
-        ? "items-end"
-        : "items-center";
+	useEffect(() => {
+		for (const { caps } of scene.current.plates) for (const cap of caps) if (cap.key) Object.assign(cap, labelOf(cap.key, platform));
+		loop.resize();
+	}, [platform, loop]);
 
-  const cap = (text: string, isMod: boolean, key: string) => (
-    <span
-      key={key}
-      className="inline-flex items-center justify-center rounded-md border font-mono"
-      style={{
-        height: capSize,
-        minWidth: capSize * 0.92,
-        paddingInline: capSize * 0.22,
-        fontSize: capSize * 0.4,
-        color: isMod ? accent : "#d6d3e4",
-        borderColor: isMod ? `color-mix(in oklab, ${accent} 45%, transparent)` : "#3a3a46",
-        background: "linear-gradient(180deg, #26262f 0%, #1a1a21 100%)",
-        borderBottomWidth: 3,
-        boxShadow: "0 2px 0 rgba(0,0,0,0.4)",
-      }}
-    >
-      {text}
-    </span>
-  );
+	useEffect(() => {
+		const again = () => {
+			rack.current?.forget();
+			scene.current.isStale = true;
+			loop.paint();
+		};
+		document.fonts.addEventListener("loadingdone", again);
+		return () => document.fonts.removeEventListener("loadingdone", again);
+	}, [loop]);
 
-  return (
-    <div ref={containerRef} className={`relative h-full w-full overflow-hidden ${className}`.trim()}>
-      {/* A live transcript of every keystroke is exactly the noise a screen
-          reader does not need twice — the HUD is decoration over real input. */}
-      <div
-        aria-hidden="true"
-        className={`absolute inset-x-6 bottom-6 flex flex-col justify-end gap-2 ${align}`}
-      >
-        {entries.map((entry, i) => (
-          <div
-            key={entry.id}
-            ref={(el) => {
-              if (el) rowRefs.current.set(entry.id, el);
-              else rowRefs.current.delete(entry.id);
-            }}
-            className="flex items-center gap-1.5 rounded-lg px-2 py-1.5"
-            style={{
-              opacity: reducedMotion ? 1 : 0,
-              background: "rgba(10,10,14,0.55)",
-              boxShadow:
-                i === entries.length - 1
-                  ? `0 0 0 1px color-mix(in oklab, ${accent} 35%, transparent)`
-                  : "0 0 0 1px rgba(58,58,70,0.5)",
-            }}
-          >
-            {entry.mods.map((m) => cap(MOD_GLYPHS[platform][m], true, `${entry.id}-${m}`))}
-            {cap(entry.key, false, `${entry.id}-key`)}
-            {entry.count > 1 && (
-              <span
-                className="ml-0.5 font-mono text-[11px] tabular-nums"
-                style={{ color: accent }}
-              >
-                ×{entry.count}
-              </span>
-            )}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
+	useEffect(() => {
+		Object.assign(scene.current, { isStale: true, seen: 0 });
+		loop.start();
+	}, [paused, demo, lifetime, reducedMotion, reel.length, loop]);
 
-export default Keycast;
+	return <div ref={root} aria-hidden="true" className={`pointer-events-none relative h-full w-full ${className ?? ""}`.trim()} />;
+}

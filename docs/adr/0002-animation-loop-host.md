@@ -29,9 +29,9 @@ Canvas, WebGL and rAF components used to each write their own frame loop, Resize
 
 **In the catalog, resting is the rule.** The option is off by default in the hook, because the hook also lives in other people's projects, but every catalog entry decides. `check:registry` (`loop-rests-off-screen`) fails on a `useAnimationLoop` call that has an `onFrame` and no `haltOffscreen`, or with a literal `false`, unless `STAYS_AWAKE` in `lib/registry/stays-awake.ts` names the entry with a reason. Copy for Agent hands the same reason to the agent, so that nobody halts the loop of Intro Animation while a page waits for it. On 2026-12-24, 88 entries ship the hook:
 
-- 72 rest, two of them under a condition. Stream rests only while it replays in a loop (`haltOffscreen: autoReplay`): an answer that is written once goes on, so that it is complete when the reader comes back. Lens rests only while it is bounded (`haltOffscreen: bounded`): without bounds its glass is fixed to the window, so it is still in view when the element that the loop watches has left.
+- 73 rest, two of them under a condition. Stream rests only while it replays in a loop (`haltOffscreen: autoReplay`): an answer that is written once goes on, so that it is complete when the reader comes back. Lens rests only while it is bounded (`haltOffscreen: bounded`): without bounds its glass is fixed to the window, so it is still in view when the element that the loop watches has left.
 - 6 rest through an observer of their own that is older than the option: Grainient, Aurora, Shadowflame, Light Rays, Side Rays and Physics Engine.
-- 4 stay awake because something goes on or waits while they are out of view: Live Activity, Timeline Scrubber, Keycast and Intro Animation.
+- 3 stay awake because something goes on or waits while they are out of view: Live Activity, Timeline Scrubber and Intro Animation.
 - 5 run only for a moment and then stop by themselves: Infinite Canvas, Kanban, Tear, Prism Sweep and the numbers in Visualizer.
 - Data Grid uses the hook only to measure its size.
 

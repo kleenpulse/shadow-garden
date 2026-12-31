@@ -1,7 +1,6 @@
 export const STAYS_AWAKE = new Map<string, string>([
   ["live-activity", "its clock and its progress go on while nobody looks"],
   ["timeline-scrubber", "playback goes on while it is out of view"],
-  ["keycast", "a shown key fades out on the clock of the loop"],
   ["intro-animation", "the page behind it waits for `onComplete`"],
   ["infinite-canvas", "it runs only while the canvas glides, then it stops by itself"],
   ["kanban", "it runs only while a card is held"],
