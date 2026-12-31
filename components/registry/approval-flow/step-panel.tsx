@@ -1,334 +1,202 @@
-"use client";
-
-import { forwardRef, useEffect, useRef } from "react";
-import {
-  animate,
-  motion,
-  useIsPresent,
-  useMotionValue,
-  type Transition,
-} from "motion/react";
+import { useEffect, useRef, useState, type KeyboardEvent, type Ref } from "react";
+import { animate, motion, useIsPresent, useMotionValue, type Transition } from "motion/react";
 import { cn } from "@/lib/utils";
 import OptionRow from "./option-row";
-import { freeformOption, travelId, type ApprovalAnswer, type ApprovalStep } from "./types";
+import { freeformActive, freeformOption, labelId, type ApprovalAnswer, type ApprovalStep, type ApprovalStrings } from "./types";
 
-// One step. It owns three things the flow above it deliberately does not: where
-// focus lands when the step arrives, how a rejection is announced, and the
-// stagger the options arrive on.
-//
-// Next is `aria-disabled`, never `disabled`. A truly disabled button leaves the
-// tab order, gives a screen reader nothing to read, and can never explain what
-// is missing — and it makes the rejection animation unreachable, since a control
-// nobody can press cannot reject anything. Muted-but-pressable states the same
-// thing and answers when asked.
 export interface StepPanelProps {
-  step: ApprovalStep;
-  answer: ApprovalAnswer;
-  index: number;
-  total: number;
-  direction: 1 | -1;
-  error: string | null;
-  rejected: number;
-  passes: boolean;
-  last: boolean;
-  focusHeading: boolean;
-  density: "comfortable" | "compact";
-  accentColor: string;
-  dangerColor: string;
-  shakeIntensity: number;
-  shakeCycles: number;
-  revealStagger: number;
-  morphDuration: number;
-  spring: Transition;
-  reducedMotion: boolean;
-  uid: string;
-  onToggle: (optionId: string) => void;
-  onOther: (value: string) => void;
-  onNext: () => void;
-  onBack: () => void;
+	ref?: Ref<HTMLElement>;
+	step: ApprovalStep;
+	answer: ApprovalAnswer;
+	index: number;
+	total: number;
+	slide: number;
+	error: string | null;
+	rejected: number;
+	passes: boolean;
+	last: boolean;
+	isArrival: boolean;
+	compact: boolean;
+	isWide: boolean;
+	shakeIntensity: number;
+	shakeCycles: number;
+	revealStagger: number;
+	morphDuration: number;
+	spring: Transition;
+	reducedMotion: boolean;
+	uid: string;
+	words: ApprovalStrings;
+	onChoose: (optionId: string, isFinal: boolean) => void;
+	onOther: (value: string) => void;
+	onNext: () => void;
+	onBack: () => void;
 }
 
-/** How far a step travels on the way in. Enough to read as a direction rather
- *  than a twitch, short enough not to look like a page change. */
-const SLIDE = 44;
+export const SLIDE = 44;
+const LAST_DELAY = 7;
+export const EASE = [0.22, 1, 0.36, 1] as const;
 
-/** Rows past this index all share the last delay. A cascade is a wave, not a
- *  queue — past about half a second nobody reads it as one gesture. */
-const STAGGER_CAP = 7;
+export const BUTTON = "rounded-full font-medium outline-offset-2 outline-(--tint) transition-[background-color,opacity,scale] duration-150 active:scale-97 focus-visible:outline-2 motion-reduce:transition-none";
+export const sizeOf = (compact: boolean) => (compact ? "h-9 px-4 text-sm" : "h-11 px-6 text-base");
 
-const EASE = [0.22, 1, 0.36, 1] as const;
-
-/** A decaying side-to-side, built rather than hardcoded so `shakeCycles` means
- *  something. Ends on 0 so the element cannot be stranded off its own axis. */
-function shakeKeyframes(intensity: number, cycles: number): number[] {
-  const out: number[] = [0];
-  for (let i = 0; i < cycles; i += 1) {
-    const decay = 1 - i / (cycles + 1);
-    out.push(-intensity * decay, intensity * decay);
-  }
-  out.push(0);
-  return out;
+function swings(intensity: number, cycles: number) {
+	const out = [0];
+	for (let i = 0; i < cycles; i++) {
+		const left = intensity * (1 - i / (cycles + 1));
+		out.push(-left, left);
+	}
+	return [...out, 0];
 }
 
-// forwardRef is not ceremony here, it is what makes `mode="popLayout"` work at
-// all. AnimatePresence pops an exiting child by cloneElement-ing a ref onto it,
-// stamping `data-motion-pop-id` on the resolved node, and injecting a stylesheet
-// rule that positions THAT id absolutely. Hand it a plain function component and
-// the ref resolves to nothing: no attribute, no matching rule, and the outgoing
-// step keeps its space in the flow while the incoming one renders underneath —
-// which reads as a step sliding up from the bottom.
-const StepPanel = forwardRef<HTMLElement, StepPanelProps>(function StepPanel(
-  {
-    step,
-    answer,
-    index,
-    total,
-    direction,
-    error,
-    rejected,
-    passes,
-    last,
-    focusHeading,
-    density,
-    accentColor,
-    dangerColor,
-    shakeIntensity,
-    shakeCycles,
-    revealStagger,
-    morphDuration,
-    spring,
-    reducedMotion,
-    uid,
-    onToggle,
-    onOther,
-    onNext,
-    onBack,
-  },
-  ref,
-) {
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  const firstRejection = useRef(rejected);
-  const shakeX = useMotionValue(0);
-  const present = useIsPresent();
+export default function StepPanel({
+	ref,
+	step,
+	answer,
+	index,
+	total,
+	slide,
+	error,
+	rejected,
+	passes,
+	last,
+	isArrival,
+	compact,
+	isWide,
+	shakeIntensity,
+	shakeCycles,
+	revealStagger,
+	morphDuration,
+	spring,
+	reducedMotion,
+	uid,
+	words,
+	onChoose,
+	onOther,
+	onNext,
+	onBack,
+}: StepPanelProps) {
+	const heading = useRef<HTMLHeadingElement>(null);
+	const seen = useRef(rejected);
+	const isByArrow = useRef(false);
+	const shake = useMotionValue(0);
+	const isPresent = useIsPresent();
 
-  // Focus moves with the step, or a keyboard user is left standing on a button
-  // that no longer belongs to what is on screen. `preventScroll` because the
-  // browser's own scroll-into-view fights the shared element mid-flight.
-  useEffect(() => {
-    if (focusHeading) headingRef.current?.focus({ preventScroll: true });
-  }, [focusHeading]);
+	const [takesFocus] = useState(isArrival);
+	useEffect(() => {
+		if (takesFocus) heading.current?.focus({ preventScroll: true });
+	}, [takesFocus]);
 
-  // The shake is driven imperatively off a counter rather than declaratively off
-  // a flag: the same step can be rejected twice in a row, and a declarative
-  // keyframe array whose contents never change would not re-run.
-  //
-  // It animates a MotionValue bound to `style.x`, never the element directly.
-  // `animate(element, …)` writes `element.style.transform` behind motion's back,
-  // so the offset never lands in the node's own values — and this element is an
-  // ancestor of every option label, each of which is a shared-element source.
-  // motion measures those against the ancestor chain and can only subtract
-  // transforms it knows about, so a commit landing mid-shake would launch the
-  // flight from a position up to `shakeIntensity` px away from the truth.
-  useEffect(() => {
-    if (rejected === firstRejection.current) return;
-    firstRejection.current = rejected;
-    if (reducedMotion || shakeIntensity <= 0 || shakeCycles <= 0) return;
-    const run = animate(shakeX, shakeKeyframes(shakeIntensity, shakeCycles), {
-      duration: 0.09 * shakeCycles + 0.12,
-      ease: "easeInOut",
-    });
-    return () => run.stop();
-  }, [rejected, reducedMotion, shakeIntensity, shakeCycles, shakeX]);
+	useEffect(() => {
+		if (rejected === seen.current) return;
+		seen.current = rejected;
+		if (reducedMotion || shakeIntensity <= 0 || shakeCycles <= 0) return;
+		const run = animate(shake, swings(shakeIntensity, shakeCycles), { duration: 0.09 * shakeCycles + 0.12, ease: "easeInOut" });
+		return () => run.stop();
+	}, [rejected, reducedMotion, shakeIntensity, shakeCycles, shake]);
 
-  const errorId = `${uid}-error-${step.id}`;
-  const morph = !reducedMotion;
+	const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+		const target = event.target as HTMLElement;
+		isByArrow.current = event.key.startsWith("Arrow");
+		if (event.altKey || event.ctrlKey || event.metaKey || event.nativeEvent.isComposing || target.closest("button")) return;
+		if (event.key === "Enter") {
+			event.preventDefault();
+			if (!event.repeat) onNext();
+			return;
+		}
+		if (target instanceof HTMLInputElement && target.type === "text") return;
+		const option = step.options[Number(event.key) - 1];
+		if (!option) return;
+		event.preventDefault();
+		if (event.repeat) return;
+		if (step.kind === "multi" || !answer.optionIds.includes(option.id)) onChoose(option.id, true);
+	};
 
-  // Which row the error is ABOUT, which is not the same as which row is
-  // selected. "Describe what you need instead" is a complaint about the escape
-  // hatch; painting it on whichever option happens to be first in the group
-  // points the user at a row that is perfectly fine. When the complaint is that
-  // nothing is chosen, no single row is at fault and none is marked.
-  const hatch = freeformOption(step);
-  const hatchBlank = hatch
-    ? answer.optionIds.includes(hatch.id) && !(answer.other ?? "").trim()
-    : false;
-  const invalidId = error && hatch && hatchBlank ? hatch.id : null;
+	const titleId = `${uid}-title-${index}`;
+	const errorId = `${uid}-error-${index}`;
+	const isBlank = freeformActive(step, answer) && !(answer.other ?? "").trim();
+	const wrongId = error && isBlank ? freeformOption(step)?.id : undefined;
+	const seconds = morphDuration / 1000;
 
-  return (
-    <motion.section
-      ref={ref}
-      // The panel travels but does NOT fade. Its opacity would multiply with
-      // every row's own fade underneath it, and a product of two curves is one
-      // curve: the rows all sit near zero together while the parent is dark,
-      // then arrive as a block. That flattening is what reads as "the stagger
-      // isn't working" — the offsets were always there, they were just hidden
-      // inside the parent's ramp. The fade is owned one level down, once.
-      initial={reducedMotion ? false : { x: SLIDE * direction }}
-      animate={{ x: 0 }}
-      // Exit does not translate, because `AnimatePresence` re-renders the
-      // element as it was last rendered: the leaving panel still holds the
-      // `direction` it MOUNTED with, not the one that is navigating away from
-      // it. Going Back, that stale value sends both panels the same way and the
-      // pair slides together instead of past each other. Reading the live
-      // direction here needs `custom` on AnimatePresence plus a variant, since
-      // an `exit` object literal cannot see it — a fade sidesteps the whole
-      // thing and keeps the outgoing step from competing with the label that is
-      // flying to the rail.
-      exit={{
-        opacity: 0,
-        transition: { duration: reducedMotion ? 0 : (morphDuration / 1000) * 0.34 },
-      }}
-      transition={
-        reducedMotion ? { duration: 0 } : { duration: morphDuration / 1000, ease: EASE }
-      }
-      aria-labelledby={`${uid}-title-${step.id}`}
-      // The popped ghost is absolutely positioned ON TOP of the live panel for
-      // the length of its fade, with a working Back/Next and a second "Step N
-      // of M" heading in the accessibility tree — while focus has just been
-      // moved to the new heading. `inert` takes the corpse out of both the tab
-      // order and the a11y tree without touching how it looks.
-      inert={!present}
-      // How the host finds the panel whose height it should animate to. Keyed
-      // by step id rather than by presence: during the swap both panels are
-      // mounted, and `useIsPresent()` flips a render later than this commit, so
-      // "which one is live" is ambiguous exactly when it is being asked. Which
-      // step each panel is showing never is.
-      data-step-id={step.id}
-      className="flex min-w-0 flex-col gap-5"
-    >
-      <header className="flex flex-col gap-1.5">
-        <span className="font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
-          Step {index + 1} of {total}
-        </span>
-        <h3
-          id={`${uid}-title-${step.id}`}
-          ref={headingRef}
-          tabIndex={-1}
-          className="font-display text-[15px] tracking-[0.06em] text-ink uppercase outline-none"
-        >
-          {step.title}
-        </h3>
-        {step.prompt ? (
-          <p className="font-sans text-[13px] leading-relaxed text-ink-dim">
-            {step.prompt}
-          </p>
-        ) : null}
-      </header>
+	return (
+		<motion.section
+			ref={ref}
+			initial={reducedMotion ? false : { x: SLIDE * slide }}
+			animate={{ x: 0 }}
+			exit={{ opacity: 0, transition: { duration: reducedMotion ? 0 : seconds * 0.24 } }}
+			transition={reducedMotion ? { duration: 0 } : { duration: seconds, ease: EASE }}
+			aria-labelledby={titleId}
+			inert={!isPresent}
+			data-step-id={step.id}
+			onKeyDown={onKeyDown}
+			onKeyUp={() => {
+				isByArrow.current = false;
+			}}
+			className={cn("flex min-w-0 flex-col", compact ? "gap-3" : "gap-5")}
+		>
+			<motion.header
+				initial={reducedMotion ? false : { opacity: 0 }}
+				animate={{ opacity: 1 }}
+				transition={reducedMotion ? { duration: 0 } : { duration: seconds * 0.4, delay: seconds * 0.16 }}
+				className={cn("flex flex-col", compact ? "gap-1" : "gap-1.5")}
+			>
+				<p className="flex gap-3 text-sm">
+					{step.prompt ? <span className="font-medium">{step.title}</span> : null}
+					<span className="opacity-60">{words.step(index + 1, total)}</span>
+				</p>
+				<h3 id={titleId} ref={heading} tabIndex={-1} className={cn("leading-tight font-semibold tracking-tight text-balance outline-none", compact ? "text-lg" : "text-2xl @3xl:text-3xl")}>
+					{step.prompt ?? step.title}
+				</h3>
+			</motion.header>
 
-      <motion.div style={{ x: shakeX }}>
-        <div
-          role={step.kind === "single" ? "radiogroup" : "group"}
-          aria-labelledby={`${uid}-title-${step.id}`}
-          aria-describedby={error ? errorId : undefined}
-          className="flex flex-col gap-2"
-        >
-          {step.options.map((option, i) => (
-            <motion.div
-              key={option.id}
-              // `initial={false}` under reduced motion, not a shortened duration:
-              // the backstop in globals.css crushes CSS durations and reaches
-              // none of this, so an opacity-0 start would simply stay there.
-              initial={reducedMotion ? false : { opacity: 0, x: SLIDE * 0.4 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={
-                reducedMotion
-                  ? { duration: 0 }
-                  : {
-                      // Short enough that `revealStagger` is a real fraction of
-                      // it. Against the old 302ms row, a 45ms offset was 15% —
-                      // 85% overlap, which is one block arriving, not a wave.
-                      duration: (morphDuration / 1000) * 0.5,
-                      // Capped. A consumer step with 20 options at the schema's
-                      // top stagger would otherwise start its last row 3.8s
-                      // after the panel had finished arriving.
-                      delay: (Math.min(i, STAGGER_CAP) * revealStagger) / 1000,
-                      ease: EASE,
-                    }
-              }
-            >
-              <OptionRow
-                option={option}
-                kind={step.kind}
-                name={`${uid}-${step.id}`}
-                checked={answer.optionIds.includes(option.id)}
-                density={density}
-                accentColor={accentColor}
-                dangerColor={dangerColor}
-                invalid={invalidId === option.id}
-                reducedMotion={reducedMotion}
-                transition={spring}
-                // EVERY row gets its own permanent id, not one id handed to
-                // whichever row happens to be selected. A single shared id that
-                // moves when the selection moves is a shared-element transition
-                // between two rows of the same list: motion sees the id leave
-                // row A and appear in row B on the same frame and dutifully
-                // flies the text across, which reads as the label jumping. Ids
-                // that never migrate cannot do that, and the rail still finds
-                // its one match on commit because it builds the same string.
-                //
-                // The house idiom (MorphDialog): a real morph only happens when
-                // motion is allowed. Dropping the `layoutId` entirely is the
-                // gate — a "shortened" shared-element flight is still travel.
-                travelId={morph ? travelId(uid, step.id, option.id) : undefined}
-                other={answer.other ?? ""}
-                onToggle={() => onToggle(option.id)}
-                onOther={onOther}
-              />
-            </motion.div>
-          ))}
-        </div>
+			<motion.div style={{ x: shake }}>
+				<div role={step.kind === "single" ? "radiogroup" : "group"} aria-labelledby={titleId} aria-describedby={error ? errorId : undefined} className={cn("grid", compact ? "gap-1.5" : "gap-2", isWide && "@2xl:grid-cols-2")}>
+					{step.options.map((option, i) => (
+						<motion.div
+							key={option.id}
+							initial={reducedMotion ? false : { opacity: 0, x: SLIDE * 0.4 * Math.sign(slide) }}
+							animate={{ opacity: 1, x: 0 }}
+							transition={reducedMotion ? { duration: 0 } : { duration: seconds * 0.5, delay: seconds * 0.12 + (Math.min(i, LAST_DELAY) * revealStagger) / 1000, ease: EASE }}
+						>
+							<OptionRow
+								option={option}
+								kind={step.kind}
+								name={`${uid}-${step.id}`}
+								digit={i + 1}
+								checked={answer.optionIds.includes(option.id)}
+								compact={compact}
+								invalid={wrongId === option.id}
+								reducedMotion={reducedMotion}
+								transition={spring}
+								labelId={option.freeform ? undefined : labelId(step.id, option.id)}
+								other={answer.other ?? ""}
+								placeholder={words.other}
+								onToggle={() => onChoose(option.id, !isByArrow.current)}
+								onOther={onOther}
+							/>
+						</motion.div>
+					))}
+				</div>
+				<p id={errorId} role="alert" className={cn("flex min-h-5 items-center gap-2 text-sm font-medium", compact ? "mt-2 -mb-1" : "mt-3 -mb-1")}>
+					{error ? (
+						<>
+							<svg viewBox="0 0 16 16" aria-hidden="true" className="size-4 shrink-0">
+								<circle cx="8" cy="8" r="8" fill="var(--danger)" />
+								<path d="M8 4v5M8 11.6v.1" stroke="#17141d" strokeWidth="2" strokeLinecap="round" />
+							</svg>
+							{error}
+						</>
+					) : null}
+				</p>
+			</motion.div>
 
-        {/* Assertive, because it is the answer to something the user just did.
-            Under reduced motion this line and the red border are the ENTIRE
-            rejection signal — deleting the shake without replacing it would
-            leave a sighted mouse user with no feedback at all. */}
-        <p
-          id={errorId}
-          role="alert"
-          aria-live="assertive"
-          className={cn(
-            "mt-3 font-sans text-[12px] transition-opacity",
-            error ? "opacity-100" : "opacity-0",
-          )}
-          style={{ color: dangerColor }}
-        >
-          {error ?? " "}
-        </p>
-      </motion.div>
-
-      <div className="flex items-center gap-3">
-        <button
-          type="button"
-          onClick={onBack}
-          disabled={index === 0}
-          className="rounded-md border border-hairline px-4 py-2 font-display text-[11px] tracking-[0.18em] text-ink-dim uppercase transition-colors outline-none hover:bg-raised hover:text-ink focus-visible:ring-2 focus-visible:ring-accent disabled:pointer-events-none disabled:opacity-40"
-        >
-          Back
-        </button>
-        <button
-          type="button"
-          onClick={onNext}
-          aria-disabled={!passes}
-          // Not-ready is a different button, not a faded one. Fading the accent
-          // fill takes the label with it, and on a light surface 45% amethyst
-          // under white text is unreadable — the state that most needs to be
-          // legible becomes the least. The border is always present so the box
-          // does not resize between the two.
-          className={cn(
-            "rounded-md border px-5 py-2 font-display text-[11px] tracking-[0.18em] uppercase transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-panel",
-            passes ? "border-transparent" : "border-hairline bg-raised text-ink-mute",
-          )}
-          style={
-            passes
-              ? { backgroundColor: accentColor, color: "var(--sg-on-accent)" }
-              : undefined
-          }
-        >
-          {last ? "Approve" : "Next"}
-        </button>
-      </div>
-    </motion.section>
-  );
-});
-
-export default StepPanel;
+			<div className="flex items-center justify-between gap-3">
+				<button type="button" onClick={onBack} disabled={index === 0} className={cn(BUTTON, sizeOf(compact), "bg-current/8 hover:bg-current/12 disabled:invisible")}>
+					{words.back}
+				</button>
+				<button type="button" onClick={onNext} aria-disabled={!passes} className={cn(BUTTON, sizeOf(compact), passes ? "bg-(--tape) text-(--on-tape) hover:opacity-90" : "bg-current/8 text-current/60")}>
+					{last ? words.approve : words.next}
+				</button>
+			</div>
+		</motion.section>
+	);
+}

@@ -1908,20 +1908,20 @@
       }
     },
     "approval-flow": {
-      "description": "A step-by-step approval checklist for agent permissions. Radio and checkbox groups, an \"Other…\" escape hatch that grows a field in place, and per-step validation that blocks the commit. Answering a step sends the chosen option flying into a running record of what you have already decided, so the screen accumulates a decision trail instead of replacing itself.",
+      "description": "Ask for permission one question at a time: each answer is printed as a label that flies onto an agent's pass, and the last one stamps it. Steps take one answer or several, can hold an “Other…” row that opens a text field, and check the answer before they let you go on. Press a line on the pass to change that decision. A seal on the pass grows by one ring per decision, and its pattern is drawn from the answers.",
       "props": {
-        "layout": "Where the record of decided steps sits. A rail parks it beside the live step on wide screens; inline stacks it above.",
-        "morphDuration": "Step change, option reveal and the escape hatch growing open. The flight into the record is a spring and ignores this — stiffness and damping own that one.",
-        "stiffness": "How hard the chosen option is pulled toward its slot in the record.",
-        "damping": "How fast that flight settles. Low values let the label overshoot its slot before landing.",
-        "density": "Row height, padding and glyph size throughout.",
-        "revealStagger": "Delay added per option as a step's list arrives. 0 lands the whole group at once.",
-        "shakeIntensity": "Travel of the shake when a step is rejected. 0 disables it — the message and the red border still fire, because a rejection with no signal at all is a dead end.",
-        "shakeCycles": "Round trips in that shake. Each one decays, and the last always ends on centre.",
-        "showProgress": "Completion bar and step count above the live step.",
-        "autoAdvance": "Commit a single-choice step the moment it is answered. Never applies to the escape hatch, which needs a sentence first, and it is forced off under reduced motion.",
-        "accentColor": "Selection, checked glyph, progress fill and the approve button.",
-        "dangerColor": "Invalid row border and the rejection message."
+        "layout": "Where the pass sits. rail hangs it as a badge beside the question, inline lays it above as a ticket. In a narrow container it is always a ticket.",
+        "morphDuration": "Time of the change from one question to the next. The label flies on a spring instead: see stiffness and damping.",
+        "stiffness": "How hard the chosen label is pulled to its place on the pass.",
+        "damping": "How soon that flight comes to rest. With a low value the label swings past its place first.",
+        "density": "Size of the text, the rows and the buttons.",
+        "revealStagger": "Delay from one option to the next when a question comes in. At 0 they all come at once.",
+        "shakeIntensity": "How far the options shake when the answer is missing. 0 turns the shake off; the message stays.",
+        "shakeCycles": "How often they swing back and forth. Each swing is smaller than the one before.",
+        "showProgress": "Shows one bar per question above the first line.",
+        "autoAdvance": "Goes on by itself when a question with one answer is answered. Not on the last question, not for “Other…”, not while you walk through the options with the arrow keys, and not under reduced motion.",
+        "accentColor": "Color of the labels, the checks, the strap, the seal and the stamp. The text on it turns dark on a bright color.",
+        "dangerColor": "Color of the mark beside the message, and of the row that needs a text."
       }
     },
     "diff-review": {
