@@ -258,7 +258,6 @@ const Grainient = ({
         .value
       res[0] = gl.drawingBufferWidth
       res[1] = gl.drawingBufferHeight
-      renderer.render({ scene: mesh })
     }
 
     let isVisible = true

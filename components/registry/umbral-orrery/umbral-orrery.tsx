@@ -713,9 +713,6 @@ const UmbralOrrery = memo(
         uniforms.uRes.value[1] = gl.drawingBufferHeight;
         uniforms.uDpr.value = dpr;
         aspect = width / Math.max(height, 1);
-        // Bake one corrected frame so a halted picture is never stale after a
-        // resize; the host then paints its own on top.
-        renderAll();
       };
 
       loop.resize();

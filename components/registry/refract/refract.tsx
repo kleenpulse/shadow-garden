@@ -365,7 +365,6 @@ const Refract = ({
       const res = (u.iResolution as { value: Float32Array }).value;
       res[0] = gl.drawingBufferWidth;
       res[1] = gl.drawingBufferHeight;
-      renderStill();
     };
 
     const frame = (now: number) => {

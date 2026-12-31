@@ -356,8 +356,6 @@ const Inlay = memo(
         res[0] = glc.drawingBufferWidth;
         res[1] = glc.drawingBufferHeight;
         rebuildMask(width, height, dpr);
-        sync();
-        renderer.render({ scene: mesh });
       };
 
       loop.resize();

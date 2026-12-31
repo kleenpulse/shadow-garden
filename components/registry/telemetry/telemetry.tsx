@@ -412,7 +412,6 @@ const Telemetry = memo(
 
       measureRef.current = ({ dpr }) => {
         sizeCanvases(dpr);
-        for (let i = 0; i < series.length; i++) drawTile(i);
       };
 
       loop.resize();

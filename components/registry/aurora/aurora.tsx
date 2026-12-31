@@ -277,9 +277,6 @@ const Aurora = ({
       const res = (u.iResolution as { value: Float32Array }).value;
       res[0] = gl.drawingBufferWidth;
       res[1] = gl.drawingBufferHeight;
-      // Bake one corrected still so a halted canvas is never stale; the host
-      // then paints a frame of its own.
-      renderStill();
     };
 
     const frame = (now: number) => {

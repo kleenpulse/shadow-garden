@@ -458,9 +458,6 @@ const AsciiEngine = memo(
         const res = du.uResolution as { value: Float32Array };
         res.value[0] = width;
         res.value[1] = height;
-        // Bake one corrected frame so a halted picture is never stale after a
-        // resize; the host then paints its own on top (§V2).
-        renderAll();
       };
 
       loop.resize();

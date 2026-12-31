@@ -347,10 +347,6 @@ const Dither = memo(
         res[0] = gl.drawingBufferWidth;
         res[1] = gl.drawingBufferHeight;
         u.uDpr.value = dpr;
-        // Bake one corrected frame so a halted field is never stale after a
-        // resize; the host then paints its own on top (§V2).
-        sync();
-        renderer.render({ scene: mesh });
       };
 
       loop.resize();

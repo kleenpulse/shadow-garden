@@ -165,7 +165,6 @@ const Stipple = ({
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       rebuild(width, height);
-      draw(0);
     };
 
     const draw = (dt: number): void | false => {

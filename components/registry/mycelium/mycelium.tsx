@@ -720,9 +720,6 @@ const Mycelium = memo(
         const res = ds.uResolution.value as Float32Array;
         res[0] = glc.drawingBufferWidth;
         res[1] = glc.drawingBufferHeight;
-        // Display only. The field is untouched — that is the point of holding
-        // the simulation apart from the canvas.
-        paint();
       };
 
       loop.resize();

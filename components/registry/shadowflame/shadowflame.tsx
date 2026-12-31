@@ -482,9 +482,6 @@ const Shadowflame = ({
         sparkH = h;
         sctx.setTransform(sparkDpr, 0, 0, sparkDpr, 0, 0);
       }
-      // Bake one corrected still so a halted canvas is never stale; the host
-      // paints a frame of its own straight after.
-      renderStill();
     };
 
     const frame = (dt: number) => {
