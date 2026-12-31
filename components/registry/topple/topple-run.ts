@@ -119,7 +119,7 @@ function createRun(count: number): Run {
 }
 
 export function weigh(run: Run, meters: number) {
-	run.gravity = (9.81 * run.height[run.count - 1]) / clamp(meters, 0.1, 100);
+	run.gravity = (9.81 * run.height[run.count - 1]) / clamp(meters, 0.1, 50);
 	for (let i = 0; i < run.count; i++) run.inertia[i] = (run.height[i] ** 5 * SWING) / 3;
 }
 
