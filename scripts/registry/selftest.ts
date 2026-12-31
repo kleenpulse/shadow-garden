@@ -429,9 +429,9 @@ const cases: Array<{ rule: string; ctx: CheckContext }> = [
   },
   {
     rule: "loop-rests-off-screen",
-    ctx: context([entry({ slug: "keycast" })], {
-      dirs: new Set(["keycast"]),
-      previewKeys: new Set(["keycast"]),
+    ctx: context([entry({ slug: "live-activity" })], {
+      dirs: new Set(["live-activity"]),
+      previewKeys: new Set(["live-activity"]),
     }),
   },
   {

@@ -2127,16 +2127,18 @@
       }
     },
     "keycast": {
-      "description": "A streamer-style keyboard HUD: every chord you press appears as a row of keycaps and ages away, with a hammered key folding into one cap wearing a ×n badge. The listener is display-only by contract. It never prevents or stops an event, bails inside editable targets and mid-IME composition, and ignores lone modifiers, so the page underneath keeps every shortcut it had and the HUD merely reports what the hands did. Entry timestamps ride the loop clock rather than the wall clock, so pausing the bench freezes the stack mid-fade instead of evicting it all on resume, and a scripted demo reel keeps the pane alive whenever the real keyboard goes quiet.",
+      "description": "The keys you press, as a macro pad that builds itself. Each shortcut lands on its own metal plate, and the caps go down and come up with your fingers. Letters typed in one go share a plate, and a key you hammer gets a counter. It only listens: it never blocks a shortcut, and it looks away while somebody writes in a field. A reel plays when the keyboard is quiet.",
       "props": {
-        "lifetime": "How long a chord stays on the HUD before it fades out.",
-        "maxVisible": "History depth; older entries are evicted early.",
-        "corner": "Where the stack anchors in its pane.",
-        "combineRepeats": "Fold a hammered key into one cap with a ×n badge.",
-        "platform": "⌘⌥⇧⌃ glyphs or Ctrl / Alt / Shift words.",
-        "demo": "Replay a scripted set of chords whenever the keyboard goes quiet.",
-        "capSize": "Keycap height; legends scale with it.",
-        "accent": "Modifier caps and the ring on the newest chord."
+        "lifetime": "How long a plate stays after its last key came up.",
+        "maxVisible": "How many plates stand at once. The oldest leaves early when a new one needs the room.",
+        "corner": "Where the plates stand.",
+        "combineRepeats": "Counts the same shortcut on one plate, with a small ×3 cap. Off, each press gets its own plate.",
+        "joinLetters": "Puts letters typed in one go on the same plate, so a word reads as a word.",
+        "platform": "Prints ⌘ ⌥ ⇧ ⌃ or ⊞, Alt, Shift and Ctrl on the caps.",
+        "demo": "Plays the reel while the keyboard is quiet. Pass your own shortcuts as reel.",
+        "capSize": "Size of one square cap. A long row shrinks to fit the width.",
+        "capColor": "The plastic of the letter caps. The metal of the plate follows it.",
+        "accent": "The modifier caps, and the light under every cap."
       }
     },
     "file-explorer": {
@@ -2774,7 +2776,7 @@
     },
     "react-stagger-animation": {
       "title": "حركة التتابع (Stagger) لـ React",
-      "intro": "Stagger is the delay you put between siblings so a group arrives as a sequence instead of a block. Thirty-nine components here use it: letters peeling off a word, rows entering a list, cells lighting across a grid, neon tubes striking one at a time, particles seeded out of phase. The interesting number is never the duration. It is the offset between items, and every one of these exposes it as a control you can drag."
+      "intro": "Stagger is the delay you put between siblings so a group arrives as a sequence instead of a block. Forty components here use it: letters peeling off a word, rows entering a list, cells lighting across a grid, neon tubes striking one at a time, particles seeded out of phase. The interesting number is never the duration. It is the offset between items, and every one of these exposes it as a control you can drag."
     },
     "react-drag-animations": {
       "title": "حركات السحب لـ React",
@@ -2786,7 +2788,7 @@
     },
     "react-spring-animation": {
       "title": "حركة الزنبرك لـ React",
-      "intro": "Motion described by physics instead of a curve. A spring has stiffness, damping and mass rather than a duration, so it settles on its own when something interrupts it and overshoots the way a real object does. Thirty-seven components here are spring-driven: magnetic buttons, bouncing dialogs, thrown lists, follow-through on a cursor, a scrubbing history head, a knob settling into its detent. Pull the damping toward zero on any of them and watch where the overshoot stops being charming."
+      "intro": "Motion described by physics instead of a curve. A spring has stiffness, damping and mass rather than a duration, so it settles on its own when something interrupts it and overshoots the way a real object does. Thirty-eight components here are spring-driven: magnetic buttons, bouncing dialogs, thrown lists, follow-through on a cursor, a scrubbing history head, a knob settling into its detent. Pull the damping toward zero on any of them and watch where the overshoot stops being charming."
     },
     "react-blur-effects": {
       "title": "تأثيرات التمويه لـ React",
@@ -2814,7 +2816,7 @@
     },
     "react-webgl-backgrounds": {
       "title": "خلفيات WebGL لـ React",
-      "intro": "Fifty-two components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Twenty-eight use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Three use Three.js, where the scene really does need a scene graph. Twenty-one more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden."
+      "intro": "Fifty-three components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Twenty-eight use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Three use Three.js, where the scene really does need a scene graph. Twenty-two more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden."
     }
   },
   "collectionGroups": {

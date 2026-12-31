@@ -2908,10 +2908,11 @@ export const powerUserSystems: ComponentEntry[] = [
 		category: "Power-User Systems",
 		addedAt: "2026-08-27",
 		pausable: true,
+		rawWebGL: true,
 		description:
-			"A streamer-style keyboard HUD: every chord you press appears as a row of keycaps and ages away, with a hammered key folding into one cap wearing a ×n badge. The listener is display-only by contract. It never prevents or stops an event, bails inside editable targets and mid-IME composition, and ignores lone modifiers, so the page underneath keeps every shortcut it had and the HUD merely reports what the hands did. Entry timestamps ride the loop clock rather than the wall clock, so pausing the bench freezes the stack mid-fade instead of evicting it all on resume, and a scripted demo reel keeps the pane alive whenever the real keyboard goes quiet.",
+			"The keys you press, as a macro pad that builds itself. Each shortcut lands on its own metal plate, and the caps go down and come up with your fingers. Letters typed in one go share a plate, and a key you hammer gets a counter. It only listens: it never blocks a shortcut, and it looks away while somebody writes in a field. A reel plays when the keyboard is quiet.",
 		dependencies: [],
-		cookbook: ["Pop in", "Enter / Exit", "Fade in / Fade out"],
+		cookbook: ["Pop in", "Spring", "Enter / Exit", "Stagger"],
 		variants: [
 			{
 				lang: "ts",
@@ -2921,10 +2922,25 @@ export const powerUserSystems: ComponentEntry[] = [
 			{
 				lang: "ts",
 				style: "tailwind",
-				file: "hooks/use-animation-loop.ts",
-				role: "hook",
-				label: "use-animation-loop.ts",
+				file: "components/registry/keycast/keycast-caps.ts",
+				role: "peer",
+				label: "keycast-caps.ts",
 			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/keycast/keycast-shaders.ts",
+				role: "peer",
+				label: "keycast-shaders.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/keycast/keycast-keys.ts",
+				role: "peer",
+				label: "keycast-keys.ts",
+			},
+			LOOP_HOST_VARIANT,
 		],
 		props: [
 			{
@@ -2935,7 +2951,7 @@ export const powerUserSystems: ComponentEntry[] = [
 				max: 6,
 				step: 0.1,
 				unit: "s",
-				description: "How long a chord stays on the HUD before it fades out.",
+				description: "How long a plate stays after its last key came up.",
 			},
 			{
 				name: "maxVisible",
@@ -2944,50 +2960,67 @@ export const powerUserSystems: ComponentEntry[] = [
 				min: 1,
 				max: 10,
 				step: 1,
-				description: "History depth; older entries are evicted early.",
+				description:
+					"How many plates stand at once. The oldest leaves early when a new one needs the room.",
 			},
 			{
 				name: "corner",
 				kind: "enum",
 				default: "bottom-center",
 				options: ["bottom-left", "bottom-center", "bottom-right"],
-				description: "Where the stack anchors in its pane.",
+				description: "Where the plates stand.",
 			},
 			{
 				name: "combineRepeats",
 				kind: "boolean",
 				default: true,
-				description: "Fold a hammered key into one cap with a ×n badge.",
+				description:
+					"Counts the same shortcut on one plate, with a small ×3 cap. Off, each press gets its own plate.",
+			},
+			{
+				name: "joinLetters",
+				kind: "boolean",
+				default: true,
+				description:
+					"Puts letters typed in one go on the same plate, so a word reads as a word.",
 			},
 			{
 				name: "platform",
 				kind: "enum",
 				default: "mac",
 				options: ["mac", "pc"],
-				description: "⌘⌥⇧⌃ glyphs or Ctrl / Alt / Shift words.",
+				description: "Prints ⌘ ⌥ ⇧ ⌃ or ⊞, Alt, Shift and Ctrl on the caps.",
 			},
 			{
 				name: "demo",
 				kind: "boolean",
 				default: true,
 				description:
-					"Replay a scripted set of chords whenever the keyboard goes quiet.",
+					"Plays the reel while the keyboard is quiet. Pass your own shortcuts as reel.",
 			},
 			{
 				name: "capSize",
 				kind: "number",
-				default: 34,
+				default: 80,
 				min: 24,
-				max: 56,
+				max: 120,
 				step: 2,
 				unit: "px",
-				description: "Keycap height; legends scale with it.",
+				description:
+					"Size of one square cap. A long row shrinks to fit the width.",
+			},
+			{
+				name: "capColor",
+				kind: "color",
+				default: "#26262e",
+				description:
+					"The plastic of the letter caps. The metal of the plate follows it.",
 			},
 			{
 				name: "accent",
 				kind: "color",
 				default: "#c4b5fd",
-				description: "Modifier caps and the ring on the newest chord.",
+				description: "The modifier caps, and the light under every cap.",
 			},
 		],
 	},
