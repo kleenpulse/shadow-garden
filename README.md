@@ -55,16 +55,16 @@ The demo copy still nods to _The Eminence in the Shadow_, where the project's fi
 ## Component Catalog
 
 <!-- catalog:start -->
-**166 components** across 6 categories:
+**168 components** across 6 categories:
 
-- [**Hero Templates**](#hero-templates-13) (13) - landing openers with dimension
+- [**Hero Templates**](#hero-templates-15) (15) - landing openers with dimension
 - [**Backgrounds**](#backgrounds-38) (38) - WebGL and canvas ambience
 - [**Text Animations**](#text-animations-29) (29) - type in motion
 - [**Micro-interactions**](#micro-interactions-45) (45) - small mechanisms, felt more than seen
 - [**Power-User Systems**](#power-user-systems-32) (32) - command surfaces for operators
 - [**Landing Pages**](#landing-pages-9) (9) - whole-page scroll machines
 
-### Hero Templates (13)
+### Hero Templates (15)
 
 Landing openers with dimension.
 
@@ -83,6 +83,8 @@ Landing openers with dimension.
 | **Penumbra** | A word made of shadow. | [Preview](https://motion-garden.netlify.app/components/penumbra) | [Brief](https://motion-garden.netlify.app/components/penumbra.md) |
 | **Sky Lanterns** | A night lake with hundreds of paper lanterns rising off it, beside left-aligned copy. | [Preview](https://motion-garden.netlify.app/components/sky-lanterns) | [Brief](https://motion-garden.netlify.app/components/sky-lanterns.md) |
 | **Kusanagi** | A long sword planted in a foggy field of tall grass, with a wide, heavy title under it and a thin editorial frame on top. | [Preview](https://motion-garden.netlify.app/components/kusanagi) | [Brief](https://motion-garden.netlify.app/components/kusanagi.md) |
+| **Topple** | A run of dominoes starts beside your button and grows until the last block is sixteen times as tall as the first. | [Preview](https://motion-garden.netlify.app/components/topple) | [Brief](https://motion-garden.netlify.app/components/topple.md) |
+| **Koi** | A koi pond in the shade of a maple, seen from straight above. | [Preview](https://motion-garden.netlify.app/components/koi) | [Brief](https://motion-garden.netlify.app/components/koi.md) |
 
 ### Backgrounds (38)
 
