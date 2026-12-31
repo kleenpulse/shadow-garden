@@ -27,6 +27,7 @@ export interface AnimationLoopHandle {
 
 export interface AnimationLoopOptions {
   target: React.RefObject<HTMLElement | null>;
+  resizesWith?: React.RefObject<HTMLElement | null>;
   halted?: boolean;
   haltOffscreen?: boolean;
   dpr?: number | "auto";
@@ -46,8 +47,14 @@ const LOOK_SLOWLY_MS = 500;
 const AT_FIRST = { more: 2, less: 2 };
 const LATER = { more: 5, less: LOOKS };
 const STILL = 0.001;
+const WATCHED_FRAMES = 12;
 
 const differ = (a: number, b: number, by: number) => Math.abs(a - b) > by;
+
+const boxesOf = ({ target, resizesWith }: AnimationLoopOptions) =>
+  [target.current, resizesWith?.current]
+    .map((el) => `${el?.offsetWidth} ${el?.offsetHeight}`)
+    .join();
 
 const isTransformed = (now: Metrics, el: HTMLElement) =>
   differ(now.width, el.offsetWidth, 1) ||
@@ -103,7 +110,14 @@ export function useAnimationLoop(
   const resting = useRef(false);
   const startedAt = useRef(0);
   const last = useRef(0);
+  const beat = useRef(0);
   const frame = useRef(0);
+  const fitted = useRef("");
+  const watched = useRef(0);
+  const isUnheard = useRef(false);
+  const isAhead = useRef(false);
+  const redrawn = useRef(false);
+  const redrawnInARow = useRef(0);
 
   const measure = useCallback((): Metrics | null => {
     const el = opts.current.target.current;
@@ -124,9 +138,8 @@ export function useAnimationLoop(
     };
   }, []);
 
-  const tick = useCallback(function tick(now: number) {
-    if (disposed.current) return;
-
+  const draw = useCallback((): boolean => {
+    const now = beat.current;
     if (startedAt.current === 0) startedAt.current = now;
     const dt = last.current === 0 ? 0 : Math.min((now - last.current) / 1000, MAX_DT);
     last.current = now;
@@ -140,22 +153,65 @@ export function useAnimationLoop(
 
     const verdict = opts.current.onFrame?.(info);
 
-    if (disposed.current) return;
+    if (disposed.current) return false;
 
     if (verdict === false || opts.current.halted || offscreen.current) {
       resting.current = verdict !== false && !opts.current.halted;
       running.current = false;
       raf.current = null;
-      return;
+      return false;
     }
-    raf.current = requestAnimationFrame(tick);
+    return true;
   }, []);
+
+  const fit = useCallback(() => {
+    const metrics = measure();
+    if (!metrics) return false;
+    drawn.current = metrics;
+    fitted.current = boxesOf(opts.current);
+    opts.current.onResize?.(metrics);
+    return true;
+  }, [measure]);
+
+  const tick = useCallback(
+    function tick(now: number) {
+      if (disposed.current) return;
+      const isOwed = last.current > 0 && last.current < beat.current;
+      if (isOwed && !draw()) return;
+      beat.current = Math.max(beat.current, now);
+      isAhead.current =
+        isUnheard.current ||
+        (watched.current > 0 && boxesOf(opts.current) !== fitted.current);
+      isUnheard.current = false;
+      watched.current -= 1;
+      if (isAhead.current) {
+        const mine = raf.current;
+        fit();
+        isAhead.current = raf.current === mine;
+        if (!isAhead.current) return;
+      }
+      redrawnInARow.current = redrawn.current ? redrawnInARow.current + 1 : 0;
+      redrawn.current = false;
+      const isLeftToObserver = redrawnInARow.current > 1 && !isAhead.current;
+      if (isLeftToObserver || draw()) raf.current = requestAnimationFrame(tick);
+    },
+    [draw, fit],
+  );
+
+  const drawBeforePaint = useCallback(() => {
+    if (raf.current === null) return;
+    cancelAnimationFrame(raf.current);
+    redrawn.current = draw();
+    if (redrawn.current) raf.current = requestAnimationFrame(tick);
+  }, [draw, tick]);
 
   const start = useCallback(() => {
     if (disposed.current || running.current) return;
     resting.current = false;
     running.current = true;
+    redrawn.current = false;
     last.current = 0;
+    beat.current = Math.max(beat.current, performance.now());
     raf.current = requestAnimationFrame(tick);
   }, [tick]);
 
@@ -171,13 +227,12 @@ export function useAnimationLoop(
   const paint = useCallback(() => start(), [start]);
 
   const resize = useCallback(() => {
-    const metrics = measure();
-    if (!metrics) return;
-    drawn.current = metrics;
-    opts.current.onResize?.(metrics);
+    if (!fit()) return;
+    isAhead.current = false;
+    redrawn.current = false;
     if (opts.current.paintWhenHalted !== false) paint();
     else if (!opts.current.halted) start();
-  }, [measure, paint, start]);
+  }, [fit, paint, start]);
 
   const follow = useCallback(() => {
     let looks = 0;
@@ -224,7 +279,17 @@ export function useAnimationLoop(
     const observer = new ResizeObserver(() => {
       const wait = opts.current.resizeDebounceMs ?? 0;
       if (wait <= 0) {
+        const isDrawn =
+          isAhead.current && boxesOf(opts.current) === fitted.current;
+        isAhead.current = false;
+        isUnheard.current = false;
+        watched.current = WATCHED_FRAMES;
+        if (isDrawn) {
+          follow();
+          return;
+        }
         run();
+        drawBeforePaint();
         return;
       }
       if (timer.current !== null) clearTimeout(timer.current);
@@ -234,6 +299,9 @@ export function useAnimationLoop(
       }, wait);
     });
     observer.observe(el);
+    const other = opts.current.resizesWith?.current;
+    if (other) observer.observe(other);
+    isUnheard.current = !opts.current.resizeDebounceMs;
 
     let density: MediaQueryList | undefined;
     const hearDensity = () => {
