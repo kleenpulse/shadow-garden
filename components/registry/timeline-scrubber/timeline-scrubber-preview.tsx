@@ -49,14 +49,16 @@ export default function TimelineScrubberPreview({ values, reducedMotion, paused 
 			const high = Math.round(height * ratio);
 			if (day.canvas.width !== wide) day.canvas.width = wide;
 			if (day.canvas.height !== high) day.canvas.height = high;
+			const { offsetWidth: broad = wide, offsetHeight: deep = high } = stage.current ?? {};
+			const scale = wide / broad;
 			const top = desk.current?.offsetTop ?? 0;
-			const foot = Math.min(height * 0.72, height - top - (shore.current?.offsetTop ?? 0)) * ratio;
+			const foot = Math.min(deep * 0.72, deep - top - (shore.current?.offsetTop ?? 0)) * scale;
 			const { offsetWidth: across = 0, offsetHeight: tall = 0 } = lid.current ?? {};
 			const { hidden } = now;
-			hidden.x = Math.ceil((panel.current?.offsetLeft ?? 0) * ratio) + 1;
-			hidden.y = Math.ceil((height - top - (panel.current?.offsetTop ?? 0) - tall + CORNER) * ratio);
-			hidden.wide = Math.floor(across * ratio) - 2;
-			hidden.high = Math.floor((tall - CORNER * 2) * ratio);
+			hidden.x = Math.ceil((panel.current?.offsetLeft ?? 0) * scale) + 1;
+			hidden.y = Math.ceil((deep - top - (panel.current?.offsetTop ?? 0) - tall + CORNER) * scale);
+			hidden.wide = Math.floor(across * scale) - 2;
+			hidden.high = Math.floor((tall - CORNER * 2) * scale);
 			if (!day.draw(START + now.time / duration, wide, high, foot, across ? hidden : undefined)) return;
 			if (!now.isLit) {
 				now.isLit = true;

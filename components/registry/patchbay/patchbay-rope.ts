@@ -27,6 +27,8 @@ export interface End {
 export interface Rope {
 	at: Float32Array;
 	was: Float32Array;
+	from: Float32Array;
+	seen: Float32Array;
 	curve: Float32Array;
 	run: Float32Array;
 	length: number;
@@ -38,6 +40,8 @@ export interface Rope {
 export const makeRope = (): Rope => ({
 	at: new Float32Array(NODES * 3),
 	was: new Float32Array(NODES * 3),
+	from: new Float32Array(NODES * 3),
+	seen: new Float32Array(NODES * 3),
 	curve: new Float32Array(POINTS * 3),
 	run: new Float32Array(POINTS),
 	length: 1,
@@ -75,6 +79,7 @@ export function layRope(rope: Rope, a: End, b: End) {
 		const belly = 4 * t * (1 - t) * sag;
 		place(rope, i, a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t + belly * level, a.z + (b.z - a.z) * t + belly * (1.1 - level));
 	}
+	rope.from.set(rope.at);
 }
 
 export function moveRope(rope: Rope, from: [End, End], to: [End, End]) {
@@ -83,15 +88,15 @@ export function moveRope(rope: Rope, from: [End, End], to: [End, End]) {
 		const k = i * 3;
 		const dx = (to[0].x - from[0].x) * (1 - t) + (to[1].x - from[1].x) * t;
 		const dy = (to[0].y - from[0].y) * (1 - t) + (to[1].y - from[1].y) * t;
-		rope.at[k] += dx;
-		rope.was[k] += dx;
-		rope.at[k + 1] += dy;
-		rope.was[k + 1] += dy;
+		for (const points of [rope.at, rope.was, rope.from]) {
+			points[k] += dx;
+			points[k + 1] += dy;
+		}
 	}
 }
 
-export function flipRope({ at, was }: Rope) {
-	for (const points of [at, was])
+export function flipRope({ at, was, from }: Rope) {
+	for (const points of [at, was, from])
 		for (let i = 0; i < NODES >> 1; i++)
 			for (let axis = 0; axis < 3; axis++) {
 				const p = i * 3 + axis;
@@ -109,17 +114,35 @@ export function nudgeRope({ was }: Rope, push: number) {
 	}
 }
 
-export function traceRope({ at, curve, run }: Rope) {
+export function seeRope({ at, from, seen }: Rope, share: number, a: End, b: End | null) {
+	const end = LAST * 3;
+	for (let k = 0; k < seen.length; k++) seen[k] = from[k] + (at[k] - from[k]) * share;
+	const ax = a.x - seen[0];
+	const ay = a.y - seen[1];
+	const az = a.z - seen[2];
+	const bx = b ? b.x - seen[end] : 0;
+	const by = b ? b.y - seen[end + 1] : 0;
+	const bz = b ? b.z - seen[end + 2] : 0;
+	for (let i = 0; i < NODES; i++) {
+		const t = ALONG[i];
+		const k = i * 3;
+		seen[k] += ax * (1 - t) + bx * t;
+		seen[k + 1] += ay * (1 - t) + by * t;
+		seen[k + 2] += az * (1 - t) + bz * t;
+	}
+}
+
+export function traceRope({ seen, curve, run }: Rope) {
 	for (let axis = 0; axis < 3; axis++) {
-		curve[axis] = at[axis];
-		curve[(POINTS - 1) * 3 + axis] = at[LAST * 3 + axis];
+		curve[axis] = seen[axis];
+		curve[(POINTS - 1) * 3 + axis] = seen[LAST * 3 + axis];
 		for (let i = 1; i < LAST; i++) {
 			const k = i * 3 + axis;
-			const from = (at[k - 3] + at[k]) / 2;
-			const to = (at[k] + at[k + 3]) / 2;
+			const from = (seen[k - 3] + seen[k]) / 2;
+			const to = (seen[k] + seen[k + 3]) / 2;
 			for (let cut = 0; cut < CUTS; cut++) {
 				const t = (cut + 0.5) / CUTS;
-				curve[((i - 1) * CUTS + cut + 1) * 3 + axis] = (1 - t) * (1 - t) * from + 2 * t * (1 - t) * at[k] + t * t * to;
+				curve[((i - 1) * CUTS + cut + 1) * 3 + axis] = (1 - t) * (1 - t) * from + 2 * t * (1 - t) * seen[k] + t * t * to;
 			}
 		}
 	}
@@ -133,12 +156,13 @@ export function traceRope({ at, curve, run }: Rope) {
 }
 
 export function swingRope(rope: Rope, a: End, b: End | null) {
-	const { at, was, damping, floor } = rope;
+	const { at, was, from, damping, floor } = rope;
 	const keep = Math.exp(-damping * STEP);
 	const fall = GRAVITY * STEP * STEP;
 	const free = b ? NODES - 2 : NODES;
 	let fastest = 0;
 
+	from.set(at);
 	for (let i = 2; i < free; i++) {
 		const k = i * 3;
 		const vx = (at[k] - was[k]) * keep;

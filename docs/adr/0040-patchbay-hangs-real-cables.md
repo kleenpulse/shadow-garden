@@ -18,6 +18,10 @@ A cable that has weight has to be simulated in three dimensions. And it has to s
 
 **A cable is a rope of 26 nodes** that is stepped 120 times a second (`swingRope`). The plug decides the direction of the first two nodes, so the links are shorter near the ends (`SHARES`). A bend pushes back on both neighbors with exactly the force it takes from the node between them. When only the middle node was moved, the belly of every cable swelled outward and buckled. A new rope is laid on its hanging curve and settled by 50 steps before the first picture, so nobody sees it fall into place.
 
+**The picture is a mix of the last two steps.** The rope moves 120 times a second, and screens run at 60, 100, 144 or 240. Painted as it stood after its last step, a cable did not move at all in 26 of 158 frames at 144 Hz, and in half of them at 240. So `seeRope` paints it between the last two steps, as far along as the time that is still owed (`share`). The cable is up to 8 ms late, and it is shifted so that both ends still meet their plugs.
+
+**The plug in the hand is stepped as often as the rope.** It comes off the panel on a stiff spring (`carry`). With a whole frame as one step that spring blew up below 33 frames per second: at 30, the pace of an iPhone in its low power mode, the plug grew from 15 to 140 px.
+
 **Two draws per frame.** One buffer, one program, eight kinds of shape. The shadows come first and are blended with `MAX`, so two shadows that cross do not get darker. Everything else follows in one draw, from the panel toward the viewer.
 
 **A cable is painted from both plugs to its middle.** Near a plug the cable runs toward the eye, so what lies further along the cable is closer. Painted from one end to the other, the far side of the bend covered the near side at the second plug. Where the ribbon turns sharply in the picture, a ball rounds the corner (`knuckle`), and the ribbon starts with the ball's own normal so that no seam shows.
@@ -32,7 +36,9 @@ A cable that has weight has to be simulated in three dimensions. And it has to s
 
 **A finger can scroll past it.** Only the jacks hold a finger. Before, the whole panel did.
 
-**It works without a mouse.** Enter picks a cable up, the arrow keys walk over the jacks and the plug follows, Enter plugs it in, Delete pulls it out, Escape or a click on the empty panel puts it away. A polite live region says what happened ("NOISE patched into OUT, OSC B unplugged from OUT"), and each jack says what it is connected to.
+**It works without a mouse.** Enter picks a cable up, the arrow keys walk over the jacks and the plug follows, Enter plugs it in, Delete pulls it out, Escape or a click on the empty panel puts it away. A held Enter counts once, because a button is clicked again by every repeat of the key. A polite live region says what happened ("NOISE patched into OUT, OSC B unplugged from OUT"), and each jack says what it is connected to.
+
+**A new size takes the light along.** The light on the metal stands above the pointer. When the panel changes its size, the light keeps its place on it. Put back into the middle, it jumped on a paused panel.
 
 **One jack holds one cable.** `seated` keeps a pair of `defaultPatch` only when both jacks exist and neither is taken, and the cables are made from what it kept. So the labels and the cables always tell the same story, also with your own jacks and the built-in patch.
 

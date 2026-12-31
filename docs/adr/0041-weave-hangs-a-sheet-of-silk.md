@@ -46,7 +46,7 @@ The new one is a sheet of silk in three dimensions, lit like a woven fabric, tha
 
 **A mouse makes a breeze.** The faster it passes, the harder the cloth is pushed. The push is limited, and it ends by itself.
 
-**Paused, and with reduced motion, it hangs still at once.** The sheet is settled by 130 steps in slices of 7 ms before the first picture. The same happens when it is paused in the first second, while it still swings into place, and when a value changes while it is paused. With reduced motion there is no wind, and a torn sheet is replaced instead of mended in front of your eyes.
+**Paused, and with reduced motion, it hangs still at once.** The sheet is settled by 130 steps in slices of 7 ms before the first picture. The same happens when it is paused in the first second, while it still swings into place, and when a value changes while it is paused. With reduced motion there is no wind, and a torn sheet is replaced instead of mended in front of your eyes. Enter and Space send no gust then, so they are left to the page, and Space scrolls it.
 
 **What stands behind the cloth is there to be looked at.** `children` lie under the layer that takes the pointer, so a link or a button in them cannot be clicked. The whole stage is a place to pull, and to turn the view from.
 

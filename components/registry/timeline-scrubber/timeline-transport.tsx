@@ -59,6 +59,9 @@ export default function TimelineTransport({ code, length, pace, isPlaying, accen
 					aria-label={isPlaying ? words.pause : words.play}
 					title={isPlaying ? words.pause : words.play}
 					onClick={onToggle}
+					onKeyDown={(event) => {
+						if (event.repeat && event.key === "Enter") event.preventDefault();
+					}}
 					className={cn(KEY, "mx-1 size-11 transition-[scale] active:scale-94 motion-reduce:transition-none [&_svg]:size-5 [&_svg]:fill-current")}
 					style={{ background: accent, color: isBright(accent) ? "#111" : "#fff" }}
 				>

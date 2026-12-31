@@ -379,11 +379,11 @@ export default function Weave({
 		const across = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
 		const rise = event.key === "ArrowUp" ? 1 : event.key === "ArrowDown" ? -1 : 0;
 		const isHome = event.key === "Home" || event.key === "Escape";
-		const isGust = event.key === "Enter" || event.key === " ";
+		const isGust = (event.key === "Enter" || event.key === " ") && !paused && !reducedMotion;
 		if (event.altKey || event.ctrlKey || event.metaKey || !(across || rise || isHome || isGust)) return;
 		event.preventDefault();
 		if (isGust) {
-			if (event.repeat || paused || reducedMotion) return;
+			if (event.repeat) return;
 			Object.assign(breeze, { x: 0, y: camera.height * 0.1, dx: 5200, dy: -1500, dz: 5200, reach: Math.max(camera.width, camera.height), isOn: true });
 		} else {
 			aim.yaw = isHome ? 0 : clamp(aim.yaw + across * 0.16, -YAW, YAW);
