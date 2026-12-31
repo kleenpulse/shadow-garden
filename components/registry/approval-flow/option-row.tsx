@@ -71,29 +71,31 @@ export default function OptionRow({ option, kind, name, digit, checked, compact,
 				</span>
 				{digit < 10 ? (
 					<span aria-hidden="true" className={cn("hidden min-w-6 shrink-0 rounded-md bg-current/8 px-1.5 py-0.5 text-center text-xs [@media(pointer:fine)]:@md:block", !compact && "mt-0.5")}>
-						<span className="opacity-60">{digit}</span>
+						<span className="opacity-70">{digit}</span>
 					</span>
 				) : null}
 			</label>
 			{option.freeform ? (
-				<motion.div initial={false} animate={{ height: isOpen ? "auto" : 0, opacity: isOpen ? 1 : 0 }} transition={reducedMotion ? { duration: 0 } : transition} className="overflow-hidden">
-					<div className={compact ? "px-3 pb-3 ps-10.5" : "px-4 pb-4 ps-13.5"}>
-						<input
-							ref={field}
-							type="text"
-							value={other}
-							placeholder={option.placeholder ?? placeholder}
-							aria-label={option.label}
-							aria-invalid={invalid || undefined}
-							disabled={!isOpen}
-							onChange={(event) => onOther(event.target.value)}
-							onKeyDown={(event) => {
-								if (event.key !== "Escape") return;
-								event.stopPropagation();
-								onOther(before.current);
-							}}
-							className={cn("w-full rounded-lg bg-current/8 text-base -outline-offset-2 outline-(--mark) placeholder:text-current placeholder:opacity-50 focus-visible:outline-2", compact ? "h-9 px-2.5 @xl:text-sm" : "h-10 px-3")}
-						/>
+				<motion.div initial={false} animate={{ gridTemplateRows: isOpen ? "1fr" : "0fr", opacity: isOpen ? 1 : 0 }} transition={reducedMotion ? { duration: 0 } : transition} className="grid">
+					<div className="min-h-0 overflow-hidden">
+						<div className={compact ? "px-3 pb-3 ps-10.5" : "px-4 pb-4 ps-13.5"}>
+							<input
+								ref={field}
+								type="text"
+								value={other}
+								placeholder={option.placeholder ?? placeholder}
+								aria-label={option.label}
+								aria-invalid={invalid || undefined}
+								disabled={!isOpen}
+								onChange={(event) => onOther(event.target.value)}
+								onKeyDown={(event) => {
+									if (event.key !== "Escape") return;
+									event.stopPropagation();
+									onOther(before.current);
+								}}
+								className={cn("w-full rounded-lg bg-current/8 text-base -outline-offset-2 outline-(--mark) placeholder:text-current placeholder:opacity-70 focus-visible:outline-2 forced-colors:outline", compact ? "h-9 px-2.5 @xl:text-sm" : "h-10 px-3")}
+							/>
+						</div>
 					</div>
 				</motion.div>
 			) : null}

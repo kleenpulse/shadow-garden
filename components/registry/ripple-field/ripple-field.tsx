@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 import { useAnimationLoop } from "@/hooks/use-animation-loop";
 import { layFloor } from "./ripple-floor";
 import { MOST_PUSHES, openPool, TICK, unitFor, type Look, type Pool, type Rgb, type Ring, type RippleQuality } from "./ripple-water";
@@ -61,6 +61,10 @@ const toRgb = (color: string, usual: string): Rgb => {
 		const value = Number.parseInt(long.slice(at, at + 2), 16) / 255;
 		return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
 	}) as Rgb;
+};
+
+const ignoreLongPress = (event: MouseEvent) => {
+	if ((event.nativeEvent as globalThis.PointerEvent).pointerType === "touch") event.preventDefault();
 };
 
 export default function RippleField({
@@ -541,6 +545,7 @@ export default function RippleField({
 			onPointerUp={onPointerEnd}
 			onPointerCancel={onPointerEnd}
 			onPointerLeave={onPointerEnd}
+			onContextMenu={ignoreLongPress}
 			className={`relative isolate h-full w-full touch-pan-y overflow-hidden -outline-offset-4 outline-white/80 select-none focus-visible:outline-2 ${isNear && ring && !isDeaf ? "cursor-grab active:cursor-grabbing" : "cursor-default"} ${className ?? ""}`}
 			style={{ backgroundColor: dry, backgroundImage: hasFailed ? (fallbackSrc ? `url(${JSON.stringify(fallbackSrc)})` : grid) : undefined, backgroundPosition: "center", backgroundSize: hasFailed && fallbackSrc ? "cover" : undefined }}
 		/>

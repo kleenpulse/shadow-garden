@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties, type PointerEvent, type Ref } from "react";
+import { useRef, type CSSProperties, type MouseEvent, type PointerEvent, type Ref } from "react";
 import { clamp, fitView, percent, type View } from "./timeline-view";
 
 interface OverviewProps {
@@ -19,6 +19,10 @@ export const framed = ({ from, span }: View, length: number) => {
 	const left = percent(from / length);
 	const right = percent(Math.max(0, 1 - (from + span) / length));
 	return { left, right, window: { left: `min(${left}, 100% - ${LEAST}px)`, right: `max(0px, min(${right}, 100% - ${left} - ${LEAST}px))` } };
+};
+
+export const ignoreLongPress = (event: MouseEvent) => {
+	if ((event.nativeEvent as globalThis.PointerEvent).pointerType === "touch") event.preventDefault();
 };
 
 export default function TimelineOverview({ ref, length, start, first, needle, most, goal, onGoal }: OverviewProps) {
@@ -68,6 +72,7 @@ export default function TimelineOverview({ ref, length, start, first, needle, mo
 			onPointerMove={onPointerMove}
 			onPointerUp={onPointerUp}
 			onPointerCancel={onPointerUp}
+			onContextMenu={ignoreLongPress}
 			className="relative h-3.5 cursor-grab touch-none before:absolute before:inset-x-0 before:-inset-y-2 active:cursor-grabbing"
 		>
 			<div className="absolute inset-0 overflow-hidden rounded-full bg-current/10">
@@ -76,7 +81,7 @@ export default function TimelineOverview({ ref, length, start, first, needle, mo
 				<div data-part="after" className="absolute inset-y-0 right-0 bg-black/55" style={{ width: right }} />
 			</div>
 			<div data-part="tick" className="absolute inset-0" style={{ transform: `translateX(${percent(start / length)})` }}>
-				<div className="absolute -inset-y-0.5 left-0 w-0.5 -translate-x-1/2 rounded-full" style={needle} />
+				<div className="absolute -inset-y-0.5 left-0 w-0.5 -translate-x-1/2 rounded-full forced-color-adjust-none" style={needle} />
 			</div>
 			<div
 				data-part="window"

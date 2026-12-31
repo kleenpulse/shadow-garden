@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import { useAnimationLoop } from "@/hooks/use-animation-loop";
 import { cn } from "@/lib/utils";
 import { chainTo, laneAt, layTracks, meetOf, nearest, remember, trace, type RewindBranch, type RewindNode, type Yard } from "./rewind-tracks";
@@ -98,6 +98,10 @@ const settled = (yard: Yard) => ({
 	reach: yard.tracks.map(({ chain }) => chain.length - 1),
 	span: yard.span,
 });
+
+const ignoreLongPress = (event: MouseEvent) => {
+	if ((event.nativeEvent as globalThis.PointerEvent).pointerType === "touch") event.preventDefault();
+};
 
 export default function Rewind<N extends RewindNode>({
 	nodes = NONE,
@@ -463,6 +467,7 @@ export default function Rewind<N extends RewindNode>({
 					onPointerUp={onPointerUp}
 					onPointerCancel={onPointerUp}
 					onPointerLeave={() => setPeek(null)}
+					onContextMenu={ignoreLongPress}
 					className={cn("relative max-h-full max-w-full touch-none before:absolute", isTall ? "transition-[width] before:inset-x-0 before:-inset-y-5" : "transition-[height] before:-inset-x-5 before:inset-y-0", "duration-300 motion-reduce:transition-none", isHeld ? "cursor-grabbing" : "cursor-pointer")}
 					style={isTall ? { width: across, height: yard.span * WIDEST.vertical } : { height: across, width: yard.span * WIDEST.horizontal }}
 				>
@@ -509,9 +514,9 @@ export default function Rewind<N extends RewindNode>({
 						? trunk.map((spot, depth) =>
 								marks.includes(spot) ? (
 									<div key={yard.spots[spot].id} data-spot={spot} data-row="" className={LAYER} style={{ transform: row(depth, yard.span) }}>
-										<span className={cn("pointer-events-auto absolute left-full flex w-36 -translate-y-1/2 items-baseline gap-2 py-1 pl-2 text-sm transition-opacity duration-200", depth === here ? "opacity-100" : depth < here ? "opacity-65" : "opacity-40")}>
+										<span className={cn("pointer-events-auto absolute left-full flex w-36 -translate-y-1/2 items-baseline gap-2 py-1 pl-2 text-sm transition-opacity duration-200", depth === here ? "opacity-100" : depth < here ? "opacity-85" : "opacity-65")}>
 											<span className="truncate">{yard.spots[spot].label}</span>
-											{depth === here ? <span className="shrink-0 text-xs opacity-60">{`${here + 1} / ${nodes.length}`}</span> : null}
+											{depth === here ? <span className="shrink-0 text-xs opacity-70">{`${here + 1} / ${nodes.length}`}</span> : null}
 										</span>
 									</div>
 								) : null,
@@ -522,7 +527,7 @@ export default function Rewind<N extends RewindNode>({
 						<div data-part="tag" className={LAYER} style={{ transform: row(here, yard.span) }}>
 							<div data-part="words" className="absolute top-0 left-0 flex items-baseline gap-2 whitespace-nowrap" style={{ transform: lean(here, yard.span) }}>
 								<span className="text-sm font-medium">{nodes[here].label}</span>
-								<span className="text-xs opacity-55">{`${here + 1} / ${nodes.length}`}</span>
+								<span className="text-xs opacity-70">{`${here + 1} / ${nodes.length}`}</span>
 							</div>
 						</div>
 					) : null}

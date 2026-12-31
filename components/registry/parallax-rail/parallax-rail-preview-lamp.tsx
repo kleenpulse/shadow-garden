@@ -70,7 +70,7 @@ export function Lamp({ sign, name, work, isLit }: { sign: string; name: string; 
 					<path d={CAPS} fill="url(#pr-cap)" />
 				</svg>
 				<div className="absolute inset-x-[4%] top-[11%] bottom-[21.5%] flex flex-col items-center justify-center gap-[2.6cqh] text-(--word-off) transition-colors delay-(--wait) duration-500 group-data-lit:text-[#3a1a08]">
-					<span className="text-[max(0.6875rem,2cqh)] tracking-[0.2em] opacity-75">{sign}</span>
+					<span className="text-[max(0.6875rem,2cqh)] tracking-[0.2em] opacity-90">{sign}</span>
 					<h3 className="font-title text-[max(1.125rem,4.6cqh)] leading-none font-black">{name}</h3>
 					<p className="text-[max(0.6875rem,2.1cqh)] opacity-85">{work}</p>
 				</div>

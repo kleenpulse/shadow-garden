@@ -111,6 +111,10 @@ const toHex = (color: string, usual: string) => {
 	return `#${(given.length < 5 ? given.replace(/./g, "$&$&") : given).slice(0, 6)}`;
 };
 
+const ignoreLongPress = (event: MouseEvent) => {
+	if ((event.nativeEvent as globalThis.PointerEvent).pointerType === "touch") event.preventDefault();
+};
+
 export default function Patchbay({
 	outputs = OUTPUTS,
 	inputs = INPUTS,
@@ -861,7 +865,7 @@ export default function Patchbay({
 			aria-label={describe(spot)}
 			aria-pressed={armed?.side === spot.side && armed.index === spot.index}
 			className={cn(
-				"relative size-(--jack) shrink-0 cursor-grab touch-none rounded-full outline-none active:cursor-grabbing",
+				"relative size-(--jack) shrink-0 cursor-grab touch-none rounded-full outline-0 outline-offset-2 active:cursor-grabbing forced-colors:focus-visible:outline-2 forced-colors:aria-pressed:outline-2",
 				"before:absolute before:-inset-[9%] before:rounded-full before:opacity-0 before:transition-opacity before:duration-150",
 				"before:shadow-[0_0_0_2px_var(--color-accent),0_0_22px_2px_color-mix(in_oklab,var(--color-accent)_55%,transparent)]",
 				"focus-visible:before:opacity-100 aria-pressed:before:opacity-100 data-near:before:opacity-100",
@@ -889,6 +893,7 @@ export default function Patchbay({
 			onClick={onPanelClick}
 			onKeyDown={onKeyDown}
 			onBlur={onBlur}
+			onContextMenu={ignoreLongPress}
 		>
 			<div className="absolute inset-0 [container-type:size]">
 				<div className="flex size-full items-center justify-center p-[clamp(0.5rem,3cqmin,2.25rem)]" style={{ "--jack": jackSize } as CSSProperties}>
@@ -928,7 +933,7 @@ export default function Patchbay({
 									{jack({ side: "in", index })}
 									{showLabels && (
 										<>
-											<span aria-hidden className={cn(print, "text-ink-dim")}>
+											<span aria-hidden className={cn(print, "text-ink dark:text-ink-dim")}>
 												{label}
 											</span>
 											<span
