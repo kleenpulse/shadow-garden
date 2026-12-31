@@ -21,10 +21,14 @@ import { useInteractionSound } from "@/hooks/use-interaction-sound";
 import { useFavoritesStore } from "@/lib/favorites-store";
 import { withoutAskPanel } from "@/lib/agent/assistant-host";
 import { useThemeTransition } from "@/hooks/use-theme-transition";
+import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 
 // ⌘K (mac), Ctrl+K (win/linux), and "/" all open the palette. Module constant so
 // the array identity stays stable across renders.
 const HOTKEYS: Hotkey[] = ["cmd+k", "ctrl+k", "/"];
+
+const BENCH =
+  "[--dim:var(--sg-ink-dim)] [--ink:var(--sg-ink)] [--panel:var(--sg-panel)] [--veil:rgb(255_255_255/.4)] dark:[--ink:var(--sg-ink)] dark:[--panel:var(--sg-panel)] dark:[--veil:rgb(0_0_0/.5)] **:data-veil:backdrop-blur-xs";
 
 const splitAliases = (csv: string): string[] =>
 	csv
@@ -47,6 +51,7 @@ export default function CommandMenu() {
   const favoriteSlugs = useFavoritesStore((state) => state.slugs);
   const toggleFav = useFavoritesStore((state) => state.toggle);
   const { resolvedTheme, pickTheme } = useThemeTransition();
+  const reducedMotion = usePrefersReducedMotion();
 
   // On the palette's own demo page, yield the global hotkey to the live preview
   // instance so ⌘K / "/" opens one palette (the demo), not two stacked overlays.
@@ -55,7 +60,7 @@ export default function CommandMenu() {
 
   // Highlight the component you're viewing when the palette opens; on any other
   // route (catalog, favorites, …) highlight nothing (null) rather than the first
-  // item. The seed is the item's label, which is how cmdk matches selection.
+  // item.
   const initialValue = currentSlug ? (getEntry(currentSlug)?.name ?? null) : null;
 
   const toggleFavorite = useCallback(
@@ -63,7 +68,7 @@ export default function CommandMenu() {
       // Read the pre-toggle status from the store to avoid a stale closure.
       const wasFav = useFavoritesStore.getState().has(slug);
       toggleFav(slug);
-      // entry.name is never translated (cmdk match target + API identity) —
+      // entry.name is never translated (API identity) —
       // it's fine to interpolate directly into the toast.
       const name = getEntry(slug)?.name ?? "component";
       if (wasFav) toast(t("toasts.removedFavorite", { name }));
@@ -163,7 +168,6 @@ export default function CommandMenu() {
   }, [paletteOpen, pathname, toggleFavorite]);
 
   return (
-    <div className="sg-palette contents">
     <CommandPalette
       open={paletteOpen}
       onOpenChange={setPaletteOpen}
@@ -174,7 +178,9 @@ export default function CommandMenu() {
       onItemHover={() => play("hover")}
       fixed
       placeholder={t("placeholder")}
+      accentColor="var(--sg-accent)"
+      reducedMotion={reducedMotion}
+      className={BENCH}
     />
-    </div>
   );
 }

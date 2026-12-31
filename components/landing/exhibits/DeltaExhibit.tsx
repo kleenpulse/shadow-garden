@@ -87,6 +87,7 @@ export default function DeltaExhibit({ groups }: { groups: PaletteGroup[] }) {
               onOpenChange={noop}
               groups={defs}
               hotkey={[]}
+              autoFocus={false}
               placeholder="Type a command or search…"
             />
           </PreviewBoundary>

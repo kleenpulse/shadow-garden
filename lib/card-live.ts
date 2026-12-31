@@ -117,7 +117,24 @@ const PRESSABLE = "[role=button]";
 const ROW = "li:first-child [role=group]";
 
 export const CARD_LIVE: Record<string, CardLive> = {
-	"command-palette": { still: true },
+	"command-palette": {
+		fill: true,
+		stage: 400,
+		demo: {
+			loop: [
+				{ key: "ArrowDown", on: "input", times: 1 },
+				{ wait: 1000 },
+				{ key: "ArrowUp", on: "input", times: 3, every: 240 },
+				{ wait: 900 },
+				{ type: "input", text: "lan", every: 90 },
+				{ wait: 900 },
+				{ key: "Enter", on: "input" },
+				{ wait: 1300 },
+				{ click: "button" },
+				{ wait: 900 },
+			],
+		},
+	},
 	"flip-card": { still: true },
 	"grow-dialog": { still: true },
 	"morph-dialog": { still: true },

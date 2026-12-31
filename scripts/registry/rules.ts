@@ -551,6 +551,10 @@ const NOT_A_LOOP = new Map<string, string>([
   ],
   ["marquee-velocity", "RO measures for a scroll-driven transform"],
   [
+    "command-palette",
+    "RO hears the box change its size and the page turn; the bar moves with the browser's own animations",
+  ],
+  [
     "masonry",
     "RO watches item heights and one rAF coalesces repacks; layout only, no render loop",
   ],

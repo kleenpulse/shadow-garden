@@ -1792,11 +1792,12 @@
       }
     },
     "command-palette": {
-      "description": "A cmdk command menu with a plain or liquid-glass surface and hotkey trigger.",
+      "description": "A command menu that opens with a shortcut and finds commands while you type. A glass reading bar glides over the list and enlarges the line under it. Matched letters light up, the rows move to their new places, and a command can open a page of its own.",
       "props": {
-        "hotkey": "Shortcut that opens the palette. cmd+k falls back to Ctrl+K on non-Apple platforms.",
-        "loop": "Wrap keyboard selection at the list ends.",
-        "glass": "Liquid-glass surface instead of a solid panel."
+        "hotkey": "Shortcut that opens and closes the palette. cmd+k is Ctrl+K on computers without a command key.",
+        "loop": "Go on at the other end of the list when an arrow key passes the last command.",
+        "glass": "A frosted panel that lets the page shine through, instead of a solid one.",
+        "accentColor": "Matched letters, the mark of the command that is active now, and the light under the reading bar."
       }
     },
     "physics-engine": {
@@ -2831,7 +2832,7 @@
     },
     "react-blur-effects": {
       "title": "React Blur Effects",
-      "intro": "Sixteen components that use blur as a material, not a filter. Progressive edge gradients, depth-of-field falloff, frosted panels, a city built permanently out of focus behind wet glass, motion blur on a fast-moving element, focus pulls that sharpen as you approach. Blur is expensive to composite, so each of these keeps the blurred layer off the main paint path or bounds its radius. An unbounded full-page backdrop-filter is the fastest way to drop frames."
+      "intro": "Fifteen components that use blur as a material, not a filter. Progressive edge gradients, depth-of-field falloff, frosted panels, a city built permanently out of focus behind wet glass, motion blur on a fast-moving element, focus pulls that sharpen as you approach. Blur is expensive to composite, so each of these keeps the blurred layer off the main paint path or bounds its radius. An unbounded full-page backdrop-filter is the fastest way to drop frames."
     },
     "react-scroll-animations": {
       "title": "React Scroll Animations",
@@ -2843,7 +2844,7 @@
     },
     "react-layout-animation": {
       "title": "React Layout Animation",
-      "intro": "Fifteen components that animate between two layouts, not between two styles. A card that expands into a dialog, a grid that reflows when an item leaves, a panel that resizes without its contents jumping. Layout animation means measuring the before and after positions and interpolating the difference. Done right it keeps the element continuous, so the user follows one object instead of watching one disappear and another appear."
+      "intro": "Sixteen components that animate between two layouts, not between two styles. A card that expands into a dialog, a grid that reflows when an item leaves, a panel that resizes without its contents jumping. Layout animation means measuring the before and after positions and interpolating the difference. Done right it keeps the element continuous, so the user follows one object instead of watching one disappear and another appear."
     },
     "react-3d-tilt-effects": {
       "title": "React 3D Tilt Effects",
@@ -2851,7 +2852,7 @@
     },
     "framer-motion-components": {
       "title": "Framer Motion Components for React",
-      "intro": "Fifty components built on Motion, the animation library that used to be published as Framer Motion. It ships as the motion package now, and these lean on what it does best: layout animation, gesture handling, and springs that survive an interruption. Every one installs with a single dependency beyond React, and the source is plain idiomatic Motion, so it reads like code you would have written instead of a wrapper you have to learn."
+      "intro": "Forty-nine components built on Motion, the animation library that used to be published as Framer Motion. It ships as the motion package now, and these lean on what it does best: layout animation, gesture handling, and springs that survive an interruption. Every one installs with a single dependency beyond React, and the source is plain idiomatic Motion, so it reads like code you would have written instead of a wrapper you have to learn."
     },
     "react-webgl-backgrounds": {
       "title": "React WebGL Backgrounds",

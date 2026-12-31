@@ -841,16 +841,6 @@
       "count": 93
     }
   },
-  "components/registry/command-palette/command-palette-preview.tsx": {
-    "local/no-comments": {
-      "count": 3
-    }
-  },
-  "components/registry/command-palette/command-palette.tsx": {
-    "local/no-comments": {
-      "count": 50
-    }
-  },
   "components/registry/constellation/constellation-preview.tsx": {
     "local/no-comments": {
       "count": 2

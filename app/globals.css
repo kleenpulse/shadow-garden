@@ -742,33 +742,6 @@ html[data-sg-hero] .sg-scrim-tail::after {
 	background: linear-gradient(to bottom, var(--sg-surface), transparent);
 	pointer-events: none;
 }
-/* The shell's command palette is the registry's CommandPalette, whose source
-   ships to customers and stays as designed. The shell's own instance goes
-   borderless like the rest of the bench: the dialog edge and the two dividers
-   turn transparent, and the dividers' rows take a tonal step instead. Keyed on
-   the utility classes the component renders, so it lives with the wrapper in
-   CommandMenu.tsx. */
-.sg-palette .rounded-xl.border {
-	border-color: transparent;
-}
-.sg-palette :is(.border-b, .border-t) {
-	border-color: transparent;
-	background-color: color-mix(in oklab, var(--sg-raised) 30%, transparent);
-}
-.sg-palette .rounded.border {
-	border-color: transparent;
-	background-color: color-mix(in oklab, var(--sg-raised) 60%, transparent);
-}
-/* The shell instance's scrim matches the app-wide modal backdrop
-   (GrowDialog's bg-white/40 dark:bg-black/50 + backdrop-blur-xs) instead of
-   the component's default black, so it reads correctly in light mode too. */
-.sg-palette .bg-black\/50 {
-	background-color: rgb(255 255 255 / 0.4);
-	backdrop-filter: blur(4px);
-}
-.dark .sg-palette .bg-black\/50 {
-	background-color: rgb(0 0 0 / 0.5);
-}
 /* Hairlines are the one thing that cuts straight across the cube's sweep.
    `sg-rule` marks every decorative rule on the landing page; frames and cards
    carry their own hooks. Colour, not width: the box keeps its size, so the two
