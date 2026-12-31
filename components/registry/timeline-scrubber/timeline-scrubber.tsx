@@ -88,6 +88,7 @@ const NONE: never[] = [];
 const MOST_ZOOM = 40;
 const EDGE = 28;
 const LENS = 7;
+const ONCE = [" ", "j", "l"];
 const INSIDE = "translate-x-[clamp(var(--at)*-100cqw,-50%,(1-var(--at))*100cqw-100%)]";
 const served = (): Ask => ({ moment: Number.NaN, since: 0 });
 const WORDS: TimelineStrings = {
@@ -577,10 +578,11 @@ export default function TimelineScrubber({
 			"-": () => zoomBy(1 / 1.6),
 			"0": () => zoomBy(1 / 1e6),
 		};
-		const act = keys[event.key.length === 1 ? event.key.toLowerCase() : event.key];
+		const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+		const act = keys[key];
 		if (!act) return;
 		event.preventDefault();
-		act();
+		if (!event.repeat || !ONCE.includes(key)) act();
 	};
 
 	const restale = () => {

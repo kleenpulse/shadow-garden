@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
 import { useAnimationLoop } from "@/hooks/use-animation-loop";
 import { cn } from "@/lib/utils";
 import { createPainter, createPlainPainter, rgbOf, shadesOf, sizeCanvas, tailOf, type Box, type Painter, type Shades, type Strand, type Trace, type View, type Wave } from "./patchbay-paint";
-import { flipRope, hang, layRope, makeRope, moveRope, nudgeRope, STEP, swingRope, traceRope, type End } from "./patchbay-rope";
+import { flipRope, hang, layRope, makeRope, moveRope, nudgeRope, seeRope, STEP, swingRope, traceRope, type End } from "./patchbay-rope";
 import { openPanel, paintPanel } from "./patchbay-panel";
 
 export interface PatchbayOutput {
@@ -246,6 +246,7 @@ export default function Patchbay({
 		line.rope.damping = 14;
 		line.rope.floor = tuned.current.gauge / 2;
 		for (let i = 0; i < rounds; i++) swingRope(line.rope, line.tails[0], line.tails[1]);
+		seeRope(line.rope, 1, line.tails[0], line.tails[1]);
 		line.calm = 0;
 		line.isStale = false;
 	};
@@ -382,8 +383,11 @@ export default function Patchbay({
 		const way0 = Math.abs(aim.x - foot.x) + Math.abs(aim.y - foot.y) + Math.abs(rest - foot.z);
 		foot.x += (aim.x - foot.x) * reach;
 		foot.y += (aim.y - foot.y) * reach;
-		line.push[way] += (-1500 * (foot.z - rest) - 44 * line.push[way]) * dt;
-		foot.z = Math.max(COLLAR * unit * 0.4, foot.z + line.push[way] * dt);
+		for (let left = dt; left > 0; left -= STEP) {
+			const beat = Math.min(left, STEP);
+			line.push[way] += (-1500 * (foot.z - rest) - 44 * line.push[way]) * beat;
+			foot.z = Math.max(COLLAR * unit * 0.4, foot.z + line.push[way] * beat);
+		}
 		foot.ax += (axis.ax - foot.ax) * turn;
 		foot.ay += (axis.ay - foot.ay) * turn;
 		foot.az += (axis.az - foot.az) * turn;
@@ -395,7 +399,7 @@ export default function Patchbay({
 	};
 
 	const brush = ({ rope, isDropped }: Cable, from: Point, to: Point) => {
-		const { at } = rope;
+		const { at, from: last } = rope;
 		const dx = to.x - from.x;
 		const dy = to.y - from.y;
 		const way = dx * dx + dy * dy;
@@ -408,15 +412,17 @@ export default function Patchbay({
 			const away = Math.sqrt(px * px + py * py);
 			if (away > BRUSH) continue;
 			const grip = (1 - away / BRUSH) ** 2 * 0.3;
-			at[k] += clamp(dx, -30, 30) * grip;
-			at[k + 1] += clamp(dy, -30, 30) * grip;
+			for (const points of [at, last]) {
+				points[k] += clamp(dx, -30, 30) * grip;
+				points[k + 1] += clamp(dy, -30, 30) * grip;
+			}
 			isTouched = true;
 		}
 		return isTouched;
 	};
 
 	const trail = (line: Cable) => {
-		const { at } = line.rope;
+		const { seen: at } = line.rope;
 		const reach = 41 * bench.current.unit;
 		const k = at.length - 3;
 		const foot = line.feet[line.seats[0] === NOWHERE ? 0 : 1];
@@ -464,6 +470,7 @@ export default function Patchbay({
 		state.owed = Math.min(state.owed + dt, STEP * 10);
 		const steps = Math.floor(state.owed / STEP);
 		state.owed -= steps * STEP;
+		const share = state.owed / STEP;
 
 		const damping = 9.5 - sway * 8.4;
 		const radius = gauge / 2;
@@ -481,6 +488,7 @@ export default function Patchbay({
 				isQuiet = false;
 				rope.length *= Math.exp(-REEL * dt);
 				for (let i = 0; i < steps; i++) swingRope(rope, anchor, null);
+				seeRope(rope, share, anchor, null);
 				trail(line);
 				isGone ||= rope.length < 14 * unit;
 				continue;
@@ -493,6 +501,7 @@ export default function Patchbay({
 			if (line.calm > CALM) continue;
 			isQuiet = false;
 			for (let i = 0; i < steps; i++) swingRope(rope, tails[0], tails[1]);
+			seeRope(rope, share, tails[0], tails[1]);
 			if (steps > 0) line.calm = rope.speed < 3 ? line.calm + steps : 0;
 		}
 		if (isGone) state.cables = state.cables.filter((line) => !line.isDropped || line.rope.length > 14 * unit);
@@ -611,6 +620,8 @@ export default function Patchbay({
 			return { x: x + width / 2, y: y + height / 2 };
 		};
 		const isFirst = state.width === 0;
+		state.eye.x = isFirst ? box.offsetWidth / 2 : (state.eye.x * box.offsetWidth) / state.width;
+		state.eye.y = isFirst ? box.offsetHeight / 2 : (state.eye.y * box.offsetHeight) / state.height;
 		state.width = box.offsetWidth;
 		state.height = box.offsetHeight;
 		state.unit = (jacks.current.out[0]?.offsetWidth ?? FULL_JACK) / FULL_JACK;
@@ -618,7 +629,6 @@ export default function Patchbay({
 		state.plate = placeOf(panel);
 		state.screens = showLabels ? inputs.map((_, i) => placeOf(glass.current[i])) : [];
 		state.leds = outputs.map((_, i) => middleOf(lights.current[i]));
-		if (!state.pointer) state.eye = { x: state.width / 2, y: state.height / 2 };
 		painter.current?.resize(state.width, state.height, dpr);
 		const layout = JSON.stringify([state.width, state.height, dpr, state.spots, state.screens, state.leds]);
 		if (layout === state.layout) return;
@@ -796,6 +806,7 @@ export default function Patchbay({
 	};
 
 	const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+		if (event.repeat && event.key === "Enter") event.preventDefault();
 		if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
 		if (event.key === "Escape" && armed) {
 			event.preventDefault();
