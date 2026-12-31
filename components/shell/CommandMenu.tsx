@@ -136,7 +136,7 @@ export default function CommandMenu() {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const modK =
-        (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k";
+        (event.metaKey || event.ctrlKey) && event.key?.toLowerCase() === "k";
       const slash = event.key === "/" && !isEditableTarget();
       if (modK || slash) event.preventDefault();
     };
@@ -149,19 +149,10 @@ export default function CommandMenu() {
   // you're not typing in a field.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (paletteOpen) return;
-      if (event.key.toLowerCase() !== "f") return;
+      if (paletteOpen || event.repeat) return;
+      if (event.key?.toLowerCase() !== "f") return;
       if (event.metaKey || event.ctrlKey || event.altKey) return;
-      const el = document.activeElement as HTMLElement | null;
-      if (
-        el &&
-        (el.tagName === "INPUT" ||
-          el.tagName === "TEXTAREA" ||
-          el.tagName === "SELECT" ||
-          el.isContentEditable)
-      ) {
-        return;
-      }
+      if (isEditableTarget()) return;
       const slug = currentComponentSlug(pathname);
       if (!slug) return;
       event.preventDefault();

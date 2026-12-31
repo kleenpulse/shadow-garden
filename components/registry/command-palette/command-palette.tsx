@@ -97,7 +97,7 @@ function matchesHotkey(event: KeyboardEvent, hotkey: Hotkey): boolean {
 		hotkey === "cmd+k"
 			? event.metaKey || (!isMacPlatform() && event.ctrlKey)
 			: event.ctrlKey;
-	return mod && event.key.toLowerCase() === "k";
+	return mod && event.key?.toLowerCase() === "k";
 }
 
 export default function CommandPalette({
@@ -140,7 +140,7 @@ export default function CommandPalette({
 		const onKey = (event: KeyboardEvent) => {
 			if (hotkeys.length && hotkeys.some((h) => matchesHotkey(event, h))) {
 				event.preventDefault();
-				onOpenChange(!open);
+				if (!event.repeat) onOpenChange(!open);
 			} else if (event.key === "Escape" && open) {
 				onOpenChange(false);
 			}
