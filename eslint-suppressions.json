@@ -2056,16 +2056,6 @@
       "count": 3
     }
   },
-  "components/registry/parallax-rail/parallax-rail-preview.tsx": {
-    "local/no-comments": {
-      "count": 6
-    }
-  },
-  "components/registry/parallax-rail/parallax-rail.tsx": {
-    "local/no-comments": {
-      "count": 24
-    }
-  },
   "components/registry/passcode/passcode-preview.tsx": {
     "local/no-comments": {
       "count": 1

@@ -368,11 +368,7 @@ export const CARD_LIVE: Record<string, CardLive> = {
 		values: { minColumnWidth: 120, gap: 10 },
 		demo: { once: [wait(700)], loop: thereAndBack(4500, 600) },
 	},
-	"parallax-rail": {
-		stage: 460,
-		values: { railGap: 12 },
-		demo: { loop: thereAndBack(4500, 300) },
-	},
+	"parallax-rail": { fill: true, demo: { loop: thereAndBack(5200, 900) } },
 	passcode: {
 		stage: 400,
 		demo: {

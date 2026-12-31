@@ -1897,14 +1897,14 @@
       }
     },
     "parallax-rail": {
-      "description": "A pinned section where scrolling down drives content sideways across depth planes moving at different rates.",
+      "description": "A section that stops while the page scrolls on, and walks you sideways through a scene. Your content is the rail. The planes behind it pass more slowly the farther they are, and one plane in front rushes by. A sideways swipe or wheel moves it too, Tab brings a hidden link into view, and with reduced motion the rail is a plain row you scroll yourself.",
       "props": {
-        "planes": "How many depth planes to render.",
-        "travel": "Multiplier on the front rail's travel across the pin.",
-        "depthSpread": "How much slower the backmost plane moves than the front.",
-        "damping": "Spring damping on the scrub — higher tracks scroll exactly.",
-        "fadeEdges": "Width of the soft mask at each rail edge.",
-        "railGap": "Vertical gap between planes."
+        "planes": "How many planes to show, counted from the front. 1 leaves the rail and whatever stands in front of it.",
+        "travel": "How far the rail goes. At 1 its last item ends at the right edge.",
+        "depthSpread": "How deep the scene is. At 0 all planes move together, at 1 the one at the back stands still.",
+        "damping": "How closely the scene follows the scroll. Low glides after it, high sticks to it.",
+        "fadeEdges": "Fades the rail out at both sides, as a share of the width.",
+        "railGap": "Lifts each plane this much above the one in front of it."
       }
     },
     "approval-flow": {
@@ -2812,7 +2812,7 @@
     },
     "framer-motion-components": {
       "title": "Framer Motion Components for React",
-      "intro": "Fifty-three components built on Motion, the animation library that used to be published as Framer Motion. It ships as the motion package now, and these lean on what it does best: layout animation, gesture handling, and springs that survive an interruption. Every one installs with a single dependency beyond React, and the source is plain idiomatic Motion, so it reads like code you would have written instead of a wrapper you have to learn."
+      "intro": "Fifty-two components built on Motion, the animation library that used to be published as Framer Motion. It ships as the motion package now, and these lean on what it does best: layout animation, gesture handling, and springs that survive an interruption. Every one installs with a single dependency beyond React, and the source is plain idiomatic Motion, so it reads like code you would have written instead of a wrapper you have to learn."
     },
     "react-webgl-backgrounds": {
       "title": "React WebGL Backgrounds",
