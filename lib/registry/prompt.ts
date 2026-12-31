@@ -136,8 +136,11 @@ function rules(entry: ComponentEntry, files: SourceFile[]): string[] {
       "Keep the `\"use client\"` directive. This is a client component and will not render as a Server Component.",
     );
   }
+  const height = /contain-intrinsic-height:([\d.]+rem)/.exec(all)?.[1];
   out.push(
-    "It fills its parent. Give the wrapper an explicit height (or a definite grid area) — against a height-auto parent it collapses to nothing.",
+    height
+      ? `It fills a parent that has a height. In a parent without one it is ${height} high.`
+      : "Look at its root element before you place it. With `h-full`, `size-full` or `absolute inset-0` it fills its parent, so give the wrapper an explicit height (or a definite grid area): in a parent without one it collapses to nothing. Without them it has the size of its content.",
   );
   if (all.includes("reducedMotion")) {
     out.push(
