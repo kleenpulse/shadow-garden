@@ -322,7 +322,9 @@ export default function Strands({
 		// builds its renderer against a null context, and that error would take
 		// the whole tree down with it, not just this background.
 		const probe = document.createElement("canvas");
-		if (!probe.getContext("webgl2") && !probe.getContext("webgl")) return;
+		const test = probe.getContext("webgl2");
+		if (!test) return;
+		test.getExtension("WEBGL_lose_context")?.loseContext();
 
 		const renderer = new Renderer({
 			alpha: true,

@@ -297,7 +297,9 @@ function FlameCanvas() {
 
 		// No CSS fallback here — an ambient decoration that can't render should
 		// render nothing, not a second art direction to maintain.
-		if (!document.createElement("canvas").getContext("webgl2")) return;
+		const probe = document.createElement("canvas").getContext("webgl2");
+		if (!probe) return;
+		probe.getExtension("WEBGL_lose_context")?.loseContext();
 
 		let renderer: Renderer;
 		try {
