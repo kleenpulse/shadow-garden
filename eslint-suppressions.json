@@ -833,7 +833,7 @@
   },
   "components/registry/cinders/cinders.tsx": {
     "local/no-comments": {
-      "count": 28
+      "count": 23
     }
   },
   "components/registry/circuit/circuit.tsx": {
@@ -1813,7 +1813,7 @@
   },
   "components/registry/mycelium/mycelium.tsx": {
     "local/no-comments": {
-      "count": 114
+      "count": 88
     }
   },
   "components/registry/neon/neon.tsx": {
@@ -2180,7 +2180,7 @@
   },
   "components/registry/ribbons/ribbons.tsx": {
     "local/no-comments": {
-      "count": 13
+      "count": 11
     }
   },
   "components/registry/rift/rift-preview.tsx": {

@@ -5,6 +5,7 @@ import { useAnimationLoop, type Metrics } from "@/hooks/use-animation-loop";
 
 const TWO_PI = Math.PI * 2;
 const SPEED_SAMPLE = 0.02;
+const FRESH = 30;
 
 interface Ember {
   x: number;
@@ -27,7 +28,7 @@ interface CindersProps {
   draftStrength?: number;
   emberColor?: string;
   backgroundColor?: string;
-  /** Halt the canvas loop (renders one final settled frame). */
+  /** Halt the canvas loop. The embers stay where they are. */
   paused?: boolean;
   [key: string]: unknown;
 }
@@ -69,7 +70,7 @@ const Cinders = memo(
       speed: 0,
       inside: false,
     });
-    const restingRef = useRef(1); // 0 = fully running, 1 = fully settled (dim)
+    const darkRef = useRef(1);
     const rebuildSpriteRef = useRef<(() => void) | null>(null);
     const containerRef = useRef<HTMLDivElement>(null);
     const drawRef = useRef<((dt: number) => void | false) | null>(null);
@@ -144,6 +145,7 @@ const Cinders = memo(
 
       function buildEmbers() {
         const { w, h } = sizeRef.current;
+        if (w <= 0 || h <= 0) return;
         const target = Math.max(1, Math.round(propsRef.current.emberCount as number));
         const arr = embersRef.current;
         if (arr.length > target) {
@@ -247,13 +249,10 @@ const Cinders = memo(
         const m = mouseRef.current;
 
         const still = p.paused as boolean;
-        // Ease the whole field toward rest when still, back to life when active.
-        const target = still ? 1 : 0;
-        restingRef.current += (target - restingRef.current) * (1 - 0.92 ** steps);
-        if (still && restingRef.current > 0.985) restingRef.current = 1;
-        if (!still && restingRef.current < 0.002) restingRef.current = 0;
-        const rest = restingRef.current;
-        const activity = 1 - rest; // 0 settled .. 1 fully alive
+        darkRef.current *= 0.92 ** steps;
+        if (darkRef.current < 0.002 || (still && clock < FRESH)) darkRef.current = 0;
+        const activity = 1 - darkRef.current;
+        buildEmbers();
 
         paintBackground();
 
@@ -270,10 +269,7 @@ const Cinders = memo(
           ctx!.fillRect(0, h - poolH, w, poolH);
         }
 
-        // Sprite not baked yet — keep the loop alive unless fully settled.
-        if (!sprite) {
-          return still && rest >= 1 ? false : undefined;
-        }
+        if (!sprite) return still ? false : undefined;
 
         const rise = (p.riseSpeed as number) * activity;
         const turb = (p.turbulence as number) * activity;
@@ -329,7 +325,6 @@ const Cinders = memo(
           const easeIn = Math.min(1, e.life * 6);
           const easeOut = Math.min(1, (1 - heightFrac) * 2.4 + 0.05);
           let alpha = easeIn * easeOut * (0.55 + 0.45 * activity);
-          // Dim survivors when settled so the final frame reads calm, not black.
           alpha *= 0.35 + 0.65 * activity;
           // Twinkle like a live ember.
           alpha *=
@@ -350,7 +345,7 @@ const Cinders = memo(
         ctx!.globalAlpha = 1;
         ctx!.globalCompositeOperation = "source-over";
 
-        if (still && rest >= 1) return false;
+        if (still) return false;
       }
       drawRef.current = tick;
 
@@ -378,6 +373,10 @@ const Cinders = memo(
       rebuildSpriteRef.current?.();
       loop.paint();
     }, [emberColor, emberSize, glow, loop]);
+
+    useEffect(() => {
+      loop.paint();
+    }, [emberCount, backgroundColor, loop]);
 
     return (
       <div ref={containerRef} className="relative h-full w-full" {...rest}>
