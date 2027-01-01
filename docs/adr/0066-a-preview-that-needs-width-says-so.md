@@ -14,7 +14,7 @@ In a window of 390 px the stage of a component page is 366 px wide. Most of the 
 
 **First we repair the preview.** A piece that is cut off at the bottom, or whose parts stand on each other because the stage is too low, gets a taller stage (`TALLER_STAGE`). A demo with a small fault gets the class it was missing. Intaglio, Keycast and Lens needed the first, and they carry no note.
 
-**What is left carries a note above the stage:** "Use a wider screen for the best experience." `WIDE_ENOUGH` in `workspace-layout.ts` names these nine pieces, each with the width of the stage from which it looks right. From there on CSS hides the note.
+**What is left carries a note above the stage:** "Use a wider screen for the best experience." `WIDE_ENOUGH` in `workspace-layout.ts` names these pieces, each with the width of the stage from which it looks right. From there on CSS hides the note.
 
 **The width of the stage counts, not the width of the window.** The sidebar opens at 1024 px, so the stage is narrower in a window of 1024 px than in one of 900. The note asks its own container, which is as wide as the stage.
 

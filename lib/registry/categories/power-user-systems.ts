@@ -2819,9 +2819,16 @@ export const powerUserSystems: ComponentEntry[] = [
 		category: "Power-User Systems",
 		addedAt: "2026-08-21",
 		description:
-			"A pannable, zoomable infinite board holding real DOM cards. One world element under a single translate-and-scale, so focus survives and nothing ever remounts when the camera moves. Drag the background to pan with inertia. The wheel zooms to the cursor by holding the world point under it fixed, cards drag independently and glide onto the grid on release, and the corner minimap mirrors the extent and jumps the camera where you click. Camera state lives in one ref written by handlers and the loop, and every consumer, from the world transform to the backdrop plane to the minimap, derives from it in a single write pass per frame, so React never renders a camera frame. Arrow keys pan and plus and minus zoom when the board holds focus.",
+			"An endless pinboard for real content: cards hang from pins, and red thread ties them together. Take a card and it swings around your finger, the threads give way, and it settles on the grid where you let go. Throw the board and it glides, the wheel zooms to the pointer, two fingers pinch. From far away each card shows only its title, so the board turns into a map.",
 		dependencies: ["clsx", "tailwind-merge"],
-		cookbook: ["Drag", "Momentum", "Velocity", "Hardware acceleration"],
+		cookbook: [
+			"Drag",
+			"Momentum",
+			"Velocity",
+			"Spring",
+			"Follow-through",
+			"Hardware acceleration",
+		],
 		variants: [
 			{
 				lang: "ts",
@@ -2831,11 +2838,45 @@ export const powerUserSystems: ComponentEntry[] = [
 			{
 				lang: "ts",
 				style: "tailwind",
-				file: "hooks/use-animation-loop.ts",
-				role: "hook",
-				label: "use-animation-loop.ts",
+				file: "components/registry/infinite-canvas/canvas-map.tsx",
+				role: "peer",
+				label: "canvas-map.tsx",
 			},
-			UTILS_VARIANT,
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/infinite-canvas/canvas-card.ts",
+				role: "peer",
+				label: "canvas-card.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/infinite-canvas/canvas-thread.ts",
+				role: "peer",
+				label: "canvas-thread.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/infinite-canvas/canvas-camera.ts",
+				role: "peer",
+				label: "canvas-camera.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/infinite-canvas/canvas-wall.ts",
+				role: "peer",
+				label: "canvas-wall.ts",
+			},
+			LOOP_HOST_VARIANT,
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "lib/utils.ts",
+				role: "util",
+			},
 		],
 		props: [
 			{
@@ -2846,7 +2887,7 @@ export const powerUserSystems: ComponentEntry[] = [
 				max: 0.99,
 				step: 0.005,
 				description:
-					"Glide decay after a thrown pan — low stops dead, high coasts.",
+					"How long the board glides after a throw. Low stops at once, high goes on and on.",
 			},
 			{
 				name: "zoomSpeed",
@@ -2856,7 +2897,7 @@ export const powerUserSystems: ComponentEntry[] = [
 				max: 3,
 				step: 0.1,
 				unit: "×",
-				description: "Wheel-to-zoom gearing.",
+				description: "How much one turn of the wheel zooms.",
 			},
 			{
 				name: "minZoom",
@@ -2866,7 +2907,7 @@ export const powerUserSystems: ComponentEntry[] = [
 				max: 1,
 				step: 0.05,
 				unit: "×",
-				description: "How far out the camera may pull.",
+				description: "The farthest view.",
 			},
 			{
 				name: "maxZoom",
@@ -2876,13 +2917,14 @@ export const powerUserSystems: ComponentEntry[] = [
 				max: 8,
 				step: 0.5,
 				unit: "×",
-				description: "How far in the camera may push.",
+				description: "The closest view.",
 			},
 			{
 				name: "gridSnap",
 				kind: "boolean",
 				default: true,
-				description: "Dropped cards glide onto the nearest grid point.",
+				description:
+					"A card that you let go slides to the nearest point of the grid.",
 			},
 			{
 				name: "gridSize",
@@ -2893,21 +2935,34 @@ export const powerUserSystems: ComponentEntry[] = [
 				step: 4,
 				unit: "px",
 				description:
-					"World-space grid pitch — the snap target and the backdrop's cell size both.",
+					"Step of the grid. Dots and lines are drawn at the same distance.",
 			},
 			{
 				name: "minimap",
 				kind: "boolean",
 				default: true,
-				description: "Corner map of the extent; click it to jump the camera.",
+				description:
+					"A small map of the whole board in the corner. Press or drag on it to go there. Its buttons zoom, and the one in the middle shows everything.",
 			},
 			{
 				name: "backdrop",
 				kind: "enum",
-				default: "dots",
-				options: ["dots", "lines", "none"],
+				default: "cork",
+				options: ["cork", "dots", "lines", "none"],
+				description: "What the wall is made of.",
+			},
+			{
+				name: "threadColor",
+				kind: "color",
+				default: "#c2263a",
+				description: "Color of the threads and the pins.",
+			},
+			{
+				name: "accentColor",
+				kind: "color",
+				default: "#a855f7",
 				description:
-					"The plane texture that moves with the camera — it is what makes the pan legible.",
+					"The view on the small map, and the frame around whatever has the keyboard focus.",
 			},
 		],
 	},

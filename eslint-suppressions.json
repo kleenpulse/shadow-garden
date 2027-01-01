@@ -1404,19 +1404,6 @@
       "count": 2
     }
   },
-  "components/registry/infinite-canvas/infinite-canvas-preview.tsx": {
-    "local/no-comments": {
-      "count": 3
-    }
-  },
-  "components/registry/infinite-canvas/infinite-canvas.tsx": {
-    "local/no-comments": {
-      "count": 32
-    },
-    "react-hooks/refs": {
-      "count": 1
-    }
-  },
   "components/registry/inlay/inlay-preview.tsx": {
     "local/no-comments": {
       "count": 1
