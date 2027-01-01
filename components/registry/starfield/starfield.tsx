@@ -113,7 +113,7 @@ export default function Starfield({
 
 	const rebuildRef = useRef<(() => void) | null>(null);
 	const containerRef = useRef<HTMLDivElement>(null);
-	const drawRef = useRef<(() => void | false) | null>(null);
+	const drawRef = useRef<((dt: number) => void | false) | null>(null);
 	const measureRef = useRef<((m: Metrics) => void) | null>(null);
 
 	const loop = useAnimationLoop({
@@ -123,7 +123,7 @@ export default function Starfield({
 		dpr: 2,
 		resizeDebounceMs: 100,
 		onResize: (metrics) => measureRef.current?.(metrics),
-		onFrame: () => (drawRef.current ? drawRef.current() : false),
+		onFrame: ({ dt }) => (drawRef.current ? drawRef.current(dt) : false),
 	});
 
 	useEffect(() => {
@@ -202,7 +202,7 @@ export default function Starfield({
 			shot.alive = true;
 		}
 
-		function drawStars(animate: boolean) {
+		function drawStars(animate: boolean, steps: number) {
 			const { w, h } = sizeRef.current;
 			const p = live.current;
 			const stars = starsRef.current;
@@ -214,7 +214,7 @@ export default function Starfield({
 				const st = stars[i];
 				if (animate && drift > 0) {
 					// Parallax: nearer (higher depth) layers drift faster.
-					const s = drift * (0.2 + st.depth) * 0.6;
+					const s = drift * (0.2 + st.depth) * 0.6 * steps;
 					st.x += DRIFT_X * s;
 					st.y += DRIFT_Y * s;
 					if (st.x < 0) st.x += w;
@@ -246,14 +246,14 @@ export default function Starfield({
 			}
 		}
 
-		function drawShots() {
+		function drawShots(steps: number) {
 			const p = live.current;
 			const { w, h } = sizeRef.current;
 			const shots = shotsRef.current;
 			const [ar, ag, ab] = hexToRgb(p.accentColor);
 
 			// Poisson-ish spawn: probability scales with the shootingStars control.
-			if (p.shootingStars > 0 && Math.random() < p.shootingStars * 0.02) {
+			if (p.shootingStars > 0 && Math.random() < p.shootingStars * 0.02 * steps) {
 				const free = shots.find((s) => !s.alive);
 				if (free) spawnShot(free);
 			}
@@ -261,8 +261,8 @@ export default function Starfield({
 			for (let i = 0; i < shots.length; i++) {
 				const sh = shots[i];
 				if (!sh.alive) continue;
-				sh.x += sh.vx;
-				sh.y += sh.vy;
+				sh.x += sh.vx * steps;
+				sh.y += sh.vy * steps;
 				const mag = Math.sqrt(sh.vx * sh.vx + sh.vy * sh.vy) || 1;
 				const tx = sh.x - (sh.vx / mag) * sh.len;
 				const ty = sh.y - (sh.vy / mag) * sh.len;
@@ -283,7 +283,7 @@ export default function Starfield({
 			}
 		}
 
-		function tick() {
+		function tick(dt: number) {
 			const p = live.current;
 			const still = p.paused || p.reducedMotion;
 			const { w, h } = sizeRef.current;
@@ -291,14 +291,15 @@ export default function Starfield({
 
 			if (still) {
 				// One static populated frame — no drift, no twinkle, no streaks.
-				drawStars(false);
+				drawStars(false, 0);
 				return false;
 			}
 
-			t += 0.04;
+			const steps = dt * 60;
+			t += 0.04 * steps;
 			if (t > TWO_PI) t -= TWO_PI;
-			drawStars(true);
-			drawShots();
+			drawStars(true, steps);
+			drawShots(steps);
 		}
 		drawRef.current = tick;
 

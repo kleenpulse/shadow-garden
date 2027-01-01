@@ -553,7 +553,7 @@ export const powerUserSystems: ComponentEntry[] = [
 				max: 60,
 				step: 5,
 				description:
-					"Jacobi pressure passes per frame — higher makes the flow tighter and more incompressible.",
+					"Jacobi pressure passes in each step of the simulation. More passes make the flow tighter and harder to compress.",
 			},
 			{
 				name: "velocityFade",

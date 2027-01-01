@@ -1903,7 +1903,7 @@ export const backgrounds: ComponentEntry[] = [
 				max: 32,
 				step: 1,
 				description:
-					"Solver iterations per displayed frame, and the only reason this is watchable. The pattern needs a couple of thousand steps before it is worth looking at; at one step per frame that is most of a minute of staring at dots. Sixteen gets there in seconds and looks identical on arrival, because this is a time-scale control rather than a quality one. It is also the honest performance dial — every step is a full pass over the grid.",
+					"Solver steps per sixtieth of a second. The pattern needs a couple of thousand steps before it is worth looking at. With one step that is most of a minute of staring at dots. With sixteen it takes seconds, and the pattern looks the same in the end, so this sets how fast time runs and not how good it looks. Every step is a full pass over the grid, so it also sets what the piece costs.",
 			},
 			{
 				name: "gridSize",
@@ -1930,7 +1930,7 @@ export const backgrounds: ComponentEntry[] = [
 				step: 2,
 				unit: "px",
 				description:
-					"Radius the pointer inoculates. Measured against the grid rather than the canvas, so the blob covers the same share of the pattern on a narrow strip as on a full page. The dose is one impulse per frame regardless of how many solver steps run, so this control and the step count stay independent.",
+					"Radius the pointer inoculates. Measured against the grid rather than the canvas, so the blob covers the same share of the pattern on a narrow strip as on a full page. The dose is one impulse per sixtieth of a second, however many solver steps run, so this control and the step count stay independent.",
 			},
 			{
 				name: "sharpness",
@@ -3286,7 +3286,7 @@ export const backgrounds: ComponentEntry[] = [
 				min: 0.5,
 				max: 6,
 				step: 0.1,
-				description: "Maximum boid speed, px per frame.",
+				description: "Top speed of a boid, in px per sixtieth of a second.",
 			},
 			{
 				name: "separation",

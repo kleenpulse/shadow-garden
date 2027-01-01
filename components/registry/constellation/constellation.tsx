@@ -11,7 +11,7 @@ interface ConstellationProps {
 	colors?: string[];
 	/** Particle density relative to area (particles ≈ area / 10000 × density). */
 	density?: number;
-	/** Top drift speed of particles, px per frame. */
+	/** Top drift speed of particles, px per sixtieth of a second. */
 	speed?: number;
 	/** Max distance for particle-to-particle lines, in px. */
 	connectDistance?: number;
@@ -101,7 +101,7 @@ const Constellation = memo(
 		};
 		const rebuildRef = useRef<(() => void) | null>(null);
 		const containerRef = useRef<HTMLDivElement>(null);
-		const drawRef = useRef<(() => void | false) | null>(null);
+		const drawRef = useRef<((dt: number) => void | false) | null>(null);
 		const measureRef = useRef<((m: Metrics) => void) | null>(null);
 
 		const loop = useAnimationLoop({
@@ -111,7 +111,7 @@ const Constellation = memo(
 			dpr: 2,
 			resizeDebounceMs: 100,
 			onResize: (metrics) => measureRef.current?.(metrics),
-			onFrame: () => (drawRef.current ? drawRef.current() : false),
+			onFrame: ({ dt }) => (drawRef.current ? drawRef.current(dt) : false),
 		});
 
 		useEffect(() => {
@@ -119,7 +119,7 @@ const Constellation = memo(
 			if (!canvas) return;
 			const ctx = canvas.getContext("2d", { alpha: true });
 			if (!ctx) return;
-			let frame = 0;
+			let clock = 0;
 
 			function initParticles() {
 				const { w, h } = sizeRef.current;
@@ -159,8 +159,9 @@ const Constellation = memo(
 				initParticles();
 			};
 
-			function tick() {
-				frame++;
+			function tick(dt: number) {
+				const steps = dt * 60;
+				clock += steps;
 				const p = propsRef.current;
 				const { w, h } = sizeRef.current;
 				const particles = particlesRef.current;
@@ -168,7 +169,7 @@ const Constellation = memo(
 				const animate = !p.paused;
 				const maxSpeed = p.speed;
 				const minSpeed = p.speed * 0.4;
-				const t = frame * 0.033;
+				const t = clock * 0.033;
 
 				ctx!.clearRect(0, 0, w, h);
 
@@ -190,13 +191,13 @@ const Constellation = memo(
 							const dist = Math.sqrt(dx * dx + dy * dy);
 							if (dist < p.cursorDistance && dist > 0) {
 								const force = (p.cursorDistance - dist) / p.cursorDistance;
-								pt.x -= (dx / dist) * force * p.repelForce;
-								pt.y -= (dy / dist) * force * p.repelForce;
+								pt.x -= (dx / dist) * force * p.repelForce * steps;
+								pt.y -= (dy / dist) * force * p.repelForce * steps;
 							}
 						}
 
-						pt.x += pt.vx;
-						pt.y += pt.vy;
+						pt.x += pt.vx * steps;
+						pt.y += pt.vy * steps;
 
 						if (pt.x < 0 || pt.x > w) pt.vx *= -1;
 						if (pt.y < 0 || pt.y > h) pt.vy *= -1;

@@ -310,7 +310,8 @@ const Waves: React.FC<WavesProps> = ({
 			drawRef.current = (dt) => {
 				const l = live.current;
 				const target = l.paused ? 0 : 1;
-				timeScale += (target - timeScale) * 0.05;
+				const share = 1 - 0.95 ** (dt * 60);
+				timeScale += (target - timeScale) * share;
 				accumulatedTime += dt * timeScale;
 				program.uniforms.iTime.value = accumulatedTime;
 
@@ -324,9 +325,8 @@ const Waves: React.FC<WavesProps> = ({
 				program.uniforms.uSaturation.value = l.saturation;
 
 				if (enableMouseInteraction) {
-					const smoothing = 0.05;
-					currentMouse[0] += smoothing * (targetMouse[0] - currentMouse[0]);
-					currentMouse[1] += smoothing * (targetMouse[1] - currentMouse[1]);
+					currentMouse[0] += share * (targetMouse[0] - currentMouse[0]);
+					currentMouse[1] += share * (targetMouse[1] - currentMouse[1]);
 					program.uniforms.uMouse.value[0] = currentMouse[0];
 					program.uniforms.uMouse.value[1] = currentMouse[1];
 				} else {

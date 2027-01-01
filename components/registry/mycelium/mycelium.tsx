@@ -186,6 +186,7 @@ uniform float uSpeed;
 uniform float uSensorDist;
 uniform float uSensorAngle;
 uniform float uTurn;
+uniform float uFlip;
 uniform float uWander;
 uniform float uSeed;
 ${HASH}
@@ -212,7 +213,7 @@ void main() {
     // no correct answer. A deterministic tie-break would send every straddling
     // agent the same way and the field would grow a grain; a coin flip is the
     // only thing that keeps the network isotropic.
-    ang += (hash21(vUv * 511.0 + uSeed) - 0.5) * 2.0 * turn;
+    ang += (hash21(vUv * 511.0 + uSeed) - 0.5) * 2.0 * uFlip * uDt;
   } else if (l > r) {
     ang += turn;
   } else if (r > l) {
@@ -512,6 +513,7 @@ const Mycelium = memo(
           uSensorDist: { value: sensorDistance / FIELD },
           uSensorAngle: { value: (sensorAngle * Math.PI) / 180 },
           uTurn: { value: turnSpeed },
+          uFlip: { value: turnSpeed },
           uWander: { value: wander },
           uSeed: { value: 0 },
         },
@@ -631,7 +633,8 @@ const Mycelium = memo(
         ag.uSensorDist.value = l.sensorDistance / FIELD;
         ag.uSensorAngle.value = (l.sensorAngle * Math.PI) / 180;
         ag.uTurn.value = l.turnSpeed;
-        ag.uWander.value = l.wander;
+        ag.uFlip.value = l.turnSpeed / Math.sqrt(step * 60);
+        ag.uWander.value = l.wander / Math.sqrt(step * 60);
         ag.uSeed.value = seed;
 
         renderer.render({ scene: agentMesh, target: agentWrite });
@@ -644,7 +647,7 @@ const Mycelium = memo(
         // two different things on two different machines.
         df.uTrail.value = trailRead.texture;
         df.uDecay.value = Math.pow(l.decay, step * 60);
-        df.uDiffuse.value = l.diffuse;
+        df.uDiffuse.value = 1 - (1 - l.diffuse) ** (step * 60);
         df.uFood.value = pointer.current.on ? l.attract * FOOD_RATE * step * 60 : 0;
         const p = df.uPointer.value as Float32Array;
         p[0] = pointer.current.x;

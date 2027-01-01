@@ -13,7 +13,7 @@ interface Ember {
   vy: number;
   size: number;
   life: number; // 0..1 progress up the field
-  maxLife: number; // frames of lifetime
+  maxLife: number; // sixtieths of a second of lifetime
   seed: number;
   swayFreq: number;
 }
@@ -224,7 +224,7 @@ const Cinders = memo(
         }
       }
 
-      let frameCount = 0;
+      let clock = 0;
       function paintBackground() {
         const { w, h } = sizeRef.current;
         ctx!.globalCompositeOperation = "source-over";
@@ -233,7 +233,11 @@ const Cinders = memo(
       }
 
       function tick(dt: number) {
-        frameCount++;
+        const steps = dt * 60;
+        const pull = 1 - 0.94 ** steps;
+        const sideDrag = 0.92 ** steps;
+        const fallDrag = 0.98 ** steps;
+        clock += steps;
         const p = propsRef.current;
         if (!p.paused) updateMouseSpeed(dt);
         const { w, h } = sizeRef.current;
@@ -245,7 +249,7 @@ const Cinders = memo(
         const still = p.paused as boolean;
         // Ease the whole field toward rest when still, back to life when active.
         const target = still ? 1 : 0;
-        restingRef.current += (target - restingRef.current) * 0.08;
+        restingRef.current += (target - restingRef.current) * (1 - 0.92 ** steps);
         if (still && restingRef.current > 0.985) restingRef.current = 1;
         if (!still && restingRef.current < 0.002) restingRef.current = 0;
         const rest = restingRef.current;
@@ -284,7 +288,7 @@ const Cinders = memo(
           const e = embers[i];
 
           // Horizontal sway.
-          const sway = Math.sin(e.seed + frameCount * e.swayFreq) * turb;
+          const sway = Math.sin(e.seed + clock * e.swayFreq) * turb;
 
           // Cursor draft: nudge nearby motes radially, scaled by pointer speed
           // and draftStrength, decaying with distance.
@@ -296,22 +300,22 @@ const Cinders = memo(
               const dist = Math.sqrt(distSq);
               const falloff = 1 - dist / draftRadius;
               const push =
-                falloff * falloff * draft * Math.min(m.speed, 40) * 0.02;
+                falloff * falloff * draft * Math.min(m.speed, 40) * 0.02 * steps;
               e.vx += (dx / dist) * push;
               e.vy += (dy / dist) * push;
             }
           }
 
           // Integrate. Buoyancy pulls upward (negative y).
-          e.vy += (-(rise * (0.6 + e.size * 0.15)) - e.vy) * 0.06;
-          e.vx *= 0.92;
-          e.vy *= 0.98;
+          e.vy += (-(rise * (0.6 + e.size * 0.15)) - e.vy) * pull;
+          e.vx *= sideDrag;
+          e.vy *= fallDrag;
 
-          e.x += e.vx + sway * 0.4;
-          e.y += e.vy;
+          e.x += (e.vx + sway * 0.4) * steps;
+          e.y += e.vy * steps;
 
           // Lifetime progress by frame budget so recycling is stable.
-          e.life += (1 / e.maxLife) * (0.4 + activity);
+          e.life += (1 / e.maxLife) * (0.4 + activity) * steps;
 
           // Recycle at top edge, on expiry, or if drifted far off-screen.
           if (e.y < -spriteHalf || e.life >= 1 || e.x < -60 || e.x > w + 60) {
@@ -329,7 +333,7 @@ const Cinders = memo(
           alpha *= 0.35 + 0.65 * activity;
           // Twinkle like a live ember.
           alpha *=
-            0.72 + 0.28 * Math.sin(e.seed * 3 + frameCount * (0.22 + e.swayFreq * 6));
+            0.72 + 0.28 * Math.sin(e.seed * 3 + clock * (0.22 + e.swayFreq * 6));
           if (alpha <= 0.002) continue;
 
           // Cooler / smaller as it rises toward ash. Sprite already bakes the

@@ -680,6 +680,7 @@ const SmokeField: React.FC<SmokeFieldProps> = ({
 				renderer.render({ scene: dispMesh });
 			}
 
+			let owed = 1;
 			drawRef.current = (dt: number) => {
 				const l = live.current;
 
@@ -691,7 +692,11 @@ const SmokeField: React.FC<SmokeFieldProps> = ({
 				}
 
 				accumulatedTime += Math.min(dt, 0.05);
-				step(liveInject);
+				owed = Math.min(owed + dt * 60, 1.5);
+				if (owed > 0.5) {
+					owed -= 1;
+					step(liveInject);
+				}
 				blit();
 			};
 
