@@ -3173,9 +3173,10 @@ export const backgrounds: ComponentEntry[] = [
 		category: "Backgrounds",
 		addedAt: "2026-09-18",
 		pausable: true,
+		rawWebGL: true,
 		description:
-			"A painterly toon-shaded 3D cherry-blossom scene with wind-driven falling petals.",
-		dependencies: ["three", "@react-three/fiber", "clsx", "tailwind-merge"],
+			"An old cherry tree in full blossom, painted on a six-panel folding screen of gold leaf. The room is dark, and one paper lantern on the floor lights the screen from below. Petals come loose from the painting, fall as real petals with a shadow on the gold, and stay on the floorboards. Move the mouse to carry the lantern, drag to walk along the screen, and press a branch to blow its petals off. The weather changes the light and the metal: warm gold on a clear night, silver leaf under a gray sky, tarnished silver in the rain. When nobody is around, the wind dies down and the screen stops drawing.",
+		dependencies: [],
 		cookbook: ["Loop", "Float", "Idle animation"],
 		variants: [
 			{
@@ -3183,7 +3184,62 @@ export const backgrounds: ComponentEntry[] = [
 				style: "tailwind",
 				file: "components/registry/sakura-tree/sakura-tree.tsx",
 			},
-			UTILS_VARIANT,
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/sakura-tree/sakura-tree-scene.ts",
+				role: "peer",
+				label: "sakura-tree-scene.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/sakura-tree/sakura-tree-shaders.ts",
+				role: "peer",
+				label: "sakura-tree-shaders.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/sakura-tree/sakura-tree-bakes.ts",
+				role: "peer",
+				label: "sakura-tree-bakes.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/sakura-tree/sakura-tree-painting.ts",
+				role: "peer",
+				label: "sakura-tree-painting.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/sakura-tree/sakura-tree-air.ts",
+				role: "peer",
+				label: "sakura-tree-air.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/sakura-tree/sakura-tree-room.ts",
+				role: "peer",
+				label: "sakura-tree-room.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/sakura-tree/sakura-tree-still.ts",
+				role: "peer",
+				label: "sakura-tree-still.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "hooks/use-animation-loop.ts",
+				role: "hook",
+				label: "use-animation-loop.ts",
+			},
 		],
 		props: [
 			{
@@ -3193,7 +3249,8 @@ export const backgrounds: ComponentEntry[] = [
 				min: 0,
 				max: 10,
 				step: 0.5,
-				description: "Branch sway and petal drift speed.",
+				description:
+					"How hard the wind blows. It sways the twigs and carries the petals.",
 			},
 			{
 				name: "fallingPetals",
@@ -3202,8 +3259,7 @@ export const backgrounds: ComponentEntry[] = [
 				min: 0,
 				max: 300,
 				step: 1,
-				description:
-					"Number of petals drifting through the air. Fades out and disables when bloom is zero.",
+				description: "How many petals are in the air at once.",
 				disabledWhen: { prop: "bloomAmount", equals: 0 },
 			},
 			{
@@ -3213,7 +3269,8 @@ export const backgrounds: ComponentEntry[] = [
 				min: 0,
 				max: 1,
 				step: 0.05,
-				description: "Canopy fullness, bare branches to full blossom.",
+				description:
+					"How much of the tree is in blossom. At 0 only the young leaves are left.",
 			},
 			{
 				name: "weather",
@@ -3221,7 +3278,7 @@ export const backgrounds: ComponentEntry[] = [
 				default: "clear",
 				options: ["clear", "breezy", "overcast", "storm"],
 				description:
-					"Bundles ambient light, fog density and a wind multiplier.",
+					"The light in the room and the metal of the screen: gold for clear and breezy, silver for overcast, tarnished silver with rain for storm.",
 			},
 			{
 				name: "windDirection",
@@ -3231,7 +3288,8 @@ export const backgrounds: ComponentEntry[] = [
 				max: 360,
 				step: 15,
 				unit: "°",
-				description: "Compass direction the petals drift toward.",
+				description:
+					"The way the petals drift. 0 carries them to the left, 180 to the right, 90 toward you.",
 			},
 			{
 				name: "cameraDistance",
@@ -3240,7 +3298,31 @@ export const backgrounds: ComponentEntry[] = [
 				min: 4,
 				max: 12,
 				step: 0.5,
-				description: "Orbit radius — how far the camera sits from the tree.",
+				description:
+					"How far away you stand. Up close the gold fills the whole box, from far away you see the screen in its room.",
+			},
+			{
+				name: "blossomColor",
+				kind: "color",
+				default: "#fbeeec",
+				description: "Color of the blossoms and the petals.",
+			},
+			{
+				name: "leafColor",
+				kind: "color",
+				default: "#8fae4c",
+				description:
+					"Color of the green leaves. The youngest leaves stay red-brown.",
+			},
+			{
+				name: "seed",
+				kind: "number",
+				default: 1,
+				min: 1,
+				max: 99,
+				step: 1,
+				description:
+					"The same number always paints the same tree. Another number paints another one.",
 			},
 		],
 	},

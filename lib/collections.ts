@@ -186,7 +186,7 @@ export const COLLECTIONS: Collection[] = [
     slug: "react-webgl-backgrounds",
     title: "React WebGL Backgrounds",
     intro:
-      "Fifty-seven components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Twenty-eight use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Three use Three.js, where the scene really does need a scene graph. Twenty-six more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden.",
+      "Fifty-seven components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Twenty-eight use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Two use Three.js, where the scene really does need a scene graph. Twenty-seven more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden.",
     filter: { kind: "deps", packages: WEBGL_WRAPPERS, rawWebGL: true },
   },
 ];

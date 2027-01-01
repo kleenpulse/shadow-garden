@@ -140,7 +140,7 @@ export const CARD_LIVE: Record<string, CardLive> = {
 	"morph-dialog": { still: true },
 	"umbral-orrery": { still: true },
 	"black-hole": { still: true },
-	"sakura-tree": { still: true },
+	"sakura-tree": { values: { cameraDistance: 10 } },
 
 	"ripple-field": { fill: true },
 	"smoke-field": { fill: true },
