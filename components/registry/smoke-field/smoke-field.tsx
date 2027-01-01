@@ -18,7 +18,9 @@ type Quality = "low" | "medium" | "high";
 function supportsWebGL2(): boolean {
 	if (typeof document === "undefined") return false;
 	try {
-		return !!document.createElement("canvas").getContext("webgl2");
+		const gl = document.createElement("canvas").getContext("webgl2");
+		gl?.getExtension("WEBGL_lose_context")?.loseContext();
+		return !!gl;
 	} catch {
 		return false;
 	}

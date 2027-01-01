@@ -202,6 +202,7 @@ const Aurora = ({
       setFallback(true);
       return;
     }
+    probe.getExtension("WEBGL_lose_context")?.loseContext();
 
     const renderer = new Renderer({
       webgl: 2,
