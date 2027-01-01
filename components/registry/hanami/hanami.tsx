@@ -81,6 +81,7 @@ function useScene(stage: RefObject<HTMLDivElement | null>, words: RefObject<HTML
 		onResize: (metrics) => {
 			const hasSize = metrics.width >= 2 && metrics.height >= 2;
 			box.current = hasSize ? { ...metrics, room: roomAbove(words.current) } : null;
+			if (stage.current) stage.current.parentElement?.style.setProperty("--side", String(sideOf(stage.current)));
 			if (!box.current) return;
 			stage.current?.style.setProperty("--horizon", `${100 * horizonFor(box.current)}cqh`);
 			scene.current?.resize(box.current);
@@ -311,7 +312,7 @@ export default function Hanami({
 
 	return (
 		<div
-			className={["[:where(&)]:relative [:where(&)]:h-full [:where(&)]:w-full overflow-hidden select-none [container-type:size]", className].filter(Boolean).join(" ")}
+			className={["[:where(&)]:relative [:where(&)]:h-full [:where(&)]:w-full overflow-hidden select-none [container-type:size] [--side:1] [&:dir(rtl)]:[--side:-1]", className].filter(Boolean).join(" ")}
 			style={{ color: ink }}
 			onPointerLeave={() => scene.current?.leave()}
 		>
@@ -319,7 +320,7 @@ export default function Hanami({
 				ref={stage}
 				{...role}
 				style={{ background: glance }}
-				className={`absolute inset-0 isolate touch-pan-y -outline-offset-8 outline-current/70 focus-visible:outline-2 [&:dir(rtl)]:-scale-x-100 ${awake ? "cursor-grab active:cursor-grabbing" : ""}`}
+				className={`absolute inset-0 isolate touch-pan-y -outline-offset-8 outline-current/70 focus-visible:outline-2 scale-x-(--side) [&:dir(rtl)]:p-px ${awake ? "cursor-grab active:cursor-grabbing" : ""}`}
 				onKeyDown={onKeyDown}
 			/>
 			<div className="pointer-events-none absolute inset-0 flex flex-col justify-end [@container(orientation:landscape)]:justify-start [@container(orientation:landscape)]:py-[4cqb] [@container(orientation:landscape)]:before:flex-[0_1_28cqb]">

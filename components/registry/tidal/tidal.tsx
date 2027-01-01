@@ -116,6 +116,7 @@ function createWords(sheet: Sheet) {
 			const block = lines?.offsetParent;
 			const name = letters.current;
 			words.side = getComputedStyle(box).direction === "rtl" ? -1 : 1;
+			box.style.setProperty("--side", String(words.side));
 			panned = NaN;
 			if (lines && block instanceof HTMLElement) {
 				const scale = bufferWidth / wide;
@@ -512,14 +513,14 @@ export default function Tidal({
 			onPointerCancel={letGo}
 			onLostPointerCapture={letGo}
 			onPointerLeave={onLeave}
-			className={`group/sea isolate touch-pan-y overflow-hidden select-none [contain:size] [contain-intrinsic-height:20rem] [:where(&)]:relative [:where(&)]:h-full [:where(&)]:w-full [&:dir(rtl)]:p-px print:bg-white! print:text-black! ${awake ? "cursor-grab active:cursor-grabbing" : ""} ${className ?? ""}`}
+			className={`group/sea isolate touch-pan-y overflow-hidden select-none [contain:size] [contain-intrinsic-height:20rem] [:where(&)]:relative [:where(&)]:h-full [:where(&)]:w-full [--side:1] [&:dir(rtl)]:[--side:-1] [&:dir(rtl)]:p-px print:bg-white! print:text-black! ${awake ? "cursor-grab active:cursor-grabbing" : ""} ${className ?? ""}`}
 			style={{ "--ring": light.plate.ground, "--paper": light.plate.ground, "--lit": light.plate.lit } as CSSProperties}
 		>
 			<div className="absolute inset-0 [container-type:size]">
-				<div aria-hidden className="absolute inset-0 bg-no-repeat [&:dir(rtl)]:-scale-x-100 print:hidden" style={standIn}>
+				<div aria-hidden className="absolute inset-0 bg-no-repeat scale-x-(--side) print:hidden" style={standIn}>
 					{phase === "failed" ? <Engraving sunColor={sunColor} boat={boat} /> : null}
 				</div>
-				<div ref={film} aria-hidden className="absolute inset-0 [&:dir(rtl)]:-scale-x-100" />
+				<div ref={film} aria-hidden className="absolute inset-0 scale-x-(--side)" />
 				{phase === "failed" ? null : (
 					<div
 						role="application"
