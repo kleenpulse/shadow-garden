@@ -109,7 +109,7 @@ export default function FullscreenStage({
 		<div
 			ref={stageRef}
 			dir="ltr"
-			className="relative grid h-dvh overflow-hidden bg-surface"
+			className="relative grid h-dvh grid-cols-1 overflow-hidden bg-surface"
 		>
 			<PreviewBoundary
 				slug={entry.slug}

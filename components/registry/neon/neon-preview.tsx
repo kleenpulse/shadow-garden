@@ -27,7 +27,7 @@ export default function NeonPreview({
         paused={paused}
         reducedMotion={reducedMotion}
       />
-      <p data-page-only className="font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
+      <p data-page-only className="text-center font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
         {mode === "loop"
           ? "select the word — it is still text"
           : mode === "hover"

@@ -146,6 +146,7 @@ function context(registry: ComponentEntry[], over: Partial<CheckContext> = {}): 
         .map((e) => [e.slug, squareStill]),
     ),
     cardShapes: {},
+    stageRows: [],
     cardLive: {},
     ...over,
   };
@@ -686,6 +687,10 @@ cases.push(
   {
     rule: "card-shape-row",
     ctx: context([entry()], { cardShapes: { gone: "wide" } }),
+  },
+  {
+    rule: "stage-row",
+    ctx: context([entry()], { stageRows: ["ok-entry", "gone"] }),
   },
   {
     rule: "cards-leave-no-hole",

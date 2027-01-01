@@ -5,6 +5,7 @@ import { registry } from "../../lib/registry/index";
 import { COLLECTIONS } from "../../lib/collections";
 import { CARD_LIVE } from "../../lib/card-live";
 import { CARD_SHAPE } from "../../lib/card-shape";
+import { TALLER_STAGE, WIDE_ENOUGH } from "../../components/shell/workspace-layout";
 import { sizeOfPicture } from "../posters/webp";
 import type { CheckContext, EntryImports, PreviewReads } from "./check";
 import { parsePreviewRegistrations, parseValueReads } from "./read-keys";
@@ -397,6 +398,7 @@ export function buildContext(): CheckContext {
     promptOverlays,
     cardStills,
     cardShapes: CARD_SHAPE,
+    stageRows: [...Object.keys(TALLER_STAGE), ...Object.keys(WIDE_ENOUGH)],
     cardLive: CARD_LIVE,
   };
 }

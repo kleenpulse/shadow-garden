@@ -33,7 +33,7 @@ export default function MoltenPreview({
       {/* The word above is a real text node, not a picture of one. Saying so is
           the point of the caption — it is the claim the category makes and the
           one a canvas effect usually breaks. */}
-      <p data-page-only className="font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
+      <p data-page-only className="text-center font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
         {mode === "loop"
           ? "select the word — it is still text"
           : mode === "hover"

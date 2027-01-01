@@ -224,7 +224,8 @@
       "label": "aperçu de référence — déposez la source pour le remplacer"
     },
     "liveWorkspace": {
-      "fullscreenAria": "Ouvrir l’aperçu en plein écran"
+      "fullscreenAria": "Ouvrir l’aperçu en plein écran",
+      "widerScreen": "Utilisez un écran plus large pour une meilleure expérience."
     },
     "previewStats": {
       "groupAria": "Statistiques d'images en direct",

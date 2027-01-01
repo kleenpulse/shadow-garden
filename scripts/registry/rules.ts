@@ -1318,6 +1318,20 @@ const cardShapeRow: Rule = {
   },
 };
 
+const stageRow: Rule = {
+  id: "stage-row",
+  severity: "error",
+  what: "every row in components/shell/workspace-layout.ts names a real entry",
+  run(ctx) {
+    return ctx.stageRows
+      .filter((slug) => !ctx.registry.some((entry) => entry.slug === slug))
+      .map((slug) => ({
+        slug,
+        detail: "has a row in components/shell/workspace-layout.ts but no page",
+      }));
+  },
+};
+
 function sectionsWith(
   ctx: CheckContext,
   where: keyof ReturnType<typeof openCells>,
@@ -1454,6 +1468,7 @@ export const RULES: Rule[] = [
   cardStillExists,
   cardStillFitsCard,
   cardShapeRow,
+  stageRow,
   cardsLeaveNoHole,
   sectionEndsEven,
   cardLiveRow,

@@ -224,7 +224,8 @@
       "label": "reference preview — drop source to replace"
     },
     "liveWorkspace": {
-      "fullscreenAria": "Open preview fullscreen"
+      "fullscreenAria": "Open preview fullscreen",
+      "widerScreen": "Use a wider screen for the best experience."
     },
     "previewStats": {
       "groupAria": "Live frame stats",

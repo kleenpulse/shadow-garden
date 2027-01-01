@@ -3,6 +3,7 @@ import {
 	CONTROL_HEIGHT,
 	CONTROLS_GRID,
 	CONTROLS_HEADER,
+	noteSize,
 	stageSize,
 } from "./workspace-layout";
 
@@ -10,6 +11,7 @@ import {
 // workspace part by part (tab row, stage, controls) with the same sizes, so the
 // swap moves nothing on the page. See workspace-layout.ts.
 export default function WorkspaceSkeleton({ entry }: { entry: ComponentEntry }) {
+	const note = noteSize(entry.slug);
 	return (
 		<div className="space-y-4" aria-hidden>
 			<div>
@@ -18,6 +20,11 @@ export default function WorkspaceSkeleton({ entry }: { entry: ComponentEntry }) 
 					<div className="h-8 w-38 animate-pulse rounded-full bg-panel" />
 					<div className="h-8 w-38 shrink-0 animate-pulse rounded-md bg-panel" />
 				</div>
+				{note && (
+					<div className="@container">
+						<div className={`${note} animate-pulse bg-panel`} />
+					</div>
+				)}
 				<div className={`${stageSize(entry)} animate-pulse rounded-lg bg-panel`} />
 			</div>
 			{entry.props.length > 0 && (

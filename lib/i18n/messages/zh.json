@@ -224,7 +224,8 @@
       "label": "参考预览 — 拖入源码以替换"
     },
     "liveWorkspace": {
-      "fullscreenAria": "全屏打开预览"
+      "fullscreenAria": "全屏打开预览",
+      "widerScreen": "使用更宽的屏幕，体验更佳。"
     },
     "previewStats": {
       "groupAria": "实时帧统计",

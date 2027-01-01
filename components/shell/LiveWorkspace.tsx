@@ -106,7 +106,7 @@ export default function LiveWorkspace({
 							dir="ltr"
 							// The size lives in workspace-layout.ts: the skeleton that stands in
 							// for this stage has to match it.
-							className={`group relative grid ${stageSize(entry)} overflow-hidden rounded-lg bg-panel`}
+							className={`group relative grid ${stageSize(entry)} grid-cols-1 overflow-hidden rounded-lg bg-panel`}
 						>
 							<PreviewBoundary
 								slug={entry.slug}

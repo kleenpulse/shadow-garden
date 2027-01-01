@@ -16,20 +16,21 @@ const STAGE_SIZE = {
 	template: "min-h-140 md:min-h-160 xl:min-h-[78vh]",
 } as const;
 
-const TALLER_STAGE: Record<string, string> = {
+export const TALLER_STAGE: Record<string, string> = {
 	aperture: "min-h-106 md:min-h-120 xl:min-h-150",
 	approach: "min-h-149 sm:min-h-90 md:min-h-120 xl:min-h-150",
 	"approval-flow": "min-h-213 min-[390px]:min-h-198 min-[700px]:min-h-153",
 	crossing: "min-h-100 md:min-h-120 xl:min-h-150",
-	"file-explorer": "min-h-103 md:min-h-120 xl:min-h-150",
+	"file-explorer": "min-h-138 min-[352px]:min-h-103 md:min-h-120 xl:min-h-150",
 	"flip-card": "min-h-155",
 	"focus-grid": "min-h-90 sm:min-h-108 md:min-h-120 xl:min-h-150",
 	"grow-dialog": "min-h-155",
 	holofoil: "min-h-96 md:min-h-120 xl:min-h-150",
 	"hover-list": "min-h-91 md:min-h-120 xl:min-h-150",
 	intaglio: "min-h-165 min-[440px]:min-h-200 sm:min-h-120 xl:min-h-150",
+	keycast: "min-h-90 min-[624px]:min-h-120 xl:min-h-150",
+	lens: "min-h-90 sm:min-h-150",
 	lumen: "min-h-91 md:min-h-120 xl:min-h-150",
-	"magnetic-button": "min-h-98 md:min-h-120 xl:min-h-150",
 	masonry: "min-h-100 md:min-h-150",
 	"morph-dialog": "min-h-[max(38.75rem,100vw-1.5rem)] md:min-h-155",
 	"prism-sweep": "min-h-129 xl:min-h-150",
@@ -42,6 +43,20 @@ const TALLER_STAGE: Record<string, string> = {
 
 export const stageSize = ({ kind, slug }: Pick<ComponentEntry, "kind" | "slug">) =>
 	kind === "template" ? STAGE_SIZE.template : (TALLER_STAGE[slug] ?? STAGE_SIZE.component);
+
+export const WIDE_ENOUGH: Record<string, string> = {
+	"data-grid": "@xl:hidden",
+	"diff-review": "@md:hidden",
+	"file-explorer": "@xl:hidden",
+	"infinite-canvas": "@xl:hidden",
+	kanban: "@md:hidden",
+	"magnetic-dock": "@xl:hidden",
+	masonry: "@lg:hidden",
+	rotunda: "@2xl:hidden",
+	telemetry: "@2xl:hidden",
+};
+
+export const noteSize = (slug: string) => (WIDE_ENOUGH[slug] ? `mb-3 min-h-12 rounded-lg ${WIDE_ENOUGH[slug]}` : null);
 
 /** The Controls panel's grid: one cell per prop, flowing in columns. */
 export const CONTROLS_GRID =
