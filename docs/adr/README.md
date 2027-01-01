@@ -44,7 +44,7 @@ A known hack or bug is not a decision. File it as a GitHub issue with the `tech-
 | [0017](0017-shard-orbit-bends-light-through-planes.md) | Shard Orbit bends light through a stone made of planes; one ray carries the whole rainbow, and the light on the table is real | `components/registry/shard-orbit/` |
 | [0018](0018-warp-run-bends-the-sky.md) | Warp Run is a window, and the jump bends the sky; two draws, one shutter, fixed marks for a jump | `components/registry/warp-run/` |
 | [0019](0019-depth-stage-bakes-its-light.md) | Depth Stage bakes its light and its shadows into small pictures and moves only finished pictures; nothing runs at rest | `components/registry/depth-stage/` |
-| [0020](0020-hanami-grows-its-tree.md) | Hanami grows its tree in code; two suns, blossoms cut out with the samples of a pixel, a start that waits for the page | `components/registry/hanami/` |
+| [0020](0020-hanami-grows-its-tree.md) | Hanami grows its tree in code, with young leaves between the blossoms; two suns, blossoms cut out with the samples of a pixel, a start that waits for the page | `components/registry/hanami/` |
 | [0021](0021-liquid-chrome-is-a-portrait-of-mercury.md) | Liquid Chrome puts meshes on a distance field and mirrors one painted studio; a small program first, the full one in a calm moment | `components/registry/liquid-chrome/` |
 | [0022](0022-eclipse-flare-is-a-plate-of-an-eclipse.md) | Eclipse Flare bakes the corona once and hides the baking behind its entrance; one number drives everything that follows the light | `components/registry/eclipse-flare/` |
 | [0023](0023-tidal-is-a-real-sea-state.md) | Tidal sums a real spectrum of waves and floats its headline on it; the clouds are painted into a dome | `components/registry/tidal/` |

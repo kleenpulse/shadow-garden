@@ -1160,7 +1160,7 @@ export const heroTemplates: ComponentEntry[] = [
 		pausable: true,
 		rawWebGL: true,
 		description:
-			"Under an old cherry tree at nine in the morning, looking into the light. The tree is grown in code and opens its blossoms while you watch. Brush the twigs and petals come loose, press and the branches part, drag to walk around the trunk. The button shakes the whole tree.",
+			"Under an old cherry tree at nine in the morning, looking into the light. The tree is grown in code and opens its blossoms while you watch, with young leaves between them. Brush the twigs and petals come loose, press and the branches part, drag to walk around the trunk. The button shakes the whole tree.",
 		dependencies: [],
 		cookbook: [
 			"Drag",
@@ -1273,13 +1273,31 @@ export const heroTemplates: ComponentEntry[] = [
 				min: 0,
 				max: 1,
 				step: 0.05,
-				description: "How much of the tree is in flower. 0 is a bare tree.",
+				description:
+					"How much of the tree is in flower. 0 is a tree without blossoms.",
+			},
+			{
+				name: "leafAmount",
+				kind: "number",
+				default: 0.6,
+				min: 0,
+				max: 1,
+				step: 0.05,
+				description:
+					"How many young leaves grow between the blossoms. 0 is a tree without leaves.",
 			},
 			{
 				name: "blossomColor",
 				kind: "color",
 				default: "#fbeaf0",
 				description: "Color of the petals, on the tree and on the ground.",
+			},
+			{
+				name: "leafColor",
+				kind: "color",
+				default: "#8fb84a",
+				description:
+					"Color of the leaves. The youngest ones are a little redder. Try an orange for autumn.",
 			},
 			{
 				name: "skyColor",

@@ -21,7 +21,9 @@ export interface HanamiProps {
 	windDirection?: number;
 	fallingPetals?: number;
 	bloomAmount?: number;
+	leafAmount?: number;
 	blossomColor?: string;
+	leafColor?: string;
 	skyColor?: string;
 	cameraDistance?: number;
 	parallax?: boolean;
@@ -243,7 +245,9 @@ export default function Hanami({
 	windDirection = 45,
 	fallingPetals = 129,
 	bloomAmount = 0.85,
+	leafAmount = 0.6,
 	blossomColor = "#fbeaf0",
+	leafColor = "#8fb84a",
 	skyColor = "#cfe2ec",
 	cameraDistance = 8,
 	parallax = true,
@@ -257,12 +261,15 @@ export default function Hanami({
 	const words = useRef<HTMLDivElement>(null);
 	const shookAtPress = useRef(false);
 	const blossom = useMemo(() => toHex(blossomColor, "#fbeaf0"), [blossomColor]);
+	const leaf = useMemo(() => toHex(leafColor, "#8fb84a"), [leafColor]);
 	const sky = useMemo(() => toHex(skyColor, "#cfe2ec"), [skyColor]);
 	const look = useMemo<Look>(
 		() => ({
 			blossom: toLight(blossom),
+			leaf: toLight(leaf),
 			sky: toSky(sky),
 			bloomAmount: sane(bloomAmount, 0.85, 0, 1),
+			leafAmount: sane(leafAmount, 0.6, 0, 1),
 			fallingPetals: sane(fallingPetals, 129, 0, 300),
 			windSpeed: sane(windSpeed, 3, 0, 10),
 			windDirection: sane(windDirection, 45),
@@ -273,7 +280,7 @@ export default function Hanami({
 			still: reducedMotion,
 			paused,
 		}),
-		[blossom, sky, bloomAmount, fallingPetals, windSpeed, windDirection, weather, cameraDistance, parallax, parallaxStrength, seed, reducedMotion, paused],
+		[blossom, leaf, sky, bloomAmount, leafAmount, fallingPetals, windSpeed, windDirection, weather, cameraDistance, parallax, parallaxStrength, seed, reducedMotion, paused],
 	);
 	const glance = useMemo(() => firstGlance(weather, channels(sky), channels(blossom), isNight(toSky(sky))), [weather, sky, blossom]);
 	const { scene, loop, stands, flat } = useScene(stage, words, look);

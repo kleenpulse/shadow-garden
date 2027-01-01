@@ -1,6 +1,6 @@
 import type { Metrics } from "@/hooks/use-animation-loop";
 import { ACROSS, BENCH_AT, BENCH_TURN, EDGE, SHORE } from "./hanami-shaders";
-import { TAU, clamp, cross, dice, mix, smooth, unit, type Vector } from "./hanami-tree";
+import { FIRST_LEAF, TAU, clamp, cross, dice, mix, smooth, unit, type Vector } from "./hanami-tree";
 
 export interface Box extends Metrics {
 	room: number;
@@ -207,6 +207,9 @@ export function petalDisc() {
 	return new Float32Array(spots);
 }
 
+const LEAVES_ON_SPRIG = [6, 7, 5, 8];
+const LEAF_WIDE = 0.21;
+
 export function bindBouquets() {
 	const roll = dice(41);
 	const parts: number[] = [];
@@ -229,8 +232,23 @@ export function bindBouquets() {
 		}
 		add(plus(at, axis, size * 0.16), 1, scaled(side, size * 0.62), scaled(rise, size * 0.62), cell);
 	};
-	for (let cell = 0; cell < 16; cell++) {
-		const flowers = cell < 9 ? 12 + (cell % 3) : cell < 13 ? 7 + (cell % 2) : 5;
+	for (const [k, leaves] of LEAVES_ON_SPRIG.entries()) {
+		const cell = FIRST_LEAF + k;
+		const bow = mix(-0.3, 0.3, roll());
+		add([0, -0.74, 0], 2, [0.016, 0, 0], [0.42 * bow, 1.02, 0], cell);
+		for (let i = 0; i < leaves; i++) {
+			const t = (i + 0.4) / (leaves - 0.6);
+			const side = i === leaves - 1 ? 0 : i % 2 ? 1 : -1;
+			const turn = side * mix(1.3, 0.62, t) * mix(0.8, 1.2, roll()) + 0.6 * bow;
+			const nod = 1.1 * (roll() - 0.5);
+			const along: Vector = [Math.sin(turn) * Math.cos(nod), Math.cos(turn) * Math.cos(nod), Math.sin(nod)];
+			const across = unit(cross(along, unit([1.5 * (roll() - 0.5), 1.5 * (roll() - 0.5), 1])));
+			const long = mix(0.5, 0.72, Math.sin(Math.PI * mix(0.15, 0.8, t))) * mix(0.88, 1.1, roll());
+			add([0.5 * bow * t, mix(-0.78, 0.26, t), 0.3 * (roll() - 0.5)], 3, scaled(across, long * LEAF_WIDE), scaled(along, long), cell);
+		}
+	}
+	for (let cell = 0; cell < FIRST_LEAF; cell++) {
+		const flowers = cell < 9 ? 12 + (cell % 3) : 7 + (cell % 2);
 		const lean = roll() * TAU;
 		for (let i = 0; i < flowers; i++) {
 			const up = 1 - (2 * (i + 0.5)) / flowers;
@@ -243,13 +261,6 @@ export function bindBouquets() {
 			const reach = plus(at, scaled(away, 0.08), -1);
 			const across = unit(cross(reach, [0.2, 0.1, 1]));
 			add([0, 0, 0], 2, scaled(across, 0.017), reach, cell);
-		}
-		if (cell > 13) {
-			for (let i = 0; i < 2; i++) {
-				const turn = lean + i * 2.2;
-				const along: Vector = [Math.cos(turn) * 0.72, Math.sin(turn) * 0.72, 0.2 * (roll() - 0.3)];
-				add([0, 0, -0.05], 3, scaled(unit(cross(along, [0, 0, 1])), 0.09), along, cell);
-			}
 		}
 	}
 	return new Float32Array(parts);

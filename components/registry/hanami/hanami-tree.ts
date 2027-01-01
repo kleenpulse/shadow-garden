@@ -173,6 +173,11 @@ const SPROUTS: Sprout[] = [
 	{ on: 1, from: 0.8, turn: -64 },
 ];
 
+const SPUR_GAP = [0.09, 0.3] as const;
+const SPURS_UNTIL = 0.66;
+const SHOOTS = 0.17;
+const OLD_WOOD = 0.02;
+
 const FORK_X = -0.4;
 export const trunkX = (height: number) => FORK_X * smooth(0, 1, height / TRUNK_HEIGHT) + 0.06 * Math.sin(height * 2.4);
 export const trunkZ = (height: number) => 0.07 * Math.sin(height * 1.8 + 0.6) - 0.04;
@@ -300,19 +305,43 @@ function branchOff(stem: Stem, { at, side, split }: Site, roll: Dice): Shoot {
 	};
 }
 
+function spurOn(limb: Stem, at: number, roll: Dice): Shoot {
+	const { i, ...root } = rootOn(limb, at);
+	const { nodes } = limb;
+	const heading = Math.atan2(nodes[i + NODE + 2] - nodes[i + 2], nodes[i + NODE] - nodes[i]);
+	const isShoot = roll() < SHOOTS;
+	const rise = mix(isShoot ? 10 : -42, 78, Math.sqrt(roll()));
+	return {
+		...root,
+		parent: limb,
+		level: isShoot ? TWIG - 1 : TWIG,
+		turn: heading + (roll() < 0.5 ? -1 : 1) * mix(40, 125, roll()) * DEGREE,
+		bend: 0,
+		rise,
+		climb: rise,
+		tip: rise + mix(-30, 20, roll()),
+		length: root.inside + (isShoot ? mix(0.4, 0.95, roll()) : mix(0.1, 0.36, roll() * roll())),
+		radius: isShoot ? 0.0085 : 0.0055,
+		flex: Math.max(root.flex, 0.1),
+		splits: 0,
+		flare: 0,
+		from: at,
+	};
+}
+
 const STEMS_A_SLICE = 24;
 
 export function* growStems(seed: number): Generator<void, Stem[]> {
 	const roll = dice(seed * 7919 + 11);
 	const stems: Stem[] = [];
-	const grow = function* (shoot: Shoot): Generator<void, void> {
+	const grow = function* (shoot: Shoot, roll: Dice, always = false): Generator<void, void> {
 		const sites = sitesOf(shoot, roll);
 		const stem = extend(shoot, sites, roll);
 		stems.push(stem);
 		if (stems.length % STEMS_A_SLICE === 0) yield;
 		for (const site of sites) {
 			const next = branchOff(stem, site, roll);
-			if (site.split || roll() < mix(0.12, 1, vigor(next.x, next.y, next.z))) yield* grow(next);
+			if (always || site.split || roll() < mix(0.12, 1, vigor(next.x, next.y, next.z))) yield* grow(next, roll, always);
 		}
 	};
 	const loose = seed === 1 ? 0 : 1;
@@ -343,7 +372,7 @@ export function* growStems(seed: number): Generator<void, Stem[]> {
 			splits: 2,
 			inside,
 			from: limb.from,
-		});
+		}, roll);
 		limbs.push(stems[first]);
 	}
 	for (const { on, from, turn } of SPROUTS) {
@@ -366,7 +395,11 @@ export function* growStems(seed: number): Generator<void, Stem[]> {
 			inside,
 			flare: 0,
 			from,
-		});
+		}, roll);
+	}
+	const chance = dice(seed * 6151 + 29);
+	for (const limb of stems.filter(({ level }) => level === 0)) {
+		for (let at = mix(0.25, 0.5, chance()); at < limb.length * SPURS_UNTIL; at += mix(SPUR_GAP[0], SPUR_GAP[1], chance())) yield* grow(spurOn(limb, at, chance), chance, true);
 	}
 	return stems;
 }
@@ -374,8 +407,25 @@ export function* growStems(seed: number): Generator<void, Stem[]> {
 interface Buds {
 	at: Float32Array;
 	flex: Float32Array;
-	isTip: Uint8Array;
+	order: Uint32Array;
 	count: number;
+}
+
+function tipsFirst(isTip: Uint8Array, count: number, roll: Dice) {
+	const order = new Uint32Array(count).map((_, i) => i);
+	for (let i = count - 1; i > 0; i--) {
+		const j = Math.floor(roll() * (i + 1));
+		const held = order[i];
+		order[i] = order[j];
+		order[j] = held;
+	}
+	for (let i = 0, front = 0; i < count; i++) {
+		if (!isTip[order[i]]) continue;
+		const held = order[front];
+		order[front++] = order[i];
+		order[i] = held;
+	}
+	return order;
 }
 
 const TAPERED = 3;
@@ -400,7 +450,7 @@ function prune(stems: Stem[], inBloom: Map<Stem, number>) {
 	}
 }
 
-const MOST_CLUSTERS = 20000;
+const MOST_CLUSTERS = 24000;
 const SPACING = [0.17, 0.088, 0.072, 0.064];
 
 export function* setBuds(stems: Stem[], seed: number): Generator<void, Buds> {
@@ -415,8 +465,8 @@ export function* setBuds(stems: Stem[], seed: number): Generator<void, Buds> {
 		const { level, nodes, count: size, length, radius, inside } = stem;
 		const first = count;
 		let last = 0;
-		const onOldWood = level === TWIG && inside > 0.1;
-		const from = level === 0 ? length * 0.46 : level === 1 ? 0.28 : onOldWood ? inside + 0.13 : 0.04;
+		const onOldWood = level === TWIG && inside > OLD_WOOD;
+		const from = level === 0 ? length * 0.46 : level === 1 ? 0.28 : onOldWood ? mix(inside, length, 0.42) : Math.max(inside + 0.02, 0.04);
 		const gap = onOldWood ? 0.036 : SPACING[level];
 		for (let s = from + roll() * gap; s <= length + 0.02; s += gap * mix(0.7, 1.35, roll())) {
 			const place = Math.min(s / length, 1) * (size - 1);
@@ -442,7 +492,38 @@ export function* setBuds(stems: Stem[], seed: number): Generator<void, Buds> {
 		if (++work % (2 * STEMS_A_SLICE) === 0) yield;
 	}
 	prune(stems, inBloom);
-	return { at, flex, isTip, count };
+	return { at, flex, count, order: tipsFirst(isTip, count, roll) };
+}
+
+const MOST_SPRIGS = 9000;
+const SPRIG_GAP = [0, 0.2, 0.17, 0];
+const PAST_TIP = 0.03;
+const SCATTER = 0.05;
+const leafy = (x: number, y: number, z: number) => noise(x * 0.8 + 7, y * 0.85 + 3, z * 0.8 + 11);
+
+export function* setLeaves(stems: Stem[], seed: number): Generator<void, Buds> {
+	const roll = dice(seed * 49999 + 13);
+	const at = new Float32Array(MOST_SPRIGS * 3);
+	const flex = new Float32Array(MOST_SPRIGS);
+	const turn = new Float32Array(MOST_SPRIGS);
+	let count = 0;
+	let work = 0;
+	for (const { level, nodes, count: size, length, inside } of stems) {
+		const sprout = (s: number) => {
+			const place = clamp(s / length, 0, 1) * (size - 1);
+			const i = Math.min(Math.floor(place), size - 2) * NODE;
+			const t = (s / length) * (size - 1) - i / NODE;
+			for (let k = 0; k < 3; k++) at[count * 3 + k] = nodes[i + k] + (nodes[i + NODE + k] - nodes[i + k]) * t + SCATTER * (roll() - 0.5);
+			flex[count] = mix(nodes[i + 4], nodes[i + NODE + 4], Math.min(t, 1));
+			turn[count] = level === TWIG && inside > OLD_WOOD ? 2 : leafy(at[count * 3], at[count * 3 + 1], at[count * 3 + 2]) + 0.4 * roll();
+			count++;
+		};
+		const gap = SPRIG_GAP[level];
+		for (let s = 0.24 + roll() * gap; gap > 0 && s < length - 0.1 && count < MOST_SPRIGS; s += gap * mix(0.6, 1.5, roll())) sprout(s);
+		if (level > 0 && count < MOST_SPRIGS) sprout(length + PAST_TIP);
+		if (++work % (2 * STEMS_A_SLICE) === 0) yield;
+	}
+	return { at, flex, count, order: new Uint32Array(count).map((_, i) => i).sort((a, b) => turn[b] - turn[a]) };
 }
 
 const CELL = 0.28;
@@ -506,26 +587,14 @@ export const skyAt = (shade: Shade, x: number, y: number, z: number) => {
 };
 
 const BLOSSOMS_A_SLICE = 180;
+export const FIRST_LEAF = 12;
+const KINDS = 16;
 
-export function* dressBlossoms(buds: Buds, shade: Shade, sun: Vector, seed: number): Generator<void, ArrayBuffer> {
+export function* dress({ at, flex, order, count }: Buds, packed: ArrayBuffer, first: number, shade: Shade, sun: Vector, seed: number): Generator<void, void> {
 	const roll = dice(seed * 15485863 + 3);
-	const { at, flex, isTip, count } = buds;
-	const packed = new ArrayBuffer(count * BLOSSOM_STRIDE);
-	const floats = new Float32Array(packed);
-	const bytes = new Uint8Array(packed);
-	const order = new Uint32Array(count).map((_, i) => i);
-	for (let i = count - 1; i > 0; i--) {
-		const j = Math.floor(roll() * (i + 1));
-		const held = order[i];
-		order[i] = order[j];
-		order[j] = held;
-	}
-	for (let i = 0, front = 0; i < count; i++) {
-		if (!isTip[order[i]]) continue;
-		const held = order[front];
-		order[front++] = order[i];
-		order[i] = held;
-	}
+	const isLeaf = first > 0;
+	const floats = new Float32Array(packed, first * BLOSSOM_STRIDE);
+	const bytes = new Uint8Array(packed, first * BLOSSOM_STRIDE);
 	for (let n = 0; n < count; n++) {
 		const from = order[n];
 		const x = at[from * 3];
@@ -536,16 +605,15 @@ export function* dressBlossoms(buds: Buds, shade: Shade, sun: Vector, seed: numb
 		floats[f] = x;
 		floats[f + 1] = y;
 		floats[f + 2] = z;
-		floats[f + 3] = mix(0.07, 0.104, roll() * roll()) + 0.006 * roll();
+		floats[f + 3] = isLeaf ? mix(0.085, 0.13, roll()) : mix(0.07, 0.104, roll() * roll()) + 0.006 * roll();
 		bytes[b] = 255 * sunAt(shade, sun, x, y, z);
 		bytes[b + 1] = 255 * skyAt(shade, x, y, z);
 		bytes[b + 2] = 255 * flex[from];
 		bytes[b + 3] = 255 * clamp(Math.hypot(x, y - 2, z) / 8.5 + 0.16 * (roll() - 0.5), 0, 1);
-		bytes[b + 4] = Math.floor(roll() * 16);
+		bytes[b + 4] = isLeaf ? FIRST_LEAF + Math.floor(roll() * (KINDS - FIRST_LEAF)) : Math.floor(roll() * FIRST_LEAF);
 		bytes[b + 5] = 256 * roll();
 		bytes[b + 6] = 256 * roll();
 		bytes[b + 7] = (255 * (n + 0.5)) / count;
 		if (n % BLOSSOMS_A_SLICE === 0) yield;
 	}
-	return packed;
 }

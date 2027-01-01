@@ -1,4 +1,4 @@
-import { unit } from "./hanami-tree";
+import { FIRST_LEAF, unit } from "./hanami-tree";
 
 export const SUN = unit([-0.108, 0.466, -1]);
 export const SHADE = unit([-0.108, 0.6, -1]);
@@ -47,6 +47,7 @@ layout(std140) uniform Stage {
 	float uFinest; float uFalling; float uGrow; float uStorm;
 	vec2 uHand; vec2 uPush;
 	vec2 uClock; float uPart;
+	vec3 uLeaf; float uLeaves;
 	mat4 uLens;
 };
 const bool BAKING = ${baking};
@@ -343,8 +344,14 @@ void main() {
 		lift = 0.5 * sheet.x * sheet.x + 0.24 * sheet.y * sheet.y + ripple;
 		slope = vec2(sheet.x, 0.48 * sheet.y);
 	} else if (aAt.w > 1.5) {
-		sheet = vec2(round.x * (aAt.w > 2.5 ? mix(1.0, 0.45, smoothstep(0.0, 1.0, round.y)) : 1.0), round.y * 0.5 + 0.5);
-		lift = aAt.w > 2.5 ? 0.0 : 0.12 * sheet.y * (1.0 - sheet.y);
+		sheet = vec2(round.x, round.y * 0.5 + 0.5);
+		lift = 0.12 * sheet.y * (1.0 - sheet.y);
+	}
+	if (aAt.w > 2.5) {
+		sheet.x *= mix(1.0, 0.2, smoothstep(0.0, 1.0, round.y));
+		lift = 0.12 * abs(sheet.x) - 0.2 * sheet.y * sheet.y;
+		sheet.x += 1.4 * (aAcross.w - 0.5) * sheet.y * sheet.y;
+		slope = vec2(0.72 * sign(round.x) * step(0.001, abs(round.x)), -0.4 * sheet.y);
 	}
 	vec3 across = aAcross.xyz;
 	vec3 along = aAlong.xyz;
@@ -373,6 +380,7 @@ void main() {
 	normal *= normal.z < 0.0 ? -1.0 : 1.0;
 	float pigment = 0.0;
 	float wood = 0.0;
+	float leaf = 0.0;
 	if (vKind < 0.5) {
 		float vein = 0.5 + 0.5 * sin(atan(vSpot.x, vSpot.y + 0.12) * 46.0);
 		pigment = 0.95 * exp(-vSpot.y * 7.5) + 0.2 * smoothstep(0.62, 1.0, vSpot.y) + 0.1 * vein * (1.0 - smoothstep(0.4, 0.95, vSpot.y)) + 0.12 * vSeed;
@@ -386,11 +394,16 @@ void main() {
 		if (thread + bead < 0.5 && reach > 0.17) discard;
 		pigment = reach < 0.17 ? 1.0 : 0.55 * (1.0 - bead);
 		wood = bead > 0.5 ? 0.5 : 0.0;
+	} else if (vKind < 2.5) {
+		wood = 1.0;
 	} else {
-		wood = vKind > 2.5 ? 0.86 : 1.0;
+		float rib = 1.0 - smoothstep(0.0, 0.16, abs(vSpot.x));
+		float vein = 0.5 + 0.5 * sin((vSpot.y - 0.7 * abs(vSpot.x)) * 21.0);
+		pigment = 0.3 + 0.3 * vSeed + 0.24 * smoothstep(0.3, 1.0, length(vSpot)) - 0.3 * rib - 0.1 * vein;
+		leaf = 1.0;
 	}
-	float inside = smoothstep(0.12, 0.8, length(vPlace));
-	part = mix(vec4(normal.xy * 0.5 + 0.5, 0.125, 1.0), vec4(clamp(pigment, 0.0, 1.0), wood, 0.0, inside), uDyed);
+	float inside = mix(smoothstep(0.12, 0.8, length(vPlace)), 1.0, 0.7 * leaf);
+	part = mix(vec4(normal.xy * 0.5 + 0.5, 0.125, 1.0), vec4(clamp(pigment, 0.0, 1.0), wood, leaf, inside), uDyed);
 }`;
 
 const branch = (top: string) => `${top}
@@ -440,8 +453,8 @@ uniform sampler2D uYoung;
 uniform sampler2D uOld;
 uniform sampler2D uGrain;
 const vec3 TWIG = vec3(0.13, 0.08, 0.07);
-const vec3 LIMB = vec3(0.142, 0.115, 0.112);
-const vec3 TRUNK = vec3(0.078, 0.055, 0.053);
+const vec3 LIMB = vec3(0.19, 0.154, 0.146);
+const vec3 TRUNK = vec3(0.1, 0.072, 0.067);
 const vec3 CORK = vec3(0.21, 0.128, 0.09);
 const vec3 MOSS = vec3(0.075, 0.09, 0.034);
 const vec3 LICHEN = vec3(0.185, 0.19, 0.15);
@@ -679,6 +692,25 @@ void main() {
 	if (far.a < 0.99) color.rgb += (1.0 - color.rgb) * min(uSunlight * uGlare * 0.5, 1.0) * glitter(1.0 - far.a);
 }`;
 
+const REACH_OF_CARD = [
+	[76, 76, 69, 86, 83, 84],
+	[73, 75, 77, 78, 75, 73],
+	[78, 67, 73, 74, 72, 67],
+	[81, 75, 72, 70, 78, 67],
+	[82, 77, 83, 81, 70, 75],
+	[79, 70, 78, 74, 76, 73],
+	[68, 79, 84, 65, 71, 83],
+	[78, 68, 74, 73, 76, 65],
+	[77, 77, 81, 68, 75, 75],
+	[71, 67, 74, 73, 65, 70],
+	[87, 89, 83, 90, 66, 74],
+	[66, 78, 91, 60, 80, 73],
+	[78, 83, 51, 87, 71, 78],
+	[79, 83, 55, 67, 73, 61],
+	[78, 79, 52, 83, 72, 71],
+	[63, 80, 53, 76, 72, 69],
+].flat();
+
 const cluster = (top: string) => `${top}
 layout(location = 0) in vec4 aAt;
 layout(location = 1) in vec4 aLit;
@@ -692,22 +724,36 @@ flat out vec4 vSun;
 flat out vec4 vTop;
 flat out vec4 vLit;
 ${SWAY}
-vec2 hexagon(int k) {
-	float turn = (float(k % 2 == 0 ? k / 2 : 5 - k / 2) + 0.25) * TAU / 6.0;
-	return vec2(cos(turn), sin(turn)) * 1.104;
+const float REACH[${REACH_OF_CARD.length}] = float[](${REACH_OF_CARD.map((reach) => glf(reach / 100)).join(", ")});
+vec2 cornerOf(int cell, int k, float spare) {
+	int side = k % 2 == 0 ? k / 2 : 5 - k / 2;
+	float turn = (float(side) + 0.75) * TAU / 6.0;
+	vec2 way = vec2(cos(turn), sin(turn));
+	float reach = REACH[cell * 6 + side] + spare;
+	float next = REACH[cell * 6 + (side + 1) % 6] + spare;
+	return way * reach + vec2(-way.y, way.x) * (next - 0.5 * reach) * 1.1547;
 }
 void main() {
-	vec2 corner = hexagon(gl_VertexID);
+	float cell = floor(aKind.x * 255.0 + 0.5);
+	bool isLeaf = cell > ${glf(FIRST_LEAF - 0.5)};
 	float open = smoothstep(aLit.w - 0.02, aLit.w + 0.16, uOpened);
-	float kept = smoothstep(0.0, 0.06, uAmount * 1.06 - aKind.w);
-	float size = aAt.w * open * kept * (0.86 + 0.14 * uAmount) * (BAKING ? uGrow : smoothstep(1.8, 2.8, dot(aAt.xyz - uEye, uAhead)));
+	float amount = isLeaf ? uLeaves : uAmount;
+	float kept = smoothstep(0.0, 0.06, amount * 1.06 - aKind.w);
+	float size = aAt.w * mix(isLeaf ? 0.6 : 0.4, 1.0, open) * kept * (0.86 + 0.14 * amount) * (BAKING ? uGrow : smoothstep(1.8, 2.8, dot(aAt.xyz - uEye, uAhead)));
+	float blur = BAKING ? 0.06 : 0.01 + 0.35 * uPixel * dot(aAt.xyz - uEye, uAhead) / max(size, 1e-4);
+	vec2 corner = cornerOf(int(cell), gl_VertexID, min(blur, 0.12));
 	float roll = aKind.y * TAU;
+	if (isLeaf) {
+		vec3 outward = aAt.xyz - vec3(-0.4, 3.0, 0.0);
+		outward.y = abs(outward.y) + 1.2;
+		float flutter = BAKING ? 0.0 : 0.09 * sin(uClock.x * 3.7 + aKind.z * 40.0) * min(length(uWind), 2.5);
+		roll = atan(-dot(outward, uRight), dot(outward, uUp)) + (aKind.y - 0.5) * 2.6 + flutter;
+	}
 	vec2 spin = vec2(cos(roll), sin(roll));
 	vec3 cardX = uRight * spin.x + uUp * spin.y;
 	vec3 cardY = uUp * spin.x - uRight * spin.y;
-	vPlace = aAt.xyz + sway(aAt.xyz, aLit.z) + (cardX * corner.x + cardY * corner.y) * size;
+	vPlace = aAt.xyz + sway(aAt.xyz, aLit.z) + (cardX * corner.x + cardY * (corner.y + (isLeaf ? 0.7 : 0.0))) * size;
 	gl_Position = project(vPlace);
-	float cell = floor(aKind.x * 255.0 + 0.5);
 	vSkin = (vec2(mod(cell, 4.0), floor(cell / 4.0)) + 0.5 + corner * 0.5) * 0.25;
 
 	float fleck = smoothstep(-0.1, 0.1, max(aLit.x, 0.28 * smoothstep(2.0, 3.6, aAt.y)) - 0.08 - fract(aKind.z * 7.13) + 0.05 * sin(uClock.x * 0.9 + aKind.z * 40.0));
@@ -735,10 +781,9 @@ const vec3 STAMEN = vec3(0.88, 0.64, 0.42);
 const vec3 STALK = vec3(0.2, 0.105, 0.06);
 void main() {
 	vec4 form = texture(uForm, vSkin, -0.6);
-	vec4 dye = texture(uDye, vSkin, -0.6);
 	float cover = clamp((form.a - 0.4) / max(fwidth(form.a), 0.02) + 0.5, 0.0, 1.0);
 	if (cover < 0.04 || form.a < 0.1) discard;
-	dye = clamp(dye / form.a, 0.0, 1.0);
+	vec4 dye = clamp(texture(uDye, vSkin, -0.6) / form.a, 0.0, 1.0);
 	vec2 tilt = form.xy / form.a * 2.0 - 1.0;
 	vec3 normal = vec3(tilt, sqrt(max(1.0 - dot(tilt, tilt), 0.05)));
 	float facing = dot(normal, vSun.xyz);
@@ -749,8 +794,12 @@ void main() {
 	vec3 petal = mix(uBlossom * mix(vec3(1.0), vec3(1.0, 0.9, 0.95), vLit.z * 0.25), deep * vec3(0.86, 0.2, 0.34), min(dye.r + 0.8 * vLit.w, 1.0) * 0.8);
 	vec3 other = mix(mix(petal, STAMEN, min(dye.g * 2.0, 1.0)), STALK, max(dye.g * 2.0 - 1.0, 0.0));
 	vec3 flesh = mix(petal, other, smoothstep(0.1, 0.6, dye.g));
+	float leaf = smoothstep(0.25, 0.75, dye.b);
+	float youth = clamp(dye.r + 0.7 * smoothstep(0.6, 1.0, vLit.z), 0.0, 1.0);
+	vec3 bronze = vec3(1.9, 0.62, 0.5) * dot(uLeaf, vec3(0.4, 0.5, 0.1));
+	flesh = mix(flesh, mix(uLeaf * mix(vec3(0.72, 0.9, 0.7), vec3(1.15, 1.1, 1.0), dye.r), bronze, youth * youth * 0.7) * 0.72, leaf);
 
-	vec3 through = mix(vec3(1.0), uBlossom, 0.7) * exp(-0.24 * (layers - 1.0)) * (0.46 + 0.62 * max(-facing, 0.0));
+	vec3 through = mix(mix(vec3(1.0), uBlossom, 0.7), vec3(0.8, 0.9, 1.5), leaf) * exp(-0.24 * (layers - 1.0)) * (0.46 + 0.62 * max(-facing, 0.0));
 	vec3 around = uSkylight * vec3(0.97, 1.0, 1.05) * vTop.w * (0.62 + 0.38 * up) + uBlossom * uSunlight * 0.062 * (0.5 + vLit.x) + uBounce * vLit.y * (0.5 - 0.5 * up);
 	vec3 light = uSunlight * vSun.w * (max(facing, 0.0) * 0.85 + through) + mix(0.42, 1.0, dye.a) * around;
 	color = vec4(tone(flesh * light * vFar.w + vFar.rgb), cover);
@@ -1135,6 +1184,7 @@ const STAGE_SIZES = {
 	bake: 4,
 	hand: 4,
 	clock: 4,
+	leaf: 4,
 	lens: 16,
 };
 export type Slot = keyof typeof STAGE_SIZES;
