@@ -2495,17 +2495,6 @@
       "count": 2
     }
   },
-  "components/registry/stream/stream.tsx": {
-    "local/no-comments": {
-      "count": 16
-    },
-    "react-hooks/refs": {
-      "count": 2
-    },
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
   "components/registry/stretch-type/stretch-type-preview.tsx": {
     "local/no-comments": {
       "count": 9
