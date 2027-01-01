@@ -75,7 +75,7 @@ type Pointer = {
 
 type Grab = { body: Trinket; ox: number; oy: number } | null;
 
-const STEP = 1 / 120;
+const STEPS_PER_SECOND = 120;
 const DRAG = 1.4;
 const GRAVITY = 800;
 const AIR_DECAY = 0.4;
@@ -221,7 +221,6 @@ export default function HolidaySnowfall({
 		let dpr = 1;
 		let scale = Math.max(0.1, live.current.trinketSize);
 		let time = 0;
-		let acc = 0;
 		let grab: Grab = null;
 		let cursor = "";
 		const flakes: Flake[] = [];
@@ -305,11 +304,8 @@ export default function HolidaySnowfall({
 			pointer.y0 = pointer.y;
 
 			if (!frozen) {
-				acc = Math.min(acc + dt, STEP * 8);
-				while (acc >= STEP) {
-					step(bodies, time, width, breeze, pace, l.bounce, grab, pointer);
-					acc -= STEP;
-				}
+				const steps = dt > 0 ? Math.max(1, Math.round(dt * STEPS_PER_SECOND)) : 0;
+				for (let i = 0; i < steps; i++) step(bodies, time, width, breeze, pace, l.bounce, grab, pointer, dt / steps);
 				for (const b of bodies) {
 					if (b === grab?.body) continue;
 					const m = b.size;
@@ -664,8 +660,8 @@ function step(
 	bounce: number,
 	grab: Grab,
 	pointer: Pointer,
+	dt: number,
 ) {
-	const dt = STEP;
 	const relax = 1 - Math.exp(-DRAG * dt);
 	const spinRelax = 1 - Math.exp(-SPIN_DRAG * dt);
 

@@ -1,6 +1,6 @@
 const DEG = Math.PI / 180;
 const TAU = Math.PI * 2;
-const STEP = 1 / 120;
+const STEPS_PER_SECOND = 120;
 
 export const MOON_SIZE = 1.021;
 export const RIM_STEPS = 1024;
@@ -108,7 +108,6 @@ export function createPassage() {
 		handSpeedY: 0,
 		pullX: 0,
 		pullY: 0,
-		spare: 0,
 		ringAge: RING_END,
 		ringX: 0,
 		ringY: 0,
@@ -231,13 +230,13 @@ export function pull(passage: Passage, x: number, y: number) {
 }
 
 function swingBack(passage: Passage, dt: number) {
-	passage.spare = Math.min(passage.spare + dt, 0.1);
-	while (passage.spare >= STEP) {
-		passage.spare -= STEP;
-		passage.handSpeedX -= (HAND_SPRING * passage.handX + HAND_DRAG * passage.handSpeedX) * STEP;
-		passage.handSpeedY -= (HAND_SPRING * passage.handY + HAND_DRAG * passage.handSpeedY) * STEP;
-		passage.handX += passage.handSpeedX * STEP;
-		passage.handY += passage.handSpeedY * STEP;
+	const steps = Math.max(1, Math.round(dt * STEPS_PER_SECOND));
+	const time = dt / steps;
+	for (let i = 0; i < steps; i++) {
+		passage.handSpeedX -= (HAND_SPRING * passage.handX + HAND_DRAG * passage.handSpeedX) * time;
+		passage.handSpeedY -= (HAND_SPRING * passage.handY + HAND_DRAG * passage.handSpeedY) * time;
+		passage.handX += passage.handSpeedX * time;
+		passage.handY += passage.handSpeedY * time;
 	}
 	if (Math.hypot(passage.handX, passage.handY, passage.handSpeedX, passage.handSpeedY) > 0.002) followHand(passage);
 	else letGo(passage);

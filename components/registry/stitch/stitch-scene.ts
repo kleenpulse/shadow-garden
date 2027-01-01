@@ -47,8 +47,21 @@ const pixelsOf = ({ width, height, ratio }: Sheet) => width * height * ratio * r
 
 function createRope() {
 	const points = new Float32Array(NODES * 4);
+	const shown = new Float32Array(NODES * 4);
+	const held = new Float32Array(2);
 	let spare = 0;
 
+	const show = () => {
+		shown.set(points);
+		for (let i = 4; i <= LAST; i += 4) {
+			shown[i] = points[i + 2] + (points[i] - points[i + 2]) * spare;
+			shown[i + 1] = points[i + 3] + (points[i + 1] - points[i + 3]) * spare;
+		}
+	};
+	const lead = (to: Float32Array, pin: number, share: number) => {
+		points[pin] = held[0] + (to[0] - held[0]) * share;
+		points[pin + 1] = held[1] + (to[1] - held[1]) * share;
+	};
 	const fall = (drop: number) => {
 		for (let i = 4; i <= LAST; i += 4) {
 			const vx = (points[i] - points[i + 2]) * 0.992;
@@ -75,25 +88,25 @@ function createRope() {
 		}
 	};
 
-	const reel = (held: number, step: number, until: number, gap: number) => {
+	const reel = (list: Float32Array, held: number, step: number, until: number, gap: number) => {
 		for (let i = held; i !== until; i += step) {
-			const dx = points[i + step] - points[i];
-			const dy = points[i + step + 1] - points[i + 1];
+			const dx = list[i + step] - list[i];
+			const dy = list[i + step + 1] - list[i + 1];
 			const size = norm(dx, dy);
 			if (size <= gap) continue;
 			const back = gap / size - 1;
 			for (let past = 0; past < 4; past += 2) {
-				points[i + step + past] += dx * back;
-				points[i + step + 1 + past] += dy * back;
+				list[i + step + past] += dx * back;
+				list[i + step + 1 + past] += dy * back;
 			}
 		}
 	};
-	const keepLength = (gap: number, from: Float32Array, to: Float32Array, pin: number) => {
-		const most = Math.max(gap, norm(to[0] - from[0], to[1] - from[1]) / (pin / 4));
-		reel(pin, -4, 0, most);
-		points.set(from);
-		reel(0, 4, pin - 4, most);
-		reel(pin, 4, LAST, gap);
+	const keepLength = (list: Float32Array, gap: number, from: Float32Array, pin: number) => {
+		const most = Math.max(gap, norm(list[pin] - from[0], list[pin + 1] - from[1]) / (pin / 4));
+		reel(list, pin, -4, 0, most);
+		list.set(from);
+		reel(list, 0, 4, pin - 4, most);
+		reel(list, pin, 4, LAST, gap);
 	};
 	const stiffen = () => {
 		for (let i = 4; i < LAST; i += 4) {
@@ -103,24 +116,29 @@ function createRope() {
 	};
 
 	return {
-		points,
+		shown,
 		hang(x: number, y: number, length: number) {
 			for (let i = 0; i < NODES; i++) {
 				points[i * 4] = points[i * 4 + 2] = x;
 				points[i * 4 + 1] = points[i * 4 + 3] = y + (length * i) / (NODES - 1);
 			}
+			show();
 		},
 		calm() {
 			for (let i = 0; i <= LAST; i += 4) {
-				points[i + 2] += (points[i] - points[i + 2]) * 0.85;
-				points[i + 3] += (points[i + 1] - points[i + 3]) * 0.85;
+				points[i + 2] = shown[i] - (points[i] - points[i + 2]) * 0.15;
+				points[i + 3] = shown[i + 1] - (points[i + 1] - points[i + 3]) * 0.15;
+				points[i] = shown[i];
+				points[i + 1] = shown[i + 1];
 			}
+			spare = 0;
 		},
 		carry(from: Float32Array, x: number, y: number, scale: number) {
 			for (let i = 0; i <= LAST; i += 2) {
 				points[i] = x + (points[i] - from[0]) * scale;
 				points[i + 1] = y + (points[i + 1] - from[1]) * scale;
 			}
+			show();
 		},
 		brush(x: number, y: number, dx: number, dy: number, reach: number) {
 			const quiet = clamp(norm(points[LAST] - x, points[LAST + 1] - y) / reach - 0.6, 0, 1) * 0.3;
@@ -131,25 +149,34 @@ function createRope() {
 				points[i + 2] += dx * near;
 				points[i + 3] += dy * near;
 			}
+			show();
 		},
 		swing(dt: number, length: number, em: number, from: Float32Array, to: Float32Array | null, pin: number) {
-			spare = Math.min(spare + dt * TICKS_A_SECOND, MOST_TICKS);
-			const ticks = Math.floor(spare);
+			if (dt === 0) return;
+			const due = Math.min(spare + dt * TICKS_A_SECOND, MOST_TICKS);
+			const ticks = Math.floor(due);
 			const gap = length / (NODES - 1);
 			const drop = em * GRAVITY;
-			spare -= ticks;
-			for (let tick = 0; tick < ticks; tick++) {
+			held[0] = shown[pin];
+			held[1] = shown[pin + 1];
+			for (let tick = 1; tick <= ticks; tick++) {
 				fall(drop);
 				stiffen();
 				points.set(from);
-				if (to) points.set(to, pin);
+				if (to) lead(to, pin, (tick - spare) / (due - spare));
 				for (let pass = 0; pass < 6; pass++) tie(gap, to ? pin : -1);
 			}
-			if (to && ticks > 0) keepLength(gap, from, to, pin);
+			if (to && ticks > 0) keepLength(points, gap, from, pin);
+			spare = due - ticks;
+			show();
+			shown.set(from);
+			if (!to) return;
+			shown.set(to, pin);
+			keepLength(shown, gap, from, pin);
 		},
 		real() {
 			let sum = 0;
-			for (let i = 0; i < LAST; i += 4) sum += norm(points[i + 4] - points[i], points[i + 5] - points[i + 1]);
+			for (let i = 0; i < LAST; i += 4) sum += norm(shown[i + 4] - shown[i], shown[i + 5] - shown[i + 1]);
 			return sum;
 		},
 		widest() {
@@ -218,8 +245,8 @@ export function createScene(engine: Engine, events: Events, sewnBefore: boolean)
 		rope.hang(anchor[0], anchor[1], length);
 	};
 	const pickUp = (to: "sewing" | "mending") => {
-		freeEnd[0] = rope.points[EYE];
-		freeEnd[1] = rope.points[EYE + 1];
+		freeEnd[0] = rope.shown[EYE];
+		freeEnd[1] = rope.shown[EYE + 1];
 		turn(to);
 	};
 	const letGo = () => {
@@ -488,7 +515,7 @@ export function createScene(engine: Engine, events: Events, sewnBefore: boolean)
 		if (settings.still && !to) rope.hang(anchor[0], anchor[1], now.length);
 		else rope.swing(dt, now.length, sheet.em, anchor, to, sewing ? EYE : LAST);
 		if (!Number.isFinite(rope.pace())) rope.hang(anchor[0], anchor[1], now.length);
-		if (!sewing && (over || phase === "held" || since() > SETTLE)) moveTail(rope.points[LAST], rope.points[LAST + 1]);
+		if (!sewing && (over || phase === "held" || since() > SETTLE)) moveTail(rope.shown[LAST], rope.shown[LAST + 1]);
 	};
 	const settle = (dt: number) => {
 		const sewing = stitching();
@@ -556,7 +583,7 @@ export function createScene(engine: Engine, events: Events, sewnBefore: boolean)
 			if (at < total || job) engine.chalk(lamp);
 			engine.holes(at, Math.min(now.high, total), lamp);
 			if (needle[3] > 0.01) engine.needle(needle, aim, lamp);
-			if (total > 0 && (settings.loose || phase !== "whole")) engine.cord(rope.points, rope.real(), now.crimp, lamp);
+			if (total > 0 && (settings.loose || phase !== "whole")) engine.cord(rope.shown, rope.real(), now.crimp, lamp);
 		},
 		point(x: number, y: number) {
 			if (over && phase === "whole") {

@@ -1,6 +1,5 @@
 const TAU = Math.PI * 2;
-const STEP = 1 / 240;
-const LONGEST_FRAME = 1 / 15;
+const STEPS_PER_SECOND = 240;
 
 const START_YAW = -2.2;
 const START_GLOW = 0.1;
@@ -48,7 +47,6 @@ export function createMotion() {
 	const truth = { isLost: false, isArriving: false, lostness: 0, sinceFound: 99 };
 	let feel: Feel = { drift: 0, snapBack: true, leans: true, still: false };
 	let hasEntered = false;
-	let leftover = 0;
 	let quietFor = 0;
 
 	const followHand = (dt: number) => {
@@ -171,12 +169,11 @@ export function createMotion() {
 		advance(dt: number) {
 			if (feel.still) return false;
 			noteQuiet(dt);
-			leftover = quietFor < ASLEEP ? Math.min(leftover + dt, LONGEST_FRAME) : 0;
-			while (leftover >= STEP) {
-				leftover -= STEP;
-				if (hand.isHolding) followHand(STEP);
-				else turnFreely(STEP);
-				swingLamp(STEP);
+			const steps = quietFor < ASLEEP && dt > 0 ? Math.max(1, Math.round(dt * STEPS_PER_SECOND)) : 0;
+			for (let i = 0; i < steps; i++) {
+				if (hand.isHolding) followHand(dt / steps);
+				else turnFreely(dt / steps);
+				swingLamp(dt / steps);
 				judge();
 			}
 			if (!hand.isHolding) pose.yaw -= trueAngle(pose.yaw);
