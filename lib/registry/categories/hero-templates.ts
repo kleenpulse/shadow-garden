@@ -2315,7 +2315,7 @@ export const heroTemplates: ComponentEntry[] = [
 		pausable: true,
 		rawWebGL: true,
 		description:
-			"Sunlight through a tree, on a plaster wall. Press and hold, and the moon slides in front of the sun: every spot turns into a thin crescent. Each round spot is a picture of the sun, because a gap between the leaves works like a pinhole camera. The leaves sway, swing along with the mouse and come to rest, and one side of the wall stays in the shade for your words.",
+			"Sunlight through a tree, on a plaster wall, with your headline in the shade next to it. Press the button and the moon passes in front of the sun: every spot thins to a crescent, closes to a ring and opens again. Press and hold the wall, and the moon stays until you let go. Each round spot is a picture of the sun, because a gap between the leaves works like a pinhole camera. The leaves sway, swing along with the mouse and come to rest.",
 		dependencies: [],
 		cookbook: [
 			"Idle animation",
@@ -2430,7 +2430,7 @@ export const heroTemplates: ComponentEntry[] = [
 				default: "start",
 				options: ["start", "end", "top", "bottom", "center", "none"],
 				description:
-					"The part of the wall that stays in the shade for your words. In a tall or almost square box start and end mean the lower part. Give the layer with your words pointer-events-none, and its links and buttons pointer-events-auto, so that the wall behind it can be touched.",
+					"The part of the wall that stays in the shade. The words stand there. In a tall or almost square box start and end mean the lower part. None lets the spots fall everywhere: dark words stay readable on them, light words do not.",
 			},
 			{
 				name: "clearing",
@@ -2469,7 +2469,7 @@ export const heroTemplates: ComponentEntry[] = [
 				kind: "boolean",
 				default: true,
 				description:
-					"The moon comes while somebody presses and holds the wall, also through words that let the pointer pass. A press on other text, a link, a button, a field or a panel with a background of its own does not count; data-no-press marks anything else that should not call it. onEclipseChange tells your page when a press covers the sun and when it lets go.",
+					"The moon comes while somebody presses and holds the wall, also through the headline and the text under it. If you lay something of your own over the wall, a press on its text, links, buttons, fields or panels does not count; data-no-press marks anything else that should not call the moon. onEclipseChange tells your page when a press covers the sun and when it lets go. The button calls the moon either way.",
 			},
 			{
 				name: "relief",
@@ -2486,14 +2486,14 @@ export const heroTemplates: ComponentEntry[] = [
 				kind: "color",
 				default: "#fbf0dd",
 				description:
-					"Color of the wall in the sun. The soft edges of the spots take their tint from it.",
+					"Color of the wall in the sun, and of the button. The soft edges of the spots take their tint from it.",
 			},
 			{
 				name: "shadeColor",
 				kind: "color",
 				default: "#9ea8b6",
 				description:
-					"Color of the wall in the shade, and of the box before the first picture. A dark color turns the day into a night with a full moon. The wall prints white, so give light words print:text-black! as well.",
+					"Color of the wall in the shade, and of the box before the first picture. A dark color turns the day into a night with a full moon, and the words turn light.",
 			},
 			{
 				name: "seed",
@@ -2514,7 +2514,7 @@ export const heroTemplates: ComponentEntry[] = [
 		pausable: true,
 		rawWebGL: true,
 		description:
-			"An engraved security print for a page, like the rosette on a banknote. Put an order number, a name or a ticket code into serial: the same text always draws the same design, and a larger print is woven finer. It is an ornament, not a proof: among thousands of texts some look alike. The ring prints that text in small letters, or the one you put in legend. When the note tilts, two inks change places and the initials you put in mark step out of the lines, in the font you put in markFont. Press it and the lace folds into rings and opens again. Your content stands on the quiet side, a box without a fixed height grows with it, and the print comes out on paper too. In a row that scrolls sideways, give it the class touch-auto.",
+			"An engraved security print next to your headline, like the rosette on a banknote. Put an order number, a name or a ticket code into serial: the same text always draws the same design, and a larger print is woven finer. It is an ornament, not a proof: among thousands of texts some look alike. The ring prints that text in small letters, or the one you put in legend. When the note tilts, two inks change places and the initials you put in mark step out of the lines. The initials, the headline and the button use the font you put in markFont. Press the button or the print, and the lace folds into rings and opens again. Form fields or anything else of your own go in as children, between the text and the button. A box without a fixed height grows with the words, and the print comes out on paper too. In a row that scrolls sideways, give it the class touch-auto.",
 		dependencies: [],
 		cookbook: [
 			"Spring",
@@ -2585,9 +2585,9 @@ export const heroTemplates: ComponentEntry[] = [
 				name: "side",
 				kind: "enum",
 				default: "end",
-				options: ["start", "center", "end", "below"],
+				options: ["start", "end", "above", "below"],
 				description:
-					"Where the print stands. Start and end put it beside your content, or above and under it in a narrow box. Below puts it under your content in every box, the best choice for an upright panel. Center lays your content over it.",
+					"Where the print stands. Start and end put it beside the words, or above and under them in a narrow box. Above and below do that in every box and center the words, the best choice for an upright panel.",
 			},
 			{
 				name: "size",
@@ -2666,7 +2666,7 @@ export const heroTemplates: ComponentEntry[] = [
 				kind: "color",
 				default: "#16356b",
 				description:
-					"The first ink. It prints the ring with the text, the initials and part of the lace.",
+					"The first ink. It prints the ring with the text, the initials and part of the lace, and it fills the button.",
 			},
 			{
 				name: "inkB",
@@ -2679,7 +2679,7 @@ export const heroTemplates: ComponentEntry[] = [
 				kind: "color",
 				default: "#eef2f5",
 				description:
-					"The color of the paper. Your content gets a dark or a light text color that fits it.",
+					"The color of the paper. The words get a dark or a light color that fits it.",
 			},
 		],
 	},

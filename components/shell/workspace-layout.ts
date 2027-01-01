@@ -27,6 +27,7 @@ const TALLER_STAGE: Record<string, string> = {
 	"grow-dialog": "min-h-155",
 	holofoil: "min-h-96 md:min-h-120 xl:min-h-150",
 	"hover-list": "min-h-91 md:min-h-120 xl:min-h-150",
+	intaglio: "min-h-165 min-[440px]:min-h-200 sm:min-h-120 xl:min-h-150",
 	lumen: "min-h-91 md:min-h-120 xl:min-h-150",
 	"magnetic-button": "min-h-98 md:min-h-120 xl:min-h-150",
 	masonry: "min-h-100 md:min-h-150",

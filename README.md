@@ -85,8 +85,8 @@ Landing openers with dimension.
 | **Kusanagi** | A long sword planted in a foggy field of tall grass, with a wide, heavy title under it and a thin editorial frame on top. | [Preview](https://motion-garden.netlify.app/components/kusanagi) | [Brief](https://motion-garden.netlify.app/components/kusanagi.md) |
 | **Topple** | A run of dominoes starts beside your button and grows until the last block is sixteen times as tall as the first. | [Preview](https://motion-garden.netlify.app/components/topple) | [Brief](https://motion-garden.netlify.app/components/topple.md) |
 | **Koi** | A koi pond in the shade of a maple, seen from straight above. | [Preview](https://motion-garden.netlify.app/components/koi) | [Brief](https://motion-garden.netlify.app/components/koi.md) |
-| **Dapple** | Sunlight through a tree, on a plaster wall. | [Preview](https://motion-garden.netlify.app/components/dapple) | [Brief](https://motion-garden.netlify.app/components/dapple.md) |
-| **Intaglio** | An engraved security print for a page, like the rosette on a banknote. | [Preview](https://motion-garden.netlify.app/components/intaglio) | [Brief](https://motion-garden.netlify.app/components/intaglio.md) |
+| **Dapple** | Sunlight through a tree, on a plaster wall, with your headline in the shade next to it. | [Preview](https://motion-garden.netlify.app/components/dapple) | [Brief](https://motion-garden.netlify.app/components/dapple.md) |
+| **Intaglio** | An engraved security print next to your headline, like the rosette on a banknote. | [Preview](https://motion-garden.netlify.app/components/intaglio) | [Brief](https://motion-garden.netlify.app/components/intaglio.md) |
 
 ### Backgrounds (38)
 

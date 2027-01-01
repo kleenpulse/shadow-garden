@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as Typed } from "react";
 import { useAnimationLoop } from "@/hooks/use-animation-loop";
-import { isNight, readColor, tintOf, toCss, within, type Look } from "./dapple-look";
+import { grayOf, inkOn, isNight, readColor, tintOf, toCss, within, type Look } from "./dapple-look";
 import { createScene, type Air, type Scene, type Wall } from "./dapple-scene";
 import { createDawn, createMoon, createSun } from "./dapple-sky";
 import { createStill, type Still } from "./dapple-still";
@@ -10,6 +10,11 @@ import { marginFor, plotFor, type Foliage, type Kind, type Quiet, type Tree } fr
 import { createWind, type Spot } from "./dapple-wind";
 
 export interface DappleProps {
+	title?: string;
+	subtitle?: string;
+	ctaLabel?: string;
+	ctaHref?: string;
+	onCtaClick?: () => void;
 	sunSize?: number;
 	density?: number;
 	foliage?: Foliage;
@@ -38,6 +43,31 @@ const TAKES_THE_PRESS = "a, button, label, summary, [role=button], [data-no-pres
 const NOT_THE_WALL =
 	"input, textarea, select, img, video, canvas, svg, progress, meter, dialog, [role=slider], [role=menu], [role=listbox], [role=dialog], [draggable=true], [contenteditable]";
 const NO_PRESS = { id: -1, x: 0, y: 0, isFinger: false, isHeld: false, leads: false };
+
+const UPRIGHT = "[@container(max-aspect-ratio:13/10)]:justify-end";
+const PLACES = {
+	start: `items-start justify-center text-start ${UPRIGHT}`,
+	end: `items-end justify-center text-end ${UPRIGHT}`,
+	top: "items-start justify-start text-start",
+	bottom: "items-start justify-end text-start",
+	center: "items-center justify-center text-center",
+	none: "items-start justify-center text-start",
+};
+const NO_SPACES = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
+const WIDE_LETTERS = /[\u0b80-\u0bff\u0d00-\u0d7f\u1100-\u11ff\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uff60]/g;
+const TALL_SCRIPT = /[\u0590-\u1dff\u1ea0-\u1eff\u2e80-\uffff]/;
+const MARKED_CAPITAL = /\p{Lu}\p{M}/u;
+
+const lettersIn = (text: string) => text.length + 0.8 * (text.match(WIDE_LETTERS)?.length ?? 0) + 0.3 * (text.match(/[\p{Lu}mw]/gu)?.length ?? 0);
+const setLines = (text: string) => (TALL_SCRIPT.test(text) ? "leading-[1.28]" : `tracking-[-0.035em] ${MARKED_CAPITAL.test(text.normalize("NFD")) ? "leading-[1.2]" : "leading-[1.06]"}`);
+const wordBreaks = (text: string) => `[overflow-wrap:anywhere] ${/\S{14}/.test(text) ? "hyphens-auto [hyphenate-limit-chars:14_5_4]" : ""}`;
+const fitTitle = (title: string) => {
+	const longest = NO_SPACES.test(title) ? 4 : Math.max(1, ...title.split(/\s+/).map(lettersIn));
+	return { "--fit": Math.min(1, Math.sqrt(32 / lettersIn(title))).toFixed(3), "--word": Math.min(21, longest).toFixed(1) } as CSSProperties;
+};
+const refuseRepeats = (event: Typed) => {
+	if (event.repeat && event.key === "Enter") event.preventDefault();
+};
 
 const mirrored = (quiet: Quiet) => (quiet === "start" ? "end" : quiet === "end" ? "start" : quiet);
 const oneOf = <T extends string>(value: T, choices: readonly T[]) => (choices.includes(value) ? value : choices[0]);
@@ -69,6 +99,11 @@ const isBareWall = (event: PointerEvent, wall: Element | null) => {
 };
 
 export default function Dapple({
+	title = "Shade for the whole afternoon",
+	subtitle = "The Garden keeps seven seats under this tree. Bring the plans.",
+	ctaLabel = "Call the moon",
+	ctaHref,
+	onCtaClick,
 	sunSize = USUAL.sunSize,
 	density = USUAL.density,
 	foliage = "birch",
@@ -102,6 +137,10 @@ export default function Dapple({
 	const breeze = within(wind, 0, 3, USUAL.wind);
 	const moonAt = within(eclipse, 0, 1, USUAL.eclipse);
 	const isTurned = branch === "start";
+	const heading = String(title ?? "");
+	const line = String(subtitle ?? "");
+	const label = String(ctaLabel ?? "");
+	const place = oneOf(quiet, ["start", "end", "top", "bottom", "center", "none"]);
 
 	const look = useMemo<Look>(() => {
 		const lit = readColor(litColor, USUAL.litColor);
@@ -109,7 +148,6 @@ export default function Dapple({
 	}, [litColor, shadeColor, relief]);
 	const isDark = isNight(look.shade);
 	const kind = useMemo<Kind>(() => {
-		const calm = oneOf(quiet, ["start", "end", "top", "bottom", "center", "none"]);
 		const closed = within(clearing, 0, 1, USUAL.clearing);
 		const radius = within(sunSize, 12, 120, USUAL.sunSize);
 		return {
@@ -118,12 +156,12 @@ export default function Dapple({
 			density: within(density, 0, 1, USUAL.density),
 			foliage: oneOf(foliage, ["birch", "olive", "bamboo"]),
 			hasBranch: branch !== "none",
-			quiet: isTurned ? mirrored(calm) : calm,
+			quiet: isTurned ? mirrored(place) : place,
 			clearing: isDark ? closed * (2 - closed) : closed,
 			isNight: isDark,
 			seed: Math.round(within(seed, 0, 99999, USUAL.seed)),
 		};
-	}, [sunSize, density, foliage, branch, isTurned, quiet, clearing, isDark, seed]);
+	}, [sunSize, density, foliage, branch, isTurned, place, clearing, isDark, seed]);
 	const mirror = () => {
 		const canvas = canvasRef.current;
 		if (!canvas) return;
@@ -394,12 +432,54 @@ export default function Dapple({
 		};
 	}, [awake, eclipseOnPress, reducedMotion, air, loop]);
 
+	const ink = inkOn(look.shade);
+	const Action = ctaHref ? "a" : "button";
+	const callOver = () => {
+		if (awake) {
+			air.moon.cross();
+			loop.start();
+		}
+		onCtaClick?.();
+	};
+
 	return (
 		<div
-			ref={root}
-			aria-hidden
-			className={`touch-pan-y overflow-hidden select-none [-webkit-touch-callout:none] [:where(&)]:relative [:where(&)]:h-full [:where(&)]:w-full [&:dir(rtl)]:p-px print:bg-white! ${className ?? ""}`}
-			style={{ backgroundColor: toCss(look.shade) }}
-		/>
+			className={`touch-pan-y overflow-hidden select-none [-webkit-touch-callout:none] [contain:size] [contain-intrinsic-height:32rem] [:where(&)]:relative [:where(&)]:h-full [:where(&)]:w-full print:bg-white! print:text-black! ${className ?? ""}`}
+			style={{ backgroundColor: toCss(look.shade), color: ink }}
+		>
+			<div ref={root} aria-hidden className="absolute inset-0 [&:dir(rtl)]:p-px" />
+			<div className="pointer-events-none absolute inset-0 z-10 [container-type:size]">
+				<div
+					className={`absolute inset-0 flex flex-col p-[clamp(1.25rem,min(5.5cqi,9cqh),8rem)] [--column:46cqi] [@container(max-aspect-ratio:13/10)]:[--column:calc(100cqi-2.5rem)] ${PLACES[place]}`}
+				>
+					{heading ? (
+						<h1
+							className={`max-w-(--column) font-[family-name:var(--font-title,ui-sans-serif,system-ui,sans-serif)] text-[min(var(--column)*1.7/var(--word),var(--fit)*clamp(min(2rem,10cqh),min(5.2cqi,10.5cqh),7rem))] font-medium text-balance [@container(max-aspect-ratio:13/10)]:text-[min(var(--column)*1.7/var(--word),var(--fit)*clamp(min(2rem,10cqh),min(11cqi,8cqh),7rem))] ${setLines(heading)} ${wordBreaks(heading)}`}
+							style={fitTitle(heading)}
+						>
+							{heading.split("\n").map((words, i) => (
+								<span key={i} className="block">
+									{`${words} `}
+								</span>
+							))}
+						</h1>
+					) : null}
+					{line ? (
+						<p className={`mt-[1.1em] max-w-[min(var(--column),24em)] text-[clamp(min(0.9375rem,5cqh),min(1.45cqi,2.7cqh),1.75rem)] leading-normal text-pretty first:mt-0 ${wordBreaks(line)}`}>{line}</p>
+					) : null}
+					{label ? (
+						<Action
+							{...(ctaHref ? { href: ctaHref } : { type: "button" as const })}
+							onKeyDown={refuseRepeats}
+							onClick={callOver}
+							className={`pointer-events-auto mt-[clamp(min(1rem,4cqh),3.6cqh,2.5rem)] flex min-h-12 max-w-full cursor-pointer items-center rounded-full px-[1.6em] py-[0.6em] text-center text-[clamp(min(0.9375rem,5cqh),min(1.3cqi,2.4cqh),1.5rem)] leading-tight font-medium outline-offset-4 first:mt-0 hover:brightness-105 focus-visible:outline-2 active:translate-y-px forced-colors:-outline-offset-4 print:bg-transparent! print:text-black! ${wordBreaks(label)}`}
+							style={{ backgroundColor: toCss(look.lit), color: inkOn(look.lit, grayOf(look.lit) < 0.2), outlineColor: ink }}
+						>
+							{label}
+						</Action>
+					) : null}
+				</div>
+			</div>
+		</div>
 	);
 }

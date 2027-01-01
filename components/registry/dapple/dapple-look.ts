@@ -27,6 +27,12 @@ export const toCss = (color: Rgb) => `rgb(${color.map((part) => Math.round(toByt
 export const grayOf = ([red, green, blue]: Rgb) => 0.2126 * red + 0.7152 * green + 0.0722 * blue;
 export const isNight = (shade: Rgb) => grayOf(shade) < 0.26;
 
+export const inkOn = (ground: Rgb, isDark = isNight(ground)) => {
+	const gray = grayOf(ground);
+	if (isDark) return gray > 0.16 ? "#ffffff" : "#f4f1ea";
+	return gray < 0.42 ? "#000000" : "#15121c";
+};
+
 export function tintOf(lit: Rgb): Rgb {
 	const gray = grayOf(lit);
 	const tint = (part: number) => within((part / gray) ** 2.2, 0.6, 1.5, 1);

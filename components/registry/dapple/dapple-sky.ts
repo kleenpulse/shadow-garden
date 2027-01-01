@@ -16,6 +16,7 @@ const PACE = { ring: 0.055, crescent: 0.36, rim: 1.26, scroll: 6 };
 const FADE_TIME = 0.25;
 const FADES_FROM = 0.2;
 const DAWN_TIME = 1.7;
+const STAYS_FOR = 1.6;
 
 const isOpen = (eclipse: number) => eclipse <= 0 || eclipse >= 1;
 
@@ -122,13 +123,14 @@ export function createSun() {
 export type Sun = ReturnType<typeof createSun>;
 
 export function createMoon() {
-	let mode: "follow" | "hold" | "leave" = "follow";
+	let mode: "follow" | "hold" | "leave" | "cross" = "follow";
 	let value = 0;
 	let speed = 0;
 	let goal = 0;
 	let asked = 0;
 	let streak = 0;
 	let glow = 1;
+	let stay = 0;
 
 	const paceAt = () => {
 		if (streak > 2) return PACE.scroll;
@@ -146,7 +148,7 @@ export function createMoon() {
 	const settle = (end: number) => {
 		value = isOpen(end) ? 0 : end;
 		speed = 0;
-		if (mode === "leave") mode = "follow";
+		if (mode !== "hold") mode = "follow";
 	};
 	const nextStep = (eclipse: number, time: number) => {
 		if (mode === "hold") {
@@ -155,11 +157,12 @@ export function createMoon() {
 		}
 		if (mode === "follow" && value < 0.02 && eclipse > 0.5) value = 1;
 		if (mode === "follow" && value > 0.98 && eclipse < 0.5) value = 0;
-		const end = mode === "leave" && isOpen(eclipse) ? goal : eclipse;
+		const isCrossing = mode === "cross";
+		const end = isCrossing || (mode === "leave" && isOpen(eclipse)) ? goal : eclipse;
 		pullTo(end, time);
 		const isThere = Math.abs(end - value) < 0.004 && Math.abs(speed) < 0.02;
 		if (isThere) settle(end);
-		return !isThere;
+		return !isThere || (isCrossing && !isOpen(eclipse));
 	};
 	const leaveFor = (side: 0 | 1) => {
 		if (mode !== "hold") return;
@@ -190,6 +193,13 @@ export function createMoon() {
 		takeBack() {
 			leaveFor(0);
 		},
+		cross() {
+			if (mode === "hold") return;
+			if (value > 0.98) value = 0;
+			mode = "cross";
+			goal = 1;
+			stay = STAYS_FOR;
+		},
 		step(dt: number, eclipse: number) {
 			let isMoving = true;
 			glow = 1;
@@ -200,15 +210,16 @@ export function createMoon() {
 			return isMoving;
 		},
 		fadeTo(dt: number, eclipse: number) {
-			const end = mode === "hold" ? CRESCENT : isOpen(eclipse) ? 0 : eclipse;
+			if (mode === "cross" && value === CRESCENT && glow === 1) stay -= dt;
+			if (mode === "leave" || (mode === "cross" && stay <= 0)) mode = "follow";
+			const end = mode !== "follow" ? CRESCENT : isOpen(eclipse) ? 0 : eclipse;
 			const away = Math.abs(end - value);
-			if (mode === "leave") mode = "follow";
 			speed = 0;
 			if (Math.min(away, 1 - away) < FADES_FROM) value = end;
 			else glow = Math.max(0, glow - dt / FADE_TIME);
 			if (glow === 0) value = end;
 			if (value === end) glow = Math.min(1, glow + dt / FADE_TIME);
-			return glow < 1 || value !== end;
+			return glow < 1 || value !== end || mode === "cross";
 		},
 		waitAt(eclipse: number) {
 			glow = 1;
