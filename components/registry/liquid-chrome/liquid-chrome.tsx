@@ -295,7 +295,7 @@ function StandIn() {
 		<svg
 			aria-hidden
 			viewBox="600 150 680 670"
-			className="pointer-events-none absolute inset-x-[8cqi] top-[35.5cqh] m-auto h-[42cqh] max-w-[84cqi] overflow-visible print:hidden [&:dir(rtl)]:-scale-x-100 [@container(min-aspect-ratio:21/20)]:start-auto [@container(min-aspect-ratio:21/20)]:end-[10.8cqi] [@container(min-aspect-ratio:21/20)]:top-[16.7cqh] [@container(min-aspect-ratio:21/20)]:h-[74.4cqh] [@container(min-aspect-ratio:21/20)]:w-[48cqi]"
+			className="pointer-events-none absolute inset-x-[8cqi] top-[35.5cqh] m-auto h-[42cqh] max-w-[84cqi] overflow-visible scale-x-(--side) print:hidden [@container(min-aspect-ratio:21/20)]:start-auto [@container(min-aspect-ratio:21/20)]:end-[10.8cqi] [@container(min-aspect-ratio:21/20)]:top-[16.7cqh] [@container(min-aspect-ratio:21/20)]:h-[74.4cqh] [@container(min-aspect-ratio:21/20)]:w-[48cqi]"
 		>
 			<ellipse cx="985" cy="778" rx="204" ry="16" fill="var(--ink)" opacity="0.14" />
 			<g fill="var(--ink)">
@@ -387,6 +387,7 @@ export default function LiquidChrome({
 		if (!root || !film || !size) return;
 		const style = getComputedStyle(film);
 		const mirrored = style.direction === "rtl";
+		root.style.setProperty("--side", mirrored ? "-1" : "1");
 		const copy = readCopy(root, titleRef.current, footRef.current, mirrored, Number(style.getPropertyValue("--wide")) === 1);
 		const frame = frameOf(size, copy, mirrored, tempo.fit(size));
 		frameRef.current = frame;
@@ -722,7 +723,7 @@ export default function LiquidChrome({
 			onLostPointerCapture={onPointerUp}
 			onPointerLeave={onPointerLeave}
 			className={cn(
-				"touch-pan-y [container-type:size] overflow-hidden select-none print:bg-white! print:text-black! [:where(&)]:relative [:where(&)]:h-full [:where(&)]:w-full",
+				"touch-pan-y [container-type:size] overflow-hidden select-none [--side:1] [&:dir(rtl)]:[--side:-1] print:bg-white! print:text-black! [:where(&)]:relative [:where(&)]:h-full [:where(&)]:w-full",
 				awake && !still && "cursor-grab active:cursor-grabbing",
 				className,
 			)}
@@ -773,7 +774,7 @@ export default function LiquidChrome({
 					</div>
 				) : null}
 			</div>
-			<div ref={filmRef} aria-hidden className="pointer-events-none absolute inset-0 [--wide:0] [&:dir(rtl)]:-scale-x-100 [&:dir(rtl)]:p-px [@container(min-aspect-ratio:21/20)]:[--wide:1]" />
+			<div ref={filmRef} aria-hidden className="pointer-events-none absolute inset-0 [--wide:0] scale-x-(--side) [&:dir(rtl)]:p-px [@container(min-aspect-ratio:21/20)]:[--wide:1]" />
 			{phase === "failed" ? null : (
 				<div
 					role="application"

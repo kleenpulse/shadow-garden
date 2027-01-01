@@ -108,7 +108,7 @@ function PrintedSunset({ sunSize, mirage, palette }: { sunSize: number; mirage: 
 		"--radius": `min(calc(var(--unit) * ${sunSize}), 32cqi)`,
 	} as React.CSSProperties;
 	return (
-		<div aria-hidden className="absolute [&:dir(rtl)]:-scale-x-100 print:hidden" style={place}>
+		<div aria-hidden className="absolute scale-x-(--side) print:hidden" style={place}>
 			<svg viewBox="-1.3 -1.3 2.6 2.6" className="absolute overflow-visible" style={{ ...PRINTED_SUN, bottom: OFF_THE_GROUND }}>
 				<radialGradient id={`${id}halo`}>
 					{FADE_STEPS.map((step) => (
@@ -338,6 +338,7 @@ export default function GridHorizon({
 			metrics.current = next;
 			camera.current.aspect = next.width / next.height;
 			camera.current.side = getComputedStyle(root).direction === "rtl" ? -1 : 1;
+			root.style.setProperty("--side", String(camera.current.side));
 			const frame = root.getBoundingClientRect();
 			findQuiet(frame);
 			castTitle(frame);
@@ -614,7 +615,7 @@ export default function GridHorizon({
 			onPointerCancel={release}
 			onLostPointerCapture={release}
 			onPointerLeave={onPointerLeave}
-			className={["[:where(&)]:relative [:where(&)]:h-full [:where(&)]:w-full cursor-default overflow-hidden select-none [container-type:size] print:bg-white! print:bg-none! [&_canvas]:touch-pan-y", className]
+			className={["[:where(&)]:relative [:where(&)]:h-full [:where(&)]:w-full cursor-default overflow-hidden select-none [container-type:size] [--side:1] [&:dir(rtl)]:[--side:-1] print:bg-white! print:bg-none! [&_canvas]:touch-pan-y", className]
 				.filter(Boolean)
 				.join(" ")}
 			style={{ ...palette.page, background: palette.standIn } as React.CSSProperties}

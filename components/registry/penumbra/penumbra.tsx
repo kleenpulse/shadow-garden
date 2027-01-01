@@ -105,6 +105,7 @@ function useScene(stage: RefObject<HTMLDivElement | null>, words: RefObject<HTML
 			const hasSize = metrics.width >= 2 && metrics.height >= 2;
 			box.current = hasSize && stage.current && words.current ? measureRoom(stage.current, words.current, metrics) : null;
 			if (!box.current) return;
+			words.current?.style.setProperty("--side", String(box.current.side));
 			const lamp = lampOnScreen(box.current);
 			for (const [name, length] of [["--lamp-x", lamp.x], ["--lamp-y", lamp.y], ["--unit", lamp.unit]] as const) {
 				stage.current?.style.setProperty(name, `${length / box.current.zoom}px`);
@@ -364,7 +365,7 @@ export default function Penumbra({
 				<div className="pointer-events-none absolute inset-0 flex flex-col">
 					<div
 						ref={words}
-						className="mt-auto flex min-h-0 w-full flex-col px-[max(22px,6cqi)] pb-[12px] text-[min(clamp(max(17px,1.0625rem),1.85cqi,max(36px,2.25rem)),max(17px,7cqb))] leading-[1.32] empty:hidden [@container(min-aspect-ratio:27/20)]:w-[clamp(33cqi,100cqi-147cqb,48cqi)] [@container(min-aspect-ratio:27/20)]:pe-0 before:shrink-[99999] [@container(min-aspect-ratio:27/20)]:before:basis-[3cqb] after:shrink-[99999999] after:basis-[max(12px,5cqb-12px)] [@container(min-aspect-ratio:27/20)]:after:basis-[calc(15.3cqb-12px)]"
+						className="mt-auto flex min-h-0 w-full flex-col [--side:1] [&:dir(rtl)]:[--side:-1] px-[max(22px,6cqi)] pb-[12px] text-[min(clamp(max(17px,1.0625rem),1.85cqi,max(36px,2.25rem)),max(17px,7cqb))] leading-[1.32] empty:hidden [@container(min-aspect-ratio:27/20)]:w-[clamp(33cqi,100cqi-147cqb,48cqi)] [@container(min-aspect-ratio:27/20)]:pe-0 before:shrink-[99999] [@container(min-aspect-ratio:27/20)]:before:basis-[3cqb] after:shrink-[99999999] after:basis-[max(12px,5cqb-12px)] [@container(min-aspect-ratio:27/20)]:after:basis-[calc(15.3cqb-12px)]"
 					>
 						{title ? <h1 className={`w-fit only:mb-[0.28em] text-[1.5em] leading-[1.16] font-medium tracking-[-0.02em] text-balance [overflow-wrap:anywhere] ${/\S{14}/.test(title) ? "hyphens-auto [hyphenate-limit-chars:14_5_4]" : ""}`}>{title}</h1> : null}
 						{subtitle ? <p className="mt-[0.42em] max-w-[34em] columns-1 overflow-hidden text-pretty [overflow-wrap:anywhere] [@container(max-height:max(288px,18rem))]:hidden [@container(min-aspect-ratio:27/20)_and_(max-height:max(336px,21rem))]:hidden" style={{ color: `color-mix(in srgb, currentColor ${100 * FAINT}%, transparent)` }}>{subtitle}</p> : null}
@@ -377,7 +378,7 @@ export default function Penumbra({
 									className="group/plate pointer-events-auto relative isolate inline-flex min-h-[48px] max-w-full cursor-pointer items-center px-[1.5em] py-[0.6em] text-center text-[max(14px,0.72em)] leading-snug font-medium [overflow-wrap:anywhere] outline-offset-4 focus-visible:outline-2 print:text-black!"
 									style={{ color: engraved, outlineColor: ink }}
 								>
-									<span className="absolute inset-0 -z-10 [&:dir(rtl)]:-scale-x-100 print:hidden">
+									<span className="absolute inset-0 -z-10 scale-x-(--side) print:hidden">
 										<span
 											className={`absolute -inset-[12px] bg-[length:calc(100%-24px)_calc(100%-24px)] bg-[position:8px_16px] bg-no-repeat group-hover/plate:bg-[position:3px_19px] group-active/plate:bg-[position:12px_12px] ${glide("duration-300")}`}
 											style={{ backgroundImage: PLATE_SHADOW }}

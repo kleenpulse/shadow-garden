@@ -1712,12 +1712,15 @@ export default function Monolith({
 
 	const loop = useAnimationLoop({
 		target: rootRef,
+		resizesWith: filmRef,
 		halted: phase !== "compiling" && paused,
 		haltOffscreen: true,
 		dpr: 2,
 		onResize: (size) => {
 			sizeRef.current = size;
 			staleRef.current = true;
+			const root = rootRef.current;
+			root?.style.setProperty("--side", String(sideOf(root)));
 		},
 		onFrame: ({ dt }) => {
 			const engine = engineRef.current;
@@ -1956,7 +1959,7 @@ export default function Monolith({
 			<>
 				<span
 					aria-hidden
-					className="absolute inset-y-0 start-0 -end-px origin-right scale-x-0 bg-(--label) transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/cta:scale-x-[0.035] group-focus-visible/cta:scale-x-[0.035] group-active/cta:scale-x-100 group-active/cta:duration-150 group-data-open/hero:scale-x-[0.07] motion-reduce:transition-none [&:dir(rtl)]:origin-left"
+					className="absolute inset-y-0 start-0 -end-px origin-[calc(50%+50%*var(--side))_50%] scale-x-0 bg-(--label) transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/cta:scale-x-[0.035] group-focus-visible/cta:scale-x-[0.035] group-active/cta:scale-x-100 group-active/cta:duration-150 group-data-open/hero:scale-x-[0.07] motion-reduce:transition-none"
 				/>
 				<span className={cn("relative min-w-0 transition-colors duration-150 group-active/cta:text-(--plate)", wrap(ctaLabel))}>{ctaLabel}</span>
 			</>
@@ -1972,7 +1975,7 @@ export default function Monolith({
 			onPointerCancel={onUp}
 			onPointerLeave={onLeave}
 			className={cn(
-				"group/hero relative h-full w-full touch-pan-y overflow-hidden select-none [container-type:size] print:bg-white! print:text-black!",
+				"group/hero relative h-full w-full touch-pan-y overflow-hidden select-none [container-type:size] [--side:1] [&:dir(rtl)]:[--side:-1] print:bg-white! print:text-black!",
 				awake && "cursor-grab active:cursor-grabbing",
 				className,
 			)}
@@ -1990,14 +1993,14 @@ export default function Monolith({
 				} as CSSProperties
 			}
 		>
-			<div aria-hidden className="absolute inset-0 print:hidden [&:dir(rtl)]:-scale-x-100" style={{ background: fog }}>
+			<div aria-hidden className="absolute inset-0 scale-x-(--side) print:hidden" style={{ background: fog }}>
 				{drawn ? <Still {...palette} light={light} /> : null}
 			</div>
-			<div ref={filmRef} aria-hidden className="absolute inset-0 [&:dir(rtl)]:-scale-x-100" />
+			<div ref={filmRef} aria-hidden className="absolute inset-0 scale-x-(--side) [&:dir(rtl)]:p-px" />
 			{copy && veil > 0.004 ? (
 				<div
 					aria-hidden
-					className="pointer-events-none absolute inset-y-0 start-0 w-[max(66cqi,var(--column)*2.4)] print:hidden [&:dir(rtl)]:-scale-x-100"
+					className="pointer-events-none absolute inset-y-0 start-0 w-[max(66cqi,var(--column)*2.4)] scale-x-(--side) print:hidden"
 					style={{ background: `linear-gradient(90deg, ${FADE.map((left) => `rgb(${pale ? "255 255 255" : "0 0 0"} / ${(left * veil).toFixed(3)})`).join(", ")})` }}
 				/>
 			) : null}
@@ -2049,7 +2052,7 @@ export default function Monolith({
 					aria-disabled={!awake}
 					tabIndex={awake ? 0 : -1}
 					onKeyDown={onKeyDown}
-					className="absolute start-[calc(61cqi+1.9cqh)] bottom-[26.5cqh] w-[calc(var(--stone)*0.37)] -translate-x-1/2 rounded-none outline-current/70 focus-visible:outline-2 [&:dir(rtl)]:translate-x-1/2"
+					className="absolute start-[calc(61cqi+1.9cqh)] bottom-[26.5cqh] w-[calc(var(--stone)*0.37)] translate-x-[calc(-50%*var(--side))] rounded-none outline-current/70 focus-visible:outline-2"
 					style={{ top: "max(10px, 71cqh - var(--stone))" }}
 				/>
 			)}

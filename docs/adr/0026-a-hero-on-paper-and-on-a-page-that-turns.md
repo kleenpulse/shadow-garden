@@ -28,7 +28,9 @@ Two things happen to a page while its scene is not looking.
 
 **The pixel must not sit on a size container.** Container units are a share of the content box, so one pixel on the root made every size in `cqi` and `cqh` a hair smaller, and the browser worked that out only after the observer had fired. A still Grid Horizon then stood one pixel beside itself. In Grid Horizon and Warp Run the root is the container, so the loop watches an empty layer that fills it (`gauge`). In Shard Orbit the stage already is such a layer.
 
-Monolith and Hanami do not need the pixel. They mirror the finished picture with CSS (`[&:dir(rtl)]:-scale-x-100`) and ask for the direction at every event. That is the better way when the scene does not depend on where the words are. In Grid Horizon and Warp Run it does, so they have to measure again.
+**The picture and the hand ask the same question (2026-12-31).** Until then most heroes mirrored their picture with a class (`[&:dir(rtl)]:-scale-x-100`) and turned the hand by `getComputedStyle(element).direction`. The two answers differ on two kinds of pages. `:dir()` only knows the `dir` attribute, so on a page that is right to left through `direction: rtl` in its CSS the hand was mirrored and the picture was not. And in a Next app that turns `:dir(rtl)` into a list of languages the class also matches in a box that is left to right inside an Arabic page: there the picture was mirrored and the hand was not. Now the root carries one number, `--side`. A class writes it for the HTML of a server (`[--side:1] [&:dir(rtl)]:[--side:-1]`), and `onResize` writes the computed direction over it. Whatever is mirrored says `scale-x-(--side)`. So Monolith, Hanami and Silvergrass need the pixel as well.
+
+The line height and the letter spacing of an Arabic title stay with `[&:dir(rtl)]`, because they belong to the letters and not to the side of the picture.
 
 ## Consequences
 

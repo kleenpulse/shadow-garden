@@ -80,6 +80,7 @@ function useScene(stage: RefObject<HTMLDivElement | null>, copy: RefObject<HTMLD
 			const high = stage.current?.clientHeight;
 			const isAbove = words && high && getComputedStyle(words).textAlign === "center";
 			box.current = hasSize ? { size, room: isAbove ? (words.offsetTop + words.offsetHeight) / high : null } : null;
+			if (stage.current) stage.current.parentElement?.style.setProperty("--side", String(sideOf(stage.current)));
 			if (box.current) scene.current?.resize(size, box.current.room);
 		},
 		onFrame: ({ dt }) => {
@@ -417,14 +418,14 @@ export default function Silvergrass({
 
 	return (
 		<div
-			className={["[:where(&)]:relative [:where(&)]:h-full [:where(&)]:w-full overflow-hidden text-(--lamp) select-none [container-type:size] print:bg-white! print:text-black", className].filter(Boolean).join(" ")}
+			className={["[:where(&)]:relative [:where(&)]:h-full [:where(&)]:w-full overflow-hidden text-(--lamp) select-none [container-type:size] [--side:1] [&:dir(rtl)]:[--side:-1] print:bg-white! print:text-black", className].filter(Boolean).join(" ")}
 			style={paint.colors}
 		>
 			<div
 				ref={stage}
 				{...role}
 				style={{ background: paint.dusk }}
-				className={`absolute inset-0 isolate touch-pan-y -outline-offset-8 outline-current/70 focus-visible:outline-2 print:invisible [&:dir(rtl)]:-scale-x-100 ${awake ? "cursor-grab active:cursor-grabbing" : ""}`}
+				className={`absolute inset-0 isolate touch-pan-y -outline-offset-8 outline-current/70 focus-visible:outline-2 print:invisible scale-x-(--side) [&:dir(rtl)]:p-px ${awake ? "cursor-grab active:cursor-grabbing" : ""}`}
 				onKeyDown={onKeyDown}
 			/>
 			<div className="pointer-events-none absolute inset-0 flex flex-col pt-[max(28px,7.5cqb)] [@container(min-aspect-ratio:5/4)]:pt-0 [@container(min-aspect-ratio:5/4)]:before:min-h-[24px] [@container(min-aspect-ratio:5/4)]:before:flex-1 [@container(min-aspect-ratio:5/4)]:after:flex-[0_1_61cqb]">

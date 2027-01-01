@@ -115,7 +115,7 @@ function Thread({ className }: { className: string }) {
 
 function StarOnRail() {
 	return (
-		<span aria-hidden className="relative block h-[7px] w-[3.4em] shrink-0 [&:dir(rtl)]:-scale-x-100 [@container(max-width:16rem)]:hidden [@container(orientation:landscape)_and_(max-width:32rem)]:hidden">
+		<span aria-hidden className="relative block h-[7px] w-[3.4em] shrink-0 scale-x-(--side) [@container(max-width:16rem)]:hidden [@container(orientation:landscape)_and_(max-width:32rem)]:hidden">
 			<span className={`${APPEAR_LAST} absolute inset-x-0 top-[3px] h-px bg-current opacity-22`} />
 			<span className="absolute top-0 -left-[3px] size-[7px] translate-x-(--throttle) transition-[translate,opacity] duration-500 ease-out group-active/throttle:duration-200 group-data-[copy=away]/ship:translate-x-[60cqi] group-data-[copy=away]/ship:opacity-0 group-data-[copy=away]/ship:[transition:translate_600ms_cubic-bezier(0.4,0,1,1),opacity_240ms_ease-out_420ms] group-data-[copy=before]/ship:-translate-x-[12em] group-data-[copy=before]/ship:opacity-0 group-data-[copy=before]/ship:transition-none motion-reduce:transition-none">
 				<Thread className="w-[60cqi] scale-x-0 group-data-[copy=away]/ship:scale-x-100 group-data-[copy=away]/ship:[transition:scale_600ms_cubic-bezier(0.4,0,1,1)]" />
@@ -142,7 +142,7 @@ function Painting({ palette, place }: { palette: Palette; place: number }) {
 	return (
 		<div
 			aria-hidden
-			className="absolute inset-0 -z-10 overflow-hidden [--r:296cqh] [--x:124.6cqh] [--y:256.9cqh] [--sun-x:-17.6cqh] [--sun-y:-3cqh] print:hidden [@container(orientation:portrait)]:[--r:263.9cqh] [@container(orientation:portrait)]:[--x:56.9cqh] [@container(orientation:portrait)]:[--y:247.2cqh] [@container(orientation:portrait)]:[--sun-x:-2cqh] [@container(orientation:portrait)]:[--sun-y:-10cqh] [&:dir(rtl)]:-scale-x-100"
+			className="absolute inset-0 -z-10 overflow-hidden [--r:296cqh] [--x:124.6cqh] [--y:256.9cqh] [--sun-x:-17.6cqh] [--sun-y:-3cqh] print:hidden [@container(orientation:portrait)]:[--r:263.9cqh] [@container(orientation:portrait)]:[--x:56.9cqh] [@container(orientation:portrait)]:[--y:247.2cqh] [@container(orientation:portrait)]:[--sun-x:-2cqh] [@container(orientation:portrait)]:[--sun-y:-10cqh] scale-x-(--side)"
 		>
 			<div
 				className="absolute top-[calc(24cqh-var(--lift,0cqh))] left-[calc(50%-60cqh)] h-[54cqh] w-[128cqh] -translate-1/2 rotate-[54deg] opacity-45 [@container(orientation:portrait)]:left-[calc(50%-17cqh)]"
@@ -311,6 +311,7 @@ export default function WarpRun({
 				bufferHeight: Math.max(1, Math.round(metrics.bufferHeight * shrink)),
 			};
 			mirrored.current = getComputedStyle(root).direction === "rtl";
+			root.style.setProperty("--side", mirrored.current ? "-1" : "1");
 			const heading = block?.querySelector("h1");
 			if (heading) measureLetters(heading, mirrored.current);
 			flight.layOut(metrics, block && spotOf(block, root, mirrored.current));
@@ -490,7 +491,7 @@ export default function WarpRun({
 			onPointerCancel={letGo}
 			onLostPointerCapture={letGo}
 			onPointerLeave={lookAhead}
-			className={["group/ship isolate [:where(&)]:relative [:where(&)]:h-full [:where(&)]:w-full touch-pan-y overflow-hidden select-none [container-type:size] print:bg-white! print:text-black!", className].filter(Boolean).join(" ")}
+			className={["group/ship isolate [:where(&)]:relative [:where(&)]:h-full [:where(&)]:w-full touch-pan-y overflow-hidden select-none [container-type:size] [--side:1] [&:dir(rtl)]:[--side:-1] print:bg-white! print:text-black!", className].filter(Boolean).join(" ")}
 			style={{ backgroundColor: palette.hex.space, color: palette.ink, "--air": palette.hex.air } as CSSProperties}
 		>
 			<div ref={gauge} aria-hidden className="pointer-events-none absolute inset-0 [&:dir(rtl)]:p-px" />
