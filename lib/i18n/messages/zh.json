@@ -834,6 +834,40 @@
         "backgroundColor": "The sky behind the snow. Pass \"transparent\" in code to lay the snow over your own page."
       }
     },
+    "dapple": {
+      "description": "Sunlight through a tree, on a plaster wall. Press and hold, and the moon slides in front of the sun: every spot turns into a thin crescent. Each round spot is a picture of the sun, because a gap between the leaves works like a pinhole camera. The leaves sway, swing along with the mouse and come to rest, and one side of the wall stays in the shade for your words.",
+      "props": {
+        "sunSize": "Radius of one round spot of sun in a box of 1280 x 720. Other boxes scale it a little, and the leaves grow with it.",
+        "density": "How thick the crown of the tree is. At 0 the sun lies on the wall in wide fields, at 1 only single spots get through.",
+        "foliage": "The leaves of the tree: broad birch, narrow olive or long bamboo.",
+        "branch": "The side from which a branch hangs into the picture. It is close to the wall, so its shadow is sharp. The light comes from that side too. On a dark wall the branch has no light behind it in the quiet part, so keep the two apart.",
+        "quiet": "The part of the wall that stays in the shade for your words. In a tall or almost square box start and end mean the lower part. Give the layer with your words pointer-events-none, and its links and buttons pointer-events-auto, so that the wall behind it can be touched.",
+        "clearing": "How wide and how dark the quiet part is. At 0 as many spots fall there as anywhere else.",
+        "wind": "How much the leaves sway. The wind dies down when nobody has moved the mouse, scrolled or typed for 16 seconds, and comes back with the next sign.",
+        "eclipse": "Where the moon stands. 0 and 1 are the full sun, 0.41 makes thin crescents and 0.5 rings. Change it from your page, on a click or with the scroll, and the moon moves there.",
+        "eclipseOnPress": "The moon comes while somebody presses and holds the wall, also through words that let the pointer pass. A press on other text, a link, a button, a field or a panel with a background of its own does not count; data-no-press marks anything else that should not call it. onEclipseChange tells your page when a press covers the sun and when it lets go.",
+        "relief": "How rough the plaster is. At 0 the wall is flat.",
+        "litColor": "Color of the wall in the sun. The soft edges of the spots take their tint from it.",
+        "shadeColor": "Color of the wall in the shade, and of the box before the first picture. A dark color turns the day into a night with a full moon. The wall prints white, so give light words print:text-black! as well.",
+        "seed": "Another number grows another tree."
+      }
+    },
+    "intaglio": {
+      "description": "An engraved security print for a page, like the rosette on a banknote. Put an order number, a name or a ticket code into serial: the same text always draws the same design, and a larger print is woven finer. It is an ornament, not a proof: among thousands of texts some look alike. The ring prints that text in small letters, or the one you put in legend. When the note tilts, two inks change places and the initials you put in mark step out of the lines, in the font you put in markFont. Press it and the lace folds into rings and opens again. Your content stands on the quiet side, a box without a fixed height grows with it, and the print comes out on paper too. In a row that scrolls sideways, give it the class touch-auto.",
+      "props": {
+        "side": "Where the print stands. Start and end put it beside your content, or above and under it in a narrow box. Below puts it under your content in every box, the best choice for an upright panel. Center lays your content over it.",
+        "size": "How big the print is. When it gets too big for its place it runs over the edge of the box, not into the words next to it.",
+        "relief": "How much the lines swell when the note tilts. At 0 the initials can only be made out from close up.",
+        "drift": "How fast the note tilts by itself. At 0 it only follows the pointer.",
+        "lineWeight": "How thick the engraved lines are.",
+        "pitch": "The distance from one line to the next. A small distance gives finer, denser lace.",
+        "underprint": "How strong the fine waves on the rest of the paper are. At 0 the paper is blank.",
+        "colorShift": "Lets the two inks change places when the note tilts, like the ink of a real banknote.",
+        "inkA": "The first ink. It prints the ring with the text, the initials and part of the lace.",
+        "inkB": "The second ink. It prints the rest of the lace.",
+        "paperColor": "The color of the paper. Your content gets a dark or a light text color that fits it."
+      }
+    },
     "morphing-text": {
       "description": "在一组词语之间进行交叉溶解的粘稠模糊变形效果。",
       "props": {
@@ -2796,7 +2830,7 @@
     },
     "react-background-components": {
       "title": "React 背景组件",
-      "intro": "Motion for the layer that sits behind everything else. Thirty-eight backgrounds that run at the back of a hero, a section, or a whole page: WebGL shader fields, canvas particle systems, drifting contour maps, and pure-CSS grids. Each one sizes itself to its container instead of the viewport, so it drops into a section as easily as a page. Palette and speed are props, and you can tune them in the browser before you copy anything."
+      "intro": "Motion for the layer that sits behind everything else. Forty backgrounds that run at the back of a hero, a section, or a whole page: WebGL shader fields, canvas particle systems, drifting contour maps, and pure-CSS grids. Each one sizes itself to its container instead of the viewport, so it drops into a section as easily as a page. Palette and speed are props, and you can tune them in the browser before you copy anything."
     },
     "react-power-user-components": {
       "title": "React 高阶用户组件",
@@ -2816,7 +2850,7 @@
     },
     "react-stagger-animation": {
       "title": "React 错落动画",
-      "intro": "Stagger is the delay you put between siblings so a group arrives as a sequence instead of a block. Forty-one components here use it: letters peeling off a word, rows entering a list, cells lighting across a grid, neon tubes striking one at a time, particles seeded out of phase. The interesting number is never the duration. It is the offset between items, and every one of these exposes it as a control you can drag."
+      "intro": "Stagger is the delay you put between siblings so a group arrives as a sequence instead of a block. Forty-two components here use it: letters peeling off a word, rows entering a list, cells lighting across a grid, neon tubes striking one at a time, particles seeded out of phase. The interesting number is never the duration. It is the offset between items, and every one of these exposes it as a control you can drag."
     },
     "react-drag-animations": {
       "title": "React 拖拽动画",
@@ -2828,7 +2862,7 @@
     },
     "react-spring-animation": {
       "title": "React 弹簧动画",
-      "intro": "Motion described by physics instead of a curve. A spring has stiffness, damping and mass rather than a duration, so it settles on its own when something interrupts it and overshoots the way a real object does. Thirty-nine components here are spring-driven: magnetic buttons, bouncing dialogs, thrown lists, follow-through on a cursor, a scrubbing history head, a knob settling into its detent. Pull the damping toward zero on any of them and watch where the overshoot stops being charming."
+      "intro": "Motion described by physics instead of a curve. A spring has stiffness, damping and mass rather than a duration, so it settles on its own when something interrupts it and overshoots the way a real object does. Forty-one components here are spring-driven: magnetic buttons, bouncing dialogs, thrown lists, follow-through on a cursor, a scrubbing history head, a knob settling into its detent. Pull the damping toward zero on any of them and watch where the overshoot stops being charming."
     },
     "react-blur-effects": {
       "title": "React 模糊效果",
@@ -2848,7 +2882,7 @@
     },
     "react-3d-tilt-effects": {
       "title": "React 3D 倾斜效果",
-      "intro": "Fifteen components that put an element in perspective and rotate it against the pointer. Tilting cards, holofoil surfaces, orbital layouts, depth that reacts to where you are looking. What decides whether this reads as expensive or cheap is the perspective distance, not the rotation angle. Too near and a small tilt distorts violently. Too far and the whole effect flattens into a slide."
+      "intro": "Sixteen components that put an element in perspective and rotate it against the pointer. Tilting cards, holofoil surfaces, orbital layouts, depth that reacts to where you are looking. What decides whether this reads as expensive or cheap is the perspective distance, not the rotation angle. Too near and a small tilt distorts violently. Too far and the whole effect flattens into a slide."
     },
     "framer-motion-components": {
       "title": "Framer Motion React 组件",
@@ -2856,7 +2890,7 @@
     },
     "react-webgl-backgrounds": {
       "title": "React WebGL 背景",
-      "intro": "Fifty-five components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Twenty-eight use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Three use Three.js, where the scene really does need a scene graph. Twenty-four more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden."
+      "intro": "Fifty-seven components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Twenty-eight use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Three use Three.js, where the scene really does need a scene graph. Twenty-six more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden."
     }
   },
   "collectionGroups": {
