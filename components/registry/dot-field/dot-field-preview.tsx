@@ -19,7 +19,7 @@ export default function DotFieldPreview({
       bulgeStrength={values.bulgeStrength as number}
       glowRadius={values.glowRadius as number}
       sparkle={still ? false : (values.sparkle as boolean)}
-      waveAmplitude={still ? 0 : (values.waveAmplitude as number)}
+      waveAmplitude={values.waveAmplitude as number}
       gradientFrom={values.gradientFrom as string}
       gradientTo={values.gradientTo as string}
       glowColor={values.glowColor as string}

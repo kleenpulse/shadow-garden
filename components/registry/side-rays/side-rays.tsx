@@ -92,7 +92,8 @@ const SideRays = ({
       const uniforms = uniformsRef.current
       // Not initialised yet, or the context went away — halt rather than spin.
       if (!renderer || !mesh || !uniforms) return false
-      uniforms.iTime.value = (uniforms.iTime.value as number) + dt
+      uniforms.iTravel.value =
+        (uniforms.iTravel.value as number) + dt * speed
       try {
         renderer.render({ scene: mesh })
       } catch {
@@ -167,9 +168,8 @@ void main() {
 
       const frag = `precision highp float;
 
-uniform float iTime;
+uniform float iTravel;
 uniform vec2 iResolution;
-uniform float iSpeed;
 uniform vec3 iRayColor1;
 uniform vec3 iRayColor2;
 uniform float iIntensity;
@@ -186,8 +186,8 @@ float rayStrength(vec2 raySource, vec2 rayRefDirection, vec2 coord, float seedA,
   vec2 sourceToCoord = coord - raySource;
   float cosAngle = dot(normalize(sourceToCoord), rayRefDirection);
   return clamp(
-    (0.45 + 0.15 * sin(cosAngle * seedA + iTime * speed)) +
-    (0.3 + 0.2 * cos(-cosAngle * seedB + iTime * speed)),
+    (0.45 + 0.15 * sin(cosAngle * seedA + iTravel * speed)) +
+    (0.3 + 0.2 * cos(-cosAngle * seedB + iTravel * speed)),
     0.0, 1.0) *
     clamp((iResolution.x - length(sourceToCoord)) / iResolution.x, 0.5, 1.0);
 }
@@ -210,8 +210,8 @@ void main() {
   vec2 rayRefDir1 = normalize(vec2(cos(0.785398 + halfSpread), sin(0.785398 + halfSpread)));
   vec2 rayRefDir2 = normalize(vec2(cos(0.785398 - halfSpread), sin(0.785398 - halfSpread)));
 
-  vec4 rays1 = vec4(iRayColor1, 1.0) * rayStrength(rayPos, rayRefDir1, tiltedCoord, 36.2214, 21.11349, iSpeed);
-  vec4 rays2 = vec4(iRayColor2, 1.0) * rayStrength(rayPos, rayRefDir2, tiltedCoord, 22.3991, 18.0234, iSpeed * 0.2);
+  vec4 rays1 = vec4(iRayColor1, 1.0) * rayStrength(rayPos, rayRefDir1, tiltedCoord, 36.2214, 21.11349, 1.0);
+  vec4 rays2 = vec4(iRayColor2, 1.0) * rayStrength(rayPos, rayRefDir2, tiltedCoord, 22.3991, 18.0234, 0.2);
 
   vec4 color = rays1 * (1.0 - iBlend) * 0.9 + rays2 * iBlend * 0.9;
 
@@ -230,9 +230,8 @@ void main() {
 
       const [flipX, flipY] = originToFlip(origin)
       const uniforms = {
-        iTime: { value: performance.now() * 0.001 },
+        iTravel: { value: performance.now() * 0.001 * speed },
         iResolution: { value: [1, 1] as number[] },
-        iSpeed: { value: speed },
         iRayColor1: { value: hexToRgb(rayColor1) as number[] },
         iRayColor2: { value: hexToRgb(rayColor2) as number[] },
         iIntensity: { value: intensity },
@@ -289,7 +288,6 @@ void main() {
   useEffect(() => {
     if (!uniformsRef.current) return
     const u = uniformsRef.current
-    u.iSpeed.value = speed
     u.iRayColor1.value = hexToRgb(rayColor1)
     u.iRayColor2.value = hexToRgb(rayColor2)
     u.iIntensity.value = intensity
@@ -303,7 +301,6 @@ void main() {
     u.iFalloff.value = falloff
     u.iOpacity.value = opacity
   }, [
-    speed,
     rayColor1,
     rayColor2,
     intensity,

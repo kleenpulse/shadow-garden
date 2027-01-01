@@ -12,7 +12,7 @@ export default function SideRaysPreview({
   return (
     <div className="absolute inset-0">
       <SideRays
-        speed={still ? 0 : (values.speed as number)}
+        speed={values.speed as number}
         rayColor1={values.rayColor1 as string}
         rayColor2={values.rayColor2 as string}
         intensity={values.intensity as number}

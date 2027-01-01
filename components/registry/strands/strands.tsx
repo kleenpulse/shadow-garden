@@ -24,7 +24,7 @@ uniform vec2 uResolution;
 uniform vec3 uColors[${MAX_COLORS}];
 uniform int uColorCount;
 uniform int uStrandCount;
-uniform float uSpeed;
+uniform float uTravel;
 uniform float uAmplitude;
 uniform float uWaviness;
 uniform float uThickness;
@@ -89,7 +89,7 @@ void main() {
     float freq = (2.0 + fi * 0.35) * uWaviness;
     float spd = 1.4 + fi * 1.2;
 
-    float tt = uTime * uSpeed;
+    float tt = uTravel;
     float w = sin(uv.x * freq + tt * spd + ph) * 0.60
             + sin(uv.x * freq * 1.1 - tt * spd * 0.7 + ph * 1.7) * 0.40;
 
@@ -298,7 +298,7 @@ export default function Strands({
 	// Mirror `paused` so the render loop self-halts without a context rebuild.
 	const pausedRef = useRef(paused);
 	pausedRef.current = paused;
-	const drawRef = useRef<((t: number) => void | false) | null>(null);
+	const drawRef = useRef<((dt: number) => void | false) | null>(null);
 	const measureRef = useRef<((m: Metrics) => void) | null>(null);
 	const glRef = useRef<WebGLRenderingContext | WebGL2RenderingContext | null>(
 		null,
@@ -310,7 +310,7 @@ export default function Strands({
 		haltOffscreen: true,
 		dpr: 2,
 		onResize: (metrics) => measureRef.current?.(metrics),
-		onFrame: ({ now }) => (drawRef.current ? drawRef.current(now) : false),
+		onFrame: ({ dt }) => (drawRef.current ? drawRef.current(dt) : false),
 		gl: () => glRef.current,
 	});
 
@@ -354,7 +354,7 @@ export default function Strands({
 					value: Math.min(propsRef.current.colors.length, MAX_COLORS),
 				},
 				uStrandCount: { value: Math.min(propsRef.current.count, MAX_STRANDS) },
-				uSpeed: { value: speed },
+				uTravel: { value: 0 },
 				uAmplitude: { value: amplitude },
 				uWaviness: { value: waviness },
 				uThickness: { value: thickness },
@@ -424,16 +424,17 @@ export default function Strands({
 			glassProgram.uniforms.uResolution.value = [targetBw, targetBh];
 		};
 
-		let lastT = -1;
-		let accum = 0;
-		const update = (t: number) => {
-			const dt = lastT >= 0 ? t - lastT : 0;
-			lastT = t;
+		let time = 0;
+		let travel = 0;
+		const update = (dt: number) => {
 			const current = propsRef.current;
 			// Accumulate the clock only while playing, so pausing freezes the phase
 			// and resuming continues without a jump.
-			if (!pausedRef.current) accum += dt;
-			program.uniforms.uTime.value = accum * 0.001;
+			if (!pausedRef.current) {
+				time += dt;
+				travel += dt * current.speed;
+			}
+			program.uniforms.uTime.value = time;
 			program.uniforms.uColors.value = buildPalette(current.colors);
 			program.uniforms.uColorCount.value = Math.min(
 				current.colors.length,
@@ -443,7 +444,7 @@ export default function Strands({
 				Math.max(Math.round(current.count), 1),
 				MAX_STRANDS,
 			);
-			program.uniforms.uSpeed.value = current.speed;
+			program.uniforms.uTravel.value = travel;
 			program.uniforms.uAmplitude.value = current.amplitude;
 			program.uniforms.uWaviness.value = current.waviness;
 			program.uniforms.uThickness.value = current.thickness;

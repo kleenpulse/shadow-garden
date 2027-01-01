@@ -83,7 +83,7 @@ uniform vec2  uRes;
 uniform float uTime;
 uniform float uIntensity;
 uniform float uDropScale;
-uniform float uSpeed;
+uniform float uTravel;
 uniform float uWander;
 uniform float uRefraction;
 uniform float uFog;
@@ -138,7 +138,7 @@ vec4 rainLayer(vec2 uv, float scale, float seed) {
   // either has water in it or it does not.
   float alive = step(1.0 - uIntensity, n);
 
-  float t = uTime * uSpeed * 0.32 + n * 17.0;
+  float t = uTravel * 0.32 + n * 17.0;
 
   // Horizontal seat in the cell, plus the wander it picks up on the way down.
   float x = (n - 0.5) * 0.62;
@@ -311,7 +311,7 @@ const Rainglass = memo(
           uTime: { value: 0 },
           uIntensity: { value: intensity },
           uDropScale: { value: dropScale },
-          uSpeed: { value: speed },
+          uTravel: { value: 0 },
           uWander: { value: wander },
           uRefraction: { value: refraction },
           uFog: { value: fog },
@@ -330,17 +330,20 @@ const Rainglass = memo(
       // seconds to break loose, and a background that opens on nothing reads as
       // broken rather than as calm.
       let elapsed = 40;
+      let travel = elapsed * speed;
 
       drawRef.current = (dt) => {
         const l = live.current;
         // Bounded, because every phase in the shader is derived from this and a
         // float32 that has climbed for an hour quantises the descent into jerks.
-        elapsed = (elapsed + (l.reducedMotion ? 0 : dt)) % 3600;
+        const step = l.reducedMotion ? 0 : dt;
+        elapsed = (elapsed + step) % 3600;
+        travel = (travel + step * l.speed) % 3600;
 
         u.uTime.value = elapsed;
         u.uIntensity.value = l.intensity;
         u.uDropScale.value = l.dropScale;
-        u.uSpeed.value = l.speed;
+        u.uTravel.value = travel;
         u.uWander.value = l.wander;
         u.uRefraction.value = l.refraction;
         u.uFog.value = l.fog;
