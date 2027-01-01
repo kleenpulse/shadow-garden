@@ -3,11 +3,13 @@ import {
 	TAU,
 	clamp,
 	dice,
-	dressBlossoms,
+	BLOSSOM_STRIDE,
+	dress,
 	growStems,
 	mix,
 	noise,
 	setBuds,
+	setLeaves,
 	shadeGrid,
 	skyAt,
 	smooth,
@@ -24,8 +26,9 @@ export interface Tree {
 	bark: Float32Array<ArrayBuffer>;
 	triangles: Uint32Array<ArrayBuffer>;
 	thick: number;
-	blossoms: ArrayBuffer;
+	crown: ArrayBuffer;
 	clusters: number;
+	sprigs: number;
 	shade: Shade;
 }
 
@@ -472,10 +475,13 @@ function growRoot(index: number, seed: number): Stem {
 export function* growTree(seed: number, sun: Vector): Generator<void, Tree> {
 	const stems = yield* growStems(seed);
 	const buds = yield* setBuds(stems, seed);
+	const leaves = yield* setLeaves(stems, seed);
 	yield;
 	const shade = yield* shadeGrid(buds, stems);
 	yield;
-	const blossoms = yield* dressBlossoms(buds, shade, sun, seed);
+	const crown = new ArrayBuffer((buds.count + leaves.count) * BLOSSOM_STRIDE);
+	yield* dress(buds, crown, 0, shade, sun, seed);
+	yield* dress(leaves, crown, buds.count, shade, sun, seed);
 	yield;
 	const roots = Array.from({ length: ROOTS }, (_, i) => growRoot(i, seed));
 	const wood = [...roots, ...stems].sort((a, b) => b.radius - a.radius);
@@ -503,5 +509,5 @@ export function* growTree(seed: number, sun: Vector): Generator<void, Tree> {
 		} else wrapTwig(sheath, stem, lighting);
 		if (++wrapped % 60 === 0) yield;
 	}
-	return { ...sheath.cut(), thick, blossoms, clusters: buds.count, shade };
+	return { ...sheath.cut(), thick, crown, clusters: buds.count, sprigs: leaves.count, shade };
 }

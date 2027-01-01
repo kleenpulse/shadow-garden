@@ -12,7 +12,9 @@ export default function HanamiPreview({ values, reducedMotion, paused }: Preview
 				windDirection={values.windDirection as number}
 				fallingPetals={values.fallingPetals as number}
 				bloomAmount={values.bloomAmount as number}
+				leafAmount={values.leafAmount as number}
 				blossomColor={values.blossomColor as string}
+				leafColor={values.leafColor as string}
 				skyColor={values.skyColor as string}
 				cameraDistance={values.cameraDistance as number}
 				parallax={values.parallax as boolean}

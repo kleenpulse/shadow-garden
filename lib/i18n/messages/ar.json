@@ -2431,14 +2431,16 @@
       }
     },
     "hanami": {
-      "description": "Under an old cherry tree at nine in the morning, looking into the light. The tree is grown in code and opens its blossoms while you watch. Brush the twigs and petals come loose, press and the branches part, drag to walk around the trunk. The button shakes the whole tree.",
+      "description": "Under an old cherry tree at nine in the morning, looking into the light. The tree is grown in code and opens its blossoms while you watch, with young leaves between them. Brush the twigs and petals come loose, press and the branches part, drag to walk around the trunk. The button shakes the whole tree.",
       "props": {
         "weather": "Sets the sky, the light, the wind and how many petals fall.",
         "windSpeed": "How hard the wind blows on the twigs and the petals.",
         "windDirection": "Where the petals go: 0 is left, 90 is toward you, 180 is right.",
         "fallingPetals": "How many petals are in the air at a time.",
-        "bloomAmount": "How much of the tree is in flower. 0 is a bare tree.",
+        "bloomAmount": "How much of the tree is in flower. 0 is a tree without blossoms.",
+        "leafAmount": "How many young leaves grow between the blossoms. 0 is a tree without leaves.",
         "blossomColor": "Color of the petals, on the tree and on the ground.",
+        "leafColor": "Color of the leaves. The youngest ones are a little redder. Try an orange for autumn.",
         "skyColor": "Color of the sky. A dark one turns the scene to night.",
         "cameraDistance": "How far you stand from the trunk.",
         "parallax": "The view leans with the pointer.",

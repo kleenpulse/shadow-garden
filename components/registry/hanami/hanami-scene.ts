@@ -3,7 +3,7 @@ import { BENCH_STRIDE, BLADES, FALLEN, TUFTS, bindBouquets, bladeMesh, buildBenc
 import { MOST_PETALS, POSE, createFlock } from "./hanami-petals";
 import * as ink from "./hanami-shaders";
 import { DAPPLE_MIDDLE, DAPPLE_REACH, GROVE_HIGH, GROVE_LONG, SHADE, SLOT, STAGE_LENGTH, SUN, type Slot } from "./hanami-shaders";
-import { BLOSSOM_STRIDE, TAU, clamp, cross, dice, mix, smooth, unit, type Shade, type Vector } from "./hanami-tree";
+import { BLOSSOM_STRIDE, FIRST_LEAF, TAU, clamp, cross, dice, mix, smooth, unit, type Shade, type Vector } from "./hanami-tree";
 import { BARK_STRIDE, growTree, type Tree } from "./hanami-wood";
 
 export type HanamiWeather = "clear" | "breezy" | "overcast" | "storm";
@@ -11,8 +11,10 @@ export type Light = [number, number, number];
 
 export interface Look {
 	blossom: Light;
+	leaf: Light;
 	sky: Light;
 	bloomAmount: number;
+	leafAmount: number;
 	fallingPetals: number;
 	windSpeed: number;
 	windDirection: number;
@@ -119,6 +121,9 @@ const UNIT = { uGrain: 0, uYoung: 1, uOld: 2, uForm: 3, uDye: 4, uDapple: 5, uGr
 const LOOPS = { uOctaves: 5, uMarks: 9, uBlades: 36, uPetals: 27 };
 const FIXED: Record<string, number> = { ...UNIT, ...LOOPS };
 
+type Amounts = Pick<Look, "bloomAmount" | "leafAmount">;
+const BARE: Amounts = { bloomAmount: -1, leafAmount: -1 };
+const FAR_BANK: Amounts = { bloomAmount: 1, leafAmount: 0 };
 type Uniform = "uToward" | "uAge" | "uDyed";
 type Pass = { program: WebGLProgram; vertex: string; fragment: string; at: Partial<Record<Uniform, WebGLUniformLocation>> };
 type Target = { texture: WebGLTexture; unit: number; frame: WebGLFramebuffer; width: number; height: number; sharp: number; format: number };
@@ -203,6 +208,7 @@ export function createScene(canvas: HTMLCanvasElement, box: Box): Scene | null {
 		sortedFrom: new Float32Array(3),
 		sinceSort: 0,
 		ranked: false,
+		clusters: 0,
 		count: 0,
 		shown: 0,
 	};
@@ -227,7 +233,7 @@ export function createScene(canvas: HTMLCanvasElement, box: Box): Scene | null {
 	let grown: Tree | null = null;
 	let seed = Number.NaN;
 	let latest = box;
-	let shaded = -1;
+	let shaded = BARE;
 	let settled = false;
 	let flurry = false;
 	let changing = 0;
@@ -248,11 +254,12 @@ export function createScene(canvas: HTMLCanvasElement, box: Box): Scene | null {
 	};
 	const sendStage = () => gl.bufferSubData(gl.UNIFORM_BUFFER, 0, stage);
 
-	const setStageForBake = (bloomAmount: number, lens: number[], right: Vector, up: Vector, finest: number, falling: number, grow: number) => {
+	const setStageForBake = ({ bloomAmount, leafAmount }: Amounts, lens: number[], right: Vector, up: Vector, finest: number, falling: number, grow: number) => {
 		put("wind", 0, 0, 0, 0);
 		put("hand", 0, 0, 0, 0);
 		put("clock", sway.clock, sway.day, 0, 0);
 		put("shift", 0, 0, 2, bloomAmount);
+		stage[SLOT.leaf + 3] = leafAmount;
 		put("bake", finest, falling, grow, 0);
 		putVector("right", right);
 		putVector("up", up);
@@ -316,10 +323,10 @@ export function createScene(canvas: HTMLCanvasElement, box: Box): Scene | null {
 		gl.bindVertexArray(wood.array);
 		gl.drawElements(gl.TRIANGLES, corners, gl.UNSIGNED_INT, 0);
 	};
-	const drawBloom = ({ program }: Pass, share: number) => {
+	const drawBloom = ({ program }: Pass, count = bloom.shown) => {
 		gl.useProgram(program);
 		gl.bindVertexArray(bloom.array);
-		gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, CARD_CORNERS, Math.floor(bloom.shown * share));
+		gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, CARD_CORNERS, count);
 	};
 	const drawBench = ({ program }: Pass) => {
 		gl.useProgram(program);
@@ -470,20 +477,21 @@ export function createScene(canvas: HTMLCanvasElement, box: Box): Scene | null {
 		wood.count = tree.triangles.length;
 		wood.thick = tree.thick;
 
-		bloom.places = new Float32Array(tree.blossoms);
-		bloom.words = new Uint32Array(tree.blossoms);
+		bloom.places = new Float32Array(tree.crown);
+		bloom.words = new Uint32Array(tree.crown);
 		bloom.sorted = new Uint32Array(bloom.words.length);
-		bloom.bins = new Uint16Array(tree.clusters);
-		bloom.count = bloom.shown = tree.clusters;
+		bloom.clusters = tree.clusters;
+		bloom.count = bloom.shown = tree.clusters + tree.sprigs;
+		bloom.bins = new Uint16Array(bloom.count);
 		gl.bindVertexArray(bloom.array);
 		load(bloom.words, bloom.points, gl.DYNAMIC_DRAW);
 		attribute(0, 4, gl.FLOAT, BLOSSOM_STRIDE, 0, 1);
 		attribute(1, 4, gl.UNSIGNED_BYTE, BLOSSOM_STRIDE, 16, 1);
 		attribute(2, 4, gl.UNSIGNED_BYTE, BLOSSOM_STRIDE, 20, 1);
-		flock.perchOn(tree.blossoms);
+		flock.perchOn(tree.crown.slice(0, tree.clusters * BLOSSOM_STRIDE));
 		shade = tree.shade;
 		settled = false;
-		shaded = -1;
+		shaded = BARE;
 		age = 0;
 	};
 
@@ -509,9 +517,9 @@ export function createScene(canvas: HTMLCanvasElement, box: Box): Scene | null {
 			for (const round of [-GROVE_LONG, 0, GROVE_LONG]) {
 				if (Math.abs(middle + round - GROVE_LONG / 2) > GROVE_LONG / 2 + 8) continue;
 				const lens = [c * sx, 0, s * sz, 0, 0, sy, 0, 0, s * sx, 0, -c * sz, 0, (2 * (middle + round)) / GROVE_LONG - 1, 0.7 / GROVE_HIGH - 1, depth, 1];
-				setStageForBake(1, lens, [c, 0, s], [0, 1, 0], 0.012, 0, 1.5);
+				setStageForBake(FAR_BANK, lens, [c, 0, s], [0, 1, 0], 0.012, 0, 1.5);
 				drawWood(pass.branchGrove, wood.thick);
-				drawBloom(pass.clusterGrove, 0.5);
+				drawBloom(pass.clusterGrove, bloom.clusters >> 1);
 			}
 		}
 		mips(map.grove);
@@ -530,11 +538,11 @@ export function createScene(canvas: HTMLCanvasElement, box: Box): Scene | null {
 		gl.bufferSubData(gl.ARRAY_BUFFER, 0, bloom.words);
 	};
 
-	const castShade = (bloomAmount: number) => {
+	const castShade = (amounts: Amounts) => {
 		const s = 1 / DAPPLE_REACH;
 		const side = unit(cross([0, 1, 0], SHADE));
 		showEveryCluster();
-		setStageForBake(bloomAmount, [s, 0, 0, 0, -SHADE[0] * s, -SHADE[2] * s, 0, 0, 0, s, 0, 0, 0, -DAPPLE_MIDDLE * s, 0, 1], side, cross(SHADE, side), 0.006, 1, 1);
+		setStageForBake(amounts, [s, 0, 0, 0, -SHADE[0] * s, -SHADE[2] * s, 0, 0, 0, s, 0, 0, 0, -DAPPLE_MIDDLE * s, 0, 1], side, cross(SHADE, side), 0.006, 1, 1);
 		into(map.dapple);
 		gl.clearColor(1, 1, 1, 1);
 		gl.clear(gl.COLOR_BUFFER_BIT);
@@ -546,7 +554,7 @@ export function createScene(canvas: HTMLCanvasElement, box: Box): Scene | null {
 		gl.colorMask(false, false, true, true);
 		drawBench(pass.benchShade);
 		gl.colorMask(false, true, false, false);
-		drawBloom(pass.clusterShade, 1);
+		drawBloom(pass.clusterShade);
 		gl.colorMask(true, true, true, true);
 		gl.disable(gl.BLEND);
 		gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -554,10 +562,11 @@ export function createScene(canvas: HTMLCanvasElement, box: Box): Scene | null {
 		setStageForView();
 	};
 
-	const refreshShade = ({ bloomAmount }: Look) => {
-		if (shaded === bloomAmount) return;
-		shaded = bloomAmount;
-		castShade(bloomAmount);
+	const refreshShade = (look: Look) => {
+		const { bloomAmount, leafAmount } = look;
+		if (shaded.bloomAmount === bloomAmount && shaded.leafAmount === leafAmount) return;
+		shaded = { bloomAmount, leafAmount };
+		castShade(look);
 	};
 
 	const growFor = (budget: number) => {
@@ -702,7 +711,7 @@ export function createScene(canvas: HTMLCanvasElement, box: Box): Scene | null {
 		drawAt(FEWER_PIXELS);
 	};
 
-	const paintLight = ({ sky, blossom, bloomAmount }: Look) => {
+	const paintLight = ({ sky, blossom, leaf, bloomAmount, leafAmount }: Look) => {
 		const { dark, gray, sunlight, skylight, glare, haze, cloud, yonder, rain } = weather;
 		const mean = (sky[0] + sky[1] + sky[2]) / 3;
 		const night = isNight(sky) ? 1 : 0;
@@ -720,6 +729,7 @@ export function createScene(canvas: HTMLCanvasElement, box: Box): Scene | null {
 		stage[SLOT.skylight + 3] = haze;
 		stage[SLOT.shift + 3] = bloomAmount;
 		putVector("blossom", blossom);
+		put("leaf", leaf[0], leaf[1], leaf[2], leafAmount);
 		putVector("lying", richer(blossom, 0.72));
 		putVector("flying", richer(blossom, 0.27));
 		put("bounce", mix(0.44 * bright, LAMPLIGHT[0], night), mix(0.4 * bright, LAMPLIGHT[1], night), mix(0.31 * bright, LAMPLIGHT[2], night), night);
@@ -857,7 +867,7 @@ export function createScene(canvas: HTMLCanvasElement, box: Box): Scene | null {
 		glow.calm = false;
 	};
 
-	const rankBloom = (bloomAmount: number) => {
+	const rankBloom = ({ bloomAmount, leafAmount }: Look) => {
 		const { eye, right, up, ahead, focal, aspect, shiftX, shiftY } = view;
 		const { places, words, bins, ends, sortedFrom, count } = bloom;
 		const moved = Math.abs(eye[0] - sortedFrom[0]) + Math.abs(eye[1] - sortedFrom[1]) + Math.abs(eye[2] - sortedFrom[2]);
@@ -872,6 +882,7 @@ export function createScene(canvas: HTMLCanvasElement, box: Box): Scene | null {
 		sortedFrom.set(eye);
 		ends.fill(0);
 		const last = bloomAmount * 1.06 * 255;
+		const lastLeaf = leafAmount * 1.06 * 255;
 		const wordsTop = stage[SLOT.blossom + 3];
 		let behind = 0;
 		for (let i = 0; i < count; i++) {
@@ -882,7 +893,8 @@ export function createScene(canvas: HTMLCanvasElement, box: Box): Scene | null {
 			const away = ahead[0] * x + ahead[1] * y + ahead[2] * z;
 			const across = ((right[0] * x + right[2] * z) * focal) / aspect + shiftX * away;
 			const above = (up[0] * x + up[1] * y + up[2] * z) * focal + shiftY * away;
-			const seen = away > 0 && words[b + 5] >>> 24 <= last && Math.abs(across) < away * 1.1 + 0.6 && Math.abs(above) < away * 1.1 + 0.9;
+			const word = words[b + 5];
+			const seen = away > 0 && word >>> 24 <= ((word & 255) < FIRST_LEAF ? last : lastLeaf) && Math.abs(across) < away * 1.1 + 0.6 && Math.abs(above) < away * 1.1 + 0.9;
 			const bin = seen ? Math.min(Math.floor((away / DEEPEST) * BINS), BINS - 1) : BINS;
 			bins[i] = bin;
 			ends[bin + 1]++;
@@ -907,7 +919,7 @@ export function createScene(canvas: HTMLCanvasElement, box: Box): Scene | null {
 		if (bloom.ranked) arrangeBloom();
 		if (!aimCamera(look)) return;
 		seekSun();
-		rankBloom(look.bloomAmount);
+		rankBloom(look);
 	};
 
 	const clearAir = ({ still, paused }: Look, dt: number) => {
@@ -965,7 +977,7 @@ export function createScene(canvas: HTMLCanvasElement, box: Box): Scene | null {
 		gl.clear(gl.DEPTH_BUFFER_BIT);
 		fill(pass.spread);
 		gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
-		drawBloom(pass.cluster, 1);
+		drawBloom(pass.cluster);
 		gl.enable(gl.CULL_FACE);
 		drawWood(pass.branch, wood.count);
 		gl.disable(gl.CULL_FACE);

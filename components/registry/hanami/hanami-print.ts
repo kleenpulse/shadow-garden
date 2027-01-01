@@ -1,12 +1,13 @@
 import { BENCH_STRIDE, buildBench, lensFor, type Box } from "./hanami-parts";
 import { isNight, richer, type HanamiWeather, type Look, type Scene } from "./hanami-scene";
 import { ACROSS, BANK, EDGE, LEVEL, SUN } from "./hanami-shaders";
-import { BLOSSOM_STRIDE, TAU, dice, mix, smooth } from "./hanami-tree";
+import { BLOSSOM_STRIDE, FIRST_LEAF, TAU, dice, mix, smooth } from "./hanami-tree";
 import { BARK_STRIDE, growTree, type Tree } from "./hanami-wood";
 
 const EYE_HEIGHT = 1.6;
 const TONES = 6;
 const FAR_TREES = 26;
+const MIXES = 7919;
 const HEDGE = "#d5dac2";
 const FADE = [1, 0.94, 0.82, 0.66, 0.48, 0.32, 0.19, 0.1, 0.04, 0.01, 0];
 
@@ -108,7 +109,31 @@ function drawTuft(paint: string, seed: number) {
 	return sprite;
 }
 
-function paintScenery(pen: CanvasRenderingContext2D, room: number, { sky, blossom, bloomAmount, cameraDistance, weather }: Look, tree: Tree) {
+function drawSprig(paint: string, seed: number) {
+	const sprite = document.createElement("canvas");
+	sprite.width = sprite.height = 48;
+	const pen = sprite.getContext("2d");
+	if (!pen) return sprite;
+	const roll = dice(seed);
+	pen.fillStyle = paint;
+	for (let i = 0; i < 7; i++) {
+		const side = i === 6 ? 0 : i % 2 ? 1 : -1;
+		const turn = side * mix(1.2, 0.6, i / 6) + 0.3 * (roll() - 0.5);
+		const long = mix(13, 17, roll());
+		pen.save();
+		pen.translate(24, mix(40, 19, i / 6));
+		pen.rotate(turn);
+		pen.beginPath();
+		pen.moveTo(0, 0);
+		pen.quadraticCurveTo(0.42 * long, -0.45 * long, 0, -long);
+		pen.quadraticCurveTo(-0.42 * long, -0.45 * long, 0, 0);
+		pen.fill();
+		pen.restore();
+	}
+	return sprite;
+}
+
+function paintScenery(pen: CanvasRenderingContext2D, room: number, { sky, blossom, leaf, bloomAmount, leafAmount, cameraDistance, weather }: Look, tree: Tree) {
 	const { width, height } = pen.canvas;
 	const { focal, shiftX, shiftY } = lensFor(width / height, room, cameraDistance);
 	const scale = (focal * height) / 2;
@@ -122,6 +147,7 @@ function paintScenery(pen: CanvasRenderingContext2D, room: number, { sky, blosso
 		const lit = k / (TONES - 1);
 		return drawTuft(css(blossom.map((v) => mix(0.62, 1.02, lit) * v ** mix(1.9, 0.5, lit))), k + 3);
 	});
+	const sprigs = Array.from({ length: TONES }, (_, k) => drawSprig(css(leaf.map((v) => mix(0.5, 0.9, k / (TONES - 1)) * v + (0.1 * k) / TONES)), k + 31));
 
 	const fade = (gradient: CanvasGradient, rgb: string, strength: number) => {
 		FADE.forEach((alpha, i) => gradient.addColorStop(i / (FADE.length - 1), `rgb(${rgb} / ${alpha * strength})`));
@@ -223,16 +249,20 @@ function paintScenery(pen: CanvasRenderingContext2D, room: number, { sky, blosso
 		fillFacets("#e9edf1", points, BENCH_STRIDE, those((kind) => kind === 2));
 	};
 	const drawBlossoms = (before: boolean) => {
-		const places = new Float32Array(tree.blossoms);
-		const bytes = new Uint8Array(tree.blossoms);
+		const places = new Float32Array(tree.crown);
+		const bytes = new Uint8Array(tree.crown);
 		const last = bloomAmount * 1.06 * 255;
+		const lastLeaf = leafAmount * 1.06 * 255;
+		const many = bytes.length / BLOSSOM_STRIDE;
 		for (let tone = 0; tone < TONES; tone++) {
-			for (let b = 0; b < bytes.length; b += BLOSSOM_STRIDE) {
+			for (let i = 0; i < many; i++) {
+				const b = ((i * MIXES) % many) * BLOSSOM_STRIDE;
 				const [x, y, z, size] = places.subarray(b / 4, b / 4 + 4);
 				const lit = (0.55 * bytes[b + 16] + 0.45 * bytes[b + 17]) / 255;
-				if (z > nearest || z > 0 !== before || bytes[b + 23] >= last || Math.min(Math.floor(lit * 1.5 * TONES), TONES - 1) !== tone) continue;
-				const reach = (1.25 * size * scale) / (cameraDistance - z);
-				pen.drawImage(tufts[tone], across(x, z) - reach, down(y, z) - reach, 2 * reach, 2 * reach);
+				const isLeaf = bytes[b + 20] >= FIRST_LEAF;
+				if (z > nearest || z > 0 !== before || bytes[b + 23] >= (isLeaf ? lastLeaf : last) || Math.min(Math.floor(lit * 1.5 * TONES), TONES - 1) !== tone) continue;
+				const reach = ((isLeaf ? 0.95 : 1.25) * size * scale) / (cameraDistance - z);
+				pen.drawImage((isLeaf ? sprigs : tufts)[tone], across(x, z) - reach, down(y, z) - reach, 2 * reach, 2 * reach);
 			}
 		}
 	};
