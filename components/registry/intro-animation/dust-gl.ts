@@ -195,7 +195,7 @@ void main() {
   // Arrival is a brief per-grain fade rather than a step — with the hash
   // stagger above, the char stipples in. Then opaque through most of the
   // travel and a long tail. Fast grains slightly ghosted — motion blur.
-  float lifeK = 1.0 - lifeFrac;
+  float lifeK = max(1.0 - lifeFrac, 0.0);
   float alpha = clamp((uTime - visibleT) / 0.05, 0.0, 1.0) * pow(lifeK, 1.7);
   alpha *= mix(1.0, 0.62, (vrank / 460.0) * step(0.001, tf));
   vAlpha = alpha;

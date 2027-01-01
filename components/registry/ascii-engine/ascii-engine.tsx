@@ -208,7 +208,7 @@ void main() {
     vec3 n = normalAt(p);
     vec3 l = normalize(vec3(0.6, 0.8, 0.45));
     float diff = max(dot(n, l), 0.0);
-    float rim = pow(1.0 - max(dot(n, -rd), 0.0), 2.0);
+    float rim = pow(1.0 - clamp(dot(n, -rd), 0.0, 1.0), 2.0);
     lum = 0.12 + diff * 0.85;
     // The silhouette term, carried in G so the display pass can add it back
     // without it polluting the shading it is meant to rescue.

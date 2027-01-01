@@ -222,7 +222,7 @@ void main() {
 	int tone = int(paint + 0.5);
 	vec3 paintwork = PAINT[tone];
 	float sunny = dot(up, uSun.xyz);
-	float edge = pow(1.0 - max(dot(up, -way), 0.0), 4.0);
+	float edge = pow(1.0 - clamp(dot(up, -way), 0.0, 1.0), 4.0);
 	float around = 0.5 + 0.5 * dot(up.xz, normalize(uSun.xz));
 	vec3 light = paintwork * (dusk * (0.14 + 0.3 * max(up.y, 0.0) + 0.5 * around * around) + uBeam * (0.9 * max(sunny, 0.0) + 0.16 * around * around));
 	light += (dusk * 0.3 + uBeam * 0.6 * smoothstep(0.3, 0.8, around)) * edge * 1.2;
@@ -324,7 +324,8 @@ void main() {
 		float hull = boatAt(pixel + vec2(0.0, 0.05 * uPrint.w)).a;
 		float bow = smoothstep(0.02, 0.36, along);
 		float churn = textureLod(uLace, flatly / 23.0 + uClock * 40.0, 3.5).x;
-		float wash = hull * exp(-pow(behind / (1.6 + 2.6 * bow), 2.0)) * smoothstep(0.26 - 0.13 * bow - 0.15 * uAfloat.w, 0.56, churn);
+		float trail = behind / (1.6 + 2.6 * bow);
+		float wash = hull * exp(-trail * trail) * smoothstep(0.26 - 0.13 * bow - 0.15 * uAfloat.w, 0.56, churn);
 		boat += vec4(develop(uFoam * dusk * 1.3), 1.0) * wash * left * 0.85;
 		boat.a += (1.0 - boat.a) * (1.0 - dry) * shade * 0.7 * exp(-max(under, 0.0) / uPrint.w * 2.6 + min(behind, 0.0) / 24.0);
 	}

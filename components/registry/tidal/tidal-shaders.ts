@@ -609,7 +609,7 @@ vec3 water(vec3 ray, vec4 place, float climb) {
 	slope += onward * 0.5 * (sqrt(rising * rising + 0.008) - rising);
 	float lost = 0.013 + max(middle.w - dot(middle.xy, middle.xy), 0.0) + max(small.w - dot(small.xy, small.xy), 0.0);
 	vec3 up = normalize(vec3(-slope.x, 1.0, -slope.y));
-	float seen = max(dot(up, -way), 0.0);
+	float seen = clamp(dot(up, -way), 0.0, 1.0);
 
 	float away = max(abs(flatly.x), abs(flatly.y));
 	int ring = away < FOAM_REACH.x * 0.98 ? 0 : away < FOAM_REACH.y * 0.98 ? 1 : 2;

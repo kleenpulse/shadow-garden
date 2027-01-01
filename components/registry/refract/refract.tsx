@@ -179,7 +179,8 @@ void main(){
     // travelling specular streak across the pane
     float sweep = fract(t * 0.11);
     float band = dot(rel, normalize(vec2(0.8, 0.6))) / (halfSize.x * 2.0) + 0.5;
-    float streak = exp(-pow((band - sweep) * 7.0, 2.0));
+    float fromStreak = (band - sweep) * 7.0;
+    float streak = exp(-fromStreak * fromStreak);
     col += vec3(1.0) * streak * uGlare * (0.10 + fres * 0.5);
 
     // top-edge highlight so the slab reads lit from above

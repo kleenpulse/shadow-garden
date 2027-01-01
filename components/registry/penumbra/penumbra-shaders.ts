@@ -522,7 +522,7 @@ void main() {
 	vec3 brass = clean * mix(vec3(1.0), vec3(0.62, 0.64, 0.55), worn);
 	vec3 steel = vec3(dot(uMetal.rgb, vec3(0.3, 0.5, 0.2))) * mix(0.1, 0.2, worn) + uNight.rgb * 0.1;
 	vec3 skin = mix(brass, steel, isSteel) * vMetal.z;
-	float grazing = pow(1.0 - max(dot(normal, view), 0.0), 5.0);
+	float grazing = pow(1.0 - clamp(dot(normal, view), 0.0, 1.0), 5.0);
 	vec3 mirror = mix(skin, vec3(1.0), grazing * mix(0.7, 0.25, isSteel));
 	vec3 bounce = roomAt(vPlace, reflect(-view, normal)) * (0.9 + brushed.y * 0.12);
 	vec3 light = uLampColor.rgb * fall * facing;
@@ -695,7 +695,7 @@ void main() {
 	float onCap = clamp(0.5 - box(at - vec2(0.0, 0.0635), vec2(0.0128, 0.0065), 0.001) / pixel, 0.0, 1.0);
 	result = over(result, cap, onCap);
 	float edge = pow(abs(turn), 6.0);
-	vec3 bakelite = hot * (0.006 + 1.1 * exp(-max(at.y - 0.0668, 0.0) / 0.0016) * (0.35 + 0.65 * front) + 0.05 * exp(-max(at.y - 0.067, 0.0) / 0.012) + 0.03 * exp(-pow((turn + 0.45) * 5.0, 2.0)) + 0.1 * edge * exp(-max(at.y - 0.067, 0.0) / 0.02));
+	vec3 bakelite = hot * (0.006 + 1.1 * exp(-max(at.y - 0.0668, 0.0) / 0.0016) * (0.35 + 0.65 * front) + 0.05 * exp(-max(at.y - 0.067, 0.0) / 0.012) + 0.03 * exp(-25.0 * (turn + 0.45) * (turn + 0.45)) + 0.1 * edge * exp(-max(at.y - 0.067, 0.0) / 0.02));
 	float socket = min(box(at - vec2(0.0, 0.086), vec2(0.0165, 0.0195), 0.004), box(at - vec2(0.0, 0.108), vec2(0.0085, 0.01), 0.003));
 	float onSocket = clamp(0.5 - socket / pixel, 0.0, 1.0);
 	color = over(result, bakelite, onSocket);

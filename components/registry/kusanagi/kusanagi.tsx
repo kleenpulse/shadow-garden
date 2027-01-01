@@ -943,7 +943,7 @@ void main() {
   vec3 V = normalize(cameraPosition - vWorld);
   vec3 n = normalize(vNormal);
   if (dot(n, V) < 0.0) n = -n;
-  float ndv = max(dot(n, V), 0.0);
+  float ndv = clamp(dot(n, V), 0.0, 1.0);
   float fres = pow(1.0 - ndv, 5.0);
   vec3 env = envAt(reflect(-V, n));
   float up = n.y * 0.5 + 0.5;
