@@ -83,6 +83,7 @@ function* act(
 					clientY: box.y + box.height * atY + byY * share,
 					pointerId: 1,
 					pointerType: "mouse",
+					buttons: type === "pointerup" ? 0 : 1,
 					isPrimary: true,
 					bubbles: true,
 					cancelable: true,

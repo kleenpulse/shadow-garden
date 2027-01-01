@@ -70,11 +70,6 @@ const type = (selector: string, text: string, then: number): DemoStep[] => [
 	wait(then),
 ];
 
-const press = (selector: string, at: Point, then: number): DemoStep[] => [
-	{ press: selector, at },
-	wait(then),
-];
-
 const flick = (selector: string, by: Point, then: number): DemoStep[] => [
 	{ press: selector, by },
 	wait(then),
@@ -315,12 +310,11 @@ export const CARD_LIVE: Record<string, CardLive> = {
 		demo: { loop: [{ key: " ", on: "button", hold: 1250 }, wait(2000)] },
 	},
 	"infinite-canvas": {
-		stage: 640,
+		stage: 900,
 		demo: {
 			loop: [
-				...press(".bottom-3", [0.55, 0.3], 1300),
-				...press(".bottom-3", [0.2, 0.5], 1300),
-				...press(".bottom-3", [0.4, 0.55], 1300),
+				...drag('[aria-label="The courier"]', [0.5, 0.7], [-60, 90], 900, 1300),
+				...drag('[aria-label="The courier"]', [0.5, 0.7], [60, -90], 900, 1600),
 			],
 		},
 	},

@@ -2110,16 +2110,18 @@
       }
     },
     "infinite-canvas": {
-      "description": "A pannable, zoomable infinite board holding real DOM cards. One world element under a single translate-and-scale, so focus survives and nothing ever remounts when the camera moves. Drag the background to pan with inertia. The wheel zooms to the cursor by holding the world point under it fixed, cards drag independently and glide onto the grid on release, and the corner minimap mirrors the extent and jumps the camera where you click. Camera state lives in one ref written by handlers and the loop, and every consumer, from the world transform to the backdrop plane to the minimap, derives from it in a single write pass per frame, so React never renders a camera frame. Arrow keys pan and plus and minus zoom when the board holds focus.",
+      "description": "An endless pinboard for real content: cards hang from pins, and red thread ties them together. Take a card and it swings around your finger, the threads give way, and it settles on the grid where you let go. Throw the board and it glides, the wheel zooms to the pointer, two fingers pinch. From far away each card shows only its title, so the board turns into a map.",
       "props": {
-        "friction": "Glide decay after a thrown pan — low stops dead, high coasts.",
-        "zoomSpeed": "Wheel-to-zoom gearing.",
-        "minZoom": "How far out the camera may pull.",
-        "maxZoom": "How far in the camera may push.",
-        "gridSnap": "Dropped cards glide onto the nearest grid point.",
-        "gridSize": "World-space grid pitch — the snap target and the backdrop's cell size both.",
-        "minimap": "Corner map of the extent; click it to jump the camera.",
-        "backdrop": "The plane texture that moves with the camera — it is what makes the pan legible."
+        "friction": "How long the board glides after a throw. Low stops at once, high goes on and on.",
+        "zoomSpeed": "How much one turn of the wheel zooms.",
+        "minZoom": "The farthest view.",
+        "maxZoom": "The closest view.",
+        "gridSnap": "A card that you let go slides to the nearest point of the grid.",
+        "gridSize": "Step of the grid. Dots and lines are drawn at the same distance.",
+        "minimap": "A small map of the whole board in the corner. Press or drag on it to go there. Its buttons zoom, and the one in the middle shows everything.",
+        "backdrop": "What the wall is made of.",
+        "threadColor": "Color of the threads and the pins.",
+        "accentColor": "The view on the small map, and the frame around whatever has the keyboard focus."
       }
     },
     "patchbay": {
@@ -2869,7 +2871,7 @@
     },
     "react-spring-animation": {
       "title": "حركة الزنبرك لـ React",
-      "intro": "Motion described by physics instead of a curve. A spring has stiffness, damping and mass rather than a duration, so it settles on its own when something interrupts it and overshoots the way a real object does. Forty-one components here are spring-driven: magnetic buttons, bouncing dialogs, thrown lists, follow-through on a cursor, a scrubbing history head, a knob settling into its detent. Pull the damping toward zero on any of them and watch where the overshoot stops being charming."
+      "intro": "Motion described by physics instead of a curve. A spring has stiffness, damping and mass rather than a duration, so it settles on its own when something interrupts it and overshoots the way a real object does. Forty-two components here are spring-driven: magnetic buttons, bouncing dialogs, thrown lists, follow-through on a cursor, a scrubbing history head, a knob settling into its detent. Pull the damping toward zero on any of them and watch where the overshoot stops being charming."
     },
     "react-blur-effects": {
       "title": "تأثيرات التمويه لـ React",

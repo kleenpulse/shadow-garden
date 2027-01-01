@@ -5,7 +5,7 @@ import RubiksCube, { type CubePalette } from "./rubiks-cube";
 
 export default function RubiksCubePreview({ values, reducedMotion, paused }: PreviewProps) {
   return (
-    <div className="relative h-full w-full">
+    <div className="relative h-full w-full on-card:pb-[36%]" style={{ backgroundColor: values.background as string }}>
       <RubiksCube
         autoRotate={values.autoRotate as boolean}
         rotationSpeed={values.rotationSpeed as number}

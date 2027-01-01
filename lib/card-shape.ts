@@ -69,7 +69,6 @@ export const CARD_SHAPE: Record<string, Shape> = {
 	stream: "tall",
 	patchbay: "tall",
 	masonry: "tall",
-	"rubiks-cube": "tall",
 	"timeline-scrubber": "wide",
 	"data-grid": "large",
 	pathfinder: "tall",
