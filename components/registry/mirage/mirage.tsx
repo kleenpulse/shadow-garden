@@ -230,6 +230,8 @@ function buildTaper(w: number, h: number, hold: number): string {
   return canvas.toDataURL();
 }
 
+const FRESH = 0.5;
+
 const Mirage = memo(
   ({
     children,
@@ -257,6 +259,8 @@ const Mirage = memo(
     const filterId = `sg-mirage-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
 
     const gathered = useRef(0);
+    const moved = useRef(0);
+    const drift = useRef(0);
     const pointer = useRef({ x: 0.5, y: 0.5, over: false });
     const box = useRef({ w: 0, h: 0 });
 
@@ -272,8 +276,9 @@ const Mirage = memo(
     // rendered map's period and the fix is undone.
     const tileRef = useRef(maps.tile);
 
-    const live = useRef({ mode, intensity, speed, scale, chroma, trigger, edgeHold, reducedMotion });
-    live.current = { mode, intensity, speed, scale, chroma, trigger, edgeHold, reducedMotion };
+    const isStill = paused || reducedMotion;
+    const live = useRef({ mode, intensity, speed, scale, chroma, trigger, edgeHold, isStill });
+    live.current = { mode, intensity, speed, scale, chroma, trigger, edgeHold, isStill };
 
     const rebuild = useRef<(() => void) | null>(null);
     rebuild.current = () => {
@@ -295,7 +300,7 @@ const Mirage = memo(
 
     const loop = useAnimationLoop({
       target: containerRef,
-      halted: paused || reducedMotion,
+      halted: isStill,
       haltOffscreen: true,
       onResize: (m: Metrics) => {
         const changed =
@@ -304,7 +309,7 @@ const Mirage = memo(
         box.current = { w: m.width, h: m.height };
         if (changed) rebuild.current?.();
       },
-      onFrame: ({ elapsed }) => {
+      onFrame: ({ dt }) => {
         const l = live.current;
         const noise = noiseRef.current;
         const disp = dispRef.current;
@@ -312,8 +317,11 @@ const Mirage = memo(
         const active = l.trigger === "always" ? 1 : pointer.current.over ? 1 : 0;
         // Eased rather than switched. A displacement that snaps on reads as the
         // element being swapped out; one that rises reads as air beginning to move.
-        gathered.current += (active - gathered.current) * 0.09;
+        if (!l.isStill) moved.current += dt;
+        const isFresh = l.isStill && moved.current < FRESH;
+        gathered.current += (active - gathered.current) * (isFresh ? 1 : 0.09);
 
+        drift.current += dt * l.speed;
         if (noise) {
           // Two incommensurate rates so the drift never settles into a visible
           // period, wrapped at exactly one tile. The wrap is only invisible
@@ -321,7 +329,7 @@ const Mirage = memo(
           // period instead of constructing it and the whole element jumps to a
           // different distortion once per wrap.
           const tile = tileRef.current;
-          const t = elapsed * l.speed;
+          const t = drift.current;
           const ox = -(((t * 26) % tile) + tile) % tile;
           const oy = -(((t * 17) % tile) + tile) % tile;
           noise.setAttribute("x", ox.toFixed(2));
