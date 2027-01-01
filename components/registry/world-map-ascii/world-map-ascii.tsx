@@ -31,6 +31,8 @@ function updateParticle(
 	mouseX: number,
 	mouseY: number,
 	t: number,
+	steps: number,
+	back: number,
 	mouseRadius: number,
 	drift: number,
 ) {
@@ -39,20 +41,20 @@ function updateParticle(
 	const distSq = dx * dx + dy * dy;
 	const maxDistSq = mouseRadius * mouseRadius;
 
-	if (mouseRadius > 0 && distSq < maxDistSq) {
+	if (mouseRadius > 0 && distSq > 0 && distSq < maxDistSq) {
 		const distance = Math.sqrt(distSq);
 		const force = (mouseRadius - distance) / mouseRadius;
-		p.x -= (dx / distance) * force * p.density;
-		p.y -= (dy / distance) * force * p.density;
+		p.x -= (dx / distance) * force * p.density * steps;
+		p.y -= (dy / distance) * force * p.density * steps;
 	} else {
 		const rx = p.x - p.baseX;
 		const ry = p.y - p.baseY;
-		if (rx !== 0) p.x -= rx / 15;
-		if (ry !== 0) p.y -= ry / 15;
+		p.x -= rx * back;
+		p.y -= ry * back;
 	}
 
-	p.x += Math.sin(t + p.baseY) * drift;
-	p.y += Math.cos(t + p.baseX) * drift;
+	p.x += Math.sin(t + p.baseY) * drift * steps;
+	p.y += Math.cos(t + p.baseX) * drift * steps;
 }
 
 export default function WorldMapAscii({
@@ -65,7 +67,8 @@ export default function WorldMapAscii({
 }: WorldMapAsciiProps) {
 	const canvasRef = useRef<HTMLCanvasElement>(null);
 	const containerRef = useRef<HTMLDivElement>(null);
-	const drawRef = useRef<((now: number) => void | false) | null>(null);
+	const drawRef = useRef<((dt: number) => void | false) | null>(null);
+	const time = useRef(0);
 	const measureRef = useRef<((m: Metrics) => void) | null>(null);
 
 	const loop = useAnimationLoop({
@@ -75,7 +78,7 @@ export default function WorldMapAscii({
 		dpr: 1,
 		resizeDebounceMs: 150,
 		onResize: (metrics) => measureRef.current?.(metrics),
-		onFrame: ({ now }) => (drawRef.current ? drawRef.current(now) : false),
+		onFrame: ({ dt }) => (drawRef.current ? drawRef.current(dt) : false),
 	});
 
 	useEffect(() => {
@@ -148,10 +151,13 @@ export default function WorldMapAscii({
 			}
 		};
 
-		const animate = (now: number) => {
+		const animate = (dt: number) => {
 			ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-			const t = now * 0.001;
+			time.current += dt;
+			const t = time.current;
+			const steps = dt * 60;
+			const back = 1 - (14 / 15) ** steps;
 			const len = particles.length;
 
 			// Batch all draws: set state once, single path, single fill
@@ -159,7 +165,7 @@ export default function WorldMapAscii({
 			ctx.beginPath();
 			for (let i = 0; i < len; i++) {
 				const p = particles[i];
-				updateParticle(p, mouseX, mouseY, t, mouseRadius, drift);
+				updateParticle(p, mouseX, mouseY, t, steps, back, mouseRadius, drift);
 				ctx.moveTo(p.x + particleSize, p.y);
 				ctx.arc(p.x, p.y, particleSize, 0, Math.PI * 2);
 			}

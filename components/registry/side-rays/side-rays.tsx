@@ -86,13 +86,13 @@ const SideRays = ({
       renderer.setSize(width, height)
       uniforms.iResolution.value = [bufferWidth, bufferHeight]
     },
-    onFrame: ({ now }) => {
+    onFrame: ({ dt }) => {
       const renderer = rendererRef.current
       const mesh = meshRef.current
       const uniforms = uniformsRef.current
       // Not initialised yet, or the context went away — halt rather than spin.
       if (!renderer || !mesh || !uniforms) return false
-      uniforms.iTime.value = now * 0.001
+      uniforms.iTime.value = (uniforms.iTime.value as number) + dt
       try {
         renderer.render({ scene: mesh })
       } catch {
@@ -230,7 +230,7 @@ void main() {
 
       const [flipX, flipY] = originToFlip(origin)
       const uniforms = {
-        iTime: { value: 0 },
+        iTime: { value: performance.now() * 0.001 },
         iResolution: { value: [1, 1] as number[] },
         iSpeed: { value: speed },
         iRayColor1: { value: hexToRgb(rayColor1) as number[] },
