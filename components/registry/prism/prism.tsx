@@ -245,6 +245,7 @@ const Prism = ({
     dragging: false,
     lastX: 0,
     lastY: 0,
+    lastT: 0,
   });
 
   const renderStillRef = useRef<(() => void) | null>(null);
@@ -390,6 +391,7 @@ const Prism = ({
       o.velPitch = 0;
       o.lastX = e.clientX;
       o.lastY = e.clientY;
+      o.lastT = e.timeStamp;
       container.setPointerCapture(e.pointerId);
     };
     const onPointerMove = (e: PointerEvent) => {
@@ -397,13 +399,17 @@ const Prism = ({
       if (!o.dragging || !e.isPrimary) return;
       const dx = e.clientX - o.lastX;
       const dy = e.pointerType === "mouse" ? e.clientY - o.lastY : 0;
+      const seconds = (e.timeStamp - o.lastT) / 1000;
       o.lastX = e.clientX;
       o.lastY = e.clientY;
+      o.lastT = e.timeStamp;
       o.yaw += dx * 0.006;
       o.pitch += dy * 0.006;
       o.pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, o.pitch));
-      o.velYaw = dx * 0.006 * 60;
-      o.velPitch = dy * 0.006 * 60;
+      if (seconds > 0.001) {
+        o.velYaw = (dx * 0.006) / seconds;
+        o.velPitch = (dy * 0.006) / seconds;
+      }
       // dragging while paused still repaints — start() draws one frame and
       // the body self-halts again if still paused.
       loop.start();
@@ -412,8 +418,9 @@ const Prism = ({
       const o = orbit.current;
       if (!o.dragging || !e.isPrimary) return;
       o.dragging = false;
-      if (e.type === "pointercancel") {
-        o.yaw = startYaw;
+      const isCancelled = e.type === "pointercancel";
+      if (isCancelled) o.yaw = startYaw;
+      if (isCancelled || e.timeStamp - o.lastT > 90) {
         o.velYaw = 0;
         o.velPitch = 0;
       }
