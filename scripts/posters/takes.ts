@@ -67,6 +67,7 @@ export const TAKES: Record<string, Take> = {
 	inlay: { after: 3500 },
 	"inline-edit": { after: 1950 },
 	inscribe: { after: 1600 },
+	intaglio: { after: 1700 },
 	"intro-animation": { after: 2900 },
 	kanban: { after: 900 },
 	keycast: { after: 2700 },
