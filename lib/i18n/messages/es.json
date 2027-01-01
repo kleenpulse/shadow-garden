@@ -687,14 +687,17 @@
       }
     },
     "sakura-tree": {
-      "description": "A painterly toon-shaded 3D cherry-blossom scene with wind-driven falling petals.",
+      "description": "An old cherry tree in full blossom, painted on a six-panel folding screen of gold leaf. The room is dark, and one paper lantern on the floor lights the screen from below. Petals come loose from the painting, fall as real petals with a shadow on the gold, and stay on the floorboards. Move the mouse to carry the lantern, drag to walk along the screen, and press a branch to blow its petals off. The weather changes the light and the metal: warm gold on a clear night, silver leaf under a gray sky, tarnished silver in the rain. When nobody is around, the wind dies down and the screen stops drawing.",
       "props": {
-        "windSpeed": "Branch sway and petal drift speed.",
-        "fallingPetals": "Number of petals drifting through the air. Fades out and disables when bloom is zero.",
-        "bloomAmount": "Canopy fullness, bare branches to full blossom.",
-        "weather": "Bundles ambient light, fog density and a wind multiplier.",
-        "windDirection": "Compass direction the petals drift toward.",
-        "cameraDistance": "Orbit radius — how far the camera sits from the tree."
+        "windSpeed": "How hard the wind blows. It sways the twigs and carries the petals.",
+        "fallingPetals": "How many petals are in the air at once.",
+        "bloomAmount": "How much of the tree is in blossom. At 0 only the young leaves are left.",
+        "weather": "The light in the room and the metal of the screen: gold for clear and breezy, silver for overcast, tarnished silver with rain for storm.",
+        "windDirection": "The way the petals drift. 0 carries them to the left, 180 to the right, 90 toward you.",
+        "cameraDistance": "How far away you stand. Up close the gold fills the whole box, from far away you see the screen in its room.",
+        "blossomColor": "Color of the blossoms and the petals.",
+        "leafColor": "Color of the green leaves. The youngest leaves stay red-brown.",
+        "seed": "The same number always paints the same tree. Another number paints another one."
       }
     },
     "flock-field": {
@@ -2893,7 +2896,7 @@
     },
     "react-webgl-backgrounds": {
       "title": "Fondos WebGL en React",
-      "intro": "Fifty-seven components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Twenty-eight use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Three use Three.js, where the scene really does need a scene graph. Twenty-six more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden."
+      "intro": "Fifty-seven components that render on the GPU through a WebGL context: fragment-shader gradients, particle fields, fluid simulations, an agent-based slime mould, rain running down a pane of glass, a raymarched black hole. Twenty-eight use ogl, a wrapper small enough that the whole bundle costs less than one hero image. Two use Three.js, where the scene really does need a scene graph. Twenty-seven more talk to WebGL directly and need no package at all. All of them size to their container and halt the render loop when the tab is hidden."
     }
   },
   "collectionGroups": {

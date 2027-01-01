@@ -2219,14 +2219,6 @@
       "count": 2
     }
   },
-  "components/registry/sakura-tree/sakura-tree.tsx": {
-    "local/no-comments": {
-      "count": 124
-    },
-    "react-hooks/immutability": {
-      "count": 6
-    }
-  },
   "components/registry/scramble-text/scramble-text.tsx": {
     "local/no-comments": {
       "count": 15
