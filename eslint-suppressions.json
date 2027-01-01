@@ -3172,7 +3172,7 @@
   },
   "components/shell/NewBadge.tsx": {
     "local/no-comments": {
-      "count": 17
+      "count": 10
     },
     "react-hooks/set-state-in-effect": {
       "count": 1
@@ -3233,7 +3233,7 @@
   },
   "components/shell/Sidebar.tsx": {
     "local/no-comments": {
-      "count": 71
+      "count": 70
     },
     "react-hooks/set-state-in-effect": {
       "count": 3
