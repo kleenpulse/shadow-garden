@@ -14,7 +14,7 @@ export default function PasscodePreview({
     <div className="flex h-full w-full flex-col items-center justify-center gap-6 px-6">
       <p className="text-center font-sans text-[13px] text-ink-dim">
         We sent a code to{" "}
-        <span className="text-ink">operator@motion-garden.dev</span>
+        <span className="whitespace-nowrap text-ink">operator@motion-garden.dev</span>
       </p>
 
       <Passcode
@@ -36,7 +36,7 @@ export default function PasscodePreview({
 
       {/* The correct code is on screen on purpose: without it the only reachable
           state is the rejection, and the fold into the tick would never be seen. */}
-      <p data-page-only className="font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
+      <p data-page-only className="text-center font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
         try {code} · or paste any {values.length as number} characters
       </p>
     </div>

@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useUIStore, type WorkspaceTab } from "@/lib/store";
 import { useInteractionSound } from "@/hooks/use-interaction-sound";
 import PillTabs, { type PillTabItem } from "./PillTabs";
+import WiderScreenNote from "./WiderScreenNote";
 
 export default function WorkspaceTabs({
 	slug,
@@ -59,6 +60,7 @@ export default function WorkspaceTabs({
 				<Fragment>{promptSlot}</Fragment>
 			</div>
 			<div role="tabpanel" hidden={activeTab !== "preview"}>
+				<WiderScreenNote slug={slug} />
 				{preview}
 			</div>
 			<div role="tabpanel" hidden={activeTab !== "code"}>

@@ -1401,7 +1401,7 @@ const PhysicsEngine = memo(function PhysicsEngine({
 			ctx!.globalAlpha = 0.45;
 			ctx!.font = '10px ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace';
 			ctx!.textAlign = "center";
-			ctx!.fillText(reduce ? "static preview · reduced motion" : "drag a body to throw it", cssW / 2, 20);
+			if (!pr.showEnergy || cssW >= 680) ctx!.fillText(reduce ? "static preview · reduced motion" : "drag a body to throw it", cssW / 2, 20);
 			ctx!.globalAlpha = 1;
 			ctx!.textAlign = "left";
 		}

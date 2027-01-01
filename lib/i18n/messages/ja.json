@@ -224,7 +224,8 @@
       "label": "参照プレビュー — 差し替えるにはソースをドロップしてください"
     },
     "liveWorkspace": {
-      "fullscreenAria": "プレビューをフルスクリーンで開く"
+      "fullscreenAria": "プレビューをフルスクリーンで開く",
+      "widerScreen": "より快適にご覧いただくには、幅の広い画面をお使いください。"
     },
     "previewStats": {
       "groupAria": "ライブフレーム統計",

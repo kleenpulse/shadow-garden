@@ -113,6 +113,7 @@ export interface CheckContext {
   promptOverlays: Set<string>;
   cardStills: Map<string, PictureSize | null>;
   cardShapes: Record<string, Shape>;
+  stageRows: string[];
   cardLive: Record<string, CardLive>;
 }
 

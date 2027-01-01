@@ -12,7 +12,7 @@ export default function RedactPreview({ values, reducedMotion }: PreviewProps) {
   return (
     <div className="flex h-full w-full items-center justify-center p-6">
       <div className="relative w-full max-w-xl rounded-md border border-hairline bg-raised p-6 pt-8">
-        <span className="absolute top-4 right-4 rotate-[-8deg] rounded-xs border border-accent-muted px-2 py-0.5 font-display text-[9px] tracking-[0.24em] text-accent uppercase">
+        <span className="float-right -mt-4 -mr-2 ml-4 rotate-[-8deg] rounded-xs border border-accent-muted px-2 py-0.5 font-display text-[9px] tracking-[0.24em] text-accent uppercase">
           Declassified
         </span>
 

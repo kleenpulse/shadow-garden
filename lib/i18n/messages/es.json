@@ -224,7 +224,8 @@
       "label": "vista previa de referencia — agrega el código fuente para reemplazarla"
     },
     "liveWorkspace": {
-      "fullscreenAria": "Abrir vista previa en pantalla completa"
+      "fullscreenAria": "Abrir vista previa en pantalla completa",
+      "widerScreen": "Usa una pantalla más ancha para una mejor experiencia."
     },
     "previewStats": {
       "groupAria": "Estadísticas de fotogramas en vivo",

@@ -24,7 +24,7 @@ function StagePage() {
         </span>
         <span
           data-page-only
-          className="font-display text-[10px] tracking-[0.3em] text-ink-mute uppercase"
+          className="font-display text-[10px] tracking-[0.3em] text-ink-mute uppercase max-sm:hidden"
         >
           Work · Studio · Contact
         </span>

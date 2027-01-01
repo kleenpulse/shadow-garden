@@ -11,7 +11,7 @@ export default function TetherPreview({ values, reducedMotion }: PreviewProps) {
   return (
     <div className="flex h-full w-full items-center justify-center p-8 on-card:pb-64">
       <div className="flex flex-col items-center gap-6">
-        <p data-page-only className="font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
+        <p data-page-only className="text-center font-display text-[10px] tracking-[0.28em] text-ink-mute uppercase">
           watch the corner it grows from
         </p>
 
@@ -58,7 +58,7 @@ export default function TetherPreview({ values, reducedMotion }: PreviewProps) {
         {/* The panel carries two real buttons so a keyboard pass has somewhere
             to go: an empty popover cannot show that Tab walks into it and that
             Escape hands focus back. */}
-        <p data-page-only className="font-sans text-[12px] text-ink-mute">
+        <p data-page-only className="text-center font-sans text-[12px] text-ink-mute">
           esc closes · focus returns to the trigger
         </p>
       </div>
