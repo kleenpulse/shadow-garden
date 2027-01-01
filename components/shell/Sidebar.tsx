@@ -30,7 +30,6 @@ import {
 } from "@/lib/store";
 import { useResizable } from "./use-resizable";
 import { useInteractionSound } from "@/hooks/use-interaction-sound";
-import NewBadge from "./NewBadge";
 import PillTabs, { type PillTabItem } from "./PillTabs";
 import {
 	CATALOG_FILTER_ATTR,
@@ -45,6 +44,7 @@ import { useMediaQuery } from "@/hooks/use-media-query";
 
 export default function Sidebar() {
 	const t = useTranslations("chrome.sidebar");
+	const newLabel = useTranslations("chrome.newBadge")("label");
 	const copy = useDataCopy();
 	const pathname = usePathname();
 	const router = useRouter();
@@ -320,11 +320,14 @@ export default function Sidebar() {
 						</motion.span>
 					)}
 					<span className="relative z-10 flex min-w-0 flex-1 items-center gap-1.5">
-						{/* Tiny corner dot instead of the full pill — sidebar rows are
-						    narrow, and absolute positioning keeps the name column aligned. */}
-						<NewBadge addedAt={entry.addedAt} variant="tiny" />
 						<span className="min-w-0 flex-1 truncate font-sans">
 							{entry.name}
+						</span>
+						<span
+							data-new-mark
+							className="hidden shrink-0 rounded-full bg-accent px-1.5 text-[10px] leading-4 font-medium text-on-accent"
+						>
+							{newLabel}
 						</span>
 					</span>
 				</RowLink>

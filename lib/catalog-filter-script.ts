@@ -45,15 +45,17 @@ export function catalogFilterScript(): string {
 var d=document.documentElement,n=Date.now();
 var fresh=${dates}.filter(function(x){return n-Date.parse(x)<${windowMs}});
 var sel=fresh.length?':is('+fresh.map(function(x){return '[data-added="'+x+'"]'}).join(',')+')':'';
-if(fresh.length)d.setAttribute('${CATALOG_HAS_NEW_ATTR}','');
+var css=function(x){var st=document.createElement('style');st.textContent=x;document.head.appendChild(st)};
+if(fresh.length){
+d.setAttribute('${CATALOG_HAS_NEW_ATTR}','');
+css(sel+' [data-new-mark]{display:block}');
+}
 var s=JSON.parse(localStorage.getItem('sg-ui'));
 var f=s&&s.state&&s.state.catalogFilter;
 if(f==='new'&&fresh.length){
 d.setAttribute('${CATALOG_FILTER_ATTR}',f);
-var st=document.createElement('style');
-st.textContent='html[${CATALOG_FILTER_ATTR}="new"] [data-entry]:not('+sel+'){display:none}'+
-'html[${CATALOG_FILTER_ATTR}="new"] [data-group]:not(:has('+sel+')){display:none}';
-document.head.appendChild(st);
+css('html[${CATALOG_FILTER_ATTR}="new"] [data-entry]:not('+sel+'){display:none}'+
+'html[${CATALOG_FILTER_ATTR}="new"] [data-group]:not(:has('+sel+')){display:none}');
 }
 }catch(e){}`.replace(/\n/g, "");
 }
