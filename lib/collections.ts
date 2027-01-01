@@ -66,7 +66,7 @@ export const COLLECTIONS: Collection[] = [
     slug: "react-background-components",
     title: "React Background Components",
     intro:
-      "Motion for the layer that sits behind everything else. Forty backgrounds that run at the back of a hero, a section, or a whole page: WebGL shader fields, canvas particle systems, drifting contour maps, and pure-CSS grids. Each one sizes itself to its container instead of the viewport, so it drops into a section as easily as a page. Palette and speed are props, and you can tune them in the browser before you copy anything.",
+      "Motion for the layer that sits behind everything else. Thirty-eight backgrounds that run at the back of a hero, a section, or a whole page: WebGL shader fields, canvas particle systems, drifting contour maps, and pure-CSS grids. Each one sizes itself to its container instead of the viewport, so it drops into a section as easily as a page. Palette and speed are props, and you can tune them in the browser before you copy anything.",
     filter: { kind: "category", category: "Backgrounds" },
   },
   {

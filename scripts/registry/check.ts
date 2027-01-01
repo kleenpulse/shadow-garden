@@ -91,6 +91,7 @@ export interface CheckContext {
   loopUsage(slug: string): LoopUsage | null;
   awakeLoops(slug: string): number;
   fingerLocks(slug: string): number;
+  headings(slug: string): number;
   opensWebGL(slug: string): boolean;
   youngClasses(slug: string): YoungClass[];
   edgeFaults(slug: string): (EdgeFault & { file: string })[];

@@ -122,6 +122,7 @@ function context(registry: ComponentEntry[], over: Partial<CheckContext> = {}): 
     loopUsage: () => ({ rafCalls: 0, resizeObservers: 0, usesHost: false, nullishHalts: 0 }),
     awakeLoops: () => 0,
     fingerLocks: () => 0,
+    headings: () => 0,
     opensWebGL: () => false,
     youngClasses: () => [],
     edgeFaults: () => [],
@@ -439,6 +440,10 @@ const cases: Array<{ rule: string; ctx: CheckContext }> = [
   {
     rule: "finger-can-scroll-past",
     ctx: context([entry({ category: "Backgrounds" })], { fingerLocks: () => 1 }),
+  },
+  {
+    rule: "background-stands-alone",
+    ctx: context([entry({ category: "Backgrounds" })], { headings: () => 1 }),
   },
   {
     rule: "raw-webgl-declared",

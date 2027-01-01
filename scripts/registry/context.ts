@@ -159,6 +159,16 @@ export function buildContext(): CheckContext {
     return count;
   }
 
+  function headings(slug: string): number {
+    const shipped = (registry.find((e) => e.slug === slug)?.variants ?? [])
+      .filter(({ role }) => role !== "hook")
+      .map(({ file }) => toRelative(file));
+    return [...shipped, `components/registry/${slug}/${slug}-preview.tsx`]
+      .map(abs)
+      .filter((file) => file.endsWith(".tsx") && existsSync(file))
+      .reduce((sum, file) => sum + (stripComments(readFileSync(file, "utf8")).match(HEADING)?.length ?? 0), 0);
+  }
+
   function opensWebGL(slug: string): boolean {
     const entry = registry.find((e) => e.slug === slug);
     return (entry?.variants ?? []).some((variant) => {
@@ -377,6 +387,7 @@ export function buildContext(): CheckContext {
     loopUsage,
     awakeLoops,
     fingerLocks,
+    headings,
     opensWebGL,
     youngClasses,
     edgeFaults,
@@ -391,6 +402,8 @@ export function buildContext(): CheckContext {
 }
 
 const FINGER_LOCK = /\btouch-(?:none|pan-x)\b|touch-action:\s*(?:none|pan-x)|touchAction\s*[:=]\s*["'](?:none|pan-x)/g;
+
+const HEADING = /<(?:\w+\.)?h[12]\b/g;
 
 /** Registry paths are forward-slashed; disk paths are not, on Windows. */
 function abs(relative: string): string {
