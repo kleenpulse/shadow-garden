@@ -279,8 +279,11 @@ const Tear = ({
           s.frontV = 0;
         } else {
           // Critically-damped-ish return: a failed tear lets go with a snap.
-          s.frontV += (-260 * s.front - 22 * s.frontV) * dt;
-          s.front += s.frontV * dt;
+          for (let left = dt; left > 0; left -= 1 / 60) {
+            const step = Math.min(left, 1 / 60);
+            s.frontV += (-260 * s.front - 22 * s.frontV) * step;
+            s.front += s.frontV * step;
+          }
         }
         if (s.front <= 0.002 && Math.abs(s.frontV) < 0.02) {
           s.front = 0;

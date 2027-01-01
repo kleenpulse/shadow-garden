@@ -9,7 +9,7 @@ export type Scene = NonNullable<ReturnType<typeof createScene>>;
 type Arrival = "poured" | "knocked" | "shaken" | "moved" | "settled";
 type Order = { arrival: Arrival; work: ReturnType<typeof strewFilings>; turn: IteratorResult<void, Filings | null> };
 
-const STEP = 1 / 120;
+const STEPS_PER_SECOND = 120;
 const FAR = 1e3;
 const KNOCK_AT = 0.62;
 const CALL_TIME = 0.42;
@@ -41,16 +41,16 @@ const GOOD_FRAME = 0.013;
 const ANOTHER_SIZE = 1.5;
 const FASTEST_BULGE = 6;
 
-const shareOfStep = (rate: number) => 1 - Math.exp(-rate * STEP);
-const FOLLOW = shareOfStep(16);
-const APPEAR = shareOfStep(7);
-const SINK = shareOfStep(2.5);
-const FADE = shareOfStep(11);
-const PRESS = shareOfStep(20);
-const RELEASE = shareOfStep(9);
-const FEEL_SPEED = shareOfStep(12);
+const FOLLOW = 16;
+const APPEAR = 7;
+const SINK = 2.5;
+const FADE = 11;
+const PRESS = 20;
+const RELEASE = 9;
+const FEEL_SPEED = 12;
 
-const toward = (from: number, to: number, share: number) => from + (to - from) * share;
+const shareOf = (rate: number, dt: number) => 1 - Math.exp(-rate * dt);
+const toward = (from: number, to: number, rate: number, dt: number) => from + (to - from) * shareOf(rate, dt);
 
 function createMagnet() {
 	const magnet: Magnet = { x: 0, y: 0, angle: 0, depth: DEEP, strength: 0 };
@@ -59,9 +59,9 @@ function createMagnet() {
 	let isSettled = true;
 	let pass: { age: number; time: number; from: number; to: number; y: number } | null = null;
 
-	const followPass = () => {
+	const followPass = (dt: number) => {
 		if (!pass) return;
-		pass.age += STEP;
+		pass.age += dt;
 		const share = pass.age / pass.time;
 		goal.x = pass.from + (pass.to - pass.from) * share;
 		goal.y = pass.y + 0.3 * Math.sin(2 * Math.PI * share);
@@ -72,9 +72,9 @@ function createMagnet() {
 		goal.isNear = goal.isPressed = false;
 		pass = null;
 	};
-	const turnAlong = (pace: number) => {
+	const turnAlong = (pace: number, dt: number) => {
 		const turn = Math.atan2(speed.y, speed.x) - magnet.angle;
-		magnet.angle += (turn - Math.PI * Math.round(turn / Math.PI)) * shareOfStep(7 * Math.min(1, pace / 3));
+		magnet.angle += (turn - Math.PI * Math.round(turn / Math.PI)) * shareOf(7 * Math.min(1, pace / 3), dt);
 	};
 
 	return {
@@ -113,8 +113,8 @@ function createMagnet() {
 			Object.assign(magnet, { x: from, y, strength: 0 });
 			return true;
 		},
-		move(strongest: number) {
-			followPass();
+		move(strongest: number, dt: number) {
+			followPass(dt);
 			if (!goal.isNear && magnet.strength < GONE) {
 				magnet.strength = speed.x = speed.y = speed.pace = 0;
 				isSettled = true;
@@ -122,19 +122,19 @@ function createMagnet() {
 			}
 			const { x, y } = magnet;
 			if (goal.isNear) {
-				magnet.x = toward(x, goal.x, FOLLOW);
-				magnet.y = toward(y, goal.y, FOLLOW);
+				magnet.x = toward(x, goal.x, FOLLOW, dt);
+				magnet.y = toward(y, goal.y, FOLLOW, dt);
 			}
-			goal.still = goal.isPressed || pass ? 0 : goal.still + STEP;
+			goal.still = goal.isPressed || pass ? 0 : goal.still + dt;
 			const sinks = goal.still > PATIENCE;
 			const wanted = goal.isNear ? 0.5 * strongest * (sinks ? SUNK : 1) : 0;
-			magnet.strength = toward(magnet.strength, wanted, goal.isNear ? (sinks ? SINK : APPEAR) : FADE);
+			magnet.strength = toward(magnet.strength, wanted, goal.isNear ? (sinks ? SINK : APPEAR) : FADE, dt);
 			isSettled = !goal.isNear || (sinks && Math.abs(magnet.strength - wanted) < 0.01);
-			magnet.depth = goal.isPressed ? toward(magnet.depth, CLOSE, PRESS) : toward(magnet.depth, DEEP, RELEASE);
-			speed.x = toward(speed.x, (magnet.x - x) / STEP, FEEL_SPEED);
-			speed.y = toward(speed.y, (magnet.y - y) / STEP, FEEL_SPEED);
+			magnet.depth = goal.isPressed ? toward(magnet.depth, CLOSE, PRESS, dt) : toward(magnet.depth, DEEP, RELEASE, dt);
+			speed.x = toward(speed.x, (magnet.x - x) / dt, FEEL_SPEED, dt);
+			speed.y = toward(speed.y, (magnet.y - y) / dt, FEEL_SPEED, dt);
 			speed.pace = Math.sqrt(speed.x * speed.x + speed.y * speed.y);
-			if (speed.pace > 0.35) turnAlong(speed.pace);
+			if (speed.pace > 0.35) turnAlong(speed.pace, dt);
 		},
 	};
 }
@@ -214,7 +214,6 @@ export function createScene(canvas: HTMLCanvasElement, sheet: Sheet) {
 	let clock = FAR;
 	let settling = 0;
 	let shaking = 0;
-	let owed = 0;
 	let quiet = 0;
 	let passesLeft = PASSES;
 	let rest = 0;
@@ -296,18 +295,18 @@ export function createScene(canvas: HTMLCanvasElement, sheet: Sheet) {
 		Object.assign(forces, { friction: 0.5, heal: 1.2, slide: 0, share: 0, front: FAR });
 		for (let i = 0; i < SETTLING_AT_ONCE && settling > 0; i++, settling--) {
 			forces.shake = settling / SETTLING_STEPS;
-			iron.step(STEP, hand.magnet, forces);
+			iron.step(1 / STEPS_PER_SECOND, hand.magnet, forces);
 		}
 	};
-	const step = (feel: Feel, isStill: boolean, height: number) => {
-		clock += STEP;
+	const step = (feel: Feel, isStill: boolean, height: number, dt: number) => {
+		clock += dt;
 		if (!wave.hasKnocked && clock >= wave.at) {
 			wave.hasKnocked = true;
 			iron.knock(wave.start * forces.way, height / 2);
 		}
-		hand.move(feel.magnet);
+		hand.move(feel.magnet, dt);
 		const pressed = hand.pressed();
-		shaking = Math.max(0, shaking - STEP);
+		shaking = Math.max(0, shaking - dt);
 		forces.friction = feel.friction;
 		forces.heal = isArriving() ? Math.max(1.2, feel.heal) : feel.heal;
 		forces.slide = isStill ? 0 : 1;
@@ -316,8 +315,8 @@ export function createScene(canvas: HTMLCanvasElement, sheet: Sheet) {
 		forces.size = 1 - 0.2 * pressed;
 		forces.shake = (0.6 * shaking) / SHAKE_TIME;
 		forces.front = front();
-		iron.step(STEP, hand.magnet, forces);
-		quiet = hand.pace() > 0.02 || isArriving() || hand.isBusy() || !iron.isCalm() ? 0 : quiet + STEP;
+		iron.step(dt, hand.magnet, forces);
+		quiet = hand.pace() > 0.02 || isArriving() || hand.isBusy() || !iron.isCalm() ? 0 : quiet + dt;
 	};
 
 	return {
@@ -372,8 +371,9 @@ export function createScene(canvas: HTMLCanvasElement, sheet: Sheet) {
 		advance(dt: number, feel: Feel, isStill: boolean) {
 			if (laid && !isBusy()) tempo.judge(dt, canvas.width * canvas.height, laid.sheet.width * laid.sheet.height, isArriving());
 			strew();
+			const steps = dt > 0 ? Math.max(1, Math.round(dt * STEPS_PER_SECOND)) : 0;
 			if (settling > 0) settleSome();
-			else if (laid) for (owed += dt; owed >= STEP; owed -= STEP) step(feel, isStill, laid.height);
+			else if (laid) for (let i = 0; i < steps; i++) step(feel, isStill, laid.height, dt / steps);
 			rest = isStill ? 1 : 0.4 + 4.6 / Math.max(0.2, feel.heal);
 			return isBusy() || (laid !== null && quiet < rest);
 		},
