@@ -693,6 +693,20 @@ const fingerCanScrollPast: Rule = {
   },
 };
 
+const backgroundStandsAlone: Rule = {
+  id: "background-stands-alone",
+  severity: "error",
+  what: "a background shows no heading, a piece that brings words is a hero (ADR 0063)",
+  run(ctx) {
+    return ctx.registry
+      .filter((entry) => entry.category === "Backgrounds" && ctx.headings(entry.slug) > 0)
+      .map((entry) => ({
+        slug: entry.slug,
+        detail: `its source or its demo shows an h1 or h2, so it is dressed as a hero. Move the entry to Hero Templates, or show the background alone (docs/adr/0063-a-piece-that-brings-words-is-a-hero.md)`,
+      }));
+  },
+};
+
 const loopHostShipsTheHook: Rule = {
   id: "loop-host-ships-the-hook",
   severity: "error",
@@ -1417,6 +1431,7 @@ export const RULES: Rule[] = [
   noNullishHalt,
   loopRestsOffScreen,
   fingerCanScrollPast,
+  backgroundStandsAlone,
   displacementFilterRegionPinned,
   loopHostShipsTheHook,
   rawWebGLDeclared,

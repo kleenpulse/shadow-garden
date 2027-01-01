@@ -834,40 +834,6 @@
         "backgroundColor": "The sky behind the snow. Pass \"transparent\" in code to lay the snow over your own page."
       }
     },
-    "dapple": {
-      "description": "Sunlight through a tree, on a plaster wall. Press and hold, and the moon slides in front of the sun: every spot turns into a thin crescent. Each round spot is a picture of the sun, because a gap between the leaves works like a pinhole camera. The leaves sway, swing along with the mouse and come to rest, and one side of the wall stays in the shade for your words.",
-      "props": {
-        "sunSize": "Radius of one round spot of sun in a box of 1280 x 720. Other boxes scale it a little, and the leaves grow with it.",
-        "density": "How thick the crown of the tree is. At 0 the sun lies on the wall in wide fields, at 1 only single spots get through.",
-        "foliage": "The leaves of the tree: broad birch, narrow olive or long bamboo.",
-        "branch": "The side from which a branch hangs into the picture. It is close to the wall, so its shadow is sharp. The light comes from that side too. On a dark wall the branch has no light behind it in the quiet part, so keep the two apart.",
-        "quiet": "The part of the wall that stays in the shade for your words. In a tall or almost square box start and end mean the lower part. Give the layer with your words pointer-events-none, and its links and buttons pointer-events-auto, so that the wall behind it can be touched.",
-        "clearing": "How wide and how dark the quiet part is. At 0 as many spots fall there as anywhere else.",
-        "wind": "How much the leaves sway. The wind dies down when nobody has moved the mouse, scrolled or typed for 16 seconds, and comes back with the next sign.",
-        "eclipse": "Where the moon stands. 0 and 1 are the full sun, 0.41 makes thin crescents and 0.5 rings. Change it from your page, on a click or with the scroll, and the moon moves there.",
-        "eclipseOnPress": "The moon comes while somebody presses and holds the wall, also through words that let the pointer pass. A press on other text, a link, a button, a field or a panel with a background of its own does not count; data-no-press marks anything else that should not call it. onEclipseChange tells your page when a press covers the sun and when it lets go.",
-        "relief": "How rough the plaster is. At 0 the wall is flat.",
-        "litColor": "Color of the wall in the sun. The soft edges of the spots take their tint from it.",
-        "shadeColor": "Color of the wall in the shade, and of the box before the first picture. A dark color turns the day into a night with a full moon. The wall prints white, so give light words print:text-black! as well.",
-        "seed": "Another number grows another tree."
-      }
-    },
-    "intaglio": {
-      "description": "An engraved security print for a page, like the rosette on a banknote. Put an order number, a name or a ticket code into serial: the same text always draws the same design, and a larger print is woven finer. It is an ornament, not a proof: among thousands of texts some look alike. The ring prints that text in small letters, or the one you put in legend. When the note tilts, two inks change places and the initials you put in mark step out of the lines, in the font you put in markFont. Press it and the lace folds into rings and opens again. Your content stands on the quiet side, a box without a fixed height grows with it, and the print comes out on paper too. In a row that scrolls sideways, give it the class touch-auto.",
-      "props": {
-        "side": "Where the print stands. Start and end put it beside your content, or above and under it in a narrow box. Below puts it under your content in every box, the best choice for an upright panel. Center lays your content over it.",
-        "size": "How big the print is. When it gets too big for its place it runs over the edge of the box, not into the words next to it.",
-        "relief": "How much the lines swell when the note tilts. At 0 the initials can only be made out from close up.",
-        "drift": "How fast the note tilts by itself. At 0 it only follows the pointer.",
-        "lineWeight": "How thick the engraved lines are.",
-        "pitch": "The distance from one line to the next. A small distance gives finer, denser lace.",
-        "underprint": "How strong the fine waves on the rest of the paper are. At 0 the paper is blank.",
-        "colorShift": "Lets the two inks change places when the note tilts, like the ink of a real banknote.",
-        "inkA": "The first ink. It prints the ring with the text, the initials and part of the lace.",
-        "inkB": "The second ink. It prints the rest of the lace.",
-        "paperColor": "The color of the paper. Your content gets a dark or a light text color that fits it."
-      }
-    },
     "morphing-text": {
       "description": "تحوّل لزج بالتمويه يتلاشى تدريجيًا بين قائمة كلمات.",
       "props": {
@@ -2590,6 +2556,40 @@
         "seed": "Another number brings other koi, with other patches."
       }
     },
+    "dapple": {
+      "description": "Sunlight through a tree, on a plaster wall. Press and hold, and the moon slides in front of the sun: every spot turns into a thin crescent. Each round spot is a picture of the sun, because a gap between the leaves works like a pinhole camera. The leaves sway, swing along with the mouse and come to rest, and one side of the wall stays in the shade for your words.",
+      "props": {
+        "sunSize": "Radius of one round spot of sun in a box of 1280 x 720. Other boxes scale it a little, and the leaves grow with it.",
+        "density": "How thick the crown of the tree is. At 0 the sun lies on the wall in wide fields, at 1 only single spots get through.",
+        "foliage": "The leaves of the tree: broad birch, narrow olive or long bamboo.",
+        "branch": "The side from which a branch hangs into the picture. It is close to the wall, so its shadow is sharp. The light comes from that side too. On a dark wall the branch has no light behind it in the quiet part, so keep the two apart.",
+        "quiet": "The part of the wall that stays in the shade for your words. In a tall or almost square box start and end mean the lower part. Give the layer with your words pointer-events-none, and its links and buttons pointer-events-auto, so that the wall behind it can be touched.",
+        "clearing": "How wide and how dark the quiet part is. At 0 as many spots fall there as anywhere else.",
+        "wind": "How much the leaves sway. The wind dies down when nobody has moved the mouse, scrolled or typed for 16 seconds, and comes back with the next sign.",
+        "eclipse": "Where the moon stands. 0 and 1 are the full sun, 0.41 makes thin crescents and 0.5 rings. Change it from your page, on a click or with the scroll, and the moon moves there.",
+        "eclipseOnPress": "The moon comes while somebody presses and holds the wall, also through words that let the pointer pass. A press on other text, a link, a button, a field or a panel with a background of its own does not count; data-no-press marks anything else that should not call it. onEclipseChange tells your page when a press covers the sun and when it lets go.",
+        "relief": "How rough the plaster is. At 0 the wall is flat.",
+        "litColor": "Color of the wall in the sun. The soft edges of the spots take their tint from it.",
+        "shadeColor": "Color of the wall in the shade, and of the box before the first picture. A dark color turns the day into a night with a full moon. The wall prints white, so give light words print:text-black! as well.",
+        "seed": "Another number grows another tree."
+      }
+    },
+    "intaglio": {
+      "description": "An engraved security print for a page, like the rosette on a banknote. Put an order number, a name or a ticket code into serial: the same text always draws the same design, and a larger print is woven finer. It is an ornament, not a proof: among thousands of texts some look alike. The ring prints that text in small letters, or the one you put in legend. When the note tilts, two inks change places and the initials you put in mark step out of the lines, in the font you put in markFont. Press it and the lace folds into rings and opens again. Your content stands on the quiet side, a box without a fixed height grows with it, and the print comes out on paper too. In a row that scrolls sideways, give it the class touch-auto.",
+      "props": {
+        "side": "Where the print stands. Start and end put it beside your content, or above and under it in a narrow box. Below puts it under your content in every box, the best choice for an upright panel. Center lays your content over it.",
+        "size": "How big the print is. When it gets too big for its place it runs over the edge of the box, not into the words next to it.",
+        "relief": "How much the lines swell when the note tilts. At 0 the initials can only be made out from close up.",
+        "drift": "How fast the note tilts by itself. At 0 it only follows the pointer.",
+        "lineWeight": "How thick the engraved lines are.",
+        "pitch": "The distance from one line to the next. A small distance gives finer, denser lace.",
+        "underprint": "How strong the fine waves on the rest of the paper are. At 0 the paper is blank.",
+        "colorShift": "Lets the two inks change places when the note tilts, like the ink of a real banknote.",
+        "inkA": "The first ink. It prints the ring with the text, the initials and part of the lace.",
+        "inkB": "The second ink. It prints the rest of the lace.",
+        "paperColor": "The color of the paper. Your content gets a dark or a light text color that fits it."
+      }
+    },
     "vellum": {
       "description": "A brutalist advisory-firm landing page: particle world map, scroll-velocity partner marquee, flip-card portfolio and a four-step process rail. Dark-native, light-capable, and rebranded from one constants file.",
       "props": {
@@ -2831,7 +2831,7 @@
     },
     "react-background-components": {
       "title": "مكوّنات خلفيات React",
-      "intro": "Motion for the layer that sits behind everything else. Forty backgrounds that run at the back of a hero, a section, or a whole page: WebGL shader fields, canvas particle systems, drifting contour maps, and pure-CSS grids. Each one sizes itself to its container instead of the viewport, so it drops into a section as easily as a page. Palette and speed are props, and you can tune them in the browser before you copy anything."
+      "intro": "Motion for the layer that sits behind everything else. Thirty-eight backgrounds that run at the back of a hero, a section, or a whole page: WebGL shader fields, canvas particle systems, drifting contour maps, and pure-CSS grids. Each one sizes itself to its container instead of the viewport, so it drops into a section as easily as a page. Palette and speed are props, and you can tune them in the browser before you copy anything."
     },
     "react-power-user-components": {
       "title": "مكوّنات المستخدم المتقدّم لـ React",

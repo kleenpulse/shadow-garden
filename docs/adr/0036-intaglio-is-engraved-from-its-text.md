@@ -6,7 +6,7 @@
 
 ## Context
 
-Intaglio is a new background: the round lace of a banknote, made of hundreds of hair lines (319 at 1280 x 720). On a real note a machine cuts it, and nobody can copy it by hand. Here a text cuts it. The same `serial` always gives the same design, on every computer, so it can stand on an order, a ticket or a certificate and belong to it. It is an ornament and not a proof: among thousands of order numbers some prints look alike (55 of the first 1,000).
+Intaglio is a hero ([ADR 0063](0063-a-piece-that-brings-words-is-a-hero.md)): your words stand beside the round lace of a banknote, made of hundreds of hair lines (319 at 1280 x 720). On a real note a machine cuts it, and nobody can copy it by hand. Here a text cuts it. The same `serial` always gives the same design, on every computer, so it can stand on an order, a ticket or a certificate and belong to it. It is an ornament and not a proof: among thousands of order numbers some prints look alike (55 of the first 1,000).
 
 Two things made that hard. Hair lines are the worst case for a screen: they flicker, and at an odd density they make patterns of their own (moire). And a print that stands for a document must not turn into another one by itself.
 

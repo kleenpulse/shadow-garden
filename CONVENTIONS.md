@@ -37,6 +37,7 @@ Both live in `components/icons/<name>.tsx` as a `forwardRef` SVG on lucide's gri
 
 ## The registry contract
 
+- The finished piece decides its category, not the plan ([ADR 0063](docs/adr/0063-a-piece-that-brings-words-is-a-hero.md)). A background stands alone, also in its demo. A piece that keeps a place for words is a hero. `check:registry` (`background-stands-alone`) fails on a heading in a background.
 - Each tunable prop is one `PropSchema` in the component's entry under `lib/registry/categories/<category>.ts`. It drives **both** the Controls panel and the Props API table — props docs are never written twice.
 - An entry's `dependencies` array is the **transitive import closure of every declared variant**, not the component file's own imports. A shipped file that imports `@/lib/utils` or a sibling must declare that file as a variant too (`role: "util"` / `"peer"`), and the peer's own packages (`clsx`, `tailwind-merge`) are the host entry's to declare. Previews are outside the closure by design — a package only the preview imports is over-declaration and fails `check:registry`.
 - Shipped source works in **every version of Tailwind 4** ([ADR 0027](docs/adr/0027-shipped-source-works-in-every-tailwind-4.md)). `@container-size`, `wrap-break-word`, `bg-size-[…]` and `col-1` came with 4.1 or later, and an older project drops such a class without a message. Write the property: `[container-type:size]`, `[overflow-wrap:break-word]`, `bg-[length:…]`, `col-[1]`. `check:registry` (`class-in-every-v4`) fails on a younger class. Previews are free to use them.
