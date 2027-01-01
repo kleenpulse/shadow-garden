@@ -2126,16 +2126,17 @@
       }
     },
     "stream": {
-      "description": "An AI response surface that streams the way live chat UIs stream. A shimmer while the model thinks, tokens arriving on an irregular clock and blurring into place, a generation caret riding the last word, and stop and regenerate controls that actually interrupt. The cadence rides the animation clock rather than timer chains, so pausing the bench freezes generation mid-word. Only the trailing window of tokens are live animated elements, and everything older folds into one static text node, so a long answer never accumulates a thousand springs. An invisible ghost of the full answer holds the final height, so neither the thinking-to-streaming swap nor the stream itself ever moves layout.",
+      "description": "An answer that writes itself, the way an AI model sends it. Each word arrives glowing hot from the pen and cools down to plain ink, so the eye always finds the place where the text grows. Give it a finished text, or one that is still coming in.",
       "props": {
-        "tokensPerSecond": "Average emission rate.",
-        "jitter": "Cadence irregularity — bursts and occasional stalls that make it read as a live model rather than a metronome.",
-        "chunking": "Emission granularity. Words read like a model; characters read like a terminal.",
-        "blurAmount": "Blur each token arrives from.",
-        "thinkingMs": "Shimmer skeleton phase before the first token.",
-        "caret": "Generation caret riding the last token.",
-        "caretColor": "Caret tint.",
-        "autoReplay": "Regenerate automatically after settling, so the demo loops hands-free."
+        "tokensPerSecond": "Words written per second. A text that is still coming in is written faster while there is a backlog.",
+        "jitter": "How uneven the rhythm is. 0 ticks like a clock, 1 hurries and pauses.",
+        "chunking": "Write whole words or single characters.",
+        "coolMs": "Time a word takes to cool down from white hot to plain ink.",
+        "blurAmount": "How far out of focus a word is when it arrives.",
+        "thinkingMs": "Time the pen glows and waits before the first word.",
+        "caret": "Shape of the glowing pen after the last word.",
+        "caretColor": "Color of the pen and of the heat in new words.",
+        "autoReplay": "Write the text again after a rest. Turn it off in real use."
       }
     },
     "infinite-canvas": {
@@ -2850,7 +2851,7 @@
     },
     "react-stagger-animation": {
       "title": "Animación Escalonada en React",
-      "intro": "Stagger is the delay you put between siblings so a group arrives as a sequence instead of a block. Forty-two components here use it: letters peeling off a word, rows entering a list, cells lighting across a grid, neon tubes striking one at a time, particles seeded out of phase. The interesting number is never the duration. It is the offset between items, and every one of these exposes it as a control you can drag."
+      "intro": "Stagger is the delay you put between siblings so a group arrives as a sequence instead of a block. Forty-one components here use it: letters peeling off a word, rows entering a list, cells lighting across a grid, neon tubes striking one at a time, particles seeded out of phase. The interesting number is never the duration. It is the offset between items, and every one of these exposes it as a control you can drag."
     },
     "react-drag-animations": {
       "title": "Animaciones de Arrastre en React",
@@ -2886,7 +2887,7 @@
     },
     "framer-motion-components": {
       "title": "Componentes de Framer Motion para React",
-      "intro": "Forty-nine components built on Motion, the animation library that used to be published as Framer Motion. It ships as the motion package now, and these lean on what it does best: layout animation, gesture handling, and springs that survive an interruption. Every one installs with a single dependency beyond React, and the source is plain idiomatic Motion, so it reads like code you would have written instead of a wrapper you have to learn."
+      "intro": "Forty-eight components built on Motion, the animation library that used to be published as Framer Motion. It ships as the motion package now, and these lean on what it does best: layout animation, gesture handling, and springs that survive an interruption. Every one installs with a single dependency beyond React, and the source is plain idiomatic Motion, so it reads like code you would have written instead of a wrapper you have to learn."
     },
     "react-webgl-backgrounds": {
       "title": "Fondos WebGL en React",
