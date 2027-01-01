@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState, type MouseEvent } from "react";
 import { Renderer, Program, Mesh, Triangle, Texture } from "ogl";
 import { useAnimationLoop, type Metrics } from "@/hooks/use-animation-loop";
 
@@ -454,6 +454,10 @@ const Molten = memo(
 
     const hover = mode === "hover";
     const hold = mode === "hold";
+    const keepMenuAway = (event: MouseEvent) => {
+      const { pointerType } = event.nativeEvent as PointerEvent;
+      if (pointerType === "touch" || pointerType === "pen") event.preventDefault();
+    };
 
     return (
       <div
@@ -463,12 +467,13 @@ const Molten = memo(
         // in proportion to the type at any size — and nothing underneath gets
         // painted over by a canvas that outgrew its box.
         style={{ paddingBottom: `${HEADROOM}em` }}
-        className={`relative inline-block ${className ?? "font-display text-[clamp(2.5rem,11vw,6.5rem)] leading-none font-extrabold tracking-tight"}`}
+        className={`relative inline-block ${hold ? "select-none [-webkit-touch-callout:none]" : ""} ${className ?? "font-display text-[clamp(2.5rem,11vw,6.5rem)] leading-none font-extrabold tracking-tight"}`}
         onPointerEnter={hover ? engage : undefined}
         onPointerLeave={hover || hold ? release : undefined}
         onPointerDown={hold ? engage : undefined}
         onPointerUp={hold ? release : undefined}
         onPointerCancel={release}
+        onContextMenu={hold ? keepMenuAway : undefined}
       >
         {/* The word itself. Transparent rather than hidden: it holds the line
             box the canvas is sized from, it is what a screen reader reads, and

@@ -182,7 +182,7 @@ export default function RadialMenu({
       // decides whether a gesture is a scroll within the first few frames, which
       // is well inside `holdDelay`. The surface owns its gestures outright.
       className={cn(
-        "relative touch-none overflow-hidden rounded-2xl border border-hairline bg-panel outline-none select-none",
+        "relative touch-none overflow-hidden rounded-2xl border border-hairline bg-panel outline-none select-none [-webkit-touch-callout:none]",
         "focus-visible:border-accent",
         className,
       )}
@@ -214,6 +214,10 @@ export default function RadialMenu({
         if (origin) commit(hot);
       }}
       onPointerCancel={close}
+      onContextMenu={(event) => {
+        const { pointerType } = event.nativeEvent as PointerEvent;
+        if (pointerType === "touch" || pointerType === "pen") event.preventDefault();
+      }}
       onKeyDown={(event) => {
         if (event.key === "Escape") {
           close();

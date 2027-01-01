@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useEffect, useRef } from "react";
+import { memo, useEffect, useRef, type MouseEvent } from "react";
 import { useAnimationLoop, type Metrics } from "@/hooks/use-animation-loop";
 
 // Hoarfrost taking a word. Molten's opposite number: the same idea of type as a
@@ -564,16 +564,21 @@ const Rime = memo(
 
     const hover = mode === "hover";
     const held = mode === "hold";
+    const keepMenuAway = (event: MouseEvent) => {
+      const { pointerType } = event.nativeEvent as PointerEvent;
+      if (pointerType === "touch" || pointerType === "pen") event.preventDefault();
+    };
 
     return (
       <div
         ref={containerRef}
-        className={`relative inline-block ${className ?? "font-display text-[clamp(2.5rem,11vw,6.5rem)] leading-none font-extrabold tracking-tight"}`}
+        className={`relative inline-block ${held ? "select-none [-webkit-touch-callout:none]" : ""} ${className ?? "font-display text-[clamp(2.5rem,11vw,6.5rem)] leading-none font-extrabold tracking-tight"}`}
         onPointerEnter={hover ? engage : undefined}
         onPointerLeave={hover || held ? release : undefined}
         onPointerDown={held ? engage : undefined}
         onPointerUp={held ? release : undefined}
         onPointerCancel={release}
+        onContextMenu={held ? keepMenuAway : undefined}
       >
         {/* The word, untouched. The overlay is ice and nothing else, which is
             why the thaw needs no redraw and the type is never not text. */}
