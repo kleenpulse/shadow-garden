@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as PressEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as Typed, type PointerEvent as PressEvent, type ReactNode } from "react";
 import { useAnimationLoop } from "@/hooks/use-animation-loop";
 import { createDensity, createEngine, type Engine } from "./intaglio-engine";
 import { readableOn, readHex, toLight } from "./intaglio-inks";
@@ -8,11 +8,17 @@ import { createMotion } from "./intaglio-motion";
 import { paintNote, type Look, type Page } from "./intaglio-paper";
 
 export interface IntaglioProps {
+	title?: string;
+	subtitle?: string;
+	ctaLabel?: string;
+	ctaHref?: string;
+	onCtaClick?: () => void;
+	children?: ReactNode;
 	serial?: string;
 	legend?: string;
 	mark?: string;
 	markFont?: string;
-	side?: "start" | "center" | "end" | "below";
+	side?: "start" | "end" | "above" | "below";
 	size?: number;
 	relief?: number;
 	drift?: number;
@@ -23,7 +29,6 @@ export interface IntaglioProps {
 	inkA?: string;
 	inkB?: string;
 	paperColor?: string;
-	children?: ReactNode;
 	paused?: boolean;
 	reducedMotion?: boolean;
 	className?: string;
@@ -50,22 +55,35 @@ const ROOT = `${FILL} [:where(&)]:relative [:where(&)]:h-full [:where(&)]:min-h-
 const HALL = `${FILL} relative [container-type:inline-size] [contain-intrinsic-width:36rem]`;
 const GAUGE = "pointer-events-none absolute end-0 bottom-0 size-[110%] transition-none [grid-area:1/1/auto/auto] [padding:inherit] [&:dir(rtl)]:w-[120%]";
 const STACKED = {
+	column: "items-center px-5 text-center [--tall:9cqh]",
 	words: "min-w-0 flex-[1_0_auto] empty:min-h-[46%]",
-	room: "min-h-[calc(min(54%,100cqw)*var(--size))] w-[calc(100%*var(--size))] flex-[0_1_calc(100cqw*var(--size))] self-center",
+	room: "min-h-[calc(min(42%,100cqw)*var(--size))] w-[calc(100%*var(--size))] flex-[0_1_calc(100cqw*var(--size))] self-center",
 };
 const BESIDE = {
 	words: `${STACKED.words} [@container(min-width:36rem)]:min-w-[38cqw] [@container(min-width:36rem)]:flex-1`,
 	room: `${STACKED.room} [contain-intrinsic-height:min(36rem,62cqw)] [@container(min-width:36rem)]:h-[calc(100%*var(--size))] [@container(min-width:36rem)]:min-h-0 [@container(min-width:36rem)]:w-[calc(62cqw*var(--size))] [@container(min-width:36rem)]:flex-none`,
 };
 const LAYOUTS = {
-	start: { ...BESIDE, flow: "flex flex-col-reverse [@container(min-width:36rem)]:flex-row-reverse" },
-	end: { ...BESIDE, flow: "flex flex-col [@container(min-width:36rem)]:flex-row" },
+	start: { ...BESIDE, flow: "flex flex-col-reverse [@container(min-width:36rem)]:flex-row-reverse", column: "ps-[clamp(1rem,5cqi,3rem)] pe-[clamp(1.25rem,9cqi,5rem)]" },
+	end: { ...BESIDE, flow: "flex flex-col [@container(min-width:36rem)]:flex-row", column: "ps-[clamp(1.25rem,9cqi,5rem)] pe-[clamp(1rem,5cqi,3rem)]" },
+	above: { ...STACKED, flow: "flex flex-col-reverse" },
 	below: { ...STACKED, flow: "flex flex-col" },
-	center: {
-		flow: `${FILL} *:[grid-area:1/1]`,
-		words: "pointer-events-none z-1 *:pointer-events-auto",
-		room: "h-[calc(100%*var(--size))] w-[calc(100%*var(--size))] place-self-center [contain-intrinsic-height:min(36rem,100cqw)]",
-	},
+};
+
+const NO_SPACES = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
+const WIDE_LETTERS = /[\u0b80-\u0bff\u0d00-\u0d7f\u1100-\u11ff\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uff60]/g;
+const TALL_SCRIPT = /[\u0590-\u1dff\u1ea0-\u1eff\u2e80-\uffff]/;
+const MARKED_CAPITAL = /\p{Lu}\p{M}/u;
+
+const lettersIn = (text: string) => text.length + 0.8 * (text.match(WIDE_LETTERS)?.length ?? 0) + 0.3 * (text.match(/[\p{Lu}mw]/gu)?.length ?? 0);
+const setLines = (text: string) => (TALL_SCRIPT.test(text) ? "leading-[1.28]" : `tracking-[-0.015em] ${MARKED_CAPITAL.test(text.normalize("NFD")) ? "leading-[1.2]" : "leading-[1.08]"}`);
+const wordBreaks = (text: string) => `[overflow-wrap:anywhere] ${/\S{14}/.test(text) ? "hyphens-auto [hyphenate-limit-chars:14_5_4]" : ""}`;
+const fitTitle = (title: string) => {
+	const longest = NO_SPACES.test(title) ? 4 : Math.max(1, ...title.split(/\s+/).map(lettersIn));
+	return { "--fit": Math.min(1, Math.sqrt(32 / lettersIn(title))).toFixed(3), "--word": Math.min(21, longest).toFixed(1) } as CSSProperties;
+};
+const refuseRepeats = (event: Typed) => {
+	if (event.repeat && event.key === "Enter") event.preventDefault();
 };
 
 const within = (value: number, low: number, high: number, usual: number) => Math.min(high, Math.max(low, Number.isFinite(value) ? value : usual));
@@ -73,6 +91,12 @@ const zoomOf = (element: HTMLElement & { currentCSSZoom?: number }) => element.c
 const isInView = ({ top, right, bottom, left }: DOMRect) => bottom > 0 && right > 0 && top < window.innerHeight && left < window.innerWidth;
 
 export default function Intaglio({
+	title = "Issued to the seventh seat",
+	subtitle = "Every member of the council holds a note with its own engraving, cut from the serial.",
+	ctaLabel = "Claim your note",
+	ctaHref,
+	onCtaClick,
+	children,
 	serial = "0002",
 	legend = serial,
 	mark = "VII",
@@ -88,11 +112,13 @@ export default function Intaglio({
 	inkA = COLORS.inkA,
 	inkB = COLORS.inkB,
 	paperColor = COLORS.paper,
-	children,
 	paused = false,
 	reducedMotion = false,
 	className,
 }: IntaglioProps) {
+	const heading = String(title ?? "");
+	const line = String(subtitle ?? "");
+	const label = String(ctaLabel ?? "");
 	const text = String(serial ?? "");
 	const ring = String(legend ?? "");
 	const initials = String(mark ?? "");
@@ -414,7 +440,19 @@ export default function Intaglio({
 		loop.start();
 	};
 
-	const { flow, words, room } = LAYOUTS[side] ?? LAYOUTS.end;
+	const foldOver = () => {
+		if (isPressable) {
+			motion.ripple(place.current.x, place.current.y);
+			motion.close();
+			motion.show(1);
+			motion.stir();
+			loop.start();
+		}
+		onCtaClick?.();
+	};
+
+	const { flow, words, room, column } = LAYOUTS[side] ?? LAYOUTS.end;
+	const Action = ctaHref ? "a" : "button";
 
 	return (
 		<div onPointerDown={onPress} className={className ? `${ROOT} ${className}` : ROOT} style={{ backgroundColor: paper, "--on-paper": readableOn(toLight(paper)) } as CSSProperties}>
@@ -425,7 +463,37 @@ export default function Intaglio({
 			<div className={HALL}>
 				<div className={flow}>
 					<div ref={slot} className={`relative transition-none ${words}`}>
-						{children}
+						{heading || line || label || children ? (
+							<div className="h-full [container-type:inline-size]">
+								<div className={`flex h-full flex-col justify-center py-[clamp(1rem,4cqh,3rem)] ${column}`}>
+									{heading ? (
+										<h1
+											className={`text-[min(165cqi/var(--word),var(--fit)*clamp(1.75rem,min(12.5cqi,var(--tall,13cqh)),7rem))] font-normal text-balance ${setLines(heading)} ${wordBreaks(heading)}`}
+											style={{ ...fitTitle(heading), fontFamily: markFont }}
+										>
+											{heading.split("\n").map((row, i) => (
+												<span key={i} className="block">
+													{`${row} `}
+												</span>
+											))}
+										</h1>
+									) : null}
+									{line ? <p className={`mt-[1em] max-w-[34ch] text-[clamp(0.9375rem,min(3.4cqi,2.6cqh),1.625rem)] leading-normal text-pretty first:mt-0 ${wordBreaks(line)}`}>{line}</p> : null}
+									{children}
+									{label ? (
+										<Action
+											{...(ctaHref ? { href: ctaHref } : { type: "button" as const })}
+											onKeyDown={refuseRepeats}
+											onClick={foldOver}
+											className={`mt-[clamp(1.25rem,4.5cqh,2.75rem)] flex min-h-12 w-fit max-w-full cursor-pointer items-center rounded-[2px] border-4 border-double bg-clip-padding px-[1.5em] py-[0.5em] text-center text-[clamp(1rem,min(3.2cqi,2.4cqh),1.5rem)] leading-tight first:mt-0 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 active:translate-y-px forced-colors:focus-visible:-outline-offset-8 print:bg-transparent! print:text-black! ${wordBreaks(label)}`}
+											style={{ backgroundColor: first, borderColor: first, color: readableOn(toLight(first)), outlineColor: "var(--on-paper)", fontFamily: markFont }}
+										>
+											{label}
+										</Action>
+									) : null}
+								</div>
+							</div>
+						) : null}
 					</div>
 					<div className={`relative flex items-center justify-center transition-none [container-type:size] ${room}`} style={{ "--size": within(size, 0.3, 3, 1) } as CSSProperties}>
 						<div

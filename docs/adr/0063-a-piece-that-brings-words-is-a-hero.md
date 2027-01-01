@@ -22,6 +22,6 @@ The owner saw it in the sidebar. A count over the catalog said the same: of 40 b
 
 - The rule reads the tags of the files that belong to the entry. It does not see a heading that another component brings in, a `role="heading"`, or a headline made of a `p`. And it says nothing about the other categories. Whoever reviews a new piece still has to ask whether its category fits.
 - There is no list of exceptions. A background can always be shown alone.
-- Until their words are props, the two bring them in their demos only. The other heroes take `title`, `subtitle`, `ctaLabel`, `ctaHref` and `onCtaClick`, or `children`.
+- The two came with their words in the demo only. Now they take `title`, `subtitle`, `ctaLabel`, `ctaHref` and `onCtaClick` like the other heroes, and what the button does belongs to the scene.
 - The addresses stay, because `/components/<slug>` does not name the category.
 - No card changes its shape. Each of the two takes 6 cells, so both sections still end on a multiple of 12 ([ADR 0009](0009-catalog-cards-come-in-four-shapes.md)).
