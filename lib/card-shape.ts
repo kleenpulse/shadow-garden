@@ -84,6 +84,8 @@ export const CARD_SHAPE: Record<string, Shape> = {
 	kusanagi: "tall",
 
 	"command-palette": "tall",
+	dapple: "large",
+	intaglio: "large",
 	koi: "large",
 	lodestone: "large",
 	obscura: "wide",

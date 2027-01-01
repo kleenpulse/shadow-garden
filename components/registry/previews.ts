@@ -185,4 +185,6 @@ export const previews: Record<string, ComponentType<PreviewProps>> = {
   lodestone: dynamic(() => import("./lodestone/lodestone-preview"), { ssr: false }),
   topple: dynamic(() => import("./topple/topple-preview"), { ssr: false }),
   koi: dynamic(() => import("./koi/koi-preview"), { ssr: false }),
+  dapple: dynamic(() => import("./dapple/dapple-preview"), { ssr: false }),
+  intaglio: dynamic(() => import("./intaglio/intaglio-preview"), { ssr: false }),
 };

@@ -237,6 +237,12 @@ export const CARD_LIVE: Record<string, CardLive> = {
 			]),
 		},
 	},
+	dapple: {
+		values: { eclipse: 0.41, quiet: "bottom", seed: 11 },
+		demo: {
+			loop: [{ wait: 3600 }, { set: { eclipse: 1 } }, { wait: 4600 }, { set: { eclipse: 0.41 } }],
+		},
+	},
 	"data-grid": {
 		demo: {
 			loop: [
@@ -576,6 +582,7 @@ export const CARD_LIVE: Record<string, CardLive> = {
 	"horizon-aurora": {
 		values: { horizon: 0.42, reach: 1.3, intensity: 1.2, pull: 0.2 },
 	},
+	intaglio: { values: { side: "center" } },
 	kusanagi: { values: { intro: false } },
 	ledger: { values: { replay: false } },
 	"light-rays": {
