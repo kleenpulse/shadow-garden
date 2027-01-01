@@ -237,6 +237,12 @@ export const CARD_LIVE: Record<string, CardLive> = {
 			]),
 		},
 	},
+	dapple: {
+		values: { eclipse: 0.41, quiet: "bottom", seed: 11 },
+		demo: {
+			loop: [{ wait: 3600 }, { set: { eclipse: 1 } }, { wait: 4600 }, { set: { eclipse: 0.41 } }],
+		},
+	},
 	"data-grid": {
 		demo: {
 			loop: [

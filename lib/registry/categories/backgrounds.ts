@@ -4319,4 +4319,203 @@ export const backgrounds: ComponentEntry[] = [
 			},
 		],
 	},
+	{
+		slug: "dapple",
+		name: "Dapple",
+		category: "Backgrounds",
+		addedAt: "2027-01-01",
+		pausable: true,
+		rawWebGL: true,
+		description:
+			"Sunlight through a tree, on a plaster wall. Press and hold, and the moon slides in front of the sun: every spot turns into a thin crescent. Each round spot is a picture of the sun, because a gap between the leaves works like a pinhole camera. The leaves sway, swing along with the mouse and come to rest, and one side of the wall stays in the shade for your words.",
+		dependencies: [],
+		cookbook: [
+			"Idle animation",
+			"Spring",
+			"Follow-through",
+			"Interruptible animation",
+		],
+		variants: [
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/dapple/dapple.tsx",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/dapple/dapple-look.ts",
+				role: "peer",
+				label: "dapple-look.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/dapple/dapple-scene.ts",
+				role: "peer",
+				label: "dapple-scene.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/dapple/dapple-shaders.ts",
+				role: "peer",
+				label: "dapple-shaders.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/dapple/dapple-sky.ts",
+				role: "peer",
+				label: "dapple-sky.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/dapple/dapple-still.ts",
+				role: "peer",
+				label: "dapple-still.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/dapple/dapple-tree.ts",
+				role: "peer",
+				label: "dapple-tree.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "components/registry/dapple/dapple-wind.ts",
+				role: "peer",
+				label: "dapple-wind.ts",
+			},
+			{
+				lang: "ts",
+				style: "tailwind",
+				file: "hooks/use-animation-loop.ts",
+				role: "hook",
+				label: "use-animation-loop.ts",
+			},
+		],
+		props: [
+			{
+				name: "sunSize",
+				kind: "number",
+				default: 28,
+				min: 14,
+				max: 60,
+				step: 1,
+				unit: "px",
+				description:
+					"Radius of one round spot of sun in a box of 1280 x 720. Other boxes scale it a little, and the leaves grow with it.",
+			},
+			{
+				name: "density",
+				kind: "number",
+				default: 0.55,
+				min: 0,
+				max: 1,
+				step: 0.05,
+				description:
+					"How thick the crown of the tree is. At 0 the sun lies on the wall in wide fields, at 1 only single spots get through.",
+			},
+			{
+				name: "foliage",
+				kind: "enum",
+				default: "birch",
+				options: ["birch", "olive", "bamboo"],
+				description:
+					"The leaves of the tree: broad birch, narrow olive or long bamboo.",
+			},
+			{
+				name: "branch",
+				kind: "enum",
+				default: "end",
+				options: ["start", "end", "none"],
+				description:
+					"The side from which a branch hangs into the picture. It is close to the wall, so its shadow is sharp. The light comes from that side too. On a dark wall the branch has no light behind it in the quiet part, so keep the two apart.",
+			},
+			{
+				name: "quiet",
+				kind: "enum",
+				default: "start",
+				options: ["start", "end", "top", "bottom", "center", "none"],
+				description:
+					"The part of the wall that stays in the shade for your words. In a tall or almost square box start and end mean the lower part. Give the layer with your words pointer-events-none, and its links and buttons pointer-events-auto, so that the wall behind it can be touched.",
+			},
+			{
+				name: "clearing",
+				kind: "number",
+				default: 0.5,
+				min: 0,
+				max: 1,
+				step: 0.05,
+				disabledWhen: { prop: "quiet", equals: "none" },
+				description:
+					"How wide and how dark the quiet part is. At 0 as many spots fall there as anywhere else.",
+			},
+			{
+				name: "wind",
+				kind: "number",
+				default: 1,
+				min: 0,
+				max: 2,
+				step: 0.1,
+				unit: "×",
+				description:
+					"How much the leaves sway. The wind dies down when nobody has moved the mouse, scrolled or typed for 16 seconds, and comes back with the next sign.",
+			},
+			{
+				name: "eclipse",
+				kind: "number",
+				default: 0,
+				min: 0,
+				max: 1,
+				step: 0.01,
+				description:
+					"Where the moon stands. 0 and 1 are the full sun, 0.41 makes thin crescents and 0.5 rings. Change it from your page, on a click or with the scroll, and the moon moves there.",
+			},
+			{
+				name: "eclipseOnPress",
+				kind: "boolean",
+				default: true,
+				description:
+					"The moon comes while somebody presses and holds the wall, also through words that let the pointer pass. A press on other text, a link, a button, a field or a panel with a background of its own does not count; data-no-press marks anything else that should not call it. onEclipseChange tells your page when a press covers the sun and when it lets go.",
+			},
+			{
+				name: "relief",
+				kind: "number",
+				default: 1,
+				min: 0,
+				max: 2,
+				step: 0.1,
+				unit: "×",
+				description: "How rough the plaster is. At 0 the wall is flat.",
+			},
+			{
+				name: "litColor",
+				kind: "color",
+				default: "#fbf0dd",
+				description:
+					"Color of the wall in the sun. The soft edges of the spots take their tint from it.",
+			},
+			{
+				name: "shadeColor",
+				kind: "color",
+				default: "#9ea8b6",
+				description:
+					"Color of the wall in the shade, and of the box before the first picture. A dark color turns the day into a night with a full moon. The wall prints white, so give light words print:text-black! as well.",
+			},
+			{
+				name: "seed",
+				kind: "number",
+				default: 12,
+				min: 1,
+				max: 24,
+				step: 1,
+				description: "Another number grows another tree.",
+			},
+		],
+	},
 ];
