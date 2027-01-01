@@ -1,318 +1,296 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { motion } from "motion/react";
 import { RotateCcw, Square } from "lucide-react";
+import { type CSSProperties, type KeyboardEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useAnimationLoop } from "@/hooks/use-animation-loop";
+import { cool, fade, glide, hold, leave, mend, newPage, type Page, put, shine, slideUp, wipe } from "./stream-ink";
+import { newPen, write } from "./stream-pen";
+import { endsSentence, newScript, read, sentences } from "./stream-words";
 
 export type StreamChunking = "word" | "character";
 export type StreamCaret = "bar" | "block" | "none";
 
-export interface StreamProps {
-  /** The full response to stream. */
-  text?: string;
-  tokensPerSecond?: number;
-  /** Cadence irregularity — bursts and stalls that make it read as a live
-   *  model rather than a metronome. */
-  jitter?: number;
-  chunking?: StreamChunking;
-  /** Blur each token arrives from, in CSS pixels. */
-  blurAmount?: number;
-  /** Shimmer "thinking" phase before the first token, in ms. */
-  thinkingMs?: number;
-  caret?: StreamCaret;
-  caretColor?: string;
-  /** Regenerate automatically after settling, so the demo loops hands-free. */
-  autoReplay?: boolean;
-  paused?: boolean;
-  reducedMotion?: boolean;
-  className?: string;
+export interface StreamStrings {
+	label: string;
+	stop: string;
+	again: string;
+	thinking: string;
+	writing: string;
+	done: string;
+	stopped: string;
 }
 
-type Phase = "thinking" | "streaming" | "done" | "stopped";
+export interface StreamProps {
+	text?: string;
+	isLive?: boolean;
+	tokensPerSecond?: number;
+	jitter?: number;
+	chunking?: StreamChunking;
+	coolMs?: number;
+	blurAmount?: number;
+	thinkingMs?: number;
+	caret?: StreamCaret;
+	caretColor?: string;
+	autoReplay?: boolean;
+	onStop?: () => void;
+	onRegenerate?: () => void;
+	onDone?: () => void;
+	strings?: Partial<StreamStrings>;
+	paused?: boolean;
+	reducedMotion?: boolean;
+	className?: string;
+}
 
-/** Only the trailing window of tokens are live animated elements; everything
- *  older folds into one static text node, so a long answer never accumulates
- *  a thousand springs. */
-const WINDOW = 24;
+type Phase = "thinking" | "writing" | "done" | "stopped";
 
-const DEFAULT_TEXT =
-  "The registry is the single source of truth here: every tunable prop is declared once as a schema entry, and that one declaration drives both the controls panel you are reading and the props table below it. Nothing is documented twice, so nothing can drift. The code tab reads the shipped source straight from disk, strips the comments on the way out, and serves exactly what the copy button puts on your clipboard.";
+const WORDS: StreamStrings = { label: "Answer", stop: "Stop", again: "Write it again", thinking: "Thinking", writing: "Writing", done: "Done", stopped: "Stopped" };
+const REST = 2.8;
+const LEAVE = 0.4;
+const limit = (value: number, low: number, high: number, usual: number) => Math.min(high, Math.max(low, Number.isFinite(value) ? value : usual));
+const NEAR = 48;
+const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-const splitTokens = (text: string, chunking: StreamChunking): string[] => {
-  if (chunking === "character") return Array.from(text);
-  // words keep their trailing whitespace so the join is lossless
-  return text.match(/\S+\s*/g) ?? [];
-};
+export default function Stream({
+	text = "",
+	isLive = false,
+	tokensPerSecond = 18,
+	jitter = 0.35,
+	chunking = "word",
+	coolMs = 1500,
+	blurAmount = 4,
+	thinkingMs = 1200,
+	caret = "bar",
+	caretColor = "#a78bfa",
+	autoReplay = true,
+	onStop,
+	onRegenerate,
+	onDone,
+	strings,
+	paused = false,
+	reducedMotion = false,
+	className,
+}: StreamProps) {
+	const root = useRef<HTMLDivElement>(null);
+	const scroller = useRef<HTMLDivElement>(null);
+	const sheet = useRef<HTMLDivElement>(null);
+	const nib = useRef<HTMLSpanElement>(null);
+	const light = useRef<HTMLDivElement>(null);
+	const page = useRef<Page | null>(null);
+	const script = useRef(newScript());
+	const pen = useRef(newPen());
+	const clock = useRef({ thinking: 0, resting: 0 });
+	const isPinned = useRef(true);
+	const [phase, setPhase] = useState<Phase>("thinking");
+	const [spoken, setSpoken] = useState<string[]>([]);
+	const words = useMemo(() => ({ ...WORDS, ...strings }), [strings]);
+	const pace = { tokensPerSecond: limit(tokensPerSecond, 0.2, 2000, 18), jitter: limit(jitter, 0, 1, 0.35), coolMs: limit(coolMs, 0, 60000, 1500), blurAmount: limit(blurAmount, 0, 60, 4), thinkingMs: limit(thinkingMs, 0, 600000, 1200) };
+	const isHalted = paused || reducedMotion;
+	const isIdle = !isLive && !text.trim();
+	const live = useRef({ ...pace, phase, isLive, isIdle, autoReplay, isHalted, onDone });
+	useBeforePaint(() => {
+		Object.assign(live.current, { ...pace, isLive, isIdle, autoReplay, isHalted, onDone });
+	});
 
-const Stream = ({
-  text = DEFAULT_TEXT,
-  tokensPerSecond = 18,
-  jitter = 0.35,
-  chunking = "word",
-  blurAmount = 6,
-  thinkingMs = 1200,
-  caret = "bar",
-  caretColor = "#a78bfa",
-  autoReplay = true,
-  paused = false,
-  reducedMotion = false,
-  className,
-}: StreamProps) => {
-  const containerRef = useRef<HTMLDivElement | null>(null);
+	const move = (next: Phase) => {
+		if (live.current.phase === next) return;
+		live.current.phase = next;
+		setPhase(next);
+	};
 
-  const live = useRef({
-    tokensPerSecond,
-    jitter,
-    blurAmount,
-    thinkingMs,
-    autoReplay,
-    paused,
-    reducedMotion,
-  });
-  live.current = {
-    tokensPerSecond,
-    jitter,
-    blurAmount,
-    thinkingMs,
-    autoReplay,
-    paused,
-    reducedMotion,
-  };
+	const glow = (isStill: boolean) => {
+		if (page.current && light.current && scroller.current) shine(page.current, light.current, scroller.current, isStill || live.current.isHalted);
+	};
 
-  const tokens = splitTokens(text, chunking);
+	const follow = (isStill: boolean) => {
+		const [box, paper] = [scroller.current, page.current];
+		if (!box || !paper) return;
+		const [was, high] = [box.scrollTop, box.clientHeight];
+		if (isPinned.current) box.scrollTop = paper.sheet.offsetTop + paper.sheet.offsetHeight - high;
+		const now = box.scrollTop;
+		glow(isStill);
+		if (now - was >= 0.5 && !isStill) slideUp(paper, now - was, high);
+		fade(box, now);
+	};
 
-  const [phase, setPhase] = useState<Phase>("thinking");
-  const [count, setCount] = useState(0);
+	const say = () => {
+		const said = sentences(script.current.words.slice(0, pen.current.at), live.current.phase !== "writing");
+		setSpoken((was) => (was.join("") === said.join("") ? was : said));
+	};
 
-  // The clock lives here, not in React state: the frame body advances it and
-  // commits at most one setState per frame.
-  const clock = useRef({
-    phase: "thinking" as Phase,
-    count: 0,
-    tokenTotal: tokens.length,
-    thinkingLeft: thinkingMs / 1000,
-    untilNext: 0,
-    replayLeft: 0,
-  });
-  clock.current.tokenTotal = tokens.length;
+	const start = () => {
+		if (page.current) wipe(page.current);
+		pen.current = newPen();
+		clock.current = { thinking: 0, resting: 0 };
+		isPinned.current = true;
+		setSpoken([]);
+		move("thinking");
+	};
 
-  const loop = useAnimationLoop({
-    target: containerRef,
-    // Pausing the bench freezes generation mid-word — cadence rides the rAF
-    // clock, never timer chains. Reduced motion strips decoration, not content.
-    halted: paused,
-    haltOffscreen: autoReplay,
-    onFrame: ({ dt }) => {
-      const c = clock.current;
-      const L = live.current;
+	const onFrame = ({ dt }: { dt: number }) => {
+		const [now, paper, time] = [live.current, page.current, clock.current];
+		const { words: all, blocks, ready } = script.current;
+		if (!paper || now.isHalted || now.isIdle) return false;
+		if (now.phase === "thinking") {
+			time.thinking += dt;
+			if (now.isLive ? ready === 0 : time.thinking * 1000 < now.thinkingMs) return now.isLive ? false : undefined;
+			move("writing");
+		}
+		const isWriting = now.phase === "writing";
+		const from = pen.current.at;
+		const count = isWriting ? write(pen.current, ready, now, dt) : 0;
+		if (count > 0) put(paper, all.slice(from, from + count), blocks, { coolMs: now.coolMs, blur: now.blurAmount, isStill: false });
+		const isCold = cool(paper, dt, now.coolMs, count > 0);
+		if (count > 0) {
+			follow(false);
+			if (endsSentence(all, from, pen.current.at)) say();
+		}
+		const isThere = !light.current || glide(paper, light.current, dt);
+		const isAtRest = isCold && isThere;
+		if (isWriting) {
+			if (pen.current.at < all.length || now.isLive) return isAtRest && pen.current.at >= ready ? false : undefined;
+			move("done");
+			time.resting = 0;
+			say();
+			now.onDone?.();
+			return;
+		}
+		if (now.phase !== "done" || !now.autoReplay) return isAtRest ? false : undefined;
+		time.resting += dt;
+		leave(paper, (time.resting - REST) / LEAVE);
+		if (time.resting > REST + LEAVE) start();
+	};
 
-      if (c.phase === "thinking") {
-        c.thinkingLeft -= dt;
-        if (c.thinkingLeft <= 0) {
-          c.phase = "streaming";
-          c.untilNext = 0;
-          setPhase("streaming");
-        }
-        return;
-      }
+	const loop = useAnimationLoop({ target: root, resizesWith: light, halted: isHalted, haltOffscreen: autoReplay, onResize: () => follow(true), onFrame: (info) => onFrame(info) });
 
-      if (c.phase === "streaming") {
-        c.untilNext -= dt;
-        let emitted = 0;
-        while (c.untilNext <= 0 && c.count < c.tokenTotal && emitted < 6) {
-          c.count++;
-          emitted++;
-          const base = 1 / Math.max(L.tokensPerSecond, 0.5);
-          const wobble = 1 + L.jitter * (Math.random() * 2 - 1);
-          // occasional stall — the model "choosing its words"
-          const stall =
-            Math.random() < L.jitter * 0.05 ? base * (4 + Math.random() * 8) : 0;
-          c.untilNext += base * Math.max(wobble, 0.25) + stall;
-        }
-        if (emitted > 0) setCount(c.count);
-        if (c.count >= c.tokenTotal) {
-          c.phase = "done";
-          c.replayLeft = 2.6;
-          setPhase("done");
-        }
-        return;
-      }
+	const layDown = () => {
+		if (!page.current) return;
+		const { words: all, blocks, ready } = script.current;
+		const was = live.current.phase;
+		const from = pen.current.at;
+		const to = was === "stopped" ? from : Math.max(from, ready);
+		put(page.current, all.slice(from, to), blocks, { coolMs: 0, blur: 0, isStill: true });
+		if (was === "stopped") return;
+		pen.current.at = to;
+		move(!isLive && !isIdle ? "done" : to === 0 ? "thinking" : "writing");
+		follow(true);
+		say();
+		if (was !== "done" && live.current.phase === "done") live.current.onDone?.();
+	};
 
-      if (c.phase === "done" && L.autoReplay) {
-        c.replayLeft -= dt;
-        if (c.replayLeft <= 0) {
-          c.phase = "thinking";
-          c.count = 0;
-          c.thinkingLeft = L.thinkingMs / 1000;
-          setPhase("thinking");
-          setCount(0);
-        }
-        return;
-      }
+	const again = () => {
+		start();
+		if (reducedMotion) layDown();
+		else loop.start();
+	};
 
-      // done without replay, or stopped: nothing to advance — self-halt.
-      return false;
-    },
-  });
+	const seen = useRef({ text, chunking, isLive });
+	useBeforePaint(() => {
+		if (!sheet.current || !nib.current) return;
+		page.current ??= newPage(sheet.current, nib.current);
+		const was = seen.current;
+		const [old, now] = [was.text.trim(), text.trim()];
+		const whole = old === now && text.length < was.text.length ? was.text : text;
+		seen.current = { text: whole, chunking, isLive };
+		if (was.chunking !== chunking || !whole.startsWith(was.text)) {
+			const isSame = was.chunking === chunking && old !== "" && now !== "" && (old.startsWith(now) || now.startsWith(old));
+			script.current = newScript();
+			if (!isSame) start();
+		}
+		const isLoose = !was.isLive || pen.current.at > script.current.ready;
+		read(script.current, whole, isLive, chunking === "character");
+		const { words: all, blocks } = script.current;
+		if (isLive) clock.current.thinking = Number.POSITIVE_INFINITY;
+		const isHeld = live.current.phase === "stopped" && (was.isLive || !isLive);
+		if (!isHeld || now.length < old.length) {
+			if (isLoose) pen.current.at = Math.min(pen.current.at, all.length);
+			if (!isHeld && (isLive || pen.current.at < all.length)) move(pen.current.at === 0 ? "thinking" : "writing");
+			if (isLoose && mend(page.current, all.slice(0, pen.current.at), blocks)) {
+				follow(true);
+				say();
+			}
+		}
+		if (reducedMotion || !autoReplay || live.current.phase !== "done") leave(page.current, 0);
+		if (reducedMotion) layDown();
+		else if (!paused) loop.start();
+	}, [text, chunking, isLive, reducedMotion, paused, autoReplay, loop]);
 
-  // Re-arm after a phase change flipped autoReplay back on, or on unpause.
-  useEffect(() => {
-    loop.start();
-  }, [paused, autoReplay, loop]);
+	useEffect(() => {
+		if (page.current) hold(page.current, paused);
+	}, [paused]);
 
-  // A new text or chunking resets the run — the old indices mean nothing.
-  useEffect(() => {
-    const c = clock.current;
-    c.phase = "thinking";
-    c.count = 0;
-    c.thinkingLeft = live.current.thinkingMs / 1000;
-    setPhase("thinking");
-    setCount(0);
-    loop.start();
-  }, [text, chunking, loop]);
+	useBeforePaint(() => {
+		glow(phase === "thinking");
+		loop.start();
+	}, [phase, caret]);
 
-  const stop = () => {
-    const c = clock.current;
-    if (c.phase !== "streaming" && c.phase !== "thinking") return;
-    c.phase = "stopped";
-    setPhase("stopped");
-  };
+	const onScroll = () => {
+		const box = scroller.current;
+		if (!box) return;
+		isPinned.current = (sheet.current?.offsetHeight ?? 0) - box.scrollTop - box.clientHeight < NEAR;
+		fade(box, box.scrollTop);
+		glow(!isPinned.current);
+	};
 
-  const regenerate = () => {
-    const c = clock.current;
-    c.phase = "thinking";
-    c.count = 0;
-    c.thinkingLeft = live.current.thinkingMs / 1000;
-    setPhase("thinking");
-    setCount(0);
-    loop.start();
-  };
+	const isBusy = phase === "thinking" || phase === "writing";
+	const onKeyDown = (event: KeyboardEvent) => {
+		if (event.repeat && event.key === "Enter") event.preventDefault();
+	};
+	const press = () => {
+		if (isBusy) {
+			move("stopped");
+			say();
+			loop.start();
+			onStop?.();
+			return;
+		}
+		if (!onRegenerate || pen.current.at === 0) again();
+		onRegenerate?.();
+	};
 
-  const generating = phase === "thinking" || phase === "streaming";
-  const windowStart = Math.max(0, count - WINDOW);
-  const settledText = tokens.slice(0, windowStart).join("");
-  const liveTokens = tokens.slice(windowStart, count);
-
-  const caretEl =
-    caret !== "none" && phase === "streaming" ? (
-      <motion.span
-        aria-hidden
-        className="ml-px inline-block align-baseline"
-        style={{
-          width: caret === "block" ? "0.55em" : "2px",
-          height: "1.1em",
-          marginBottom: "-0.2em",
-          background: caretColor,
-        }}
-        animate={reducedMotion ? { opacity: 1 } : { opacity: [1, 1, 0, 0] }}
-        transition={
-          reducedMotion
-            ? undefined
-            : { duration: 0.9, repeat: Infinity, ease: "linear" }
-        }
-      />
-    ) : null;
-
-  return (
-    <div
-      ref={containerRef}
-      className={cn(
-        "flex h-full w-full flex-col gap-4 rounded-lg border border-hairline bg-panel p-5",
-        className,
-      )}
-    >
-      <div className="relative min-h-0 flex-1 overflow-hidden">
-        {/* Ghost of the full answer holds the final height, so neither the
-            thinking→streaming swap nor the stream itself ever moves layout. */}
-        <div
-          aria-hidden
-          className="invisible text-sm leading-relaxed"
-        >
-          {text}
-        </div>
-
-        {phase === "thinking" ? (
-          <div className="absolute inset-0 flex flex-col gap-2.5 pt-1">
-            {[0.92, 0.98, 0.62].map((w, i) => (
-              <div
-                key={i}
-                className="relative h-3.5 overflow-hidden rounded bg-raised"
-                style={{ width: `${w * 100}%` }}
-              >
-                {!reducedMotion && !paused && (
-                  <motion.div
-                    className="absolute inset-y-0 w-1/2"
-                    style={{
-                      background:
-                        "linear-gradient(105deg, transparent, color-mix(in oklab, var(--sg-ink) 12%, transparent), transparent)",
-                    }}
-                    initial={{ transform: "translateX(-110%)" }}
-                    animate={{ transform: "translateX(310%)" }}
-                    transition={{
-                      duration: 1.3,
-                      repeat: Infinity,
-                      ease: "linear",
-                      delay: i * 0.18,
-                    }}
-                  />
-                )}
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className="absolute inset-0 overflow-hidden text-sm leading-relaxed text-ink">
-            <span>{settledText}</span>
-            {liveTokens.map((token, i) => (
-              <motion.span
-                key={windowStart + i}
-                className="inline"
-                initial={
-                  reducedMotion
-                    ? false
-                    : { opacity: 0, y: 2, filter: `blur(${blurAmount}px)` }
-                }
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                transition={{ duration: 0.3, ease: "easeOut" }}
-              >
-                {token}
-              </motion.span>
-            ))}
-            {caretEl}
-          </p>
-        )}
-      </div>
-
-      <div className="flex items-center gap-2">
-        {generating ? (
-          <button
-            type="button"
-            onClick={stop}
-            className="inline-flex items-center gap-1.5 rounded-md border border-hairline bg-raised px-2.5 py-1.5 font-mono text-xs text-ink-dim transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
-          >
-            <Square className="size-3" fill="currentColor" />
-            Stop
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={regenerate}
-            className="inline-flex items-center gap-1.5 rounded-md border border-hairline bg-raised px-2.5 py-1.5 font-mono text-xs text-ink-dim transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
-          >
-            <RotateCcw className="size-3" />
-            Regenerate
-          </button>
-        )}
-        <span className="font-mono text-[10px] uppercase tracking-widest text-ink-mute">
-          {phase === "thinking" && "thinking…"}
-          {phase === "streaming" && `${count}/${tokens.length} tokens`}
-          {phase === "done" && "complete"}
-          {phase === "stopped" && "stopped"}
-        </span>
-      </div>
-    </div>
-  );
-};
-
-export default Stream;
+	return (
+		<div
+			ref={root}
+			style={{ "--hot": caretColor } as CSSProperties}
+			className={cn(
+				"relative isolate flex h-full w-full flex-col gap-4 text-[1.0625rem] text-(--ink) print:h-auto! print:bg-white! print:text-black! print:**:text-black! print:**:opacity-100! print:**:filter-none! [--ink:#24252c] [--white-hot:oklch(from_var(--hot)_min(l,0.4)_calc(c+0.02)_h)] [--red-hot:oklch(from_var(--hot)_min(l,0.5)_c_h)] [--warm:color-mix(in_oklab,var(--red-hot)_45%,var(--ink))] [--glow:color-mix(in_oklab,var(--hot)_35%,transparent)] dark:[--ink:#dfe1e8] dark:[--white-hot:color-mix(in_oklab,var(--hot)_25%,white)] dark:[--red-hot:oklch(from_var(--hot)_max(l,0.7)_c_h)] dark:[--glow:var(--hot)]",
+				className,
+			)}
+		>
+			<div aria-hidden className={cn("pointer-events-none absolute top-0 left-0 -z-1 transition-opacity duration-500 print:hidden", !isBusy && "opacity-0")}>
+				<div ref={light} className={cn("transition-opacity duration-150 [&:dir(rtl)]:h-px", isBusy && "will-change-transform", reducedMotion && "transition-none")}>
+					<div className="absolute -top-[9em] -left-[14em] h-[18em] w-[28em] bg-[radial-gradient(closest-side_in_srgb,var(--hot),color-mix(in_srgb,var(--hot)_60%,transparent)_28%,color-mix(in_srgb,var(--hot)_22%,transparent)_56%,color-mix(in_srgb,var(--hot)_5%,transparent)_80%,transparent)] opacity-14 dark:opacity-20" />
+				</div>
+			</div>
+			<div ref={scroller} role="region" aria-label={words.label} tabIndex={0} onScroll={onScroll} className="relative -my-[0.4em] -ms-[0.75em] min-h-0 flex-1 overflow-x-clip overflow-y-auto rounded-sm print:overflow-visible print:[mask-image:none]! outline-(--hot) focus-visible:outline-2 leading-[1.7] [scrollbar-color:color-mix(in_oklab,currentColor_25%,transparent)_transparent] [scrollbar-width:thin]">
+				<p aria-live="polite" className="sr-only select-none">
+					{spoken.map((one, i) => (
+						<span key={i} className="block">
+							{one}{" "}
+						</span>
+					))}
+				</p>
+				<div ref={sheet} dir={phase === "thinking" ? undefined : "auto"} aria-hidden className="px-[0.75em] py-[0.4em] [overflow-wrap:anywhere] print:transform-none!">
+					<span
+						ref={nib}
+						className={cn(
+							"relative inline-block align-baseline before:absolute before:-inset-[0.7em] before:-z-1 before:bg-[radial-gradient(closest-side,var(--glow),transparent)] before:opacity-50 print:hidden after:absolute after:inset-0 after:rounded-[1px] after:bg-(--white-hot) forced-colors:before:hidden forced-colors:after:bg-[CanvasText]",
+							phase === "thinking" ? "size-[0.55em] animate-pulse after:rounded-full" : caret === "block" ? "ms-[0.1em] -mb-[0.2em] h-[1.1em] w-[0.5em]" : "ms-[0.1em] -mb-[0.2em] h-[1.1em] w-[2px]",
+							(isIdle || !isBusy || (caret === "none" && phase !== "thinking")) && "hidden",
+							isHalted && "[animation:none]",
+						)}
+					/>
+				</div>
+			</div>
+			<div className={cn("flex items-center gap-3 text-[0.8125rem] print:hidden", isIdle && "invisible")}>
+				<button type="button" onClick={press} onKeyDown={onKeyDown} className="flex items-center gap-2 rounded-full bg-current/8 py-1.5 ps-2.5 pe-3.5 font-medium transition-[background-color] hover:bg-current/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--hot) forced-colors:not-focus-visible:outline">
+					{isBusy ? <Square aria-hidden className="size-3" fill="currentColor" /> : <RotateCcw aria-hidden className="size-3.5" />}
+					{isBusy ? words.stop : words.again}
+				</button>
+				<span role="status" className="opacity-70">
+					{words[phase]}
+				</span>
+			</div>
+		</div>
+	);
+}
