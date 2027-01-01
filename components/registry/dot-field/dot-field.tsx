@@ -193,24 +193,28 @@ const DotField = memo(
         }
       }
 
-      let frameCount = 0
+      let clock = 0
 
       function tick(dt: number) {
-        frameCount++
+        const steps = dt * 60
+        const keep = 0.9 ** steps
+        const push = (9 * (1 - keep)) / keep
+        const lift = 1 - 0.85 ** steps
+        clock += steps
         if (!propsRef.current.paused) updateMouseSpeed(dt)
         const dots = dotsRef.current
         const m = mouseRef.current
         const { w, h } = sizeRef.current
         const p = propsRef.current
         const len = dots.length
-        const t = frameCount * 0.02
+        const t = clock * 0.02
 
         const targetEngagement = Math.min(m.speed / 5, 1)
-        engagement.current += (targetEngagement - engagement.current) * 0.06
+        engagement.current += (targetEngagement - engagement.current) * (1 - 0.94 ** steps)
         if (engagement.current < 0.001) engagement.current = 0
         const eng = engagement.current
 
-        glowOpacity.current += (eng - glowOpacity.current) * 0.08
+        glowOpacity.current += (eng - glowOpacity.current) * (1 - 0.92 ** steps)
 
         if (glowEl) {
           glowEl.setAttribute('cx', String(m.x))
@@ -242,28 +246,28 @@ const DotField = memo(
             const dist = Math.sqrt(distSq)
             if (isBulge) {
               const t = 1 - dist / cr
-              const push = t * t * (p.bulgeStrength as number) * eng
+              const bulge = t * t * (p.bulgeStrength as number) * eng
               const angle = Math.atan2(dy, dx)
-              d.sx += (d.ax - Math.cos(angle) * push - d.sx) * 0.15
-              d.sy += (d.ay - Math.sin(angle) * push - d.sy) * 0.15
+              d.sx += (d.ax - Math.cos(angle) * bulge - d.sx) * lift
+              d.sy += (d.ay - Math.sin(angle) * bulge - d.sy) * lift
             } else {
               const angle = Math.atan2(dy, dx)
-              const move = (500 / dist) * (m.speed * (p.cursorForce as number))
+              const move = dist > 0 ? (500 / dist) * m.speed * (p.cursorForce as number) * push : 0
               d.vx += Math.cos(angle) * -move
               d.vy += Math.sin(angle) * -move
             }
           } else if (isBulge) {
-            d.sx += (d.ax - d.sx) * 0.1
-            d.sy += (d.ay - d.sy) * 0.1
+            d.sx += (d.ax - d.sx) * (1 - keep)
+            d.sy += (d.ay - d.sy) * (1 - keep)
           }
 
           if (!isBulge) {
-            d.vx *= 0.9
-            d.vy *= 0.9
+            d.vx *= keep
+            d.vy *= keep
             d.x = d.ax + d.vx
             d.y = d.ay + d.vy
-            d.sx += (d.x - d.sx) * 0.1
-            d.sy += (d.y - d.sy) * 0.1
+            d.sx += (d.x - d.sx) * (1 - keep)
+            d.sy += (d.y - d.sy) * (1 - keep)
           }
 
           let drawX = d.sx
@@ -277,7 +281,7 @@ const DotField = memo(
           }
 
           if (p.sparkle && isMovingRef.current) {
-            const hash = ((i * 2654435761) ^ (frameCount >> 3)) >>> 0
+            const hash = ((i * 2654435761) ^ (clock >> 3)) >>> 0
             if (hash % 100 < 3) {
               ctx!.moveTo(drawX + rad * 1.8, drawY)
               ctx!.arc(drawX, drawY, rad * 1.8, 0, TWO_PI)

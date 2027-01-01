@@ -866,7 +866,7 @@ const BlackHole: React.FC<BlackHoleProps> = ({
 
 				const l = live.current;
 				const target = l.paused ? 0 : 1;
-				timeScale += (target - timeScale) * 0.05;
+				timeScale += (target - timeScale) * (1 - 0.95 ** (cdt * 60));
 				accumulatedTime += cdt * timeScale;
 
 				syncUniforms();

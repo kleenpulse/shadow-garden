@@ -36,7 +36,7 @@ interface TuringProps {
   kill?: number;
   /** Ratio between how fast the two reagents spread. */
   diffusion?: number;
-  /** Solver iterations per displayed frame. */
+  /** Solver iterations per sixtieth of a second. */
   steps?: number;
   /** Resolution of the simulation grid. */
   gridSize?: TuringGrid;
@@ -381,8 +381,10 @@ const Turing = memo(
         renderer.render({ scene: displayMesh });
       };
 
-      drawRef.current = () => {
+      let owed = 1;
+      drawRef.current = (dt) => {
         const l = live.current;
+        owed = Math.min(owed + dt * 60, 1.5);
 
         if (reseedRef.current) {
           reseed();
@@ -398,14 +400,15 @@ const Turing = memo(
         p[0] = pointer.current.x;
         p[1] = pointer.current.y;
 
-        const iterations = Math.max(1, Math.round(l.steps));
+        const iterations = owed > 0.5 ? Math.max(1, Math.round(l.steps)) : 0;
+        if (iterations > 0) owed -= 1;
         for (let i = 0; i < iterations; i++) {
           mu.uState.value = read.texture;
           renderer.render({ scene: simMesh, target: write });
           const t = read;
           read = write;
           write = t;
-          // The brush is one impulse per frame, not per iteration — otherwise
+          // The brush is one impulse per batch, not per iteration — otherwise
           // the dose scales with `steps` and the two controls stop being
           // independent.
           mu.uBrushOn.value = 0;

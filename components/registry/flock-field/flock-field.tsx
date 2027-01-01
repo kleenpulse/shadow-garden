@@ -19,7 +19,7 @@ import { useAnimationLoop, type Metrics } from "@/hooks/use-animation-loop";
 interface FlockFieldProps {
 	/** Number of boids. Capped at 1000 to keep the spatial hash cheap. */
 	count?: number;
-	/** Top speed of a boid, px per frame. */
+	/** Top speed of a boid, px per sixtieth of a second. */
 	speed?: number;
 	/** Weight of the push-apart urge (avoid crowding close neighbors). */
 	separation?: number;
@@ -62,6 +62,7 @@ interface Boid {
 type Rgb = [number, number, number];
 
 const BG: Rgb = [10, 10, 12];
+const LEAST_WASH = 0.55;
 const WARMUP_STEPS = 120;
 const MAX_COUNT = 1000;
 
@@ -100,7 +101,7 @@ export default function FlockField({
 	const mouseRef = useRef({ x: -1e5, y: -1e5 });
 	const sizeRef = useRef({ w: 0, h: 0 });
 	const containerRef = useRef<HTMLDivElement>(null);
-	const drawRef = useRef<(() => void | false) | null>(null);
+	const drawRef = useRef<((dt: number) => void | false) | null>(null);
 	const measureRef = useRef<((m: Metrics) => void) | null>(null);
 
 	// All tunable props mirrored into a ref every render — the loop reads
@@ -148,7 +149,7 @@ export default function FlockField({
 		dpr: 2,
 		resizeDebounceMs: 100,
 		onResize: (metrics) => measureRef.current?.(metrics),
-		onFrame: () => (drawRef.current ? drawRef.current() : false),
+		onFrame: ({ dt }) => (drawRef.current ? drawRef.current(dt) : false),
 	});
 
 	useEffect(() => {
@@ -181,7 +182,7 @@ export default function FlockField({
 		// One simulation tick: spatial-hash neighbor query → three steering urges
 		// + cursor → integrate → wrap. Accelerations are computed from a coherent
 		// snapshot (accumulated into ax/ay), then integrated in a second pass.
-		function simulate() {
+		function simulate(steps: number) {
 			const { w, h } = sizeRef.current;
 			const p = live.current;
 			const boids = boidsRef.current;
@@ -333,8 +334,8 @@ export default function FlockField({
 			// integrate — apply accelerations, clamp speed window, advance, wrap
 			for (let i = 0; i < n; i++) {
 				const b = boids[i];
-				b.vx += b.ax;
-				b.vy += b.ay;
+				b.vx += b.ax * steps;
+				b.vy += b.ay * steps;
 				const sp = Math.hypot(b.vx, b.vy);
 				if (sp > maxSpeed) {
 					b.vx = (b.vx / sp) * maxSpeed;
@@ -347,8 +348,8 @@ export default function FlockField({
 					b.vx = Math.cos(a) * minSpeed;
 					b.vy = Math.sin(a) * minSpeed;
 				}
-				b.x += b.vx;
-				b.y += b.vy;
+				b.x += b.vx * steps;
+				b.y += b.vy * steps;
 				if (b.x < 0) b.x += w;
 				else if (b.x >= w) b.x -= w;
 				if (b.y < 0) b.y += h;
@@ -357,22 +358,24 @@ export default function FlockField({
 		}
 
 		function warmUp() {
-			for (let i = 0; i < WARMUP_STEPS; i++) simulate();
+			for (let i = 0; i < WARMUP_STEPS; i++) simulate(1);
 		}
 
 		// fresh=true paints an opaque background (still frame / first frame /
 		// post-resize); otherwise a translucent wash fades the motion trails.
-		function render(fresh: boolean) {
+		let unwashed = 0;
+		function render(fresh: boolean, steps = 0) {
 			const { w, h } = sizeRef.current;
 			const p = live.current;
 			const boids = boidsRef.current;
 
-			if (p.trail > 0 && !fresh) {
-				ctx!.fillStyle = `rgba(${BG[0]},${BG[1]},${BG[2]},${1 - p.trail})`;
-			} else {
-				ctx!.fillStyle = `rgb(${BG[0]},${BG[1]},${BG[2]})`;
+			unwashed += steps;
+			const isWiped = fresh || p.trail <= 0;
+			if (isWiped || unwashed >= LEAST_WASH) {
+				ctx!.fillStyle = `rgba(${BG[0]},${BG[1]},${BG[2]},${isWiped ? 1 : 1 - p.trail ** unwashed})`;
+				ctx!.fillRect(0, 0, w, h);
+				unwashed = 0;
 			}
-			ctx!.fillRect(0, 0, w, h);
 
 			const [r1, g1, b1] = hexToRgb(p.color1);
 			const [r2, g2, b2] = hexToRgb(p.color2);
@@ -420,15 +423,16 @@ export default function FlockField({
 			render(true);
 		};
 
-		drawRef.current = () => {
-			if (!live.current.paused) simulate();
-			render(false);
+		drawRef.current = (dt) => {
 			if (live.current.paused) {
 				// bake a crisp still frame (trails would otherwise leave a smear
 				// when the loop stops), then halt.
 				render(true);
 				return false;
 			}
+			if (dt === 0) return;
+			simulate(dt * 60);
+			render(false, dt * 60);
 		};
 
 		// Rebuild the flock on count change. While the loop runs, skip the warm-up

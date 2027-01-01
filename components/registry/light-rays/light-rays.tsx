@@ -134,7 +134,7 @@ const LightRays: React.FC<LightRaysProps> = ({
   const followMouseRef = useRef(followMouse)
   const mouseInfluenceRef = useRef(mouseInfluence)
 
-  const drawRef = useRef<((t: number) => void | false) | null>(null)
+  const drawRef = useRef<((dt: number) => void | false) | null>(null)
   const measureRef = useRef<((m: Metrics) => void) | null>(null)
 
   // No `gl` handed to the host: disposal here is deliberately deferred so the
@@ -145,7 +145,7 @@ const LightRays: React.FC<LightRaysProps> = ({
     halted: raysSpeed <= 0,
     dpr: maxDpr,
     onResize: (metrics) => measureRef.current?.(metrics),
-    onFrame: ({ now }) => (drawRef.current ? drawRef.current(now) : false),
+    onFrame: ({ dt }) => (drawRef.current ? drawRef.current(dt) : false),
   })
 
   useEffect(() => {
@@ -359,15 +359,17 @@ void main() {
       }
 
       let faded = false
-      const frame = (t: number) => {
+      let time = performance.now() * 0.001
+      const frame = (dt: number) => {
         if (!rendererRef.current || !uniformsRef.current || !meshRef.current) {
           return false
         }
 
-        uniforms.iTime.value = t * 0.001
+        time += dt
+        uniforms.iTime.value = time
 
         if (followMouseRef.current && mouseInfluenceRef.current > 0.0) {
-          const smoothing = 0.92
+          const smoothing = 0.92 ** (dt * 60)
 
           smoothMouseRef.current.x =
             smoothMouseRef.current.x * smoothing +

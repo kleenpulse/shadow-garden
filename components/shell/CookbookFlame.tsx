@@ -459,10 +459,6 @@ function FlameCanvas() {
 				sparkH = h;
 				sctx.setTransform(sparkDpr, 0, 0, sparkDpr, 0, 0);
 			}
-			// Bake one corrected still so a halted canvas is never stale.
-			syncUniforms();
-			renderer.render({ scene: mesh });
-			stepAndDrawSparks(0, motion);
 		};
 
 		drawRef.current = (dt: number) => {

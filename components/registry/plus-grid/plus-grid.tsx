@@ -103,7 +103,7 @@ export default function PlusGrid({
 	flagsRef.current = { pointerEnergy, paused };
 	const waveRef = useRef<WaveState>({ energy: 0, direction: 1, phase: 0 });
 	const rebuildRef = useRef<(() => void) | null>(null);
-	const drawRef = useRef<(() => void | false) | null>(null);
+	const drawRef = useRef<((dt: number) => void | false) | null>(null);
 	const measureRef = useRef<((m: Metrics) => void) | null>(null);
 
 	const loop = useAnimationLoop({
@@ -112,7 +112,7 @@ export default function PlusGrid({
 		haltOffscreen: true,
 		dpr: "auto",
 		onResize: (metrics) => measureRef.current?.(metrics),
-		onFrame: () => (drawRef.current ? drawRef.current() : false),
+		onFrame: ({ dt }) => (drawRef.current ? drawRef.current(dt) : false),
 	});
 
 	useEffect(() => {
@@ -221,7 +221,7 @@ export default function PlusGrid({
 		});
 
 		// ── Frame body, scheduled by the runtime host ───────────────────────────
-		const tick = () => {
+		const tick = (dt: number) => {
 			const cfg = cfgRef.current;
 			const isPaused = flagsRef.current.paused;
 			const w = canvas.width / dpr;
@@ -232,9 +232,10 @@ export default function PlusGrid({
 			// Advance wave and ambient phase — frozen while paused so the halt
 			// frame below is genuinely static.
 			if (!isPaused) {
-				wave.energy = wave.energy * cfg.waveDecay;
-				wave.phase += cfg.waveSpeed;
-				ambientPhase += cfg.ambientSpeed;
+				const steps = dt * 60;
+				wave.energy = wave.energy * cfg.waveDecay ** steps;
+				wave.phase += cfg.waveSpeed * steps;
+				ambientPhase += cfg.ambientSpeed * steps;
 			}
 
 			ctx.font = `${cfg.fontWeight} ${cfg.fontSize}px ${fontFamily}, ui-monospace, SFMono-Regular, monospace`;

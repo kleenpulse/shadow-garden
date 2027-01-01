@@ -46,7 +46,7 @@ const Ribbons: React.FC<RibbonsOptions> = (options) => {
     optionsRef.current = options
   })
 
-  const drawRef = useRef<(() => void | false) | null>(null)
+  const drawRef = useRef<((dt: number) => void | false) | null>(null)
   const measureRef = useRef<((m: Metrics) => void) | null>(null)
 
   const loop = useAnimationLoop({
@@ -56,7 +56,7 @@ const Ribbons: React.FC<RibbonsOptions> = (options) => {
     // Ribbon geometry is computed in CSS pixels, so the backing store stays 1:1.
     dpr: 1,
     onResize: (metrics) => measureRef.current?.(metrics),
-    onFrame: () => (drawRef.current ? drawRef.current() : false),
+    onFrame: ({ dt }) => (drawRef.current ? drawRef.current(dt) : false),
   })
   // Persist ribbons across effect re-runs — the effect re-runs on every option
   // change (including pause), so keeping the field in a ref freezes it in place
@@ -156,18 +156,18 @@ const Ribbons: React.FC<RibbonsOptions> = (options) => {
       ribbons.push(ribbon)
     }
 
-    const drawRibbonSection = (section: RibbonSection): boolean => {
+    const drawRibbonSection = (section: RibbonSection, steps: number): boolean => {
       if (section.phase >= 1 && section.alpha <= 0) {
         return true
       }
 
       if (section.delay <= 0) {
-        section.phase += 0.02
+        section.phase += 0.02 * steps
         section.alpha = Math.sin(section.phase) * 1
         section.alpha = Math.max(0, Math.min(section.alpha, 1))
 
         if (options.animateSections) {
-          const mod = Math.sin(1 + (section.phase * Math.PI) / 2) * 0.1
+          const mod = Math.sin(1 + (section.phase * Math.PI) / 2) * 0.1 * steps
 
           if (section.dir === 'right') {
             section.point1.x += mod
@@ -184,7 +184,7 @@ const Ribbons: React.FC<RibbonsOptions> = (options) => {
           section.point3.y += mod
         }
       } else {
-        section.delay -= 0.5
+        section.delay -= 0.5 * steps
       }
 
       let c: string
@@ -221,7 +221,7 @@ const Ribbons: React.FC<RibbonsOptions> = (options) => {
       return false
     }
 
-    const onDraw = () => {
+    const onDraw = (dt: number) => {
       for (let i = 0; i < ribbons.length; i++) {
         if (!ribbons[i]) {
           ribbons.splice(i, 1)
@@ -235,7 +235,7 @@ const Ribbons: React.FC<RibbonsOptions> = (options) => {
         const ribbon = ribbons[i]
         if (ribbon) {
           for (let j = 0; j < ribbon.length; j++) {
-            if (drawRibbonSection(ribbon[j])) {
+            if (drawRibbonSection(ribbon[j], dt * 60)) {
               ribbon.splice(j, 1)
               j--
             }

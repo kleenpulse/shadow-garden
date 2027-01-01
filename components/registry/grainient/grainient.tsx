@@ -173,7 +173,7 @@ const Grainient = ({
   // Mirror `paused` for the loop's start/stop gate without rebuilding the context.
   const pausedRef = useRef(paused)
   pausedRef.current = paused
-  const drawRef = useRef<((t: number) => void | false) | null>(null)
+  const drawRef = useRef<((dt: number) => void | false) | null>(null)
   const measureRef = useRef<((m: Metrics) => void) | null>(null)
   const glRef = useRef<WebGLRenderingContext | WebGL2RenderingContext | null>(
     null
@@ -187,7 +187,7 @@ const Grainient = ({
     halted: false,
     dpr: 'auto',
     onResize: (metrics) => measureRef.current?.(metrics),
-    onFrame: ({ now }) => (drawRef.current ? drawRef.current(now) : false),
+    onFrame: ({ dt }) => (drawRef.current ? drawRef.current(dt) : false),
     gl: () => glRef.current,
   })
 
@@ -262,10 +262,10 @@ const Grainient = ({
 
     let isVisible = true
     let isPageVisible = !document.hidden
-    const t0 = performance.now()
+    const time = program.uniforms.iTime as { value: number }
 
-    drawRef.current = (t) => {
-      ;(program.uniforms.iTime as { value: number }).value = (t - t0) * 0.001
+    drawRef.current = (dt) => {
+      time.value += dt
       renderer.render({ scene: mesh })
       // Halt from inside the frame when off-screen, backgrounded or paused.
       if (!isVisible || !isPageVisible || pausedRef.current) return false
