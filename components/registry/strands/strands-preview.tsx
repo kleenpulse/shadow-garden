@@ -19,7 +19,7 @@ export default function StrandsPreview({
 				colors={STRAND_COLORS}
 				count={values.count as number}
 				scale={values.scale as number}
-				speed={still ? 0 : (values.speed as number)}
+				speed={values.speed as number}
 				amplitude={values.amplitude as number}
 				waviness={values.waviness as number}
 				thickness={values.thickness as number}

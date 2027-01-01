@@ -89,7 +89,7 @@ interface Uniforms {
   rayPos: { value: Vec2 }
   rayDir: { value: Vec2 }
   raysColor: { value: Vec3 }
-  raysSpeed: { value: number }
+  iTravel: { value: number }
   lightSpread: { value: number }
   rayLength: { value: number }
   pulsating: { value: number }
@@ -225,7 +225,7 @@ uniform vec2  iResolution;
 uniform vec2  rayPos;
 uniform vec2  rayDir;
 uniform vec3  raysColor;
-uniform float raysSpeed;
+uniform float iTravel;
 uniform float lightSpread;
 uniform float rayLength;
 uniform float pulsating;
@@ -257,11 +257,11 @@ float rayStrength(vec2 raySource, vec2 rayRefDirection, vec2 coord,
   float lengthFalloff = clamp((maxDistance - distance) / maxDistance, 0.0, 1.0);
   
   float fadeFalloff = clamp((iResolution.x * fadeDistance - distance) / (iResolution.x * fadeDistance), 0.5, 1.0);
-  float pulse = pulsating > 0.5 ? (0.8 + 0.2 * sin(iTime * speed * 3.0)) : 1.0;
+  float pulse = pulsating > 0.5 ? (0.8 + 0.2 * sin(iTravel * speed * 3.0)) : 1.0;
 
   float baseStrength = clamp(
-    (0.45 + 0.15 * sin(distortedAngle * seedA + iTime * speed)) +
-    (0.3 + 0.2 * cos(-distortedAngle * seedB + iTime * speed)),
+    (0.45 + 0.15 * sin(distortedAngle * seedA + iTravel * speed)) +
+    (0.3 + 0.2 * cos(-distortedAngle * seedB + iTravel * speed)),
     0.0, 1.0
   );
 
@@ -280,10 +280,10 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
 
   vec4 rays1 = vec4(1.0) *
                rayStrength(rayPos, finalRayDir, coord, 36.2214, 21.11349,
-                           1.5 * raysSpeed);
+                           1.5);
   vec4 rays2 = vec4(1.0) *
                rayStrength(rayPos, finalRayDir, coord, 22.3991, 18.0234,
-                           1.1 * raysSpeed);
+                           1.1);
 
   fragColor = rays1 * 0.5 + rays2 * 0.4;
 
@@ -321,7 +321,7 @@ void main() {
         rayDir: { value: [0, 1] },
 
         raysColor: { value: hexToRgb(raysColor) },
-        raysSpeed: { value: raysSpeed },
+        iTravel: { value: performance.now() * 0.001 * speedRef.current },
         lightSpread: { value: lightSpread },
         rayLength: { value: rayLength },
         pulsating: { value: pulsating ? 1.0 : 0.0 },
@@ -367,6 +367,7 @@ void main() {
 
         time += dt
         uniforms.iTime.value = time
+        uniforms.iTravel.value += dt * speedRef.current
 
         if (followMouseRef.current && mouseInfluenceRef.current > 0.0) {
           const smoothing = 0.92 ** (dt * 60)
@@ -471,7 +472,6 @@ void main() {
     const renderer = rendererRef.current
 
     u.raysColor.value = hexToRgb(raysColor)
-    u.raysSpeed.value = raysSpeed
     u.lightSpread.value = lightSpread
     u.rayLength.value = rayLength
     u.pulsating.value = pulsating ? 1.0 : 0.0

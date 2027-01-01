@@ -54,7 +54,7 @@ const fragment = `#version 300 es
 precision highp float;
 uniform vec2 iResolution;
 uniform float iTime;
-uniform float uTimeSpeed;
+uniform float uTravel;
 uniform float uColorBalance;
 uniform float uWarpStrength;
 uniform float uWarpFrequency;
@@ -80,7 +80,7 @@ mat2 Rot(float a){float s=sin(a),c=cos(a);return mat2(c,-s,s,c);}
 vec2 hash(vec2 p){p=vec2(dot(p,vec2(2127.1,81.17)),dot(p,vec2(1269.5,283.37)));return fract(sin(p)*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.0-2.0*f);float n=mix(mix(dot(-1.0+2.0*hash(i+vec2(0.0,0.0)),f-vec2(0.0,0.0)),dot(-1.0+2.0*hash(i+vec2(1.0,0.0)),f-vec2(1.0,0.0)),u.x),mix(dot(-1.0+2.0*hash(i+vec2(0.0,1.0)),f-vec2(0.0,1.0)),dot(-1.0+2.0*hash(i+vec2(1.0,1.0)),f-vec2(1.0,1.0)),u.x),u.y);return 0.5+0.5*n;}
 void mainImage(out vec4 o, vec2 C){
-  float t=iTime*uTimeSpeed;
+  float t=uTravel;
   vec2 uv=C/iResolution.xy;
   float ratio=iResolution.x/iResolution.y;
   vec2 tuv=uv-0.5+uCenterOffset;
@@ -173,6 +173,7 @@ const Grainient = ({
   // Mirror `paused` for the loop's start/stop gate without rebuilding the context.
   const pausedRef = useRef(paused)
   pausedRef.current = paused
+  const speedRef = useRef(timeSpeed)
   const drawRef = useRef<((dt: number) => void | false) | null>(null)
   const measureRef = useRef<((m: Metrics) => void) | null>(null)
   const glRef = useRef<WebGLRenderingContext | WebGL2RenderingContext | null>(
@@ -224,7 +225,7 @@ const Grainient = ({
       uniforms: {
         iTime: { value: 0 },
         iResolution: { value: new Float32Array([1, 1]) },
-        uTimeSpeed: { value: 0.9 },
+        uTravel: { value: 0 },
         uColorBalance: { value: 0.0 },
         uWarpStrength: { value: 1.6 },
         uWarpFrequency: { value: 5.0 },
@@ -263,9 +264,11 @@ const Grainient = ({
     let isVisible = true
     let isPageVisible = !document.hidden
     const time = program.uniforms.iTime as { value: number }
+    const travel = program.uniforms.uTravel as { value: number }
 
     drawRef.current = (dt) => {
       time.value += dt
+      travel.value += dt * speedRef.current
       renderer.render({ scene: mesh })
       // Halt from inside the frame when off-screen, backgrounded or paused.
       if (!isVisible || !isPageVisible || pausedRef.current) return false
@@ -313,7 +316,7 @@ const Grainient = ({
     const { program } = ctx
     const u = program.uniforms as Record<string, { value: unknown }>
 
-    u.uTimeSpeed.value = timeSpeed
+    speedRef.current = timeSpeed
     u.uColorBalance.value = colorBalance
     u.uWarpStrength.value = warpStrength
     u.uWarpFrequency.value = warpFrequency

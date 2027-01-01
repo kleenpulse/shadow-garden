@@ -12,10 +12,10 @@ export default function GrainientPreview({
   return (
     <div className="absolute inset-0">
       <Grainient
-        timeSpeed={still ? 0 : (values.timeSpeed as number)}
+        timeSpeed={values.timeSpeed as number}
         warpStrength={values.warpStrength as number}
         warpFrequency={values.warpFrequency as number}
-        warpSpeed={still ? 0 : 1}
+        warpSpeed={1}
         blendSoftness={values.blendSoftness as number}
         noiseScale={values.noiseScale as number}
         grainAmount={values.grainAmount as number}
