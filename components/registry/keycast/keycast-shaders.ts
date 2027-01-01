@@ -130,7 +130,7 @@ void main() {
 		vec3 look = skin * (day * 1.5 * mix(0.55, 1.0, air) + sky * 0.42 * air);
 		vec3 back = reflect(way, n);
 		float box = smoothstep(0.3, 0.62, back.y) * (1.0 - smoothstep(0.86, 1.0, back.y)) * smoothstep(-0.85, -0.35, back.x) * (1.0 - smoothstep(0.35, 0.85, back.x));
-		float fresnel = 0.045 + 0.55 * pow(1.0 - max(dot(n, EYE), 0.0), 4.0);
+		float fresnel = 0.045 + 0.55 * pow(1.0 - clamp(dot(n, EYE), 0.0, 1.0), 4.0);
 		look += box * fresnel * 1.3 * air * (1.0 - 0.72 * smoothstep(0.1, 0.75, n.x));
 		look += pow(max(dot(back, SUN), 0.0), 26.0) * 0.16;
 		look += uLed * led * (1.0 - n.z) * exp(-max(height, 0.0) * 9.0) * (0.25 + 0.75 * press);

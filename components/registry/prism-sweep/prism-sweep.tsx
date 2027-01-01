@@ -89,7 +89,8 @@ void main() {
   float sigma = dy < 0.0 ? 0.22 : 0.175;
   float band = exp(-(dy * dy) / (sigma * sigma));
 
-  float seam = exp(-pow((uv.x - 0.5) / 0.075, 2.0)) * mix(-0.035, 0.085, smoothstep(0.46, 0.54, uv.x));
+  float fromSeam = (uv.x - 0.5) / 0.075;
+  float seam = exp(-fromSeam * fromSeam) * mix(-0.035, 0.085, smoothstep(0.46, 0.54, uv.x));
   float env = smoothstep(0.0, 0.11, p) * (1.0 - smoothstep(0.66, 1.0, p));
 
   float alpha = clamp(band * (1.0 + seam) * env * u_intensity, 0.0, 1.0);

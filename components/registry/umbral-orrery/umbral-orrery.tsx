@@ -301,7 +301,7 @@ vec3 shadePlanet(vec3 p, vec3 rd) {
   vec3 light = sunLight() * mix(vec3(1.0, 0.5, 0.3), vec3(1.0), smoothstep(-0.02, 0.34, ndl));
   vec3 col = alb * light * diff * vis;
   col += alb * uGlowCol * 0.01;
-  float fres = pow(1.0 - max(dot(n, -rd), 0.0), 4.5);
+  float fres = pow(1.0 - clamp(dot(n, -rd), 0.0, 1.0), 4.5);
   col += atmoLight(n, rd) * fres * mix(1.0, vis, 0.6);
   return col;
 }

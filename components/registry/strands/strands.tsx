@@ -75,7 +75,7 @@ void main() {
   // without glass so light dissolves in a soft gradient instead of hitting the
   // envelope clamp at near-full strength.
   float nx = clamp(abs(uv.x) / uEnvWidth, 0.0, 1.0);
-  float envCos = cos(nx * PI * 0.5);
+  float envCos = max(cos(nx * PI * 0.5), 0.0);
   float env = pow(envCos, uTaper);
   float bright = pow(envCos, uBrightTaper);
 
@@ -146,7 +146,7 @@ void main() {
   }
 
   // sphere height: 0 at the rim, 1 at the center
-  float z = sqrt(max(r * r - d * d, 0.0)) / r;
+  float z = min(sqrt(max(r * r - d * d, 0.0)) / r, 1.0);
   float nd = d / r; // 0 at the center, 1 at the rim
 
   // refraction is confined to a narrow band near the rim; the rest stays undistorted
