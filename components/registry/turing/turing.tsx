@@ -205,6 +205,12 @@ void main() {
   fragColor = vec4(col, 1.0);
 }`;
 
+const GROWN = 4000;
+const SLICE = 8;
+const AT_ONCE = 3;
+const PATIENCE = 10000;
+const FRESH = 0.5;
+
 const Turing = memo(
   ({
     feed = 0.05,
@@ -226,13 +232,14 @@ const Turing = memo(
     const measureRef = useRef<((m: Metrics) => void) | null>(null);
     const glRef = useRef<WebGLRenderingContext | WebGL2RenderingContext | null>(null);
     const reseedRef = useRef(true);
+    const regrowRef = useRef(false);
     const pointer = useRef({ x: 0.5, y: 0.5, on: false });
 
     const [fallback, setFallback] = useState(false);
 
+    const isStill = paused || reducedMotion;
     const loop = useAnimationLoop({
       target: containerRef,
-      halted: paused || reducedMotion,
       haltOffscreen: true,
       dpr: "auto",
       onResize: (metrics) => measureRef.current?.(metrics),
@@ -241,10 +248,10 @@ const Turing = memo(
     });
 
     const live = useRef({
-      feed, kill, diffusion, steps, seed, brush, sharpness, colorLow, colorHigh,
+      feed, kill, diffusion, steps, seed, brush, sharpness, colorLow, colorHigh, isStill,
     });
     live.current = {
-      feed, kill, diffusion, steps, seed, brush, sharpness, colorLow, colorHigh,
+      feed, kill, diffusion, steps, seed, brush, sharpness, colorLow, colorHigh, isStill,
     };
 
     useEffect(() => {
@@ -359,13 +366,11 @@ const Turing = memo(
       const mu = simProgram.uniforms as Record<string, { value: number | Float32Array | unknown }>;
       const du = displayProgram.uniforms as Record<string, { value: number | Float32Array | unknown }>;
 
-      let jitter = 0;
+      let jitter = -17.13;
 
-      const reseed = () => {
-        const l = live.current;
-        su.uSeed.value = SEED_ID[l.seed] ?? 0;
+      const sow = () => {
+        su.uSeed.value = SEED_ID[live.current.seed] ?? 0;
         su.uJitter.value = jitter;
-        jitter = (jitter + 17.13) % 991;
         // Both halves of the pair, so a swap can never surface an uninitialised
         // target as one frame of noise.
         renderer.render({ scene: seedMesh, target: read });
@@ -382,27 +387,16 @@ const Turing = memo(
       };
 
       let owed = 1;
-      drawRef.current = (dt) => {
-        const l = live.current;
-        owed = Math.min(owed + dt * 60, 1.5);
-
-        if (reseedRef.current) {
-          reseed();
-          reseedRef.current = false;
-        }
-
-        mu.uFeed.value = l.feed;
-        mu.uKill.value = l.kill;
-        mu.uDa.value = l.diffusion;
-        mu.uBrush.value = Math.max(l.brush, 1) / size;
-        mu.uBrushOn.value = pointer.current.on ? 1 : 0;
-        const p = mu.uPointer.value as Float32Array;
-        p[0] = pointer.current.x;
-        p[1] = pointer.current.y;
-
-        const iterations = owed > 0.5 ? Math.max(1, Math.round(l.steps)) : 0;
-        if (iterations > 0) owed -= 1;
-        for (let i = 0; i < iterations; i++) {
+      let isShown = false;
+      let moved = 0;
+      let grown = 0;
+      let spent = 0;
+      let asked = 0;
+      const running: WebGLSync[] = [];
+      const isDone = (fence: WebGLSync) =>
+        gl2.getSyncParameter(fence, gl2.SYNC_STATUS) === gl2.SIGNALED;
+      const advance = (count: number) => {
+        for (let i = 0; i < count; i++) {
           mu.uState.value = read.texture;
           renderer.render({ scene: simMesh, target: write });
           const t = read;
@@ -413,7 +407,63 @@ const Turing = memo(
           // independent.
           mu.uBrushOn.value = 0;
         }
+      };
+      const growOn = () => {
+        const now = performance.now();
+        if (grown > 0) spent += Math.min(now - asked, 250);
+        asked = now;
+        while (running[0] && isDone(running[0])) gl2.deleteSync(running.shift()!);
+        while (running.length < AT_ONCE && grown < GROWN) {
+          advance(SLICE);
+          grown += SLICE;
+          const fence = gl2.fenceSync(gl2.SYNC_GPU_COMMANDS_COMPLETE, 0);
+          if (!fence) break;
+          running.push(fence);
+        }
+        gl2.flush();
+        if (spent > PATIENCE) grown = GROWN;
+        return grown < GROWN;
+      };
+      drawRef.current = (dt) => {
+        const l = live.current;
+        owed = Math.min(owed + dt * 60, 1.5);
 
+        const isAnew = regrowRef.current && l.isStill && moved < FRESH;
+        regrowRef.current = false;
+        if (reseedRef.current || isAnew) {
+          if (reseedRef.current) jitter = (jitter + 17.13) % 991;
+          sow();
+          reseedRef.current = false;
+          moved = grown = spent = 0;
+        }
+
+        mu.uFeed.value = l.feed;
+        mu.uKill.value = l.kill;
+        mu.uDa.value = l.diffusion;
+        mu.uBrush.value = Math.max(l.brush, 1) / size;
+        mu.uBrushOn.value = pointer.current.on && !l.isStill ? 1 : 0;
+        const p = mu.uPointer.value as Float32Array;
+        p[0] = pointer.current.x;
+        p[1] = pointer.current.y;
+
+        if (l.isStill) {
+          if (moved < FRESH && grown < GROWN) {
+            if (growOn()) {
+              if (!isShown) drawDisplay();
+              isShown = true;
+              return;
+            }
+          }
+          drawDisplay();
+          return false;
+        }
+
+        moved += dt;
+        isShown = true;
+        if (owed > 0.5) {
+          owed -= 1;
+          advance(Math.max(1, Math.round(l.steps)));
+        }
         drawDisplay();
       };
 
@@ -423,8 +473,10 @@ const Turing = memo(
         const res = du.uResolution.value as Float32Array;
         res[0] = glc.drawingBufferWidth;
         res[1] = glc.drawingBufferHeight;
+        isShown = false;
       };
 
+      reseedRef.current = true;
       loop.resize();
       loop.start();
 
@@ -440,15 +492,20 @@ const Turing = memo(
     // while paused — the frame body does the work, the host just runs one.
     useEffect(() => {
       reseedRef.current = true;
-      loop.paint();
+      loop.start();
     }, [seed, loop]);
 
     useEffect(() => {
-      loop.paint();
-    }, [feed, kill, diffusion, steps, brush, sharpness, colorLow, colorHigh, loop]);
+      regrowRef.current = true;
+      loop.start();
+    }, [feed, kill, diffusion, loop]);
+
+    useEffect(() => {
+      loop.start();
+    }, [isStill, steps, brush, sharpness, colorLow, colorHigh, loop]);
 
     const track = (e: React.PointerEvent<HTMLDivElement>) => {
-      if (reducedMotion) return;
+      if (isStill) return;
       const r = e.currentTarget.getBoundingClientRect();
       if (r.width === 0 || r.height === 0) return;
       const nx = (e.clientX - r.left) / r.width;

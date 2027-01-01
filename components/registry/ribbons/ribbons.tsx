@@ -36,6 +36,18 @@ interface RibbonSection {
   phase: number
 }
 
+const FRAMES_PER_SECTION = 8
+const FRAMES_TO_FULL = 78
+const FRAMES_TO_GONE = 157
+const FRESH = 0.5
+
+const seeded = (seed: number) => () => {
+  seed = (seed + 0x6d2b79f5) | 0
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+}
+
 const Ribbons: React.FC<RibbonsOptions> = (options) => {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
@@ -48,6 +60,9 @@ const Ribbons: React.FC<RibbonsOptions> = (options) => {
 
   const drawRef = useRef<((dt: number) => void | false) | null>(null)
   const measureRef = useRef<((m: Metrics) => void) | null>(null)
+  const isLaid = useRef(false)
+  const luck = useRef(0)
+  const moved = useRef(0)
 
   const loop = useAnimationLoop({
     target: containerRef,
@@ -75,8 +90,9 @@ const Ribbons: React.FC<RibbonsOptions> = (options) => {
     let scroll = 0
     const ribbons = ribbonsRef.current
 
+    let chance = Math.random
     const random = (min: number, max: number): number => {
-      return Math.random() * (max - min) + min
+      return chance() * (max - min) + min
     }
 
     const screenInfo = (): {
@@ -96,32 +112,23 @@ const Ribbons: React.FC<RibbonsOptions> = (options) => {
 
     const createPoint = (x: number, y: number): Point => ({ x, y })
 
-    const addRibbon = () => {
-      const dir = Math.round(random(1, 9)) > 5 ? 'right' : 'left'
-      const stop = 1000
-      const hide = 200
+    const stop = 1000
+    const hide = 200
+
+    const lay = (
+      ribbon: RibbonSection[],
+      from: Point,
+      to: Point,
+      { dir, color, delay: wait }: Pick<RibbonSection, 'dir' | 'color' | 'delay'>
+    ) => {
       const min = 0 - hide
       const max = width + hide
-      const startx = dir === 'right' ? min : max
-      let starty = Math.round(random(0, height))
-
-      if (/^(top|min)$/i.test(options.verticalPosition)) {
-        starty = 0 + hide
-      } else if (/^(middle|center)$/i.test(options.verticalPosition)) {
-        starty = height / 2
-      } else if (/^(bottom|max)$/i.test(options.verticalPosition)) {
-        starty = height - hide
-      }
-
-      const ribbon: RibbonSection[] = []
-      let point1 = createPoint(startx, starty)
-      let point2 = createPoint(startx, starty)
-
-      const color = options.color || Math.round(random(35, 40))
-      let delay = 0
+      let point1 = from
+      let point2 = to
+      let delay = wait
 
       for (let i = 0; i < stop; i++) {
-        const movex = Math.round(random(-0.2, 0.8) * options.horizontalSpeed)
+        const movex = Math.round(random(-0.2, 0.8) * optionsRef.current.horizontalSpeed)
         const movey = Math.round(random(-0.5, 0.5) * (height * 0.25))
 
         const point3 = createPoint(
@@ -152,8 +159,71 @@ const Ribbons: React.FC<RibbonsOptions> = (options) => {
 
         delay += 4
       }
+    }
 
+    const addRibbon = () => {
+      const dir = Math.round(random(1, 9)) > 5 ? 'right' : 'left'
+      const min = 0 - hide
+      const max = width + hide
+      const startx = dir === 'right' ? min : max
+      let starty = Math.round(random(0, height))
+
+      if (/^(top|min)$/i.test(optionsRef.current.verticalPosition)) {
+        starty = 0 + hide
+      } else if (/^(middle|center)$/i.test(optionsRef.current.verticalPosition)) {
+        starty = height / 2
+      } else if (/^(bottom|max)$/i.test(optionsRef.current.verticalPosition)) {
+        starty = height - hide
+      }
+
+      const ribbon: RibbonSection[] = []
+      const start = createPoint(startx, starty)
+
+      const color = optionsRef.current.color || Math.round(random(35, 40))
+      lay(ribbon, start, start, { dir, color, delay: 0 })
       ribbons.push(ribbon)
+    }
+
+    let speed = optionsRef.current.horizontalSpeed
+    const layAnew = (ribbon: RibbonSection[]) => {
+      const next = ribbon.findIndex(({ delay }) => delay > 0)
+      if (next < 1) return
+      const { point2, point3, dir, color } = ribbon[next - 1]
+      const { delay } = ribbon[next]
+      ribbon.length = next
+      lay(ribbon, point2, point3, { dir, color, delay })
+    }
+
+    const layStill = () => {
+      luck.current ||= 1 + Math.floor(Math.random() * 1e9)
+      ribbons.length = 0
+      while (ribbons.length < optionsRef.current.ribbonCount) {
+        chance = seeded(luck.current + ribbons.length * 7919)
+        addRibbon()
+      }
+      chance = Math.random
+      for (const ribbon of ribbons) {
+        const now = (ribbon.length / 2) * FRAMES_PER_SECTION + FRAMES_TO_FULL
+        const seen = ribbon.flatMap((section, i) => {
+          const age = now - i * FRAMES_PER_SECTION
+          if (age >= FRAMES_TO_GONE) return []
+          const phase = Math.max(0, age * 0.02)
+          return [{ ...section, delay: Math.max(0, -age / 2), phase, alpha: Math.sin(phase) }]
+        })
+        const middle = seen.reduce((sum, { point2 }) => sum + point2.y, 0) / Math.max(seen.length, 1)
+        const shift = Math.min(Math.max(middle, height * 0.2), height * 0.8) - middle
+        for (const { point1, point2, point3 } of seen)
+          for (const point of [point1, point2, point3]) point.y += shift
+        ribbon.splice(0, ribbon.length, ...seen)
+      }
+      isLaid.current = true
+    }
+    const stretch = (across: number, down: number) => {
+      for (const { point1, point2, point3 } of ribbons.flat())
+        for (const point of [point1, point2, point3]) {
+          point.x *= across
+          point.y *= down
+        }
     }
 
     const drawRibbonSection = (section: RibbonSection, steps: number): boolean => {
@@ -166,7 +236,7 @@ const Ribbons: React.FC<RibbonsOptions> = (options) => {
         section.alpha = Math.sin(section.phase) * 1
         section.alpha = Math.max(0, Math.min(section.alpha, 1))
 
-        if (options.animateSections) {
+        if (optionsRef.current.animateSections) {
           const mod = Math.sin(1 + (section.phase * Math.PI) / 2) * 0.1 * steps
 
           if (section.dir === 'right') {
@@ -187,19 +257,20 @@ const Ribbons: React.FC<RibbonsOptions> = (options) => {
         section.delay -= 0.5 * steps
       }
 
+      const color = optionsRef.current.color || section.color
       let c: string
-      if (typeof section.color === 'string') {
-        c = `${section.color}${Math.round(section.alpha * 255)
+      if (typeof color === 'string') {
+        c = `${color}${Math.round(section.alpha * 255)
           .toString(16)
           .padStart(2, '0')}`
       } else {
-        c = `hsla(${section.color}, ${options.colorSaturation}, ${options.colorBrightness}, ${section.alpha})`
+        c = `hsla(${color}, ${optionsRef.current.colorSaturation}, ${optionsRef.current.colorBrightness}, ${section.alpha})`
       }
 
       context.save()
 
-      if (options.parallaxAmount !== 0) {
-        context.translate(0, scroll * options.parallaxAmount)
+      if (optionsRef.current.parallaxAmount !== 0) {
+        context.translate(0, scroll * optionsRef.current.parallaxAmount)
       }
 
       context.beginPath()
@@ -209,8 +280,8 @@ const Ribbons: React.FC<RibbonsOptions> = (options) => {
       context.fillStyle = c
       context.fill()
 
-      if (options.strokeSize > 0) {
-        context.lineWidth = options.strokeSize
+      if (optionsRef.current.strokeSize > 0) {
+        context.lineWidth = optionsRef.current.strokeSize
         context.strokeStyle = c
         context.lineCap = 'round'
         context.stroke()
@@ -222,6 +293,16 @@ const Ribbons: React.FC<RibbonsOptions> = (options) => {
     }
 
     const onDraw = (dt: number) => {
+      const isStill = optionsRef.current.paused
+      if (width <= 0 || height <= 0) return isStill ? false : undefined
+      moved.current += isStill ? 0 : dt
+      if (speed !== optionsRef.current.horizontalSpeed) {
+        speed = optionsRef.current.horizontalSpeed
+        ribbons.forEach(layAnew)
+      }
+      if (isStill && moved.current < FRESH && !isLaid.current) layStill()
+      context.globalAlpha = optionsRef.current.colorAlpha
+
       for (let i = 0; i < ribbons.length; i++) {
         if (!ribbons[i]) {
           ribbons.splice(i, 1)
@@ -248,24 +329,22 @@ const Ribbons: React.FC<RibbonsOptions> = (options) => {
         }
       }
 
+      if (isStill) return false
       if (ribbons.filter(Boolean).length < optionsRef.current.ribbonCount) {
         addRibbon()
       }
-
-      // Freeze while paused — hold the drawn frame instead of re-requesting, so
-      // the loop stops issuing draw calls.
-      if (optionsRef.current.paused) return false
     }
     drawRef.current = onDraw
 
     // Measures the container, not the canvas. Observing the canvas whose size
     // you are setting is a feedback loop.
     measureRef.current = ({ width: w, height: h }) => {
+      if (w <= 0 || h <= 0) return
+      if (optionsRef.current.paused && width > 0 && height > 0) stretch(w / width, h / height)
       width = w
       height = h
       canvas.width = w
       canvas.height = h
-      context.globalAlpha = optionsRef.current.colorAlpha
     }
 
     const onScroll = () => {
@@ -284,6 +363,17 @@ const Ribbons: React.FC<RibbonsOptions> = (options) => {
     // Runs once: every live value is read through optionsRef inside the frame.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  const { verticalPosition, horizontalSpeed, ribbonCount } = options
+  useEffect(() => {
+    isLaid.current = false
+    loop.paint()
+  }, [verticalPosition, horizontalSpeed, ribbonCount, loop])
+
+  const { color, colorAlpha, colorSaturation, colorBrightness, strokeSize } = options
+  useEffect(() => {
+    loop.paint()
+  }, [color, colorAlpha, colorSaturation, colorBrightness, strokeSize, loop])
 
   return (
     <div ref={containerRef} className="absolute inset-0">

@@ -19,11 +19,11 @@ export default function RibbonsPreview({
       colorAlpha={values.colorAlpha as number}
       colorCycleSpeed={4}
       verticalPosition={values.verticalPosition as VerticalPosition}
-      horizontalSpeed={still ? 0 : (values.horizontalSpeed as number)}
+      horizontalSpeed={values.horizontalSpeed as number}
       ribbonCount={values.ribbonCount as number}
       strokeSize={values.strokeSize as number}
       parallaxAmount={values.parallaxAmount as number}
-      animateSections={still ? false : (values.animateSections as boolean)}
+      animateSections={values.animateSections as boolean}
       paused={still}
     />
   );

@@ -102,16 +102,10 @@ const FOOD_RADIUS = 0.055;
  *  against a quarter of a million of them. */
 const FOOD_RATE = 0.09;
 
-/** Simulation steps the colony is fast-forwarded through the first time the
- *  loop halts, so a still frame shows a network rather than the noise it grows
- *  from. Two and a half seconds is enough for the veins to close, and it is
- *  paid once, on a path where nothing is being animated anyway. */
-const SETTLE_STEPS = 150;
-
-/** Wall-clock ceiling on that fast-forward. It is one blocking stretch on the
- *  main thread, so it is capped at roughly the length of a slow page transition
- *  — long enough to be worth it, short enough not to read as a hang. */
-const SETTLE_BUDGET_MS = 300;
+const GROWN = 150;
+const AT_ONCE = 2;
+const PATIENCE = 10000;
+const FRESH = 0.5;
 
 const SPAWN_ID: Record<string, number> = { ring: 0, scatter: 1, disc: 2 };
 
@@ -370,13 +364,14 @@ const Mycelium = memo(
     const measureRef = useRef<((m: Metrics) => void) | null>(null);
     const glRef = useRef<WebGLRenderingContext | WebGL2RenderingContext | null>(null);
     const respawnRef = useRef(true);
+    const regrowRef = useRef(false);
     const pointer = useRef({ x: 0.5, y: 0.5, on: false });
 
     const [fallback, setFallback] = useState(false);
 
+    const isStill = paused || reducedMotion;
     const loop = useAnimationLoop({
       target: containerRef,
-      halted: paused || reducedMotion,
       haltOffscreen: true,
       dpr: "auto",
       onResize: (metrics) => measureRef.current?.(metrics),
@@ -386,14 +381,12 @@ const Mycelium = memo(
 
     const live = useRef({
       speed, sensorDistance, sensorAngle, turnSpeed, wander, decay, diffuse, deposit,
-      attract, spawn, trailColor, background, glow,
+      attract, spawn, trailColor, background, glow, isStill,
     });
     live.current = {
       speed, sensorDistance, sensorAngle, turnSpeed, wander, decay, diffuse, deposit,
-      attract, spawn, trailColor, background, glow,
+      attract, spawn, trailColor, background, glow, isStill,
     };
-
-    const settleRef = useRef<(() => void) | null>(null);
 
     useEffect(() => {
       const container = containerRef.current;
@@ -591,17 +584,17 @@ const Mycelium = memo(
       const dp = depositProgram.uniforms as U;
       const ds = displayProgram.uniforms as U;
 
-      let jitter = 0;
+      let jitter = -17.13;
       // Kept inside the unit interval by a golden-ratio walk rather than left to
       // climb. hash21 multiplies its input by ~127 before taking a fraction, so
       // a seed in the thousands has already spent float32's mantissa and every
       // agent draws the same "random" number.
       let seed = 0;
 
-      const respawn = () => {
+      const sow = () => {
         sp.uSpawn.value = SPAWN_ID[live.current.spawn] ?? 0;
         sp.uJitter.value = jitter;
-        jitter = (jitter + 17.13) % 991;
+        seed = 0;
         // Both halves of each pair, so a swap can never surface an
         // uninitialised target as one frame of garbage.
         renderer.render({ scene: spawnMesh, target: agentRead });
@@ -619,11 +612,8 @@ const Mycelium = memo(
         renderer.render({ scene: displayMesh });
       };
 
-      let stepsRun = 0;
-      let lastDt = 1 / 60;
       const simulate = (step: number) => {
         const l = live.current;
-        stepsRun++;
         seed = (seed + 0.6180339887) % 1;
 
         ag.uAgents.value = agentRead.texture;
@@ -664,54 +654,59 @@ const Mycelium = memo(
         trailWrite = t;
       };
 
-      // A halted colony has to arrive already grown. The frame after seeding is
-      // undifferentiated noise — it is the *loop* that turns it into a network,
-      // so anyone who asked for no motion would otherwise be shown a purple fog
-      // and nothing else, permanently.
-      //
-      // It cannot be decided at mount. `usePrefersReducedMotion` reports false
-      // on the first render and only tells the truth from an effect, so a latch
-      // taken during setup reads "not halted" for exactly the person this is
-      // for. Instead it runs the first time the loop is actually stopped, and
-      // counts what the loop has already drawn — so pausing something you have
-      // been watching for a minute costs nothing.
-      settleRef.current = () => {
-        if (stepsRun >= SETTLE_STEPS) return;
-        if (respawnRef.current) {
-          respawn();
-          respawnRef.current = false;
-        }
-        // Whether this machine can afford the fast-forward at all, judged by
-        // what the loop has already been managing. A deadline alone is not
-        // enough: it can only be checked *between* steps, and where a single
-        // step costs seconds — a million agents on a software GL implementation,
-        // which is exactly what the loop verifier runs — the first one has
-        // already frozen the tab before anything gets to say stop. The frame
-        // delta the host hands us is the honest signal, and below about twenty
-        // frames a second the answer is to show the seed and leave the machine
-        // alone.
-        if (lastDt > 1 / 20) {
-          paint();
-          return;
-        }
-        const deadline = performance.now() + SETTLE_BUDGET_MS;
-        while (stepsRun < SETTLE_STEPS && performance.now() < deadline) {
+      let isShown = false;
+      let moved = 0;
+      let grown = 0;
+      let spent = 0;
+      let asked = 0;
+      const running: WebGLSync[] = [];
+      const isDone = (fence: WebGLSync) =>
+        gl2.getSyncParameter(fence, gl2.SYNC_STATUS) === gl2.SIGNALED;
+      const growOn = () => {
+        const now = performance.now();
+        if (grown > 0) spent += Math.min(now - asked, 250);
+        asked = now;
+        while (running[0] && isDone(running[0])) gl2.deleteSync(running.shift()!);
+        while (running.length < AT_ONCE && grown < GROWN) {
           simulate(1 / 60);
+          grown++;
+          const fence = gl2.fenceSync(gl2.SYNC_GPU_COMMANDS_COMPLETE, 0);
+          if (!fence) break;
+          running.push(fence);
         }
-        paint();
+        gl2.flush();
+        if (spent > PATIENCE) grown = GROWN;
+        return grown < GROWN;
       };
 
       drawRef.current = (dt) => {
-        if (respawnRef.current) {
-          respawn();
+        const { isStill: rests } = live.current;
+        const isAnew = regrowRef.current && rests && moved < FRESH;
+        regrowRef.current = false;
+        if (respawnRef.current || isAnew) {
+          if (respawnRef.current) jitter = (jitter + 17.13) % 991;
+          sow();
           respawnRef.current = false;
+          moved = grown = spent = 0;
+        }
+        if (rests) {
+          if (moved < FRESH && grown < GROWN) {
+            if (growOn()) {
+              if (!isShown) paint();
+              isShown = true;
+              return;
+            }
+          }
+          paint();
+          return false;
         }
         // Clamped, not raw. The host already caps dt, but a single long frame
         // still teleports an agent past several sensor distances, and an agent
         // that jumps its own sensor range is navigating by a trail it never
         // laid — the network tears.
+        isShown = true;
         if (dt > 0) {
-          lastDt = dt;
+          moved += dt;
           simulate(Math.min(dt, 1 / 30));
         }
         paint();
@@ -723,8 +718,10 @@ const Mycelium = memo(
         const res = ds.uResolution.value as Float32Array;
         res[0] = glc.drawingBufferWidth;
         res[1] = glc.drawingBufferHeight;
+        isShown = false;
       };
 
+      respawnRef.current = true;
       loop.resize();
       loop.start();
 
@@ -736,26 +733,22 @@ const Mycelium = memo(
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [fallback, agentCount]);
 
-    // Grow the colony on demand the moment the loop stops, so a still frame is
-    // the network rather than the noise it starts from.
-    useEffect(() => {
-      if (!(paused || reducedMotion)) return;
-      settleRef.current?.();
-    }, [paused, reducedMotion]);
-
-    // Re-seed the population. paint() is what makes it visible while paused —
-    // the frame body does the work, the host just runs one.
     useEffect(() => {
       respawnRef.current = true;
-      loop.paint();
+      loop.start();
     }, [spawn, loop]);
 
     useEffect(() => {
-      loop.paint();
-    }, [trailColor, background, glow, loop]);
+      regrowRef.current = true;
+      loop.start();
+    }, [speed, sensorDistance, sensorAngle, turnSpeed, wander, decay, diffuse, deposit, loop]);
+
+    useEffect(() => {
+      loop.start();
+    }, [isStill, trailColor, background, glow, loop]);
 
     const track = (e: React.PointerEvent<HTMLDivElement>) => {
-      if (reducedMotion) return;
+      if (isStill) return;
       const r = e.currentTarget.getBoundingClientRect();
       if (r.width === 0 || r.height === 0) return;
       const nx = (e.clientX - r.left) / r.width;
