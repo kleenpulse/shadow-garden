@@ -70,7 +70,9 @@ const hexToRgb01 = (hex: string): [number, number, number] => {
 
 const supportsWebGL2 = () => {
   try {
-    return !!document.createElement("canvas").getContext("webgl2");
+    const gl = document.createElement("canvas").getContext("webgl2");
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    return !!gl;
   } catch {
     return false;
   }
