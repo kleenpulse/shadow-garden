@@ -4,7 +4,7 @@ import { createRoot, render, unmount } from "./react";
 export type Act =
 	| { do: "width" | "height" | "other" | "scale"; to: number }
 	| { do: "halt"; to: boolean }
-	| { do: "away"; to: boolean }
+	| { do: "away"; to: boolean | "edge" }
 	| { do: "stop" | "start" | "paint" | "resize" | "finish" | "wake" | "rebuild" | "leave" };
 export type Phase = "task" | "before" | "after" | "observer";
 export type Frame = { ms: number } & Partial<Record<Phase, Act[]>>;
@@ -27,7 +27,9 @@ export type Story = {
 type Hook = (options: AnimationLoopOptions) => AnimationLoopHandle;
 type Watch = { depth: number; size: () => string; seen: string };
 type Observer = { run: () => void; watches: Watch[] };
-type Eye = { run: (entries: { isIntersecting: boolean }[]) => void; seen?: boolean; isOn: boolean };
+type Side = { width: number; height: number };
+type View = { isIntersecting: boolean; boundingClientRect: Side; intersectionRect: Side };
+type Eye = { run: (entries: View[]) => void; steps: number[]; seen: number; isOn: boolean };
 
 export function play(useLoop: Hook, story: Story) {
 	const box = { width: 600, height: 400, other: 200, scale: story.scale ?? 1 };
@@ -53,7 +55,7 @@ export function play(useLoop: Hook, story: Story) {
 	let at = -1;
 	let ids = 0;
 	let isHalted = story.isHalted ?? false;
-	let isAway = false;
+	let isAway: boolean | "edge" = false;
 	let isDone = false;
 	let isMounted = true;
 	let life = 0;
@@ -106,8 +108,8 @@ export function play(useLoop: Hook, story: Story) {
 	}
 	class PageIntersectionObserver {
 		own: Eye;
-		constructor(run: Eye["run"]) {
-			this.own = { run, isOn: false };
+		constructor(run: Eye["run"], { threshold = 0 }: { threshold?: number | number[] } = {}) {
+			this.own = { run, steps: [threshold].flat(), seen: -1, isOn: false };
 			eyes.push(this.own);
 		}
 		observe() {
@@ -227,6 +229,19 @@ export function play(useLoop: Hook, story: Story) {
 		if (observers.some((own) => own.watches.some((watch) => watch.size() !== watch.seen))) seen.undelivered++;
 	};
 
+	const look = (eye: Eye) => {
+		const boundingClientRect = { width: box.width * box.scale, height: box.height * box.scale };
+		const hasArea = boundingClientRect.width * boundingClientRect.height > 0;
+		const isIntersecting = isAway !== true;
+		const ratio = isIntersecting && !(hasArea && isAway) ? 1 : 0;
+		const step = isIntersecting ? eye.steps.filter((one) => one <= ratio).length : 0;
+		if (step === eye.seen) return;
+		eye.seen = step;
+		eye.run([
+			{ isIntersecting, boundingClientRect, intersectionRect: isAway ? { width: 0, height: 0 } : boundingClientRect },
+		]);
+	};
+
 	if (story.isPageFirst) observers.push(pageObserver);
 	show();
 	if (!story.isPageFirst) observers.push(pageObserver);
@@ -250,11 +265,7 @@ export function play(useLoop: Hook, story: Story) {
 		const isShown = isMounted && !isAway && box.width > 0;
 		if (isShown && isCut) seen.empty.push(at);
 		if (isShown && seen.told !== sizeNow()) seen.old.push(at);
-		for (const eye of eyes)
-			if (eye.isOn && eye.seen !== !isAway) {
-				eye.seen = !isAway;
-				eye.run([{ isIntersecting: !isAway }]);
-			}
+		for (const eye of eyes) if (eye.isOn) look(eye);
 		seen.perFrame.push(seen.draws.length - drawn);
 	}
 	seen.isRunning = isMounted && loop!.running;

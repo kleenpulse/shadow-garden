@@ -92,6 +92,16 @@ const needOf = (has: Metrics, now: Metrics, el: HTMLElement) => {
   return needsLess ? "less" : null;
 };
 
+const HAIR = 1e-6;
+
+const isSeen = ({
+  isIntersecting,
+  boundingClientRect: box,
+  intersectionRect: part,
+}: IntersectionObserverEntry) =>
+  isIntersecting &&
+  (part.width * part.height > 0 || box.width * box.height === 0);
+
 export function useAnimationLoop(
   options: AnimationLoopOptions,
 ): AnimationLoopHandle {
@@ -359,10 +369,10 @@ export function useAnimationLoop(
     };
     const watcher = new IntersectionObserver(
       (entries) => {
-        offscreen.current = !entries[entries.length - 1].isIntersecting;
+        offscreen.current = !isSeen(entries[entries.length - 1]);
         if (!offscreen.current) wake();
       },
-      { rootMargin: "64px" },
+      { rootMargin: "64px", threshold: [0, HAIR] },
     );
     watcher.observe(el);
     return () => {
