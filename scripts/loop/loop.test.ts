@@ -28,6 +28,7 @@ describe("the first frame", () => {
 		["is paused", { isHalted: true }, [], [1, 0, 0]],
 		["is done at once", {}, [{ do: "finish" }], [1, 0, 0]],
 		["is off screen", { restsAway: true }, [{ do: "away", to: true }], [1, 1, 0]],
+		["touches the screen with its edge only", { restsAway: true }, [{ do: "away", to: "edge" }], [1, 1, 0]],
 		["watches a second box", { hasOther: true }, [], [1, 1, 1]],
 		["gets another size before it", {}, [{ do: "width", to: 640 }], [1, 1, 1]],
 	];
@@ -237,6 +238,7 @@ describe("a piece that waits", () => {
 		["paused", { do: "halt", to: true }, {}],
 		["done", { do: "finish" }, {}],
 		["off screen", { do: "away", to: true }, { restsAway: true }],
+		["at the edge of the screen", { do: "away", to: "edge" }, { restsAway: true }],
 	];
 	for (const [name, act, story] of waits)
 		for (const phase of PHASES)
@@ -251,6 +253,37 @@ describe("a piece that waits", () => {
 				expect(seen.isRunning).toBe(false);
 				expect(seen.asked).toBe(0);
 			});
+
+	for (const from of [true, "edge"] as const)
+		test(`${from === true ? "off screen" : "at the edge of the screen"}, goes on as soon as a part of it is seen`, () => {
+			const seen = run({
+				restsAway: true,
+				frames: [
+					{ ms: 16, task: [{ do: "away", to: from }] },
+					...quiet(9),
+					{ ms: 16, task: [{ do: "away", to: "edge" }] },
+					...quiet(9),
+					{ ms: 16, task: [{ do: "away", to: false }] },
+					...quiet(9),
+				],
+			});
+			expect(seen.perFrame).toEqual([1, 1, ...Array(19).fill(0), ...Array(9).fill(1)]);
+			expect(seen.isRunning).toBe(true);
+		});
+
+	test("without a size of its own goes on when it gets one, and no observer has to say so", () => {
+		const isShown: Act[] = [
+			{ do: "width", to: 600 },
+			{ do: "height", to: 400 },
+		];
+		const seen = run({
+			isHidden: true,
+			restsAway: true,
+			frames: [...quiet(10), { ms: 16, task: isShown }, ...quiet(10)],
+		});
+		expect(seen.perFrame.slice(-10)).toEqual(Array(10).fill(1));
+		expect(seen.empty).toEqual([]);
+	});
 
 	test("never sees time go back, not even when the browser rounds its clock down", () => {
 		const seen = run({
@@ -331,7 +364,7 @@ const makeNight = (seed: number, isCalm: boolean): Story => {
 			add({ do: "other", to: 100 + Math.round(roll() * 300) }, pick(PHASES));
 		if (!isCalm) {
 			if (isLucky(0.05)) add({ do: "halt", to: isLucky(0.5) }, "task");
-			if (isLucky(0.05)) add({ do: "away", to: isLucky(0.5) }, pick(PHASES));
+			if (isLucky(0.05)) add({ do: "away", to: pick([true, "edge", false, false] as const) }, pick(PHASES));
 			if (isLucky(0.03)) add({ do: pick(["start", "paint", "finish", "wake", "wake"] as const) }, pick(PHASES));
 			if (isLucky(0.01)) add({ do: "rebuild" }, pick(PHASES));
 			if (i > 30 && isLucky(0.004)) add({ do: "leave" }, pick(PHASES));
